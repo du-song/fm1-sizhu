@@ -1,3 +1,5 @@
+/* pyftsubset src/assets/fonts/MaShanZheng-Regular.ttf --text=丝竹 --flavor=woff --output-file=web/media/sizhu-title.woff */
+@font-face{font-family:"Ma Shan Zheng";src:url(/media/sizhu-title.woff) format("woff");font-display:swap}
 *{box-sizing:border-box}
 :root{--paper:#f8f8f3;--ink:#143c35;--mid:#526a62;--line:#dce2d9;--green:#16594c;--red:#ad432a;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
 body{background:var(--paper);color:var(--ink);margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
@@ -38,6 +40,7 @@ h1{font:normal clamp(36px,4vw,48px)/1.12 var(--serif);letter-spacing:-.045em;mar
 p{color:var(--mid);line-height:1.6}
 .intro p{font-size:15px;color:#37534a}
 .front h1{font-size:clamp(68px,7vw,94px);line-height:1.04;letter-spacing:-.025em}
+.front h1:lang(zh){font-family:"Ma Shan Zheng",var(--serif)}
 .front p{color:#e3eee1;font-size:17px;max-width:410px;text-wrap:balance}
 #heroActions{display:flex;gap:12px;margin-top:25px}
 #heroActions>*{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;font-weight:600;font-size:14px;padding:0 18px;min-height:44px;text-decoration:none}

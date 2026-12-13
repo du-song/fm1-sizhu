@@ -113,7 +113,7 @@ for r in sorted(sizhu_registry.catalog,key=sizhu_registry.display_order):
                            slot=sizhu_registry.slots.index(uid),knobs=[controls[uid][f'K{k}'] for k in range(1,5)]))
 for illustration in (src/'media').glob('*.svg'):
     site['media/'+illustration.name]=illustration.read_bytes()
-for filename in ('pipa.webp','sizhu-social.jpg','favicon.png','apple-touch-icon.png'):
+for filename in ('pipa.webp','sizhu-social.jpg','favicon.png','apple-touch-icon.png','sizhu-title.woff'):
     site['media/'+filename]=(src/'media'/filename).read_bytes()
 site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
