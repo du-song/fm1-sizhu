@@ -48,6 +48,13 @@ For a multipart performance, the first entry can list the project stems in playi
 | 月牙五更 · Crescent Moon Before Dawn | Banhu with tanggu on the slow theme, taking the second ending | 1–6, 7–12, 13–20, 21–26 |
 | 大浪淘沙 · Waves Washing the Sand | Sanxian playing both voices of the pipa transcription | 1–5, 6–13, 14–20, 21–27 |
 | 渔歌 · Fishing Song | Solo bawu from the first entrance in the moderato section | 1–8, 9–24 |
+| 痴情冢 · Tomb of Devotion | Small bili with dongxiao and stone chimes | 1–8, 9–16 |
+| 小河淌水 · The Flowing Stream | Dongdi with konghou and paired bells | 1–5, 6–12, 13–17, 18–23 |
+| 婚誓 · Wedding Vow | Lusheng with zhongruan | 1–6, 7–16, 17–24 |
+| 河南小曲 · Henan Melody | Solo zhuihu up to the slow section | 1–12, 13–24, 25–37, 38–51 |
+| 凤阳花鼓 · Fengyang Flower Drum | Liuqin with percussion kit and small gong | 1–8, 9–15 |
+
+*The Flowing Stream* and *Henan Melody* use note offsets to follow changes in tempo within each project. The BPM shown in Studio sets the sequencer grid. All four tracks in *Henan Melody* play zhuihu to fit the short bow strokes and grace notes.
 
 *Chrysanthemum Terrace* opens with three beats of rest. *Waves Washing the Sand* switches to 3/4 in bars 15 and 19. *Fishing Song* uses sixteenth-note steps for the first eight bars to fit the two grace notes, then eighth-note steps at the same tempo.
 

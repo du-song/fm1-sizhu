@@ -2,7 +2,7 @@
 
 [编曲室与网页模拟器](https://sizhu.rollingcode.org/#projects) · [制作说明](../README.md)
 
-共 52 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。
+共 67 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。
 
 | 乐器 | ID | 选段 · Preview | 技法 | 参数锁 / 自动化 | FM-1 | 时长 | 工程 | 参考 |
 |---|---|---|---|---|---|---|---|---|
@@ -58,3 +58,18 @@
 | 三弦 | 22 | [大浪淘沙 · 四　滚奏 · Waves Washing the Sand · 4 Tremolo](https://sizhu.rollingcode.org/music/175.mp3) | 弹挑、揉弦、滑音、滚奏 | 124 / 4 | DA LANG TS 4 | 16 s | [SZP1](https://sizhu.rollingcode.org/music/175.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/pipa/2783.html) |
 | 巴乌 | 128 | [渔歌 · 一　中速主题 · Fishing Song · 1 Moderato Theme](https://sizhu.rollingcode.org/music/113.mp3) | 吐音、气震音、颤音 | 92 / 4 | YU GE 1 | 13 s | [SZP1](https://sizhu.rollingcode.org/music/113.szp1.fun) | [乐谱](https://www.cnjpw.net/hulusi/169729.html) |
 | 巴乌 | 128 | [渔歌 · 二　长音与再现 · Fishing Song · 2 Held Notes and Return](https://sizhu.rollingcode.org/music/176.mp3) | 吐音、气震音、滑音、颤音 | 112 / 4 | YU GE 2 | 25 s | [SZP1](https://sizhu.rollingcode.org/music/176.szp1.fun) | [乐谱](https://www.cnjpw.net/hulusi/169729.html) |
+| 小筚篥 | 138 / 109 / 160 / 138 | [痴情冢 · 一　起句 · Tomb of Devotion · 1 Opening](https://sizhu.rollingcode.org/music/118.mp3) | 吐音、气震音、滑音 | 124 / 4 | CHI QING Z 1 | 32 s | [SZP1](https://sizhu.rollingcode.org/music/118.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/305065.html) |
+| 小筚篥 | 138 / 109 / 160 / 138 | [痴情冢 · 二　高音再起 · Tomb of Devotion · 2 Octave Leap](https://sizhu.rollingcode.org/music/177.mp3) | 吐音、气震音、滑音 | 124 / 4 | CHI QING Z 2 | 32 s | [SZP1](https://sizhu.rollingcode.org/music/177.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/305065.html) |
+| 侗笛 | 101 / 9 / 156 / 101 | [小河淌水 · 一　月出 · The Flowing Stream · 1 Moonrise](https://sizhu.rollingcode.org/music/178.mp3) | 吐音、气震音 | 121 / 4 | XIAO HE TS 1 | 13 s | [SZP1](https://sizhu.rollingcode.org/music/178.szp1.fun) | [乐谱](https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22) |
+| 侗笛 | 101 / 9 / 156 / 101 | [小河淌水 · 二　深山 · The Flowing Stream · 2 In the Mountains](https://sizhu.rollingcode.org/music/179.mp3) | 吐音、气震音 | 100 / 4 | XIAO HE TS 2 | 16 s | [SZP1](https://sizhu.rollingcode.org/music/179.szp1.fun) | [乐谱](https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22) |
+| 侗笛 | 101 / 9 / 156 / 101 | [小河淌水 · 三　呼唤 · The Flowing Stream · 3 Call](https://sizhu.rollingcode.org/music/180.mp3) | 吐音、气震音、滑音 | 124 / 4 | XIAO HE TS 3 | 13 s | [SZP1](https://sizhu.rollingcode.org/music/180.szp1.fun) | [乐谱](https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22) |
+| 侗笛 | 101 / 9 / 156 / 101 | [小河淌水 · 四　尾声 · The Flowing Stream · 4 Coda](https://sizhu.rollingcode.org/music/181.mp3) | 吐音、气震音、滑音 | 114 / 4 | XIAO HE TS 4 | 19 s | [SZP1](https://sizhu.rollingcode.org/music/181.szp1.fun) | [乐谱](https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22) |
+| 芦笙 | 123 / 16 / 123 / 123 | [婚誓 · 一　起句 · Wedding Vow · 1 Opening](https://sizhu.rollingcode.org/music/182.mp3) | 吐音、和音、气声、气震音 | 115 / 4 | HUN SHI 1 | 11 s | [SZP1](https://sizhu.rollingcode.org/music/182.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/hulusi/1637.html) |
+| 芦笙 | 123 / 16 / 123 / 123 | [婚誓 · 二　应答 · Wedding Vow · 2 Reply](https://sizhu.rollingcode.org/music/183.mp3) | 吐音、和音、气震音 | 124 / 4 | HUN SHI 2 | 18 s | [SZP1](https://sizhu.rollingcode.org/music/183.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/hulusi/1637.html) |
+| 芦笙 | 123 / 16 / 123 / 123 | [婚誓 · 三　收句 · Wedding Vow · 3 Cadence](https://sizhu.rollingcode.org/music/184.mp3) | 吐音、和音、气声、气震音 | 124 / 4 | HUN SHI 3 | 15 s | [SZP1](https://sizhu.rollingcode.org/music/184.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/hulusi/1637.html) |
+| 坠胡 | 43 | [河南小曲 · 一　开篇 · Henan Melody · 1 Opening](https://sizhu.rollingcode.org/music/076.mp3) | 弓压、揉弦、滑音 | 97 / 4 | HE NAN XQ 1 | 13 s | [SZP1](https://sizhu.rollingcode.org/music/076.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/huqin/4778.html) |
+| 坠胡 | 43 | [河南小曲 · 二　短弓 · Henan Melody · 2 Short Strokes](https://sizhu.rollingcode.org/music/185.mp3) | 弓压、滑音 | 90 / 4 | HE NAN XQ 2 | 13 s | [SZP1](https://sizhu.rollingcode.org/music/185.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/huqin/4778.html) |
+| 坠胡 | 43 | [河南小曲 · 三　突慢 · Henan Melody · 3 Sudden Slowdown](https://sizhu.rollingcode.org/music/186.mp3) | 弓压、揉弦、滑音 | 107 / 4 | HE NAN XQ 3 | 16 s | [SZP1](https://sizhu.rollingcode.org/music/186.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/huqin/4778.html) |
+| 坠胡 | 43 | [河南小曲 · 四　渐慢 · Henan Melody · 4 Slowing to a Close](https://sizhu.rollingcode.org/music/187.mp3) | 弓压、揉弦、滑音 | 104 / 4 | HE NAN XQ 4 | 17 s | [SZP1](https://sizhu.rollingcode.org/music/187.szp1.fun) | [乐谱](https://www.quputu.com/qiyuequpu/huqin/4778.html) |
+| 柳琴 | 15 / 248 / 191 / 15 | [凤阳花鼓 · 一　歌调 · Fengyang Flower Drum · 1 Song](https://sizhu.rollingcode.org/music/188.mp3) | 揉弦、轮指、闷音 | 119 / 4 | FENG YANG 1 | 18 s | [SZP1](https://sizhu.rollingcode.org/music/188.szp1.fun) | [乐谱](https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=36) |
+| 柳琴 | 15 / 248 / 191 / 15 | [凤阳花鼓 · 二　锣鼓应答 · Fengyang Flower Drum · 2 Gong and Drum Replies](https://sizhu.rollingcode.org/music/189.mp3) | 揉弦、轮指、闷音 | 102 / 4 | FENG YANG 2 | 16 s | [SZP1](https://sizhu.rollingcode.org/music/189.szp1.fun) | [乐谱](https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=36) |

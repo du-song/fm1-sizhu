@@ -578,5 +578,180 @@
     "ref": "https://www.cnjpw.net/hulusi/169729.html",
     "zhNote": "第 9–24 小节。第十七至二十小节的两组长音各占四拍。再现时，原先的短休止换成了附点。",
     "enNote": "Bars 9–24. Two four-beat notes span bars seventeen to twenty. When the tune returns, a dotted rhythm replaces a short rest."
+  },
+  {
+    "stem": "118",
+    "num": 35,
+    "title": "痴情冢 · 一　起句",
+    "en": "Tomb of Devotion · 1 Opening",
+    "file": "editions/devotion.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/305065.html",
+    "zhNote": "第 1–8 小节。取林海作曲的《痴情冢》人声主题。小筚篥领奏，洞箫在长音下接句，编磬轻点句尾。",
+    "enNote": "Bars 1–8. The small bili plays the vocal theme from Lin Hai’s song. Dongxiao answers under the held notes, with light bianqing strokes at the cadences.",
+    "parts": [
+      "118",
+      "177"
+    ]
+  },
+  {
+    "stem": "177",
+    "num": 35,
+    "title": "痴情冢 · 二　高音再起",
+    "en": "Tomb of Devotion · 2 Octave Leap",
+    "file": "editions/devotion2.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/305065.html",
+    "zhNote": "第 9–16 小节。小筚篥从低音 6 跳高八度。听第十一和第十五小节的旋律走向有何不同。",
+    "enNote": "Bars 9–16. The small bili leaps up an octave. Compare the two different turns of the melody in bars eleven and fifteen."
+  },
+  {
+    "stem": "178",
+    "num": 20,
+    "title": "小河淌水 · 一　月出",
+    "en": "The Flowing Stream · 1 Moonrise",
+    "file": "editions/riverflow.szp1.fun",
+    "ref": "https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22",
+    "zhNote": "第 1–5 小节。云南民歌《小河淌水》。侗笛独奏第一个长音，箜篌随后进入，第五小节转为三拍子。",
+    "enNote": "Bars 1–5. The dongdi opens this Yunnan folk song alone. Konghou enters in the second bar and the meter changes to triple time in bar five.",
+    "parts": [
+      "178",
+      "179",
+      "180",
+      "181"
+    ]
+  },
+  {
+    "stem": "179",
+    "num": 20,
+    "title": "小河淌水 · 二　深山",
+    "en": "The Flowing Stream · 2 In the Mountains",
+    "file": "editions/riverflow2.szp1.fun",
+    "ref": "https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22",
+    "zhNote": "第 6–12 小节。第九小节侗笛落到低音 6，碰铃在余音中轻响。",
+    "enNote": "Bars 6–12. The dongdi drops to the low sixth in bar nine. Paired bells ring over the sustained note."
+  },
+  {
+    "stem": "180",
+    "num": 20,
+    "title": "小河淌水 · 三　呼唤",
+    "en": "The Flowing Stream · 3 Call",
+    "file": "editions/riverflow3.szp1.fun",
+    "ref": "https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22",
+    "zhNote": "第 13–17 小节。第十三小节从高音 2 下行，随后侗笛再次向上呼唤。",
+    "enNote": "Bars 13–17. A descending figure opens bar thirteen before the dongdi calls out again in the upper register."
+  },
+  {
+    "stem": "181",
+    "num": 20,
+    "title": "小河淌水 · 四　尾声",
+    "en": "The Flowing Stream · 4 Coda",
+    "file": "editions/riverflow4.szp1.fun",
+    "ref": "https://backend.sjhtbook.com/upload/file/2025/04/80fb4b7923894770828045c9e613e236.pdf#page=22",
+    "zhNote": "第 18–23 小节。第二十二小节转入四拍子，最后的长音回到开头的音高。",
+    "enNote": "Bars 18–23. The coda shifts to four beats per bar in bar twenty-two. The final sustained note returns to the opening pitch."
+  },
+  {
+    "stem": "182",
+    "num": 42,
+    "title": "婚誓 · 一　起句",
+    "en": "Wedding Vow · 1 Opening",
+    "file": "editions/vow.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/hulusi/1637.html",
+    "zhNote": "第 1–6 小节。据雷振邦作曲、刘健编订的葫芦丝谱移植。芦笙奏出三拍子主题，中阮在长音下接句。",
+    "enNote": "Bars 1–6. Lusheng plays the triple-meter theme from Lei Zhenbang’s song, following Liu Jian’s hulusi arrangement. Zhongruan answers beneath the held notes.",
+    "parts": [
+      "182",
+      "183",
+      "184"
+    ]
+  },
+  {
+    "stem": "183",
+    "num": 42,
+    "title": "婚誓 · 二　应答",
+    "en": "Wedding Vow · 2 Reply",
+    "file": "editions/vow2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/hulusi/1637.html",
+    "zhNote": "第 7–16 小节。第十和第十一小节连成六拍长音。听第十四小节的附点节奏。",
+    "enNote": "Bars 7–16. One note lasts six beats across bars ten and eleven. Listen for the dotted rhythm in bar fourteen."
+  },
+  {
+    "stem": "184",
+    "num": 42,
+    "title": "婚誓 · 三　收句",
+    "en": "Wedding Vow · 3 Cadence",
+    "file": "editions/vow3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/hulusi/1637.html",
+    "zhNote": "第 17–24 小节。第二十一小节先让芦笙独奏一拍，中阮在第二拍回来。",
+    "enNote": "Bars 17–24. The lusheng has the first beat of bar twenty-one to itself. The zhongruan returns on beat two."
+  },
+  {
+    "stem": "076",
+    "num": 41,
+    "title": "河南小曲 · 一　开篇",
+    "en": "Henan Melody · 1 Opening",
+    "file": "editions/henan.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/4778.html",
+    "zhNote": "第 1–12 小节。刘明源曲，宋飞移植。坠胡独奏从低音区起，第三小节跳到高音 1。",
+    "enNote": "Bars 1–12. In Song Fei’s zhuihu adaptation of Liu Mingyuan’s piece, the solo opens low and leaps to the high tonic in bar three.",
+    "parts": [
+      "076",
+      "185",
+      "186",
+      "187"
+    ]
+  },
+  {
+    "stem": "185",
+    "num": 41,
+    "title": "河南小曲 · 二　短弓",
+    "en": "Henan Melody · 2 Short Strokes",
+    "file": "editions/henan2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/4778.html",
+    "zhNote": "第 13–24 小节。短促的同音反复后，听第十七小节起的快速下行音型。",
+    "enNote": "Bars 13–24. Short repeated notes give way to a quick descending figure in bar seventeen."
+  },
+  {
+    "stem": "186",
+    "num": 41,
+    "title": "河南小曲 · 三　突慢",
+    "en": "Henan Melody · 3 Sudden Slowdown",
+    "file": "editions/henan3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/4778.html",
+    "zhNote": "第 25–37 小节。连续两小节后倚音，第二十七小节突然放慢，随后逐渐加快。",
+    "enNote": "Bars 25–37. Two bars of trailing grace notes lead to a sudden slowdown in bar twenty-seven. The pace then picks up again."
+  },
+  {
+    "stem": "187",
+    "num": 41,
+    "title": "河南小曲 · 四　渐慢",
+    "en": "Henan Melody · 4 Slowing to a Close",
+    "file": "editions/henan4.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/4778.html",
+    "zhNote": "第 38–51 小节。第四十五小节只有一拍，随即恢复二拍子，渐慢收在慢板之前。",
+    "enNote": "Bars 38–51. Bar forty-five lasts a single beat. Duple time resumes as the music slows to a close just before the slow section."
+  },
+  {
+    "stem": "188",
+    "num": 8,
+    "title": "凤阳花鼓 · 一　歌调",
+    "en": "Fengyang Flower Drum · 1 Song",
+    "file": "editions/fengyang.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=36",
+    "zhNote": "第 1–8 小节。柳琴奏安徽民歌《凤阳花鼓》，长音用轮指，堂鼓和手鼓在后面交替。",
+    "enNote": "Bars 1–8. Liuqin plays the Anhui folk tune with tremolo on the longer notes. Tanggu and hand drum alternate underneath.",
+    "parts": [
+      "188",
+      "189"
+    ]
+  },
+  {
+    "stem": "189",
+    "num": 8,
+    "title": "凤阳花鼓 · 二　锣鼓应答",
+    "en": "Fengyang Flower Drum · 2 Gong and Drum Replies",
+    "file": "editions/fengyang2.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=36",
+    "zhNote": "第 9–15 小节。第十三小节柳琴两次休止半拍，小锣在空隙里接话。",
+    "enNote": "Bars 9–15. The liuqin pauses twice for half a beat in bar thirteen. The small gong answers in the gaps."
   }
 ]
