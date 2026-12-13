@@ -1,5 +1,5 @@
 # Build locally. No target connects to a device or publishes files.
-.PHONY: all firmware docs simulator installer pages test browser verify-music test-simulator
+.PHONY: all firmware docs headers simulator music installer pages test browser verify-music test-simulator
 all: installer
 
 # The web installer pins the published builds. Leave the candidate linked for tests.
@@ -12,15 +12,20 @@ docs:
 	python3 src/tools/sizhu_catalog.py
 	python3 web/music/index.py
 
-simulator:
+headers:
 	sh src/build.sh --headers-only --release "$$(python3 web/target.py --build)"
+
+simulator: headers
 	sh web/sim/build.sh
 
-installer: simulator docs
-	python3 web/build.py
+music: headers
+	sh web/music/compile.sh
+	python3 web/music/render.py --verify
 
-# Reuse the built simulator and fetch the verified GitHub releases.
-pages:
+installer: simulator docs
+
+# Both build the library. The pages target reuses an existing simulator.
+installer pages: music
 	python3 web/build.py
 
 # Run the checks after a build. Keep time-intensive browser tests separate.
@@ -37,6 +42,4 @@ test-simulator:
 browser:
 	node web/test.cjs
 
-verify-music:
-	sh web/music/compile.sh
-	python3 web/music/render.py --verify
+verify-music: music

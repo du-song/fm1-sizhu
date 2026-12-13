@@ -22,21 +22,25 @@ SiZhu uses the [SZP1 project format](doc/SZP1.md). SZ40, SZ41 and SZ42 share per
 
 - [src/](src/) - [发声与界面](src/firmware/src/)、板级支持、音色资源、生成工具、主机测试和上游版本记录
 - [doc/](doc/) - [乐器与技法](doc/REGISTRY.md)、[永久编号表](doc/registry/instruments.csv)、[SZP1 格式](doc/SZP1.md)、演奏与曲库文档
-- [web/](web/) - 双语 Web MIDI 安装器、[乐器索引模板](web/catalog/index.html.in)、浏览器模拟器、[乐谱](web/music/phrases.json)、[SZP1 和合成试听](web/music/library/)
+- [web/](web/) - 双语 Web MIDI 安装器、[乐器索引模板](web/catalog/index.html.in)、浏览器模拟器、[乐谱](web/music/phrases.json)、[工程和试听清单](doc/SiZhu-Projects.md)
 
 ## 构建
 
 | 命令 | 用途 |
 |---|---|
 | `make firmware` | 构建 SZ40、SZ41 和 SZ42 候选版，固件包、校验文件和署名位于 `src/build/release-*/` |
-| `make pages` | 使用已构建的模拟器和 GitHub 发布版固件，生成含乐器索引的 [Cloudflare Pages 部署目录及 ZIP](web/README.md#cloudflare-pages) |
+| `make pages` | 从乐谱生成工程和试听，使用已构建的模拟器和 GitHub 发布版固件，生成含乐器索引的 [Cloudflare Pages 部署目录及 ZIP](web/README.md#cloudflare-pages) |
 | `make docs` | 从乐器表与曲库清单生成手册表格和工程列表 |
 | `make test-simulator` | 核对曲库全部工程的乐器、播放及技法变化。需要 Node.js |
 | `make test` | 完成固件和模拟器构建后执行固件、存储、指令预算及 148 首模拟器播放与技法测试。需要 Node.js |
-| `make verify-music` | 从乐谱重新渲染到 `web/build/music/check/`，检查工程与清单。需要 FFmpeg |
+| `make music` 或 `make verify-music` | 生成 148 个 SZP1 工程和 MP3 试听，对照清单校验工程。需要 C 编译器和 FFmpeg |
 | `make browser` | 使用 Playwright 和 Chromium 测试安装器，MIDI 端口均为模拟端口 |
 
 [本版校验记录](doc/RELEASE.md)列出固件摘要和已知限制。工作录音、分析缓存、历史构建和设备数据不随源码分发。网页试听为合成输出。
+
+部署时从[乐谱](web/music/phrases.json)生成工程与试听，Git 只保留乐谱、[清单和工程校验值](web/music/library/manifest.json)以及固件需要的 11 个 WAV 采样。首次构建网站请运行 `make simulator pages`。
+
+Each deployment builds the 148 SZP1 projects and MP3 previews from the [scores](web/music/phrases.json). Git retains the scores, [manifest with project hashes](web/music/library/manifest.json) and 11 WAV samples used by the firmware. For a fresh site build, run `make simulator pages`.
 
 ## 许可与披露 | Licensing and disclosures
 

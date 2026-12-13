@@ -10,7 +10,7 @@ lines=['# 丝竹 · FM-1 名曲选段', '',
        '| 乐器 | ID | 选段 · Preview | 技法 | 参数锁 / 自动化 | FM-1 | 时长 | 工程 | 参考 |',
        '|---|---|---|---|---|---|---|---|---|']
 for row in rows:
-    path='../web/music/library/'+row['stem']
+    path='https://sizhu.rollingcode.org/music/'+row['stem']
     direct=path+'.szp1.fun'
     url=row['ref']
     t=row['start']

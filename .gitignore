@@ -8,6 +8,8 @@ __pycache__/
 /web/build/
 /.wrangler/
 /web/sim/fm1.wasm
+/web/music/library/*.mp3
+/web/music/library/*.szp1.fun
 # Keep any old standalone copies out of Git.
 SiZhu-Installer.html
 *.fwsc

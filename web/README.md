@@ -30,7 +30,7 @@ Connect one FM-1 with a USB data cable. Close other editors and stop playback. C
 
 ## GitHub Releases
 
-Use `make pages` after building the simulator to package the published [SZ41](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz41) and [SZ40](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz40) binaries. The build verifies the SHA-256 digests in [target.py](target.py). The browser checks the selected firmware again before installation. To test locally compiled firmware, run `python3 web/build.py --local-firmware` instead.
+Use `make pages` after building the simulator to package the published [SZ41](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz41) and [SZ40](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz40) binaries. The build verifies the SHA-256 digests in [target.py](target.py). The browser checks the selected firmware again before installation. To test locally compiled firmware, run `make simulator music` followed by `python3 web/build.py --local-firmware`.
 
 To use a fresh download, choose **Firmware → Firmware source → Download from GitHub Releases**. Follow the file link, then choose the downloaded `.fwsc`. GitHub's asset server blocked direct JavaScript access in Chromium during testing. The installer reads the chosen file locally and checks its size, pinned SHA-256 and FM-1 model before enabling installation. Switching versions clears the selection. No GitHub token is needed.
 
@@ -38,7 +38,7 @@ For a new release, add the verified asset digest to `release_sha` in [target.py]
 
 ## Cloudflare Pages
 
-Every push to `main` runs [the production workflow](../.github/workflows/pages.yml). It builds the simulator from source, downloads and verifies the pinned firmware, and checks playback and technique changes for all 148 projects. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
+Every push to `main` runs [the production workflow](../.github/workflows/pages.yml). It builds the simulator, generates 148 projects and previews from the scores, verifies the project hashes and pinned firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
 A separate job deploys that same artifact to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/) if its commit is still at the tip of `main`. Missing Cloudflare credentials produce a warning and skip publication. The build remains downloadable even if deployment fails. Use **Run workflow** on `main` for a manual retry.
 
@@ -46,7 +46,7 @@ GitHub Actions uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repo
 
 ### Manual deployment
 
-Run `make pages` from the repository root with the simulator already built. The command verifies both GitHub firmware downloads and generates `web/build/pages/` and `web/build/fm1-sizhu-pages.zip`. The site loads MP3s, WebAssembly and firmware on demand from its own origin. Device communication and backups stay in the browser.
+From the repository root, run `make simulator pages` for a fresh build or `make pages` to reuse a built simulator. Install the [build dependencies](../src/BUILDING.md), Zig 0.13.0, a C compiler and FFmpeg with libmp3lame. The command verifies both GitHub firmware downloads and generates `web/build/pages/` and `web/build/fm1-sizhu-pages.zip`. The site loads MP3s, WebAssembly and firmware on demand from its own origin. Device communication and backups stay in the browser.
 
 For a dashboard deployment, open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), create a Pages project with Direct Upload and upload the ZIP. For an existing project, choose **Create a new deployment**. Upload only the generated site.
 
@@ -68,8 +68,9 @@ The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each libr
 
 Run from the repository root after following the [build guide](../README.md).
 
-- Run `python3 web/build.py` to assemble the installer and catalog. Run `python3 web/music/index.py` to regenerate the project list.
-- To render from the saved scores, run `sh web/music/compile.sh` and `python3 web/music/render.py` with FFmpeg installed. This replaces the project and preview files. Use `make verify-music` to check the saved scores in a separate directory. The measurement code documents how the expression fields were derived. Reference audio and the intermediate analysis arrays are excluded from this repository.
+- After rendering the library and building the simulator, run `python3 web/build.py` to assemble the installer and catalog. Run `python3 web/music/index.py` to regenerate the project list.
+- Run `make music` (also available as `make verify-music`) to render [the scores](music/phrases.json) with the pinned SiZhu engine and FFmpeg. This recreates the ignored `.szp1.fun` and `.mp3` files under `web/music/library/` and verifies the project hashes against the [tracked manifest](music/library/manifest.json). No source recordings are downloaded. The site publishes the generated files under `/music/` for the [project index](../doc/SiZhu-Projects.md).
+- When deliberately changing the scores, run `make headers`, `sh web/music/compile.sh`, `python3 web/music/render.py` and `python3 web/music/index.py` to update the manifest and index. Review their changes before committing.
 - To rebuild the simulator with Zig 0.13.0, set ZIG to the executable and run `sh web/sim/build.sh`. Web Audio runs the emulator at 44.1 kHz.
 - Run `node web/sim/test.cjs` for project playback, instrument IDs and motion checks. Run `node web/sim/compare.cjs` to compare audio with and without the programmed K1–K4 gestures. Run `node web/test.cjs` with Playwright and Chromium for browser tests. CHROME_BIN can specify a Chromium executable. Simulated MIDI ports exercise transfers, cancellation, failed writes, backups and firmware updates. Hardware timing and flash behavior require a physical device.
 

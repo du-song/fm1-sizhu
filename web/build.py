@@ -79,10 +79,17 @@ for i,s in enumerate(songs):
     assert s['engine']==target, 'Recompile and render the library for '+target
     stem=s['stem']
     assert s['ref'].startswith('https://')
-    asset('audio'+str(i),(library/(stem+'.mp3')).read_bytes(),'mp3')
+    # Stable download paths for the repertoire index, cache-busted in the player.
+    preview=f'music/{stem}.mp3'
+    audio=(library/(stem+'.mp3')).read_bytes()
+    if not audio:
+        raise ValueError('Empty preview for '+stem)
+    site[preview]=audio
+    urls['audio'+str(i)]=preview+'?v='+digest(audio)[:16]
     direct=(library/(stem+'.szp1.fun')).read_bytes()
     szp1.validate_project(direct)
     assert digest(direct)==s['szp1Sha']
+    site[f'music/{stem}.szp1.fun']=direct
     assert direct[:4]==b'SZP1' and not direct[65] and not direct[67]
     assert len(s['trackIds'])==4 and sizhu_registry.names[s['trackIds'][0]]==s['zhInst']
     for t,uid in enumerate(s['trackIds']):
