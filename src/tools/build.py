@@ -33,6 +33,7 @@ LDR = OUT / "loader"
 sys.path.insert(0, str(SRC / "tools"))
 import fm1pkg_make  # noqa: E402
 import lz4blk  # noqa: E402
+from sizhu_identity import release_for_tag  # noqa: E402
 
 APP_XIP = 0x02000120                # app.bin offset 0 in the XIP map; the SPL jumps here
 APP_SLOT = fm1pkg_make.APP_SLOT
@@ -49,7 +50,7 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = "FM-1_900"                # package identity; release builds are FM-1_9XY
+PRODUCT = "FM-1_900"                # unversioned development build
 VERSION = None                      # FELUCCA_VERSION for release builds (default: firmware/src/felucca.c)
 # FELUCCA_CPU2 (firmware/src/felucca.c), unset or 1, the default (1.6.1): the second core is built in, its entry and
 # stacks (firmware/bsp/chip/fm1_cpu1.S) linked and its waiting loop (.c1_text) checked; MENU > SYSTEM > 2ND CORE starts it
@@ -391,23 +392,35 @@ def main():
     global PRODUCT, VERSION
     ap = argparse.ArgumentParser()
     ap.add_argument("--headers-only", action="store_true", help="Generate simulator headers without the hardware SDK")
-    ap.add_argument("--release", metavar="X.Y", help="release build: identity FM-1_9XY, version string vX.Y")
+    ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sz0042 (FM-1_89640042)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     if a.headers_only:
         generate()
         return 0
     name = "felucca.fwsc"
-    if a.release:                   # one digit each: the identity has room for two (X.Y.Z and X.Y.Z.W keep X.Y's)
-        m = re.fullmatch(r"(\d)\.(\d)(?:\.\d){0,2}(-[A-Za-z0-9]+)?", a.release)
-        if not m:
-            raise SystemExit(f"--release {a.release}: use X.Y, X.Y.Z, X.Y.Z.W or X.Y-suffix, one digit each")
-        PRODUCT = "FM-1_9" + m[1] + m[2]
-        VERSION = "v" + a.release.lower()      # e.g. v1.0, v1.1-rc1
-        name = f"felucca-{a.release}.fwsc"
-    # The installer can also offer SZ40, built from the same source.
-    if a.release == "1.8.5-sz40":
-        CFLAGS.append("-DSIZHU_SZ40")
+    if a.release:
+        version = a.release.lower()
+        sz = re.fullmatch(r"sz([0-9]{4})", version)
+        m = re.fullmatch(r"(\d)\.(\d)(?:\.\d){0,2}(-[a-z0-9]+)?", version)
+        if sz or (m and (m[3] or "").startswith("-sz")):
+            tag = f"sz{int(sz[1])}" if sz else m[3][1:]
+            try:
+                release = release_for_tag(tag)
+            except ValueError as error:
+                ap.error(str(error))
+            PRODUCT, VERSION = release.product, release.version
+            stem, directory = release.stem, release.directory
+            if not release.legacy:
+                CFLAGS.append("-DSIZHU_RELEASE")
+            if tag == "sz40":
+                CFLAGS.append("-DSIZHU_SZ40")
+        elif m:
+            PRODUCT, VERSION = "FM-1_9" + m[1] + m[2], "v" + version
+            stem, directory = f"felucca-{a.release}", f"release-{a.release}"
+        else:
+            ap.error(f"Invalid release {a.release!r}, expected szNNNN or X.Y[.Z[.W]][-suffix]")
+        name = f"{stem}.fwsc"
     if not (FW / "engines" / "src" / "felucca_engine.h").exists():
         raise SystemExit("firmware/engines is empty: the Felucca-Engines submodule "
                          "(git submodule update --init, or clone with --recurse-submodules)")
@@ -444,10 +457,10 @@ def main():
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")
     print(f"package  {OUT / name}  {len(pkg)} B, identity {PRODUCT}")
     if a.release:                   # what a release carries: the package, the app and every licence they need
-        rel = OUT / f"release-{a.release}"
+        rel = OUT / directory
         shutil.rmtree(rel, ignore_errors=True)
         (rel / "LICENSES").mkdir(parents=True)
-        app = f"felucca-{a.release}-app.bin"
+        app = f"{stem}-app.bin"
         (rel / name).write_bytes(pkg)
         (rel / app).write_bytes(img)
         (rel / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(b).hexdigest()}  {n}\n"

@@ -65,13 +65,15 @@ import sys
 sys.path.insert(0, str(source/'tools'))
 import szp1
 import sizhu_registry
+from fm1_install import product_of
+from sizhu_identity import release_for_tag
 from catalog.render import render_catalog
 sizhu_registry.validate()
 sizhu_registry.check_models()
 library=src/'music/library'
 songs=json.loads((library/'manifest.json').read_text())
 wasm=(src/'sim/fm1.wasm').read_bytes()
-assert ('Felucca v1.8.5-'+target).encode() in wasm,'Rebuild the simulator for '+target
+assert release_for_tag(target).display.encode() in wasm,'Rebuild the simulator for '+target
 asset('simWasm',wasm,'wasm')
 for i,s in enumerate(songs):
     assert s['engine']==target, 'Recompile and render the library for '+target
@@ -105,10 +107,13 @@ for tag in builds:
         raw=p.read_bytes()
         assert digest(raw)+'  '+p.name in (p.parent/'SHA256SUMS').read_text().replace('  ./','  ')
     sha=digest(raw)
-    assert re.fullmatch('sz[a-z0-9]*',tag)
-    assert len(raw)==612216 and ''.join(chr(raw[i*48+47]-i-1) for i in range(20) if raw[i*48+47]!=125)=='FM-1_918'
+    release=release_for_tag(tag)
+    product=release.product
+    if len(raw)!=612216 or product_of(raw)!=product:
+        raise ValueError(f'Expected a 612216-byte {product} package for {tag}')
     asset('fw-'+tag,raw,'fwsc')
-    firmware.append(dict(tag=tag,sha=sha,releaseSha=release_sha[tag],url=url,filename=p.name,size=len(raw)))
+    firmware.append(dict(tag=tag,product=product,editor=release.editor,label='SiZhu '+tag.upper(),
+                         sha=sha,releaseSha=release_sha[tag],url=url,filename=p.name,size=len(raw)))
 assert len(firmware)==len(builds)
 catalog=[]
 for line in (root/'doc/SiZhu-repertoire-zh.md').read_text().splitlines():

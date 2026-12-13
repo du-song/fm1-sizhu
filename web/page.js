@@ -173,7 +173,8 @@ $('songs').onclick=e=>{
   if(b.matches('.iconBtn')){
     const bytes=songBytes(s);
     projectFormat(bytes);
-    download('SiZhu-'+songLabel(s),exportFile(bytes,s.slot,s.firmware||'FELUCCA v1.8.5-'+(device?.format?device.tag:preferredBuild)));
+    const version=device?.format?device.version:firmware.find(f=>f.tag===preferredBuild).editor;
+    download('SiZhu-'+songLabel(s),exportFile(bytes,s.slot,s.firmware||version));
     const name='SZP1';
     notice(()=>local('Downloaded '+songLabel(s)+' as '+name+' project JSON.','已下载 '+songLabel(s)+' 的 '+name+' 项目 JSON。'));
   }
@@ -249,7 +250,7 @@ const releaseReady=()=>selectedFile?.build===chosenBuild();
 const buildNames={sz41:'SZP1 · Guzheng tremolo timing',sz40:'SZP1 · High erhu C6 and C♯6'};
 function renderVersions(){
   const current=$('versions').value||preferredBuild;
-  $('versions').innerHTML=firmware.map(f=>'<option value="'+f.tag+'">1.8.5-'+f.tag+(buildNames[f.tag]?' · '+tr(buildNames[f.tag]):'')+'</option>').join('');
+  $('versions').innerHTML=firmware.map(f=>'<option value="'+f.tag+'">'+f.label+(buildNames[f.tag]?' · '+tr(buildNames[f.tag]):'')+'</option>').join('');
   $('versions').value=current;
   renderSource();
 }
@@ -262,7 +263,7 @@ function renderSource(){
   $('releaseLink').href=f.url;
   $('releaseLink').textContent=f.filename+' ↗';
   $('releaseStatus').textContent=releaseReady()?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号'):'';
-  $('hash').textContent='FM-1_918 · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节')+' · SHA-256 '+(useDownload()?f.releaseSha:f.sha);
+  $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节')+' · SHA-256 '+(useDownload()?f.releaseSha:f.sha);
   $('buildNote').textContent=local('SZP1 · 16-bit instrument IDs · 45 instruments','SZP1 · 16 位永久乐器编号 · 45 种乐器');
 }
 $('versions').onchange=$('firmwareSource').onchange=()=>{
@@ -288,9 +289,9 @@ $('flash').onclick=()=>task(async()=>{
   if(useDownload())requireOK(releaseReady(),local('Choose the matching release file.','请选择对应的发布文件。'));
   const image=await firmwareImage(f,useDownload()?selectedFile.raw:undefined);
   const d=device||await connect();
-  const version='1.8.5-'+f.tag;
+  const version=f.label;
   const warn='<p class="warning">'+esc($('updateWarning').textContent)+'</p>';
-  const change='<p>'+esc(d.version)+' → SiZhu '+version+'</p>';
+  const change='<p>'+esc(d.version)+' → '+version+'</p>';
   notice();
   if(d.editor){
     if(!await ask('Back up before updating',change+'<p>'+local('Stop playback. Save a complete backup before proceeding.','请停止播放，保存完整备份后继续。')+'</p>','Save backup'))return;
@@ -299,7 +300,7 @@ $('flash').onclick=()=>task(async()=>{
   const note=d.loader?local('Resume only if this is the same package that was interrupted.','请确认所选固件包与上次中断时相同。'):
     d.editor?local('Check that the backup downloaded successfully.','请确认备份已下载成功。'):local('Save your original data first. This device has no Felucca backup interface.','请先保存原始数据。此设备没有 Felucca 备份接口。');
   const verb=tr(d.loader?'Resume':'Install');
-  if(!await ask(verb+' SiZhu '+version+local('?','？'),change+warn+'<p>'+note+'</p>',verb+local(' firmware','固件')))return;
+  if(!await ask(verb+' '+version+local('?','？'),change+warn+'<p>'+note+'</p>',verb+local(' firmware','固件')))return;
   requireOK(device===d,'Device changed. Reconnect first.');
   checkPorts(access);
   const current=await d.updater.find(id=>id.text===d.identity);
@@ -310,8 +311,8 @@ $('flash').onclick=()=>task(async()=>{
     const pct=key==='verify'?Math.min(.1,n/800):key==='write'?.1+.85*Math.min(1,n/1200):key==='loader'?.1:key==='start'?0:.98;
     notice(()=>tr(labels[key])+local('… Keep USB connected.','… 请保持 USB 连接。'),false,pct);
   };
-  if(d.loader)requireOK(await d.updater.resume(image,step,'FM-1_918'),'Recovery interrupted. Reconnect and resume with the same build.');
-  else await d.updater.install(image,'FM-1_918',step);
+  if(d.loader)requireOK(await d.updater.resume(image,step,f.product),'Recovery interrupted. Reconnect and resume with the same build.');
+  else await d.updater.install(image,f.product,step);
   const next=await connect();
   requireOK(next.tag===f.tag,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。'));
   notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。'));

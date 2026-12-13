@@ -43,7 +43,7 @@ const zhText={
   'Unexpected write reply.':'设备写入响应异常。','Contents changed. Check the device again.':'内容已改变，请重新检查设备。',
   'Device contents changed. Review the slot again.':'设备内容已改变，请重新检查槽位。',
   'Incorrect firmware file size.':'固件文件大小不正确。',
-  'Firmware SHA-256 mismatch. Check the file and selected version.':'固件 SHA-256 校验失败。请核对文件和所选版本。','Incorrect device model.':'设备型号不匹配。',
+  'Firmware SHA-256 mismatch. Check the file and selected version.':'固件 SHA-256 校验失败。请核对文件和所选版本。','Incorrect firmware identity.':'固件标识不匹配。',
   'Recovery interrupted. Reconnect and resume with the same build.':'恢复中断。请重新连接并选择相同版本继续安装。',
   'Device changed. Reconnect first.':'设备已改变，请先重新连接。','The connected device changed. Reconnect before installing.':'连接的设备已改变。请重新连接后再安装。',
   'Stop playback first':'请先停止播放。','Invalid archive object':'备份对象无效。','Archive data failed validation':'备份数据校验失败。','Flash write failed':'闪存写入失败。','Start a fresh backup':'请重新备份。',

@@ -30,16 +30,27 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 ## Build
 
 ```
-./build.sh --release 1.8.5-sz41
+./build.sh --release sz0042
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-`./build.sh --release 1.8.5-sz41` makes a release build: the package identity becomes `FM-1_918`
-and the version string `v1.8.5-sz41`; the package is `build/felucca-1.8.5-sz41.fwsc`, and
-`build/release-1.8.5-sz41/` holds what a release ships: the package, the app
-(`felucca-1.8.5-sz41-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
+Starting with SZ42, the app and package use `FM-1_8964` followed by the SZ number
+padded to four digits. The command above builds `SiZhu SZ42` with identity
+`FM-1_89640042`. Use the GitHub release tag `sz0042` and attach `sizhu-sz0042.fwsc`.
+The screen and the 24-byte MIDI editor info field both show `SiZhu SZ42`.
+The installer uses the unpadded key `sz42` in `web/target.py` to look up the
+release tag, asset filename and product ID.
+
+SZ100 uses `FM-1_89640100`. Increment the SZ number for each
+release, even when the upstream version changes. The maximum is SZ9999.
+SZ40 and SZ41 retain their published identity `FM-1_918`.
+
+Run `python3 tests/sizhu_package.py` after compiling to check the package against
+the linked app and loader. The example writes `build/sizhu-sz0042.fwsc`.
+`build/release-sz0042/` contains the package, the app
+(`sizhu-sz0042-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
 `LICENSES/` (the package contains Apache-2.0 SDK files, so the licence texts travel with it).
 
 Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`, `core.h` and `icons.c`):

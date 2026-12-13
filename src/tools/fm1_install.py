@@ -28,6 +28,9 @@ import sys
 import time
 
 HS_QUERY = bytes([0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7])
+# An empty 0x11 query returns FM-1_896 for every SiZhu release from SZ42.
+# A second query with body 01 requests all eight digits.
+HS_FULL = bytes([0xF0, 0x00, 0x32, 0x45, 0x08, 0x00, 0x00, 0x40, 0x00, 0x7E, 0x01, 0xF7])
 UPGRADE = bytes([0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7])
 FINISH_CHECK, FINISH_WRITE = 0xE0000000, 0xF0000000
 MAXDATA = 512
@@ -42,7 +45,7 @@ PORT_RE = re.compile(r"fm-1|felucca|ota|composite|sinco|usb-midi", re.I)   # nev
 
 # seconds; the tests shorten them
 DELAY = {"open": 0.3, "start": 2.0, "reply": 0.01, "loader": 3.0, "reboot": 3.0, "retry": 1.0,
-         "poll": 1.0, "hs": 1.0, "idle_check": 8.0, "idle_write": 180.0,
+         "poll": 1.0, "hs": 1.0, "hs_full": 0.6, "idle_check": 8.0, "idle_write": 180.0,
          "wait_loader": 30.0, "wait_reboot": 40.0}
 
 EXIT = {"usage": 2, "badpkg": 2, "notfound": 3, "model": 6, "lost": 4, "stopped": 4, "badreq": 4,
@@ -121,7 +124,7 @@ def parse_identity(pkt):
     d = unpack7(pkt[1:-1])
     if len(d) != 34 or d[:3] != b"\x00\x59\x11":
         return None
-    txt = printable(d[6:33].rstrip(b"\0"))
+    txt = printable(d[6:33].split(b"\0", 1)[0])
     m = re.fullmatch(r"([^_]+)_(\d+)", txt)
     return Identity(txt, m[1], int(m[2])) if m else None
 
@@ -229,19 +232,31 @@ class Device:
         self.link, self.id, self.name = link, ident, name
 
 
+def read_identity(link, timeout):
+    end = time.monotonic() + timeout
+    while (left := end - time.monotonic()) > 0:
+        packet = link.read(left)
+        if packet is None:
+            break
+        identity = parse_identity(packet)
+        if identity:
+            return identity
+    return None
+
+
 def handshake(link, tries=3):
     link.drain()
     for _ in range(tries):
         if not link.send(HS_QUERY):
             return None
-        end = time.monotonic() + DELAY["hs"]
-        while (left := end - time.monotonic()) > 0:
-            p = link.read(left)
-            if p is None:
-                break
-            ident = parse_identity(p)
-            if ident:
-                return ident
+        short = read_identity(link, DELAY["hs"])
+        if not short:
+            continue
+        if not short.loader and re.search(r"_\d{3}$", short.text) and link.send(HS_FULL):
+            full = read_identity(link, DELAY["hs_full"])
+            if full and full.model == short.model and full.text.startswith(short.text):
+                return full
+        return short  # Stock firmware and older devices may ignore the second query.
     return None
 
 

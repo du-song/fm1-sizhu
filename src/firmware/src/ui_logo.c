@@ -76,7 +76,11 @@ static void draw_splash(void)
     for(int i=0;i<4;i++) cv_rect(78+2*i,62+i,31-4*i,1,T_TEXT);
     cv_rect(84,68,22,1,T_DIM);
     cv_rect(91,71,9,1,T_LINE);
+#ifdef SIZHU_RELEASE
+    cv_text_in(0,95,240,&AF_S,FELUCCA_VERSION,T_MID,T_BG);
+#else
     cv_text_in(0,95,240,&AF_S,"Felucca " FELUCCA_VERSION,T_MID,T_BG);
+#endif
     cv_blit(0,120);
     lcd_sync();
 }

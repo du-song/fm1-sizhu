@@ -19,9 +19,13 @@ function simulate(){
   const input={id:'input',name:'Felucca',state:'connected',async open(){}};
   const respond=data=>queueMicrotask(()=>input.onmidimessage?.({data:Uint8Array.from(data)}));
   const output={...input,id:'output',send(data){
-    if(data[1]===0 && data.length===10) {
+    if(data[1]===0 && (data.length===10 || data.length===12)) {
+      const full=data.length===12;
+      if(full && (state.boot || unpack7(data.slice(1,-1)).join()!=='0,89,17,1,0,0,1,254'))return;
+      const id=state.product||'FM-1_918';
       const m=new Uint8Array(34); m.set([0,89,17]);
-      m.set(new TextEncoder().encode(state.boot?'ota-FM-1_918':'FM-1_918'),6);
+      m.set(new TextEncoder().encode(state.boot?'ota-FM-1_900':full?id:id.slice(0,8)),6);
+      m.set([0xef,0x40,0x14],30); // flash ID after the NUL-terminated identity
       respond([240,...pack7(m),247]);return;
     }
     if(data[1]===34 && data.length===6) {
@@ -41,7 +45,7 @@ function simulate(){
     }
     const cmd=data[4], a=data.slice(5,-1);
     const reply=r=>respond([240,125,70,76,cmd,...r,247]);
-    if(cmd===1)return reply([...new TextEncoder().encode('FELUCCA v1.8.5-'+state.tag),0]);
+    if(cmd===1)return reply([...new TextEncoder().encode(state.version||'FELUCCA v1.8.5-'+state.tag),0]);
     if(cmd===65)return reply([1,0,ids.length,...ids.flatMap(id=>[id,...bkU32(slots[id].length),...bkU32(bkCrc(slots[id]))])]);
     if(cmd===66){
       const off=bkR32(a,1),n=a[6]+128*a[7];
@@ -79,6 +83,15 @@ function simulate(){
   await p.goto(process.env.INSTALLER_URL||'http://127.0.0.1:8796');
   assert.ok(await p.evaluate(()=>window.isSecureContext && catalogData.urls.simWasm));
   assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/')).length),0);
+  assert.deepEqual(await p.evaluate(async()=>{
+    fake.version='SiZhu SZ42';
+    fake.product='FM-1_89640042';
+    const d=await findDevice(await navigator.requestMIDIAccess());
+    d.port.close();
+    delete fake.product;
+    delete fake.version;
+    return [d.identity,d.version,d.tag];
+  }),['FM-1_89640042','SiZhu SZ42','sz42']);
   const wait=()=>p.waitForFunction(()=>!busy);
   const click=selector=>p.locator(selector).first().click();
   const check=async text=>{await wait();assert.match(await p.innerText('#notice'),text);};
@@ -91,6 +104,7 @@ function simulate(){
     return [songs.length,firmware.length,catalog.length];
   }));
   const zh=()=>click('[data-lang="zh-Hans"]'),en=()=>click('[data-lang="en"]');
+  await assert.rejects(p.evaluate(()=>firmwareImage({...firmware[0],product:'FM-1_89649999'})),/Incorrect firmware identity/);
   assert.equal(await p.locator('.row').count(),148);
   await zh();await p.reload();assert.equal(await p.innerText('#heading'),'项目库');
   assert.equal(await p.inputValue('#versions'),'sz41');

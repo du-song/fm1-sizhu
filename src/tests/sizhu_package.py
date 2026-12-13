@@ -2,14 +2,22 @@
 """Offline, no MIDI backend. Compare decoded package to both link products."""
 from pathlib import Path
 from struct import unpack_from
+import re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import fm1_install as install
 import fm1pkg_make as pkg
+from sizhu_identity import release_for_tag
 
 root=Path('build')
-product,image=install.load_package(root/'felucca-1.8.5-sz41.fwsc',False)
-assert product=='FM-1_918'
+app=(root/'felucca.bin').read_bytes()
+version=re.search(rb'(?:FELUCCA v1\.8\.5-sz|SiZhu SZ)([0-9]+)\0',app)
+assert version, 'Build a SiZhu release first'
+release=release_for_tag('sz'+version[1].decode())
+assert release.editor.encode()+b'\0' in app and release.display.encode()+b'\0' in app
+product,image=install.load_package(root/release.directory/f'{release.stem}.fwsc',False)
+assert product==release.product
+assert product.encode()+b'\0' in app
 header=bytearray(image[:64])
 pkg.enc(header,0,64)
 hcrc,lcrc,total,entries=unpack_from('<HHIH',header)
@@ -26,6 +34,5 @@ for i,name in enumerate([b'flash.bin',b'ota.bin']):
     else:
         data=bytearray(part[0x4000:])
         pkg.sfc(data,0,len(data),0,pkg.KEY)
-        app=(root/'felucca.bin').read_bytes()
         assert data[0x120:0x120+pkg.APP_SLOT]==app.ljust(pkg.APP_SLOT,b'\xff')
 print(product,'header, directory, payload CRCs, decrypted app and loader verified')

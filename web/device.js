@@ -72,8 +72,9 @@ async function findDevice(access) {
     if(!loader && (/felucca/i.test(dev.name)||dev.id.version>=900)) {
       const info=await request(1);
       device.version=bytesText(info.slice(0,24));
-      requireOK(/^FELUCCA /.test(device.version),'Unknown editor protocol.');
-      device.tag=device.version.match(/-(sz[a-z0-9]*)$/i)?.[1].toLowerCase();
+      const sizhu=device.version.match(/^SiZhu (SZ[1-9][0-9]{1,3})$/);
+      requireOK(sizhu || /^FELUCCA /.test(device.version),'Unknown editor protocol.');
+      device.tag=(sizhu || device.version.match(/-(sz[a-z0-9]*)$/i))?.[1].toLowerCase();
       device.format=firmwareFormat(device.tag);
       device.editor=true;
     }
@@ -134,6 +135,6 @@ async function firmwareImage(f,downloaded) {
   const expected=downloaded?f.releaseSha:f.sha;
   requireOK(await sha256hex(raw)===expected,'Firmware SHA-256 mismatch. Check the file and selected version.');
   const pkg=new Package(raw);
-  requireOK(pkg.product==='FM-1_918','Incorrect device model.');
+  requireOK(pkg.product===f.product,'Incorrect firmware identity.');
   return logicalImage(raw);
 }
