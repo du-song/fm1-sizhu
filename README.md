@@ -2,17 +2,17 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 固件，提供 45 种中国乐器的声音模型和 8 种环境音。乐器名称和演奏技法以简体中文显示。你可以[在线安装](https://sizhu.rollingcode.org)固件和示例，也可以直接在浏览器模拟器中演奏。
+丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 固件，提供 45 种中国乐器的声音模型和 8 种环境音。乐器名称和演奏技法以简体中文显示。你可以[在线安装固件](https://sizhu.rollingcode.org/#firmware)，在[编曲室](https://sizhu.rollingcode.org/#projects)改编选段、循环试听，也可以在浏览器模拟器中演奏。
 
-SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/hugelton/Felucca). It models 45 Chinese instruments and includes eight ambient soundscapes. The FM-1 displays instrument names and playing techniques in Simplified Chinese. Use the [web installer](https://sizhu.rollingcode.org) to install the firmware and example projects, or play the simulator directly in your browser.
+SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/hugelton/Felucca). It models 45 Chinese instruments and includes eight ambient soundscapes. The FM-1 displays instrument names and playing techniques in Simplified Chinese. Use the [web installer](https://sizhu.rollingcode.org/#firmware) to install the firmware. Open [Studio](https://sizhu.rollingcode.org/#projects) to edit and loop a sketch or play the simulator in your browser.
 
 [项目网站 Website](https://sizhu.rollingcode.org/) · [在线安装 Web install](https://sizhu.rollingcode.org/#firmware) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器索引 Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
 ![模拟器实录，古筝、二胡、曲笛的演奏动画与中文技法，以及细雨落在水面的环境音动画。 simulator showing guzheng, erhu and qudi with Chinese technique labels, followed by the Rain scene.](doc/media/sizhu.gif)
 
-*模拟器实录。从左至右为古筝《出水莲》、二胡《良宵》、曲笛《梅花三弄》和环境音「细雨」。 Simulator recording, left to right: Lotus Emerging from the Water on guzheng, A Beautiful Evening on erhu, Three Variations on Plum Blossoms on qudi, and the Rain soundscape.*
+*模拟器画面，从左至右为古筝《出水莲》、二胡《良宵》、曲笛《梅花三弄》和环境音「细雨」。 Simulator recordings, left to right: Lotus Emerging from the Water on guzheng, A Beautiful Evening on erhu, Three Variations on Plum Blossoms on qudi, and the Rain soundscape.*
 
-## 乐器 Instrument list
+## 乐器列表 Instrument list
 
 | 分类 | 乐器 | Instruments |
 |---|---|---|
@@ -24,20 +24,9 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 ## 存档兼容性 Saved projects compatibility
 
-**切换固件前，请先完整备份设备。** 实机测试中，从丝竹切换到原厂 V15 再切回丝竹后，当前项目被重置，D槽存档 也被清空。恢复旧格式项目可能需要原先的固件。单个项目文件不含用户采样，需另行备份。丝竹使用 [自有项目格式](doc/SZP1.md)，无法直接载入原厂或其他固件的项目。各版本共用乐器编号，但声音引擎会随版本更新，故同一项目在不同版本上的音色可能略有差异。
+**切换固件前，请先完整备份设备。** 实机测试丝竹与原厂或其他固件互切可能重置当前项目和存档。丝竹使用 [自有项目格式](doc/SZP1.md)，无法直接载入原厂或其他固件的项目。各版本共用乐器编号，但声音引擎会随版本更新，故同一项目在不同版本上的音色可能略有差异。单个项目文件不含用户采样，需另行备份。
 
 **Make a full device backup before switching firmware.** In a hardware test, switching from SIZHU to stock V15 and back reset the current project and cleared slot D. Restoring older projects may require the firmware that saved them. Individual project exports omit user samples, so back those up separately. SiZhu uses the [its own project format](doc/SZP1.md) and cannot load stock FM-1 projects or other firmware formats directly. Instrument IDs stay the same across releases, though a project may sound slightly different as the engine evolves.
-
-## 代码
-
-- [src/](src/) - [发声与界面](src/firmware/src/)、板级支持、音色资源、生成工具、主机测试和上游版本记录
-- [doc/](doc/) - [乐器与技法](doc/INSTRUMENTS.md)、[永久编号表](doc/registry/instruments.csv)、[SZP1 格式](doc/SZP1.md)、[演奏手册](doc/USAGE.md)
-- [web/](web/) - 项目网站、固件安装器、[乐器索引模板](web/catalog/index.html.in)、浏览器模拟器、[名曲选段](web/music/SiZhu-Projects.md)、[名曲选听](https://sizhu.rollingcode.org/#repertoire)
-
-## 构建 Build
-
-- [固件 Firmware](src/BUILDING.md) · `make firmware` · [GitHub Releases](https://github.com/du-song/fm1-sizhu/releases)
-- [网站与模拟器 Website & simulator](web/README.md#build-the-site) · `make simulator pages`
 
 ## 许可与披露 Licensing and disclosures
 
