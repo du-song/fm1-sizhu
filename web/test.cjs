@@ -158,12 +158,18 @@ function simulate(){
   await p.goBack();await p.waitForSelector('#projects');
   await click('[data-view="home"]');await p.waitForSelector('#home');
   assert.match(await p.innerText('#musicRights'),/original music.*no royalties or credit/);
+  await click('#credits');
+  assert.match(await p.innerText('#body'),/Previews and the simulator use the SiZhu synthesis engine\./);
+  assert.equal(await p.innerText('#body a[href="https://github.com/ccmusic-database"]'),'CCMusic');
+  await click('#cancel');
   await zh();await p.reload();assert.equal(await p.innerText('#heading'),'丝竹');
   await p.setViewportSize({width:390,height:844});
   await p.screenshot({path:resolve(tmpdir(),'sizhu-home-mobile.png')});
   await p.setViewportSize({width:1320,height:900});
   assert.match(await p.innerText('#musicRights'),/原创音乐.*不收版税.*不要求署名/);
   await click('#credits');
+  assert.match(await p.innerText('#body'),/试听和模拟器均采用丝竹合成引擎。/);
+  assert.match(await p.innerText('#body'),/CCMusic 的中国传统乐器音响数据库。/);
   assert.equal(await p.innerText('#body a[href="agpl.txt"]'),'AGPLv3');
   assert.equal(await p.innerText('#body a[href="license.txt"]'),'GPLv3');
   await click('#cancel');
