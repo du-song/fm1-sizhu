@@ -38,6 +38,13 @@ For a multipart performance, the first entry can list the project stems in playi
 | 百鸟朝凤 · Birds Paying Homage to the Phoenix | Suona with sheng, paigu and woodblock answering in the rests | 1–12, 13–28, 29–37 |
 | 春江花月夜 · Moonlit Spring River | Bianzhong, guzheng, xiao | 1–15 |
 | 江河水 · River Waters | Solo guanzi following Huang Haihuai’s erhu transcription | 1–7, 8–15, 16–20 |
+| 掀起你的盖头来 · Lift Your Veil | Bass rawap and hand drum | 1–12, 13–24 (second pass) |
+| 敖包相会 · Meeting at the Oboo | Zhonghu and erhu | 1–6, 7–12 |
+| 大鱼 · Big Fish | Xun and guzheng | 1–8, 9–16, 17–24 |
+| 世上哪有树缠藤 · The Tree and the Vine | Solo duxianqin | 1–15 |
+| 急急风 · Rapid Wind | Bangu, large gong, small gong and cymbals | 1–15, 16–45 (repeats counted) |
+
+*Lift Your Veil* plays at 100 BPM. The sequencer uses five steps per 2/4 bar on a 125 BPM grid to keep the hand drum pickups in time. *Rapid Wind* uses note offsets on a 160 BPM grid for the opening acceleration, then settles at 156 BPM in the second project.
 
 In *Clouds Chasing the Moon* and *Birds Paying Homage to the Phoenix*, some accompaniment tracks switch to the lead instrument for short notes. Those instrument changes stay in the project when you edit a track’s starting instrument.
 

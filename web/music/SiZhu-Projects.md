@@ -2,7 +2,7 @@
 
 [编曲室与网页模拟器](https://sizhu.rollingcode.org/#projects) · [制作说明](../README.md)
 
-共 26 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。
+共 36 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。
 
 | 乐器 | ID | 选段 · Preview | 技法 | 参数锁 / 自动化 | FM-1 | 时长 | 工程 | 参考 |
 |---|---|---|---|---|---|---|---|---|
@@ -32,3 +32,13 @@
 | 管子 | 136 | [江河水 · 一　起句 · River Waters · 1 Opening](https://sizhu.rollingcode.org/music/107.mp3) | 气震音、滑音 | 65 / 4 | JIANG HE S 1 | 29 s | [SZP1](https://sizhu.rollingcode.org/music/107.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38) |
 | 管子 | 136 | [江河水 · 二　断奏 · River Waters · 2 Detached Notes](https://sizhu.rollingcode.org/music/159.mp3) | 气震音、花舌 | 87 / 4 | JIANG HE S 2 | 33 s | [SZP1](https://sizhu.rollingcode.org/music/159.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38) |
 | 管子 | 136 | [江河水 · 三　渐慢 · River Waters · 3 Slowing Down](https://sizhu.rollingcode.org/music/160.mp3) | 气震音、滑音 | 46 / 4 | JIANG HE S 3 | 20 s | [SZP1](https://sizhu.rollingcode.org/music/160.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38) |
+| 低音热瓦普 | 26 / 169 / 26 / 26 | [掀起你的盖头来 · 一　主题 · Lift Your Veil · 1 Theme](https://sizhu.rollingcode.org/music/046.mp3) | 击力、拨弦、揉弦、滑音、鼓边 | 124 / 4 | XIAN GAI 1 | 14 s | [SZP1](https://sizhu.rollingcode.org/music/046.szp1.fun) | [乐谱](https://mirror1.dsedj.gov.mo/tplan/2021/plan/J011.pdf#page=20) |
+| 低音热瓦普 | 26 / 169 / 26 / 26 | [掀起你的盖头来 · 二　滚奏 · Lift Your Veil · 2 Repeated Strokes](https://sizhu.rollingcode.org/music/161.mp3) | 击力、拨弦、滑音、滚奏、鼓边 | 124 / 4 | XIAN GAI 2 | 14 s | [SZP1](https://sizhu.rollingcode.org/music/161.szp1.fun) | [乐谱](https://mirror1.dsedj.gov.mo/tplan/2021/plan/J011.pdf#page=20) |
+| 中胡 | 37 / 33 / 37 / 37 | [敖包相会 · 一　起句 · Meeting at the Oboo · 1 Opening](https://sizhu.rollingcode.org/music/063.mp3) | 弓压、揉弦、滑音 | 102 / 4 | AO BAO XH 1 | 21 s | [SZP1](https://sizhu.rollingcode.org/music/063.szp1.fun) | [乐谱](https://www.sakesi.club/pages/269242.html) |
+| 中胡 | 37 / 33 / 37 / 37 | [敖包相会 · 二　应答 · Meeting at the Oboo · 2 Response](https://sizhu.rollingcode.org/music/162.mp3) | 弓压、揉弦 | 99 / 4 | AO BAO XH 2 | 21 s | [SZP1](https://sizhu.rollingcode.org/music/162.szp1.fun) | [乐谱](https://www.sakesi.club/pages/269242.html) |
+| 埙 | 115 / 2 / 115 / 115 | [大鱼 · 一　主歌 · Big Fish · 1 Verse](https://sizhu.rollingcode.org/music/092.mp3) | 气声、气震音 | 124 / 4 | DA YU 1 | 27 s | [SZP1](https://sizhu.rollingcode.org/music/092.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/255041.html) |
+| 埙 | 115 / 2 / 115 / 115 | [大鱼 · 二　长句 · Big Fish · 2 Long Phrases](https://sizhu.rollingcode.org/music/163.mp3) | 气声、气震音、滑音 | 124 / 4 | DA YU 2 | 27 s | [SZP1](https://sizhu.rollingcode.org/music/163.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/255041.html) |
+| 埙 | 115 / 2 / 115 / 115 | [大鱼 · 三　副歌 · Big Fish · 3 Refrain](https://sizhu.rollingcode.org/music/164.mp3) | 气声、气震音、滑音 | 124 / 4 | DA YU 3 | 27 s | [SZP1](https://sizhu.rollingcode.org/music/164.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/255041.html) |
+| 独弦琴 | 8 | [世上哪有树缠藤 · The Tree and the Vine](https://sizhu.rollingcode.org/music/042.mp3) | 拨弦、揉弦、滑音 | 114 / 4 | SHU CHAN T | 30 s | [SZP1](https://sizhu.rollingcode.org/music/042.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/73162.html) |
+| 板鼓 | 166 / 190 / 191 / 210 | [急急风 · 一　起势 · Rapid Wind · 1 Opening](https://sizhu.rollingcode.org/music/142.mp3) | 击力、击点、止音、滚奏、鼓边 | 124 / 4 | JI JI FENG 1 | 9 s | [SZP1](https://sizhu.rollingcode.org/music/142.szp1.fun) | [乐谱](https://rb009.tcpa.edu.tw/var/file/12/1012/img/603/719862144.pdf#page=8) |
+| 板鼓 | 166 / 190 / 191 / 210 | [急急风 · 二　长调与收束 · Rapid Wind · 2 Closing Pattern](https://sizhu.rollingcode.org/music/165.mp3) | 击力、止音、鼓边 | 124 / 4 | JI JI FENG 2 | 12 s | [SZP1](https://sizhu.rollingcode.org/music/165.szp1.fun) | [乐谱](https://rb009.tcpa.edu.tw/var/file/12/1012/img/603/719862144.pdf#page=8) |

@@ -275,5 +275,122 @@
     "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38",
     "zhNote": "第 16–20 小节。主题回到低音，末句渐慢，在第二段转调前收住。",
     "enNote": "Bars 16–20. The melody returns to the low register and slows to a close before the key change."
+  },
+  {
+    "stem": "046",
+    "num": 34,
+    "title": "掀起你的盖头来 · 一　主题",
+    "en": "Lift Your Veil · 1 Theme",
+    "file": "editions/veil.szp1.fun",
+    "ref": "https://mirror1.dsedj.gov.mo/tplan/2021/plan/J011.pdf#page=20",
+    "zhNote": "第 1–12 小节。低音热瓦普与手鼓合奏。听两句相似的旋律怎样落在不同的音上。原速每分钟 100 拍，用 125 BPM 的步格保留手鼓的弱拍。",
+    "enNote": "Bars 1–12. Bass rawap and hand drum. Listen for the two different cadences. A 125 BPM grid preserves the offbeat drum strokes at the original 100 BPM.",
+    "parts": [
+      "046",
+      "161"
+    ]
+  },
+  {
+    "stem": "161",
+    "num": 34,
+    "title": "掀起你的盖头来 · 二　滚奏",
+    "en": "Lift Your Veil · 2 Repeated Strokes",
+    "file": "editions/veil2.szp1.fun",
+    "ref": "https://mirror1.dsedj.gov.mo/tplan/2021/plan/J011.pdf#page=20",
+    "zhNote": "第 13–24 小节。第二遍，热瓦普用滚奏延长句尾，手鼓加入轻巧的鼓边音。",
+    "enNote": "Bars 13–24. The rawap sustains the phrase endings with repeated strokes. The hand drum answers with light rim taps."
+  },
+  {
+    "stem": "063",
+    "num": 16,
+    "title": "敖包相会 · 一　起句",
+    "en": "Meeting at the Oboo · 1 Opening",
+    "file": "editions/oboo.szp1.fun",
+    "ref": "https://www.sakesi.club/pages/269242.html",
+    "zhNote": "第 1–6 小节。中胡开头跳进八度。听第三、第六小节的长弓和二胡应答。",
+    "enNote": "Bars 1–6. The zhonghu opens with an octave leap. The erhu answers the sustained notes in bars three and six.",
+    "parts": [
+      "063",
+      "162"
+    ]
+  },
+  {
+    "stem": "162",
+    "num": 16,
+    "title": "敖包相会 · 二　应答",
+    "en": "Meeting at the Oboo · 2 Response",
+    "file": "editions/oboo2.szp1.fun",
+    "ref": "https://www.sakesi.club/pages/269242.html",
+    "zhNote": "第 7–12 小节。中胡与二胡在长音间交替，结尾落回低音区。",
+    "enNote": "Bars 7–12. Listen for the two fiddles trading phrases as the melody settles back into the lower register."
+  },
+  {
+    "stem": "092",
+    "num": 21,
+    "title": "大鱼 · 一　主歌",
+    "en": "Big Fish · 1 Verse",
+    "file": "editions/fish.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/255041.html",
+    "zhNote": "第 1–8 小节。从人声入口开始，埙吹主旋律，古筝以低音和分解和弦衬托。",
+    "enNote": "Bars 1–8. The xun takes the vocal line over low notes and broken chords on the guzheng.",
+    "parts": [
+      "092",
+      "163",
+      "164"
+    ]
+  },
+  {
+    "stem": "163",
+    "num": 21,
+    "title": "大鱼 · 二　长句",
+    "en": "Big Fish · 2 Long Phrases",
+    "file": "editions/fish2.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/255041.html",
+    "zhNote": "第 9–16 小节。听第十二、十三小节的延音与换气，末拍引向副歌。",
+    "enNote": "Bars 9–16. Listen for the tied notes and breaths in bars 12 and 13. The last beat leads into the refrain."
+  },
+  {
+    "stem": "164",
+    "num": 21,
+    "title": "大鱼 · 三　副歌",
+    "en": "Big Fish · 3 Refrain",
+    "file": "editions/fish3.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/255041.html",
+    "zhNote": "第 17–24 小节。埙两次上行至高音，古筝在长音下换入高音区。止于第一遍副歌末尾。",
+    "enNote": "Bars 17–24. The xun reaches its high note twice. The guzheng moves into a higher register under the long notes of the first refrain."
+  },
+  {
+    "stem": "042",
+    "num": 33,
+    "title": "世上哪有树缠藤",
+    "en": "The Tree and the Vine",
+    "file": "editions/vine.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/73162.html",
+    "zhNote": "第 1–15 小节。据雷振邦编曲的《世上哪见树缠藤》对唱谱。用独弦琴的滑音、揉弦表现倚音后的转折。",
+    "enNote": "Bars 1–15. From Lei Zhenbang’s duet arrangement for Liu Sanjie. The duxianqin bends into sustained notes and adds vibrato after the grace notes."
+  },
+  {
+    "stem": "142",
+    "num": 29,
+    "title": "急急风 · 一　起势",
+    "en": "Rapid Wind · 1 Opening",
+    "file": "editions/wind.szp1.fun",
+    "ref": "https://rb009.tcpa.edu.tw/var/file/12/1012/img/603/719862144.pdf#page=8",
+    "zhNote": "展开后第 1–15 小节。板鼓领奏，大锣、小锣与钹合击。按《戏曲学报》谱例 4 由慢渐快，起拍位置写在 160 BPM 的步格里。",
+    "enNote": "Bars 1–15. Bangu leads the two gongs and cymbals in Example 4 from Journal of Chinese Opera. The opening accelerates through note offsets on a 160 BPM grid.",
+    "parts": [
+      "142",
+      "165"
+    ]
+  },
+  {
+    "stem": "165",
+    "num": 29,
+    "title": "急急风 · 二　长调与收束",
+    "en": "Rapid Wind · 2 Closing Pattern",
+    "file": "editions/wind2.szp1.fun",
+    "ref": "https://rb009.tcpa.edu.tw/var/file/12/1012/img/603/719862144.pdf#page=8",
+    "zhNote": "展开后第 16–45 小节。归板后保持每分钟 156 拍。听长调后的整拍休止和末尾合击。",
+    "enNote": "Bars 16–45. The pulse settles at 156 BPM. Listen for the full beat of silence before the final run of unison strikes."
   }
 ]
