@@ -14,7 +14,7 @@ static unsigned gates(unsigned p)
 }
 static void checks(void)
 {
-    assert(sz_parts==4);
+    assert(sz_parts==1);
     for(int a=1;a<=4;a++) for(int b=1;b<=4;b++) for(int k=0;k<27;k++) {
         song.sel=3;
         sz_parts=a;

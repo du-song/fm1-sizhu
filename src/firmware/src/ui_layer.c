@@ -93,7 +93,7 @@ static struct {
     uint8_t l, trk, loaded, oct;       /* SET: the layer and the track of the snapshot; EDIT: a sound loaded since
                                         * it opened (SEQ: a tool used); OCT- / OCT+ pressed in a SET layer (bits) */
     uint8_t cook;                      /* SEQ: COOK pressed since it opened */
-    uint8_t rp_dirty;                  /* REC: a setting changed (settings_save when the layer lets go); FX: the key map */
+    uint8_t rp_dirty;                  /* Save REC settings, FX key map or GLO keyboard layout on release */
     uint8_t fxk;                       /* FX: the white key pressed last in the layer (+ 1; 0 none): PRESETS assigns it */
     uint8_t mute[NPART];               /* EDIT: the DRUM lanes' mutes when it opened (eng_drum.c drum_mute; OCT-) */
     uint32_t eqh;                      /* EDIT: the keys (bits 0..26) of the HOLD quick actions held */
@@ -173,7 +173,7 @@ static void layer_let_go(uint32_t quiet)
         eu_close(&trk[lys.trk % NTRK], 1);
     if (ui.ly == LAYER_FX && !perf_latch_on)
         perf_k[0] = perf_k[1] = perf_k[2] = perf_k[3] = 0;
-    if (lys.rp_dirty) {                                 /* REC: its settings kept, as MENU does when it closes (FX: the map) */
+    if (lys.rp_dirty) {
         lys.rp_dirty = 0;
         settings_save();                                /* (deferred while playing) */
     }
@@ -656,7 +656,12 @@ static void layer_key(uint32_t l, uint32_t k)
         } else if (p == 7u) {
             glo_tap();
         } else if (p >= 8u && p <= 11u) {
-            sz_parts = p - 7u;
+            if (sz_parts != p - 7u) {
+                sz_parts = p - 7u;
+                if (sz_parts == 1)
+                    sz_solo_track = song.sel + 1u;  /* entering SOLO plays the current track */
+                lys.rp_dirty = 1;
+            }
         } else if (p == 5u) {
             ml_toggle();                                /* D4: MIDI LEARN on / off (midi_learn.c) */
         } else if (p == 6u) {

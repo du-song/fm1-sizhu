@@ -8,7 +8,14 @@ int main(void)
     ui_power_on();
     frame();
     for(int i=0;i<4;i++) assert(trk[i].engine==15 && trk[i].preset==i);
-    assert(sz_parts==4);
+    assert(sz_parts==1 && !sz_solo_track);
+    turn(EN_ALGO, 1);
+    assert(song.sel==1 && sz_solo_track==2);
+    key_down(15); frame();
+    assert(kb_trk[15]==song.sel && kb_chn[15]);
+    key_up(15); frame();
+    turn(EN_ALGO, -1);
+    assert(song.sel==0 && sz_solo_track==1);
     for (int i=0;i<45;i++) {
         assert(sz_bank[i].e[0]==i);
         trk[0].p[P_E0]=i;
@@ -25,14 +32,29 @@ int main(void)
     trk[0].p[P_E0]=0;
     assert(str_eq(track_desc(trk,P_E4)->label,SZ_TX_YAO));
     assert(str_eq(track_desc(trk,P_E7)->label,SZ_TX_FAN));
+    btn_down(B_GLO); frames(500);
+    tap_k(white(11));
+    btn_up(B_GLO); frames(500);
+    turn(EN_ALGO, 1);
+    assert(song.sel==1 && sz_solo_track==1);
     key_down(15); frame();
     assert(kb_trk[15]==2 && kb_chn[15]);
     for(int i=1;i<=4;i++) {
         btn_down(B_GLO); frames(500);
         tap_k(white(7+i));
-        assert(sz_parts==i);
+        assert(sz_parts==i && lys.rp_dirty);
         btn_up(B_GLO); frames(500);
+        assert(!lys.rp_dirty);
         if(i==1) { key_up(15); frame(); assert(!kb_chn[15]); }
+        persist_t saved = {0};
+        settings_export(&saved);
+        sz_parts = i == 1 ? 4 : 1;
+        assert(settings_import(&saved, sizeof saved) == 1 && sz_parts == i);
+        assert(sz_solo_track==2);
     }
-    puts("SiZhu default bank and GLO key gestures passed");
+    btn_down(B_GLO); frames(500);
+    tap_k(white(11));
+    assert(!lys.rp_dirty);
+    btn_up(B_GLO); frames(500);
+    puts("SiZhu default bank, SOLO track, GLO gestures and layout recall passed");
 }

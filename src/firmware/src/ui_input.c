@@ -1512,7 +1512,7 @@ static int midi_follow(void)
         (!sw_ms || now - sw_ms >= MF_HOLD_MS)) {
         while (!((cand >> k) & 1u))
             k++;
-        track_select(k);
+        track_focus(k);
         sw_ms = now;
         k = 1;
     } else

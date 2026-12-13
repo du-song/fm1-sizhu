@@ -493,6 +493,8 @@ static int follow_test(void)
     bad += check("AUTO SELECT OFF (the default): a note into T2 lights its cushion ~90 ms, says MIDI IN -> T2, T1 stays", ok);
 
     menu_put(MI_MFOLLOW, 1);
+    sz_solo_track = 1;
+    sz_solo_changed = 0;
     ok = (ui_rec_prefs & 0x80u) && menu_get(MI_MFOLLOW) == 1u && click_mode == CLICK_OFF;   /* (its own bit) */
     queued(0x81, 60, 0, 1); queued(0x92, 61, 100, 1); frame();
     ok &= song.sel == 2u && midi_lit(2) && !msg_is("MIDI IN -> T3");
@@ -502,6 +504,7 @@ static int follow_test(void)
     queued(0x91, 63, 100, 1); frame();
     ok &= song.sel == 1u;
     bad += check("AUTO SELECT ON: a note into T3 selects it; T2 right after does not (hold-off), 300 ms later it does", ok);
+    bad += check("MIDI AUTO SELECT leaves the manual SOLO choice alone", sz_solo_track == 1 && !sz_solo_changed);
 
     frames(300);                                         /* a chord across T1 and T4, T2 selected and quiet */
     queued(0x93, 36, 100, 1); queued(0x90, 64, 100, 1); frame();

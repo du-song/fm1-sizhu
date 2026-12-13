@@ -28,6 +28,7 @@ static uint32_t art(void)
 static void check_split(void)
 {
     start_plate(0);
+    sz_parts=4;
     int lead=-1;
     key_down(15); advance(64);
     assert(sz_focus(trk,&lead)==trk+2 && lead>=0);

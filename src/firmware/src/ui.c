@@ -252,8 +252,10 @@ enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PA
  * (ui.force), then DISPON (lcd_power(2)) */
 #define ui_scr (favorites.factory[15][27])
 /* MENU > ANIM IDLE (1.2, Discussion #135; menu_items.c, ui_input.c idle_leds): bit 0, the LEDs' idle animation, in a
- * byte no engine uses, kept with the settings; 0 in every older setting = off. The other bits: 0 (room for a delay) */
+ * byte shared with the saved SiZhu keyboard layout and SOLO track (settings_persist.c). */
 #define ui_idle (favorites.factory[15][10])
+static uint8_t sz_solo_track;                /* 1..4, zero keeps the project's selection at boot */
+static uint32_t sz_solo_changed;             /* time of last manual selection, zero if saved */
 #define SCR_DEF 0u                                     /* NEVER (1.1.5.1; 1.1.5: 30 MIN) */
 static const uint8_t SCR_CODE[5] = {0, 2, 1, 4, 7};    /* the stored byte of NEVER 5 15 30 60 MIN (1.1.5: 3 2 1 0 7) */
 static const uint8_t SCR_DEC[8] = {0, 2, 1, 0, 3, 0, 0, 4};   /* .. and back (3: 1.1.5's NEVER; 5, 6 unknown) */
@@ -1745,11 +1747,11 @@ static const param_desc_t *home_param(uint32_t k, int16_t **vp)
     return track_desc(home_trk(k), id);
 }
 
-/* select track i (KNOB 1 on TRACKS, the editor): its sound, pages and pattern from now on */
-static void track_select(uint32_t i)
+/* Change the active track without recording MIDI AUTO SELECT as a manual choice. */
+static int track_focus(uint32_t i)
 {
     if (i >= NTRK || i == song.sel)
-        return;
+        return 0;
     song.sel = (uint8_t)i;
     ui.entry_open = 0;
     ui.hot_t = 0;
@@ -1759,6 +1761,15 @@ static void track_select(uint32_t i)
     follow.hold = 0;                             /* (1.6, #242: the roll follows the new track's playhead) */
     sync_reload = 1;
     ui.force = 1;
+    return 1;
+}
+
+static void track_select(uint32_t i)
+{
+    if (track_focus(i) && sz_parts == 1 && sz_solo_track != i + 1u) {
+        sz_solo_track = (uint8_t)(i + 1u);
+        sz_solo_changed = fm1_ms | 1u;
+    }
 }
 
 #include "ui_slice.c"                             /* EDIT > SLICES: SLICE's slices by hand (an action page too) */

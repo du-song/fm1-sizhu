@@ -809,7 +809,7 @@ static __attribute__((noinline)) void kb_lat(uint32_t k)
 #endif
 
 /* Only route fresh presses. kb_trk, kb_note and kb_chord retain ownership. */
-static volatile uint8_t sz_parts = 4;
+static volatile uint8_t sz_parts = 1;  /* SOLO until a saved keyboard layout is loaded */
 static __attribute__((noinline)) uint32_t sz_route(uint32_t k)
 {
     switch (sz_parts) {

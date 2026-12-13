@@ -1323,6 +1323,7 @@ static uint32_t chain_prepare(void)
     return 0;
 }
 
+static int autosave_quiet(void);
 static void settings_poll(void)
 {
 #if FELUCCA_FLASH
@@ -1330,9 +1331,13 @@ static void settings_poll(void)
 #if FELUCCA_SLICE
     slc_store_poll();                              /* SLICE's slices edited on the SLICES page */
 #endif
+    /* Coalesce ALGORITHM detents and avoid a flash erase while notes are sounding. */
+    if (!persist_pending && sz_solo_changed && (int32_t)(fm1_ms - sz_solo_changed) >= 500 && autosave_quiet())
+        persist_pending = 1;
     if (!persist_pending || !flash_ok || transport_busy() ||
         (persist_pending == 2u && (uint32_t)(fm1_ms - persist_retry_ms) < 1000u))
         return;
+    sz_solo_changed = 0;                         /* this write includes the latest selection, even on retry */
     p = persist_saved;
     settings_export(&p);
     if (!memcmp(&p, &persist_saved, sizeof p)) {
@@ -1489,6 +1494,9 @@ static int autosave_boot(int allowed)
 #else
     (void)allowed;
 #endif
+    /* A project may predate the last ALGORITHM turn. Only override its track at SOLO boot. */
+    if (sz_parts == 1 && sz_solo_track)
+        song.sel = sz_solo_track - 1u;
     as.saved = as.seen = autosave_sig();
     as.t = fm1_ms;
     proj_kept_now();

@@ -87,6 +87,8 @@ static void reset(void)
     memset(&settings, 0, sizeof settings);
     memset(&ui, 0, sizeof ui);
     memset(&favorites, 0, sizeof favorites);
+    sz_parts = 1;
+    sz_solo_track = sz_solo_changed = 0;
     panel = PANEL_DEFAULT;
     host_tracks_init();
     fm1_ms = 0;
@@ -431,6 +433,68 @@ int main(void)
     project_v5_t v5;
     up_bank_t bank;
     up_rec_t r;
+    reset();
+    settings_init();
+    ui_idle = 1u;  /* An older PER4 record with ANIM IDLE enabled. */
+    settings_save();
+    sz_parts = 4;
+    bad += check("older settings start in SOLO and keep ANIM IDLE",
+                 settings_import(&p, st_load(OBJ_SETTINGS, &p, sizeof p)) && sz_parts == 1 && menu_get(MI_ANIM) == 2);
+    for (unsigned parts = 4; parts >= 1; --parts) {
+        sz_parts = parts;
+        song.playing = 1;
+        before = erases;
+        settings_save();
+        ok = persist_pending && erases == before;
+        song.playing = 0;
+        settings_poll();
+        sz_parts = parts == 1 ? 4 : 1;
+        ui_idle = 0;
+        ok &= settings_import(&p, st_load(OBJ_SETTINGS, &p, sizeof p)) && sz_parts == parts && menu_get(MI_ANIM) == 2;
+        settings_save();
+        bad += check("layout survives STOP and settings reload with just one write", ok && erases == before + 1);
+    }
+    /* The last music save still points at T2. A later selection alone never changes its signature. */
+    as_power_on();
+    song.sel = 1;
+    project_capture(&proj_scratch);
+    ok = proj_pack(&proj_wire, &proj_scratch) && !st_save(OBJ_AUTOSAVE, &proj_wire, sizeof proj_wire);
+    song.sel = 0;
+    bad += check("without a SOLO preference boot keeps the restored project's track",
+                 ok && autosave_boot(1) && song.sel == 1);
+    before = erases;
+    track_select(2);
+    fm1_ms += 300;
+    track_select(3);
+    fm1_ms += 300;
+    settings_poll();
+    ok = erases == before;
+    fm1_ms += 300;
+    fm1_in.notes = 1;
+    settings_poll();
+    ok &= erases == before;
+    fm1_in.notes = 0;
+    settings_poll();
+    bad += check("rapid SOLO changes write once after the keys are released", ok && erases == before + 1);
+    sz_solo_track = 0;
+    song.sel = 0;
+    ok = settings_import(&p, st_load(OBJ_SETTINGS, &p, sizeof p)) && menu_get(MI_ANIM) == 2;
+    bad += check("SOLO T4 wins over the autosaved T2", ok && autosave_boot(1) && song.sel == 3);
+    sz_parts = 2;
+    track_select(0);
+    bad += check("split track changes keep SOLO T4 and boot the project's T2",
+                 sz_solo_track == 4 && !sz_solo_changed && autosave_boot(1) && song.sel == 1);
+    sz_parts = 1;
+    ui_prefs |= PREF_RESTORE_OFF;
+    for (unsigned i = 0; i < NTRK; ++i) {
+        track_select(i);
+        fm1_ms += 600;
+        settings_poll();
+        song.sel = (i + 1) % NTRK;
+        sz_solo_track = 0;
+        ok = settings_import(&p, st_load(OBJ_SETTINGS, &p, sizeof p));
+        bad += check("SOLO selection survives boot with RESTORE LAST off", ok && !autosave_boot(1) && song.sel == i);
+    }
     reset();
     settings_init();
     {

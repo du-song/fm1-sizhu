@@ -12,7 +12,8 @@
  *   1.5 HELP ON (bit 3), 1.5.5 SELECT PAGE (bit 4; 0 = BPM, as before), 1.5.5 SCREEN WAKE PANEL (bit 5; 0 = +MIDI);
  *   1.6.1 2ND CORE ON (bit 7; 0 = OFF, one core, as before);
  * [15][13]: the ADPCM engine's favourites (1.8, favorites.c fav_bit: bit k = factory preset k; 0 = none, as before);
- * [15][10]: MENU > ANIM IDLE (1.2, Discussion #135, ui.c ui_idle: bit 0; 0 = off, ANIM as its bit in MENU's flags says);
+ * [15][10]: MENU > ANIM IDLE (ui.c ui_idle, bit 0), SiZhu keyboard layout (bits 1..2, parts minus one,
+ *   zero in older settings selects SOLO), SOLO track (bits 3..5, 1..4, zero keeps the boot project's track).
  * [15][11]: PRESETS > LIST's category (1.2, Discussion #90, ui.c ui_lcat: 0 none = ALL / FAV as favorites.filter says);
  * [15][0..9], [12] (1.6, #244: CUSTOM, a palette of the user's: five RGB565 colours little endian, flags: ui.c ui_cpal); older
  * firmware keeps the bytes as saved and shows the built-in palette in persist_t.palette.
@@ -27,6 +28,8 @@ typedef struct {
     struct { uint8_t factory[16][32]; uint32_t user, filter; } favorites;
 } persist_t;
 #define PERSIST_MAGIC 0x50455234u
+#define SZ_LAYOUT_MASK (3u << 1)
+#define SZ_SOLO_MASK (7u << 3)
 
 /* Normalize in place; 1 = current, 2 = migrated, 0 = invalid. */
 static int settings_import(persist_t *p, int n)
@@ -77,6 +80,10 @@ static int settings_import(persist_t *p, int n)
     settings_leds = (uint8_t)leds_from_stored(p->zoom);
 #ifdef FELUCCA_FAVORITES
     memcpy(&favorites, &p->favorites, sizeof favorites);
+    sz_parts = 1u + ((favorites.factory[15][10] & SZ_LAYOUT_MASK) >> 1);
+    sz_solo_track = (favorites.factory[15][10] & SZ_SOLO_MASK) >> 3;
+    if (sz_solo_track > NTRK) sz_solo_track = 0;
+    sz_solo_changed = 0;
     favorites.filter = favorites.filter == 1u;
 #if defined(FM4_NPRESETS) && !FELUCCA_FM4
     {   /* DIGITAL's starred presets (engine 1, retired) -> the FM6 presets that cover them (fm4_convert.c) */
@@ -110,5 +117,8 @@ static void settings_export(persist_t *p)
     p->bold = hold_to_stored(p->bold, settings_hold);
 #ifdef FELUCCA_FAVORITES
     memcpy(&p->favorites, &favorites, sizeof favorites);
+    uint8_t *layout = &p->favorites.factory[15][10];
+    *layout = (uint8_t)((*layout & ~(SZ_LAYOUT_MASK | SZ_SOLO_MASK)) |
+                        ((sz_parts - 1u) << 1) | (sz_solo_track << 3));
 #endif
 }
