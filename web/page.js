@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-const $=id=>document.getElementById(id);
+function $(id){return document.getElementById(id);}
 const {songs,firmware,catalog}=catalogData;
 const esc=t=>String(t).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const paths={
@@ -64,7 +64,7 @@ function paintDevice() {
       (b?.length?'<button data-load="'+k+'" aria-label="'+load+'">'+tr('Load')+'</button><button data-export="'+k+'" class="iconBtn" title="'+save+'" aria-label="'+save+'">'+icon('download')+'</button>':'')+'</div>';
   }).join('');
   $('flash').textContent=tr(d?.loader?'Review recovery':'Review installation');
-  document.querySelectorAll('#connect,#import,#slots button,.install,.simulate,#credits,#versions,#firmwareSource,#chooseFirmware,#languages button').forEach(b=>b.disabled=busy);
+  document.querySelectorAll('#connect,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#firmwareSource,#chooseFirmware,#languages button').forEach(b=>b.disabled=busy);
   $('flash').disabled=busy||(useDownload()&&!releaseReady());
 }
 function disconnect() {
@@ -127,7 +127,7 @@ function draw() {
   if(library.length>songs.length)labels.push('Imported');
   $('groups').innerHTML=labels.map(g=>'<button aria-pressed="'+(g===group)+'" data-group="'+g+'">'+tr(g)+' <small>'+library.filter(s=>inGroup(s,g)).length+'</small></button>').join('');
   const rows=library.filter(s=>inGroup(s,group)&&matches(q,s.trackIds?.[0],[s.title,s.en,s.inst,s.zhInst,s.bpm,s.code,s.techniques,s.techniques?.map(englishTechnique)]));
-  if(playing && !rows.includes(playing)){playing=null;player.pause();}
+  if(activeView==='projects'&&playing && !rows.includes(playing)){playing=null;player.pause();}
   $('songs').innerHTML=rows.map(s=>{
     const active=s===playing&&!player.paused;
     const label=esc(songLabel(s));
@@ -161,10 +161,17 @@ async function preview(s,seek=null) {
   try{await player.play();}catch(e){if(e.name!=='AbortError')notice('Could not play the preview.',true);}
 }
 player.ontimeupdate=updateTime;
-player.onended=()=>{playing=null;draw();};
-player.onplay=player.onpause=draw;
+function syncPlayer(){
+  if(activeView==='projects')draw();
+  updateAuditions();
+}
+player.onended=()=>{playing=null;syncPlayer();};
+player.onplay=player.onpause=syncPlayer;
 $('groups').onclick=e=>{const b=e.target.closest('button');if(b){group=b.dataset.group;draw();}};
-$('filter').oninput=draw;
+$('filter').oninput=()=>{
+  if(location.hash.startsWith('#projects/'))history.replaceState(null,'','#projects');
+  draw();
+};
 $('songs').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const s=library.find(x=>x.id===Number(b.closest('.row').dataset.id));
@@ -332,28 +339,82 @@ function repertoire(){
   }).join('')||'<p class="pad">'+local('No matches. Try another instrument or title.','没有匹配项，请尝试其他乐器或曲名。')+'</p>';
 }
 $('lookup').oninput=repertoire;
-let activeView='projects';
+const routes=['home','instruments','projects','repertoire','guide','firmware'];
+let activeView='home',linkedModel=null;
 function renderView(){
   const views={
-    projects:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Project library','项目库'),local('Preview an excerpt, then install it in one FM-1 slot.','试听选段，再安装到 FM-1 的一个项目槽位。')],
-    firmware:['SiZhu · '+preferredBuild.toUpperCase(),local('Firmware','固件'),local('Update your FM-1 over USB MIDI.','通过 USB MIDI 更新 FM-1。')],
-    repertoire:[local('SiZhu · '+byPreset.length+' instruments','丝竹 · '+byPreset.length+' 种乐器'),local('Repertoire','名曲选听'),local('Explore the original recommendations. Videos open online.','浏览推荐曲目，点击曲名在线欣赏演奏视频。')]
+    home:[local('Open-source firmware','开源固件')+' · M-VAVE FM-1',local('SiZhu','丝竹'),
+      local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。')],
+    instruments:[local('45 instruments · 8 soundscapes','45 种乐器 · 8 种环境音'),local('Instruments','乐器'),
+      local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。')],
+    projects:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Project library','项目库'),local('Play in your browser or transfer a project to your FM-1.','在线演奏，或将工程安装到 FM-1。')],
+    firmware:['SiZhu · '+preferredBuild.toUpperCase(),local('Firmware','固件'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。')],
+    repertoire:[local('SiZhu · '+byPreset.length+' instruments','丝竹 · '+byPreset.length+' 种乐器'),local('Repertoire','名曲选听'),local('Listen to the original performances on external sites.','点击曲名，前往原网站欣赏演奏视频。')],
+    guide:['M-VAVE FM-1 · SZ40 / SZ41',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
   };
+  const home=activeView==='home',libraryView=['projects','repertoire'].includes(activeView);
+  const hardware=['projects','firmware'].includes(activeView);
+  for(const id of routes)$(id).hidden=id!==activeView;
+  $('workspace').hidden=!libraryView&&!hardware;
+  $('workspace').classList.toggle('wide',!hardware);
+  document.querySelector('aside').hidden=!hardware;
+  $('connect').hidden=!hardware;
+  $('libraryTabs').hidden=!libraryView;
+  $('banner').classList.toggle('front',home);
+  $('heroActions').hidden=!home;
   ['kicker','heading','subtitle'].forEach((id,i)=>$(id).textContent=views[activeView][i]);
+  document.title=home?local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件'):views[activeView][1]+' · SiZhu';
+  for(const a of document.querySelectorAll('nav a,#libraryTabs a')){
+    const section=a.closest('nav')&&libraryView?'projects':activeView;
+    if(a.hash==='#'+section)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  if(home)renderHome();
+  if(activeView==='instruments'){
+    const text=local('Search by instrument, ID or technique','搜索乐器、编号或技法');
+    $('modelFilter').placeholder=text;
+    $('modelFilter').setAttribute('aria-label',text);
+    renderModels();
+  }
+  if(activeView==='guide')renderSplit();
   if(activeView==='repertoire')repertoire();
+  if(activeView==='projects')draw();
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  player.pause();
-  activeView=b.dataset.view;
-  document.querySelectorAll('nav button').forEach(btn=>{
-    const active=btn.dataset.view===activeView;
-    btn.setAttribute('aria-pressed',active);$(btn.dataset.view).hidden=!active;
-  });
-  renderView();
+$('showDevice').onclick=()=>{
+  const panel=document.querySelector('aside');
+  panel.focus();panel.scrollIntoView({block:'start'});
+};
+function route(){
+  const [page,param]=location.hash.slice(1).split('/');
+  player.pause();playing=null;
+  const previous=activeView;
+  activeView=routes.includes(page)?page:'home';
+  if(activeView==='instruments'){
+    if(param==='scenes'||(previous!=='instruments'&&param))$('modelFilter').value='';
+    modelGroup=param==='scenes'||families.some(f=>f.key===param)?param:'all';
+  }
+  if(activeView==='projects'){
+    if(linkedModel&&$('filter').value==='ID '+linkedModel)$('filter').value='';
+    linkedModel=models.find(m=>String(m.id)===param)?.id;
+    if(linkedModel){group='All';$('filter').value='ID '+linkedModel;}
+  }
   if(!busy)notice();
+  if(!busy&&!navigator.requestMIDIAccess&&['projects','firmware'].includes(activeView))
+    notice('Previews and downloads are available here. Use desktop Chrome or Edge for USB MIDI.');
+  renderView();paintDevice();
+  if(previous!==activeView||!param&&activeView!=='instruments'){
+    window.scrollTo(0,0);
+    $('heading').focus({preventScroll:true});
+  }
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(a&&a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);}
 });
+$('trySim').onclick=()=>{if(!busy)openSimulator(songs[0]);};
 function renderLanguage(){
-  translateHeader();renderVersions();renderView();draw();paintDevice();notice(...lastNotice);
+  translateHeader();renderVersions();renderView();paintDevice();notice(...lastNotice);
 }
 $('languages').onclick=e=>{
   const lang=e.target.closest('button')?.dataset.lang;
@@ -366,7 +427,11 @@ $('credits').onclick=()=>ask('Sources & credits','<p>'+local(
   'These one-slot transcriptions estimate melody or rhythm from performances. Source links include alternate recordings and short clips. Accompaniment and ornaments can affect the notes. Playing techniques are inferred from the recordings. Previews and the simulator use '+preferredBuild.toUpperCase()+'.',
   '这些单槽位选段由演奏录音自动提取旋律或节奏编配而成。参考链接包含不同演奏版本和试听片段。伴奏和装饰音可能影响识别。技法由录音特征推断。试听和模拟器均采用 '+preferredBuild.toUpperCase()+' 合成引擎。')+
   '</p><p>'+local('Erhu references','二胡参考资料')+' · <a href="https://zenodo.org/records/11387046" target="_blank" rel="noopener noreferrer">CCOM-HuQin</a> · Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
-  local('Based on ','基于 ')+'<a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener noreferrer">Felucca</a> · Leo Kuroshita, Hügelton Instruments © 2026, GPL-3.0-only. '+
-  '<a href="license.txt">'+local('License','许可证')+'</a> · <a href="licensing.txt">'+local('Licensing','许可说明')+'</a> · <a href="attribution.txt">'+local('Attribution','署名')+'</a></p>','');
-renderLanguage();
-if(!navigator.requestMIDIAccess)notice('Previews and downloads are available here. Use desktop Chrome or Edge for USB MIDI.',true);
+  local('Check rights separately before reusing the example pieces or arrangements.','示例曲目和编曲的使用权需另行确认。')+'</p><p>'+
+  local('Independent SiZhu code','丝竹独立开发的代码')+' · <a href="agpl.txt">AGPLv3</a><br>'+
+  '<a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener noreferrer">Felucca</a>'+local(' and derived code',' 及其衍生代码')+' · <a href="license.txt">GPLv3</a><br>'+
+  'Felucca © 2026 Leo Kuroshita, Hügelton Instruments</p><p>'+
+  local('File-specific licenses take precedence.','各文件另有许可声明的，以该声明为准。')+' <a href="licensing.txt">'+local('Licensing','许可说明')+'</a> · <a href="attribution.txt">'+local('Attribution','署名')+'</a></p>','');
+translateHeader();
+renderVersions();
+route();

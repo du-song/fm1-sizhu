@@ -4,6 +4,7 @@ let chinese=false;
 try { chinese=localStorage.getItem(languageKey)==='zh-Hans'; } catch { /* Storage is optional on file URLs. */ }
 const local=(en,zh)=>chinese?zh:en;
 const techniqueNames={
+  '笛型':'dizi type','琴型':'ruan type',
   '摇指':'finger tremolo','揉弦':'vibrato','刮奏':'glissando','泛音':'harmonics','颤弓':'bow tremolo','弓压':'bow pressure','滑音':'slide','吐音':'tonguing',
   '气震音':'breath vibrato','花舌':'flutter tongue','滚奏':'roll','击点':'strike position','击力':'strike force','止音':'damping','吟猱':'pitch inflection',
   '按弦':'stopped strings','轮指':'finger roll','绞弦':'twisted strings','扫弦':'strum','闷音':'palm muting','弹挑':'alternate picking','拨弦':'pluck',
@@ -74,7 +75,7 @@ const staticLabels=[...document.querySelectorAll('[data-zh]')].map(node=>[node,n
 function translateHeader(){
   const lang=chinese?'zh-Hans':'en';
   document.documentElement.lang=lang;
-  document.title=local('SiZhu · FM-1 Installer','丝竹 · FM-1 安装器');
+
   for(const [node,en] of staticLabels)node.innerHTML=local(en,node.dataset.zh);
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   document.querySelector('nav').setAttribute('aria-label',local('Sections','页面导航'));

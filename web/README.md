@@ -1,12 +1,20 @@
-# SiZhu FM-1 installer
+# SiZhu project website
 
-[Open the web installer](https://fm1-sizhu.pages.dev/) in desktop Chrome or Edge for Web MIDI. **EN / 中文** switches languages. Only the language preference is stored. The page loads previews, the SZ41 WebAssembly simulator and firmware on demand.
+[SiZhu](https://sizhu.rollingcode.org/) is a bilingual site for the M-VAVE FM-1. Switch between **EN** and **中文** in the header. Only the language preference is stored. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
 
-The [instrument catalog](https://fm1-sizhu.pages.dev/catalog/) lists permanent IDs, current INST positions, K1–K4 techniques and K4 variants. Open it from **Repertoire** or the footer. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/) and includes it in the Pages ZIP.
+| Section | What you can do |
+|---|---|
+| [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, launch the simulator, find releases or visit the source repository. |
+| [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 45 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
+| [Library](https://sizhu.rollingcode.org/#projects) | Play, download and transfer projects. Open [Repertoire](https://sizhu.rollingcode.org/#repertoire) for listening notes and reference performances. |
+| [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
+| [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
+
+The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments** or **Repertoire**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/).
 
 ## Listen and play
 
-The [project list](../doc/SiZhu-Projects.md) covers 148 one-slot arrangements of 137 titles for 42 instruments in the [repertoire](../doc/SiZhu-repertoire-zh.md). The three presets with only technique demonstrations are omitted. Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `轮指`. Each row lists the lead instrument ID and programmed technique controls. The index includes supporting parts and motion counts.
+The [project list](music/SiZhu-Projects.md) covers 148 one-slot arrangements of 137 titles for 42 instruments in the [repertoire](music/SiZhu-repertoire-zh.md). The three presets with only technique demonstrations are omitted. Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `轮指`. Each row lists the lead instrument ID and programmed technique controls. The index includes supporting parts and motion counts.
 
 The triangle plays the synthesized preview. **Play in simulator** loads the same project bytes into a virtual FM-1. Adjust tempo and volume, play along, stop or restart. Closing the simulator discards adjustments. Imported files are available for transfer only.
 
@@ -28,13 +36,35 @@ Connect one FM-1 with a USB data cable. Close other editors and stop playback. C
 - The arrow downloads a Felucca project JSON. **Import file** accepts an individual project JSON or raw 3,840-byte SZP1 file for this session. User samples are separate.
 - **Back up device** downloads a complete archive. Restore in the [Felucca editor](https://hugelton.github.io/Felucca/webapp/editor/) with compatible firmware.
 
+## Build the site
+
+Run commands from the repository root. Install Python 3.12, Pillow with libraqm support, Zig 0.13.0, a C compiler (`cc`) and FFmpeg with libmp3lame. The site uses published firmware, so you can build it without the JieLi toolchain or SDK.
+
+```sh
+python3 -m pip install -r src/requirements.txt
+make simulator pages
+```
+
+Set `ZIG` to the Zig executable if it is not on your path. The build writes the project site, instrument catalog, simulator, projects and previews to `web/build/pages/` and packages them as `web/build/fm1-sizhu-pages.zip`.
+
+| Command | Purpose |
+|---|---|
+| `make simulator` | Compile the 44.1 kHz WebAssembly simulator to `web/sim/fm1.wasm`. |
+| `make pages` | Reuse the built simulator, render the music library, verify the firmware downloads and package the site. |
+| `make music` or `make verify-music` | Render 148 SZP1 projects and MP3 previews from the [scores](music/phrases.json) and check project hashes against the [manifest](music/library/manifest.json). |
+| `make docs` | Refresh the [project index](music/SiZhu-Projects.md) and the [playing guide](../doc/USAGE.md) control table. |
+| `make test-simulator` | Use Node.js to check playback, instrument IDs and technique changes for every generated project. |
+| `make browser` | Test a running site with Playwright, Chromium and simulated MIDI ports. See [browser tests](#browser-tests). |
+
+Git tracks the scores and manifest. The generated `.szp1.fun` and `.mp3` files in `web/music/library/` are published under `/music/`. The build synthesizes previews locally without downloading source recordings. Working recordings, analysis caches, historical builds and device data are excluded from the repository.
+
 ## GitHub Releases
 
-Use `make pages` after building the simulator to package the published [SZ41](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz41) and [SZ40](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz40) binaries. The build verifies the SHA-256 digests in [target.py](target.py). The browser checks the selected firmware again before installation. To test locally compiled firmware, run `make simulator music` followed by `python3 web/build.py --local-firmware`.
+The site bundles the published [SZ41](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz41) and [SZ40](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz40) binaries. The build verifies the SHA-256 digests in [target.py](target.py). The browser checks the selected firmware again before installation. To test [locally built firmware](../src/BUILDING.md#build), run `make simulator music` followed by `python3 web/build.py --local-firmware`.
 
 To use a fresh download, choose **Firmware → Firmware source → Download from GitHub Releases**. Follow the file link, then choose the downloaded `.fwsc`. GitHub's asset server blocked direct JavaScript access in Chromium during testing. The installer reads the chosen file locally and checks its size, pinned SHA-256 and FM-1 model before enabling installation. Switching versions clears the selection. No GitHub token is needed.
 
-For a new release, add the verified asset digest to `release_sha` in [target.py](target.py) and review the release tag, device compatibility, simulator and library against it. Run `TEST_GITHUB_DOWNLOADS=1 make browser` to exercise the public links with simulated MIDI. The default browser test uses the local release packages.
+For a new release, add the verified asset digest to `release_sha` in [target.py](target.py) and review the release tag, device compatibility, simulator and library against it. Verify the public links with the [browser tests](#browser-tests).
 
 ## Cloudflare Pages
 
@@ -46,7 +76,7 @@ GitHub Actions uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repo
 
 ### Manual deployment
 
-From the repository root, run `make simulator pages` for a fresh build or `make pages` to reuse a built simulator. Install the [build dependencies](../src/BUILDING.md), Zig 0.13.0, a C compiler and FFmpeg with libmp3lame. The command verifies both GitHub firmware downloads and generates `web/build/pages/` and `web/build/fm1-sizhu-pages.zip`. The site loads MP3s, WebAssembly and firmware on demand from its own origin. Device communication and backups stay in the browser.
+[Build the site](#build-the-site) before deploying. The site loads MP3s, WebAssembly and firmware on demand from its own origin. Device communication and backups stay in the browser.
 
 For a dashboard deployment, open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), create a Pages project with Direct Upload and upload the ZIP. For an existing project, choose **Create a new deployment**. Upload only the generated site.
 
@@ -60,18 +90,39 @@ npx wrangler@4 pages deploy web/build/pages --project-name sizhu --branch main
 
 The generated files and Wrangler state are ignored by Git. See the [Direct Upload guide](https://developers.cloudflare.com/pages/get-started/direct-upload/).
 
-For a local check, run `npx wrangler@4 pages dev web/build/pages --ip 127.0.0.1 --port 8796` in one terminal and `INSTALLER_URL=http://127.0.0.1:8796 make browser` in another. To check production, use the HTTPS URL printed by Wrangler as `INSTALLER_URL`. Browser tests use simulated MIDI.
+## Browser tests
+
+Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test reads the SZ40 and SZ41 packages from [local firmware builds](../src/BUILDING.md#build). Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published packages instead.
+
+After [building the site](#build-the-site), run these commands in separate terminals from the repository root.
+
+```sh
+npx wrangler@4 pages dev web/build/pages --ip 127.0.0.1 --port 8796
+```
+
+```sh
+INSTALLER_URL=http://127.0.0.1:8796 make browser
+```
+
+To check production, set `INSTALLER_URL` to the deployed HTTPS URL. Simulated MIDI ports exercise transfers, cancellation, failed writes, backups and firmware updates. Hardware timing and flash behavior require a physical device.
 
 ## Format and verification
 
 The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../doc/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The renderer uses the firmware serializer and verifies a byte-for-byte import and repack before rendering audio.
 
-Run from the repository root after following the [build guide](../README.md).
+After editing the scores, run the following commands from the repository root to update the manifest and project index. Review both changes before committing.
 
-- After rendering the library and building the simulator, run `python3 web/build.py` to assemble the installer and catalog. Run `python3 web/music/index.py` to regenerate the project list.
-- Run `make music` (also available as `make verify-music`) to render [the scores](music/phrases.json) with the pinned SiZhu engine and FFmpeg. This recreates the ignored `.szp1.fun` and `.mp3` files under `web/music/library/` and verifies the project hashes against the [tracked manifest](music/library/manifest.json). No source recordings are downloaded. The site publishes the generated files under `/music/` for the [project index](../doc/SiZhu-Projects.md).
-- When deliberately changing the scores, run `make headers`, `sh web/music/compile.sh`, `python3 web/music/render.py` and `python3 web/music/index.py` to update the manifest and index. Review their changes before committing.
-- To rebuild the simulator with Zig 0.13.0, set ZIG to the executable and run `sh web/sim/build.sh`. Web Audio runs the emulator at 44.1 kHz.
-- Run `node web/sim/test.cjs` for project playback, instrument IDs and motion checks. Run `node web/sim/compare.cjs` to compare audio with and without the programmed K1–K4 gestures. Run `node web/test.cjs` with Playwright and Chromium for browser tests. CHROME_BIN can specify a Chromium executable. Simulated MIDI ports exercise transfers, cancellation, failed writes, backups and firmware updates. Hardware timing and flash behavior require a physical device.
+```sh
+make headers
+sh web/music/compile.sh
+python3 web/music/render.py
+python3 web/music/index.py
+```
 
-Based on Felucca by Leo Kuroshita, Hügelton Instruments, GPL-3.0-only. See the [license](../src/LICENSE), [attribution](../src/LICENSING.md) and [emulator sources](../src/web/emu/). Three transcriptions use [CCOM-HuQin](https://zenodo.org/records/11387046) recordings. The Horse Racing opening uses the dataset’s onset annotations.
+With the library and simulator already built, `python3 web/build.py` repackages the site. Run `make test-simulator` to check each project and compare the audio with and without its programmed K1–K4 gestures.
+
+## Licensing and credits
+
+Independent SiZhu code, including the [site builder](build.py) and [music arrangement tools](music/render.py), defaults to [AGPLv3](../LICENSE). Felucca by Leo Kuroshita, Hügelton Instruments, and its derivatives remain under [GPLv3](../src/LICENSE). Keep the license specified in each file’s SPDX header. See the [vendored libraries](vendor/), [emulator sources](../src/web/emu/) and [upstream licensing notes](../src/LICENSING.md).
+
+Three transcriptions use [CCOM-HuQin](https://zenodo.org/records/11387046) recordings. The Horse Racing opening uses the dataset’s onset annotations.

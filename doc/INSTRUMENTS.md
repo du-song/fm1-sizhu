@@ -1,10 +1,10 @@
 # 丝竹乐器表与工程检查
 
-[查乐器、技法和 INST](https://fm1-sizhu.pages.dev/catalog/) · [45 件乐器的 K1–K4](SIZHU.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
+[查乐器、技法和 INST](https://fm1-sizhu.pages.dev/catalog/) · [45 件乐器的 K1–K4](USAGE.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
 
-SZ40 和 SZ41 采用直接保存 16 位永久编号的 SZP1。主表收录 248 项，其中 45 个独立发声模型、4 个 K4 端点。目录还收录保留编号、候选乐器和古乐器。录入主表不会自动生成音色。
+丝竹采用直接保存 16 位永久编号的 SZP1。主表收录 248 项，其中 45 个独立发声模型、4 个 K4 端点。目录还收录保留编号、候选乐器和古乐器。录入主表不会自动生成音色。
 
-| 乐器 | 永久 ID | SZ41 本机 INST | 工程保存的含义 |
+| 乐器 | 永久 ID | 本机 INST | 工程保存的含义 |
 |---|---:|---:|---|
 | 古琴 | 1 | 04 | 直接保存 1 |
 | 古筝 | 2 | 00 | 直接保存 2，摇指和泛音由各自旋钮控制 |
@@ -15,7 +15,7 @@ SZ40 和 SZ41 采用直接保存 16 位永久编号的 SZP1。主表收录 248 �
 
 ## 选择文件
 
-SZ40 和 SZ41 使用同一套永久编号。安装器可导入单工程 JSON 或 3,840 字节的 SZP1 文件。更换固件前请导出仍需使用的工程。遇到 CHECK SZ ID 时请保留原始数据，先核对[工程格式](SZP1.md#兼容边界)。
+丝竹使用同一套永久编号。安装器可导入单工程 JSON 或 3,840 字节的 SZP1 文件。更换固件前请导出仍需使用的工程。遇到 CHECK SZ ID 时请保留原始数据，先核对[工程格式](SZP1.md#兼容边界)。
 
 先在仓库根目录运行 `make music` 生成工程。然后在 `src/` 目录运行以下命令可检查单个 SZP1 工程的校验和、乐器编号、控制版本、自动化和参数锁。工具只读取文件。
 
@@ -44,7 +44,7 @@ python3 tools/sizhu_index.py ../web/music/library/001.szp1.fun
 
 新增乐器时分配未用编号，保留停用编号和 key。使用 family、subfamily 和 sort 排序，不由编号区间推断分类。bayin 按传统器类类比标注，存疑项为待考。dsp 仅作为选择合成方法的参考。古乐器考证和分类依据见[参考范围](#参考范围)。
 
-接入独立模型时同步更新引擎清单、PLAY 表、DSP、预设、默认分轨、图示和 LCD 字库。固件的本地数组仍按槽位运行。新增符号须按[字库生成说明](SIZHU.md#build-from-the-included-source)重新生成。只调整分类和检索无需改动声音引擎。技法端点在工程中保存为父模型与参数值。
+接入独立模型时同步更新引擎清单、PLAY 表、DSP、预设、默认分轨、图示和 LCD 字库。固件的本地数组仍按槽位运行。新增符号须按[字库生成说明](USAGE.md#build-from-the-included-source)重新生成。只调整分类和检索无需改动声音引擎。技法端点在工程中保存为父模型与参数值。
 
 ```sh
 python3 tools/sizhu_index.py --header firmware/src/sizhu_index.h

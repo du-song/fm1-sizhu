@@ -4,9 +4,9 @@ import json
 here=Path(__file__).resolve().parent
 rows=json.loads((here/'library/manifest.json').read_text())
 lines=['# 丝竹 · FM-1 名曲选段', '',
-       '[安装器与网页模拟器](https://fm1-sizhu.pages.dev/) · [推荐曲目](SiZhu-repertoire-zh.md) · [制作说明](../web/README.md)', '',
+       '[曲库与网页模拟器](https://sizhu.rollingcode.org/#projects) · [推荐曲目](SiZhu-repertoire-zh.md) · [制作说明](../README.md)', '',
        f'共 {len(rows)} 个单槽位选段，涵盖 {len({r["title"] for r in rows})} 个曲名、{len({r["num"] for r in rows})} 种乐器。点击曲名试听合成版本。曲目按录音自动转写，伴奏、滑音和装饰音可能引起偏差。部分选段采用其他演奏版本。参考时间从视频、试听片段或数据集音频开头计算。','',
-       'SZ40 和 SZ41 采用直接保存 16 位永久乐器编号的 [SZP1](SZP1.md)。多乐器工程按轨道顺序列出四个 ID。技法栏列出根据录音特征编配的旋钮变化，参数锁与自动化事件共用 128 条记录。','',
+       '丝竹采用直接保存 16 位永久乐器编号的 [SZP1](../../doc/SZP1.md)。多乐器工程按轨道顺序列出四个 ID。技法栏列出根据录音特征编配的旋钮变化，参数锁与自动化事件共用 128 条记录。','',
        '| 乐器 | ID | 选段 · Preview | 技法 | 参数锁 / 自动化 | FM-1 | 时长 | 工程 | 参考 |',
        '|---|---|---|---|---|---|---|---|---|']
 for row in rows:
@@ -20,4 +20,4 @@ for row in rows:
     instruments=' / '.join(map(str,ids)) if len(set(ids))>1 else str(ids[0])
     techniques='、'.join(row['techniques'])
     lines.append(f"| {row['zhInst']} | {instruments} | [{title}]({path}.mp3) | {techniques} | {row['locks']} / {row['motion']-row['locks']} | {row['code']} | {row['seconds']} s | [SZP1]({direct}) | [{t:.2f} s]({url}) |")
-(here.parents[1]/'doc'/'SiZhu-Projects.md').write_text('\n'.join(lines)+'\n')
+(here/'SiZhu-Projects.md').write_text('\n'.join(lines)+'\n')

@@ -6,7 +6,7 @@ reg.validate()
 reg.check_models()
 play = {int(r["id"]): r for r in reg.rows("play.csv")}
 reg.check(set(reg.slots) <= play.keys(), "missing instrument controls")
-guide = reg.DOC / "SIZHU.md"
+guide = reg.DOC / "USAGE.md"
 before, rest = guide.read_text().split("<!-- PLAY TABLE -->")
 after = rest.split("<!-- END PLAY TABLE -->")[1]
 table = ["| ID | INST | Instrument | K1 | K2 | K3 | K4 | Listening cue |", "|---|---|---|---|---|---|---|---|"]

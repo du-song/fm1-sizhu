@@ -1,4 +1,4 @@
-"""Build the SiZhu installer site for Cloudflare Pages."""
+"""Build the SiZhu project site for Cloudflare Pages."""
 from pathlib import Path
 import argparse, base64, hashlib, json, random, re
 from urllib.request import urlopen
@@ -123,7 +123,7 @@ for tag in builds:
                          sha=sha,releaseSha=release_sha[tag],url=url,filename=p.name,size=len(raw)))
 assert len(firmware)==len(builds)
 catalog=[]
-for line in (root/'doc/SiZhu-repertoire-zh.md').read_text().splitlines():
+for line in (src/'music/SiZhu-repertoire-zh.md').read_text().splitlines():
     if line.startswith('## '): family=line[3:]
     if re.match(r'^\| \d',line):
         _,num,name,links,note,_=[s.strip() for s in line.split('|')]
@@ -138,15 +138,26 @@ def lib(name, symbols):
     code=(web/(name+'.js')).read_text().replace('export ','')
     return 'const {'+symbols+'}=(()=>{\n'+code+'\nreturn {'+symbols+'};})();\n'
 js=lib('fm1backup','bkU32,bkR32,bkPack,bkUnpack,bkCrc,bkCheck,bkManifest,captureBackup,BackupConnection')+lib('fm1ota','Updater')+lib('fm1pkg','Package,logicalImage,sha256hex')
-html=(src/'page.html').read_text()
-for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text(),
-        data=jsonstr(dict(songs=songs,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+controls={int(row['id']):row for row in sizhu_registry.rows('play.csv')}
+models=[]
+for r in sorted(sizhu_registry.catalog,key=sizhu_registry.display_order):
+    uid=int(r['id'])
+    if uid in sizhu_registry.slots:
+        models.append(dict(id=uid,zh=r['name'],en=controls[uid]['en'],family=r['family'],
+                           slot=sizhu_registry.slots.index(uid),knobs=[controls[uid][f'K{k}'] for k in range(1,5)]))
+for illustration in (src/'media').glob('*.svg'):
+    site['media/'+illustration.name]=illustration.read_bytes()
+site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
+site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
+html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
+for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text()+(src/'overview.css').read_text(),
+        data=jsonstr(dict(songs=songs,models=models,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
 site['index.html']=html.encode()
 site['catalog/index.html']=render_catalog().encode()
-site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu FM-1 Installer</a>'
+site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu for FM-1</a>'
 site['_headers']=b"""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -155,6 +166,7 @@ site['_headers']=b"""/*
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 """
+site['agpl.txt']=(root/'LICENSE').read_bytes()
 site['license.txt']=(source/'LICENSE').read_bytes()
 site['licensing.txt']=(source/'LICENSING.md').read_bytes()
 site['attribution.txt']=(source/'assets/samples-cc0/ATTRIBUTION.txt').read_bytes()

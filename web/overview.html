@@ -1,0 +1,70 @@
+<section id="home">
+  <div class="sectionHead">
+    <h2 data-zh="四类乐器">Instrument families</h2>
+    <a href="#instruments"><span data-zh="查看全部乐器">Explore all instruments</span> →</a>
+  </div>
+  <div id="families"></div>
+  <div class="feature">
+    <div>
+      <div class="small" data-zh="演奏指南">Playing guide</div>
+      <h2 data-zh="四个旋钮，随乐器变换技法">Four knobs, different techniques</h2>
+      <p data-zh="同一个旋钮，在古筝上控制摇指，在二胡上控制颤弓。丝竹在 FM-1 屏幕上用中文显示每件乐器的技法和演奏动画。">Turn the first knob for tremolo on the guzheng or a trembling bow on the erhu. The FM-1 screen shows each technique in Chinese and animates the instrument as you play.</p>
+      <a href="#guide"><span data-zh="学习演奏">Learn to play</span> →</a>
+    </div>
+    <img src="/media/sizhu.gif" loading="lazy" alt="SiZhu FM-1 · 古筝 Guzheng · 二胡 Erhu · 曲笛 Qudi · 细雨 Rain">
+  </div>
+  <div class="projectInfo">
+    <div>
+      <h2 data-zh="关于丝竹">About SiZhu</h2>
+      <p data-zh="丝竹是基于 Felucca 开发的开源固件。你可以直接在浏览器里弹奏，也可以将固件和曲库中的工程安装到 M-VAVE FM-1 上。">SiZhu is open-source firmware based on Felucca. Play in the browser, or install the firmware and projects from the library on your M-VAVE FM-1.</p>
+      <p id="musicRights" data-zh="你的原创音乐可自由演出、录制和商用，丝竹不收版税，也不要求署名。">Perform, record and sell your original music. SiZhu requires no royalties or credit.</p>
+    </div>
+    <div class="resources">
+      <a href="#projects"><span data-zh="曲库与模拟器">Library &amp; simulator</span> →</a>
+      <a href="https://github.com/du-song/fm1-sizhu/releases" target="_blank" rel="noopener"><span data-zh="版本与下载">Releases &amp; downloads</span> ↗</a>
+      <a href="https://github.com/du-song/fm1-sizhu/issues" target="_blank" rel="noopener"><span data-zh="反馈问题">Report an issue</span> ↗</a>
+    </div>
+  </div>
+</section>
+<section id="instruments" hidden>
+  <div class="tools">
+    <label class="search"><span data-icon="search"></span><input type="search" id="modelFilter" aria-label="Instrument"></label>
+    <a href="/catalog/" target="_blank" rel="noopener"><span data-zh="完整乐器索引">Full catalog</span> ↗</a>
+  </div>
+  <div id="modelFilters" class="filters"></div>
+  <div id="models" class="panel"></div>
+  <div class="scenes">
+    <h2 data-zh="环境音">Soundscapes</h2>
+    <p data-zh="在 FM-1 的 MENU → AUDIO → AMBIENCE 选择场景。AMBIENT LVL 可切换低、中、高三档音量。">Choose a scene in MENU → AUDIO → AMBIENCE on the FM-1. Use AMBIENT LVL to set the volume to low, medium or high.</p>
+    <div id="sceneNames"></div>
+  </div>
+</section>
+<section id="guide" hidden>
+  <article>
+    <h2 data-zh="在浏览器里试奏">Play in your browser</h2>
+    <p data-zh="在曲库里任选一首，点击「在模拟器中播放」。可以跟着乐曲弹奏，也可以先停止播放，再用屏幕琴键自由演奏。无需连接设备。">Choose a piece in the library and select “Play in simulator”. Play along on the on-screen keys or stop the sequence to play on your own. No device is needed.</p>
+    <a href="#projects"><span data-zh="打开曲库">Open the library</span> →</a>
+  </article>
+  <article>
+    <h2 data-zh="在 FM-1 上演奏">Play on the FM-1</h2>
+    <p data-zh="安装丝竹前先完整备份设备。网页提供的 SZ40 和 SZ41 开机默认分为四个声部。按住 GLO 并按下方对应的琴键，可切换分区。">Back up your device before installing SiZhu. SZ40 and SZ41 start with four parts. Hold GLO and press the indicated key to change the keyboard layout.</p>
+    <div id="splits" role="group" aria-label="GLO"></div>
+    <div id="splitKeys" aria-hidden="true"></div><p id="splitLegend"></p>
+    <p data-zh="转动 ALGORITHM 选择声部，按住 EDIT 转动 K2 更换乐器。按住 GLO 转动 K1–K4，分别调整四个声部的音量。">Turn ALGORITHM to select a part. Hold EDIT and turn K2 to change instruments. Hold GLO and turn K1–K4 to adjust the four part levels.</p>
+  </article>
+  <article>
+    <h2 data-zh="调整演奏技法">Shape the sound</h2>
+    <p data-zh="从 HOME 按两次 EDIT 进入 PLAY。弹古筝时，按住一个音，将 K1 转到约 70% 试试摇指。换成竹笛，K4 可从梆笛渐变到曲笛。">From HOME, tap EDIT twice for PLAY. On guzheng, hold a note and turn K1 to about 70% for finger tremolo. On dizi, sweep K4 from bangdi to qudi.</p>
+    <a href="#instruments"><span data-zh="查看各乐器的 K1–K4">See all K1–K4 controls</span> →</a>
+    <a href="#instruments/scenes"><span data-zh="设置环境音">Set up soundscapes</span> →</a>
+  </article>
+  <article>
+    <h2 data-zh="备份与工程兼容性">Backups and compatibility</h2>
+    <p data-zh="用桌面版 Chrome 或 Edge 打开固件页，通过 USB MIDI 连接设备并备份。丝竹使用 SZP1 格式，无法直接载入原厂或其他固件的工程。单独导出的工程不含用户采样。">Open Firmware in desktop Chrome or Edge to connect over USB MIDI and back up your device. SiZhu uses SZP1 and cannot directly load stock or other firmware projects. Single-project exports exclude user samples.</p>
+    <a href="#firmware"><span data-zh="备份与安装">Back up and install</span> →</a>
+  </article>
+  <div class="resources">
+    <a href="https://github.com/du-song/fm1-sizhu/blob/main/doc/USAGE.md" target="_blank" rel="noopener"><span data-zh="完整演奏手册">Full playing guide</span> ↗</a>
+    <a href="https://github.com/du-song/fm1-sizhu/blob/main/doc/SZP1.md" target="_blank" rel="noopener"><span data-zh="SZP1 工程格式">SZP1 project format</span> ↗</a>
+  </div>
+</section>

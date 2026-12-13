@@ -1,9 +1,10 @@
 from pathlib import Path
 import re,json
-root=Path(__file__).resolve().parents[2]
+here=Path(__file__).resolve().parent
+root=here.parents[1]
 out=root/'web/build/music'
 items=[]
-for row in (root/'doc/SiZhu-repertoire-zh.md').read_text().splitlines():
+for row in (here/'SiZhu-repertoire-zh.md').read_text().splitlines():
     if not re.match(r'^\| \d',row): continue
     _,num,name,links,note,_=[v.strip() for v in row.split('|')]
     for title,url in re.findall(r'\[(.*?)\]\((https://[^)]+)\)',links):

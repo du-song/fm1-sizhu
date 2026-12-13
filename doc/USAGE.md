@@ -2,7 +2,7 @@
 
 Independent Felucca fork for the M-VAVE FM-1. Experimental hardware build. The SiZhu instrument and playing technique labels use Simplified Chinese. The .fwsc carries the Felucca 1.8 identity FM-1_918. Check the file hash to distinguish it from another 1.8 image.
 
-[Project validation](REGISTRY.md) · [SZP1 layout](SZP1.md) · [Searchable instrument table](https://fm1-sizhu.pages.dev/catalog/)
+[Project validation](INSTRUMENTS.md) · [SZP1 layout](SZP1.md) · [Searchable instrument table](https://fm1-sizhu.pages.dev/catalog/)
 
 SZ40 and SZ41 store permanent IDs in each project. The INST knob and live MIDI still use local positions. The ID column below identifies a saved instrument across different builds.
 

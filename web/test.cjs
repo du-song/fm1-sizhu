@@ -105,8 +105,42 @@ function simulate(){
   }));
   const zh=()=>click('[data-lang="zh-Hans"]'),en=()=>click('[data-lang="en"]');
   await assert.rejects(p.evaluate(()=>firmwareImage({...firmware[0],product:'FM-1_89649999'})),/Incorrect firmware identity/);
+  assert.equal(await p.innerText('#heading'),'SiZhu');
+  assert.equal(await p.locator('.family').count(),4);
+  assert.ok(await p.isHidden('aside'));
+  await p.waitForFunction(()=>[...document.querySelectorAll('.family img')].every(i=>i.naturalWidth>0));
+  await p.screenshot({path:resolve(tmpdir(),'sizhu-home.png')});
+  await click('.family .audition');await p.waitForFunction(()=>!player.paused);
+  await click('.family .audition');await p.waitForFunction(()=>player.paused);
+  await click('#trySim');await p.waitForFunction(()=>session?.running);
+  await click('#simClose');
+  await click('.family a');await p.waitForSelector('.model');
+  assert.equal(await p.locator('.model').count(),11);
+  await click('[data-family="all"]');await p.waitForFunction(()=>document.querySelectorAll('.model').length===45);
+  await click('[data-family="scenes"]');await p.waitForSelector('#models',{state:'hidden'});
+  assert.equal(await p.locator('#sceneNames span:visible').count(),8);
+  await click('[data-family="all"]');await p.waitForSelector('#models');
+  await p.fill('#modelFilter','bow pressure');
+  assert.ok(await p.locator('.model').count()>0);
+  await p.fill('#modelFilter','ID 33');
+  await click('.model a');await p.waitForSelector('#filter');
+  assert.equal(await p.inputValue('#filter'),'ID 33');
+  await p.fill('#filter','');
   assert.equal(await p.locator('.row').count(),148);
-  await zh();await p.reload();assert.equal(await p.innerText('#heading'),'项目库');
+  await click('[data-view="guide"]');await click('[data-split="1"]');
+  assert.equal(await p.locator('#splitKeys .part1').count(),13);
+  await p.goBack();await p.waitForSelector('#projects');
+  await click('[data-view="home"]');await p.waitForSelector('#home');
+  assert.match(await p.innerText('#musicRights'),/original music.*no royalties or credit/);
+  await zh();await p.reload();assert.equal(await p.innerText('#heading'),'丝竹');
+  await p.setViewportSize({width:390,height:844});
+  await p.screenshot({path:resolve(tmpdir(),'sizhu-home-mobile.png')});
+  await p.setViewportSize({width:1320,height:900});
+  assert.match(await p.innerText('#musicRights'),/原创音乐.*不收版税.*不要求署名/);
+  await click('#credits');
+  assert.equal(await p.innerText('#body a[href="agpl.txt"]'),'AGPLv3');
+  assert.equal(await p.innerText('#body a[href="license.txt"]'),'GPLv3');
+  await click('#cancel');
   assert.equal(await p.inputValue('#versions'),'sz41');
   await click('[data-view="firmware"]');await en();
   await p.selectOption('#firmwareSource','github');
@@ -278,7 +312,21 @@ function simulate(){
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     await p.screenshot({path:resolve(tmpdir(),'sizhu-test-'+lang+width+'.png')});
   }
-  assert.deepEqual(errors,[]);console.log('PASS: instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ40, SZ41, SZP1, update, viewport widths.');
+  for(const view of ['home','instruments','guide','firmware','repertoire']){
+    await p.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/#'+view);
+    await p.reload();
+    await p.waitForSelector('#'+view);
+    for(const lang of [en,zh]){
+      await lang();
+      for(const width of [320,390,760,860,1280]){
+        await p.setViewportSize({width,height:900});
+        assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,view+' '+width);
+        if((lang===en && (width===760||width===390||width===1280))||(lang===zh && width===1280))
+          await p.screenshot({path:resolve(tmpdir(),'sizhu-'+view+(lang===zh?'-zh':'')+width+'.png')});
+      }
+    }
+  }
+  assert.deepEqual(errors,[]);console.log('PASS: project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ40, SZ41, SZP1, update, viewport widths.');
  }catch(e){console.log(errors,await p.locator('body').innerText().then(t=>t.slice(-1100)));throw e;}
  finally{await browser.close();}
 })()

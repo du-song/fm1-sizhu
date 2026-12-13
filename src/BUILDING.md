@@ -1,6 +1,9 @@
 # Building SiZhu for the M-VAVE FM-1
 
-Run the commands here from `src/`. The [release instructions](../README.md) also cover the browser installer. The Felucca engines and board support package are included as source. [UPSTREAM.lock](UPSTREAM.lock) lists the revisions. Building does not install firmware.
+Run `make` commands from the repository root and other commands from `src/`.
+For the website and simulator, see the [web build guide](../web/README.md#build-the-site).
+The Felucca engines and board support package are included as source.
+[UPSTREAM.lock](UPSTREAM.lock) lists the revisions. Building does not install firmware.
 
 ## Prerequisites
 
@@ -22,14 +25,17 @@ Run the commands here from `src/`. The [release instructions](../README.md) also
       https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
   ```
 
-- Node.js (optional, for the web tests).
-- Zig 0.13.0 for the web simulator.
-
 On Linux x86-64 the toolchain runs natively and Docker is not needed.
 
 ## Build
 
-```
+Run `make firmware` from the repository root to build SZ40, SZ41 and the SZ42
+candidate in order. Each `src/build/release-*/` directory contains the firmware
+package, application binary, checksums, licenses and sample credits.
+
+To build only SZ42, run this from `src/`.
+
+```sh
 ./build.sh --release sz0042
 ```
 
@@ -60,7 +66,31 @@ the linked app and loader. The example writes `build/sizhu-sz0042.fwsc`.
 (`sizhu-sz0042-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
 `LICENSES/` (the package contains Apache-2.0 SDK files, so the licence texts travel with it).
 
-Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`, `core.h` and `icons.c`):
+## Tests and documentation
+
+For the full test suite, install Node.js and the [web build dependencies](../web/README.md#build-the-site).
+The host tests use a C compiler with AddressSanitizer and UndefinedBehaviorSanitizer.
+From the repository root, build the simulator and music library first, then build
+the firmware so the SZ42 candidate is the last linked image.
+
+```sh
+make simulator music
+make firmware
+make test
+```
+
+`make test` checks simulator playback and technique changes across all 148 projects,
+then runs firmware identity, audio, UI, packaging, SZP1 storage and instruction
+budget tests. Run the [browser tests](../web/README.md#browser-tests) separately.
+
+`make docs` regenerates the [playing guide](../doc/USAGE.md) control table from
+the instrument registry and the [project index](../web/music/SiZhu-Projects.md)
+from the music manifest.
+
+## Build options
+
+Set these environment variables to `0` or `1`. Defaults are defined in
+`firmware/src/felucca.c`, `core.h` and `icons.c`.
 
 | Flag | Default | |
 | --- | --- | --- |
@@ -82,9 +112,21 @@ Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`, `c
 `FELUCCA_USB_LAYOUT` (`0` to `3`, default `0`) picks other USB descriptor layouts for testing; see
 `firmware/bsp/chip/usb.c`.
 
+## Before publishing
+
+- Check the package against `SHA256SUMS` and include the checksums, license
+  files and sample credits from the release directory with the firmware.
+- Review the [SiZhu and upstream licenses](../README.md#许可与披露-licensing-and-disclosures)
+  and [third-party notices](LICENSING.md) for the code and assets in the build.
+- Before publishing the web library, verify redistribution rights for each
+  arrangement and audio preview. The [project index](../web/music/SiZhu-Projects.md)
+  lists sources. Permissions have yet to be confirmed for every piece.
+- Record changes, test results and known limitations in the corresponding
+  [GitHub release](https://github.com/du-song/fm1-sizhu/releases).
+
 ## Samples
 
-The CC0 instrument samples that the SAMPLE engine uses are in `assets/samples-cc0/`
+The SAMPLE engine uses 11 CC0 WAV files tracked in `assets/samples-cc0/`
 (Versilian Studios, see `ATTRIBUTION.txt` there). `tools/fetch_cc0.py` downloads them
 again from the source repositories. Without that folder the build still works, with no
 instrument sets in the SAMPLE engine and no PIANO in SLICE (the PIANO set's middle C): they play a plain sine

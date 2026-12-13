@@ -2,42 +2,66 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; worker-src data:; connect-src 'self'; media-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>SiZhu · FM-1 Installer</title><style>@@css@@</style></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; worker-src data:; connect-src 'self'; media-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Explore dozens of Chinese instruments and a range of soundscapes with SiZhu, open-source firmware and a browser simulator for the M-VAVE FM-1.">
+<link rel="icon" href="/media/sizhu.svg" type="image/svg+xml">
+<title>SiZhu · Chinese instruments for the FM-1</title><style>@@css@@</style></head>
 <body>
 <header><div class="wrap top">
-<div class="logo">@@logo@@<b data-zh="FM-1 安装器">FM-1 Installer</b></div>
-<nav aria-label="Sections"><button data-view="projects" aria-pressed="true" data-zh="项目">Projects</button><button data-view="firmware" data-zh="固件">Firmware</button><button data-view="repertoire" data-zh="名曲选听">Repertoire</button></nav>
+<a class="logo" href="#home" aria-label="SiZhu">@@logo@@</a>
+<nav aria-label="Sections">
+<a href="#home" data-view="home" data-zh="首页">Overview</a>
+<a href="#instruments" data-view="instruments" data-zh="乐器">Instruments</a>
+<a href="#projects" data-view="projects" data-zh="曲库">Library</a>
+<a href="#guide" data-view="guide" data-zh="演奏指南">Guide</a>
+<a href="#firmware" data-view="firmware" data-zh="固件">Firmware</a>
+</nav>
+<a class="repo" href="https://github.com/du-song/fm1-sizhu" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.69.07-.67.07-.67 1.11.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.19 3.21.91.1-.71.39-1.19.7-1.46-2.44-.28-5-1.22-5-5.44 0-1.2.42-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.13a10.5 10.5 0 0 1 5.51 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.51.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.4.35.74 1.01.74 2.04v3.01c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></svg></a>
 <div id="languages" role="group" aria-label="Language / 语言">
 <button lang="en" data-lang="en" aria-label="English" title="English">EN</button>
 <button lang="zh-Hans" data-lang="zh-Hans" aria-label="简体中文" title="简体中文">中文</button>
 </div>
-<button id="connect" class="solid"></button>
+<button id="connect" class="solid" hidden></button>
 </div></header>
 <main class="wrap">
-<div class="banner">
-<svg viewBox="0 0 1200 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<div class="banner" id="banner">
+<svg viewBox="0 0 1200 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
 <defs>
-<linearGradient id="fade"><stop offset=".28" stop-color="#efeada"/><stop offset=".59" stop-color="#efeada" stop-opacity="0"/></linearGradient>
+<linearGradient id="fade"><stop offset=".32" stop-color="#efeada"/><stop offset=".59" stop-color="#efeada" stop-opacity="0"/></linearGradient>
 <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#e8ebd9" stop-opacity="0"/><stop offset="1" stop-color="#f8efdc"/></linearGradient>
 <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#e8e6cf"/><stop offset="1" stop-color="#72a69b"/></linearGradient>
 <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter>
 </defs>
-<path fill="#efeada" d="M0 0h1200v240H0z"/>
-<circle cx="884" cy="85" r="44" fill="#ce5434"/>
-<g fill="none" stroke="#385953" stroke-width="1.5" stroke-linecap="round"><path d="M754 59q9 -2 12 4q4 -8 14 -9M798 42q6 -2 9 3q4 -6 10 -6M790 73q6 -1 9 3q3 -6 10 -6"/></g>
-@@landscape@@
-<path fill="url(#fade)" d="M0 0h1200v240H0z"/><path filter="url(#paper)" opacity=".12" d="M0 0h1200v240H0z"/>
+<path fill="#efeada" d="M0 0h1200v360H0z"/>
+<circle cx="884" cy="119" r="57" fill="#ce5434"/>
+<g transform="translate(0 21)" fill="none" stroke="#385953" stroke-width="1.5" stroke-linecap="round"><path d="M754 59q9 -2 12 4q4 -8 14 -9M798 42q6 -2 9 3q4 -6 10 -6M790 73q6 -1 9 3q3 -6 10 -6"/></g>
+<g transform="scale(1 1.5)">@@landscape@@</g>
+<g fill="#25483f" transform="translate(802 268) scale(1.12)">
+<path d="M-22-3q16 3 46 0l-5 4h-35zM-8-3q1-7 5-7h9q4 1 4 7z"/>
+<path d="M-13-3l-1-7 2-2 2 1 1 8zM-16-12l3-2 4 2z"/><path d="M-17-12L1 4" stroke="#25483f" stroke-width=".8"/>
+<path opacity=".45" d="M-23 3h46l-17 1h-18zm6 3h28L4 7h-16z"/>
+</g>
+<path fill="url(#fade)" d="M0 0h1200v360H0z"/><path filter="url(#paper)" opacity=".12" d="M0 0h1200v360H0z"/>
 </svg>
-<div class="intro"><div id="kicker"></div><h1 id="heading"></h1><p id="subtitle"></p></div>
+<div class="intro"><div id="kicker"></div><h1 id="heading" tabindex="-1"></h1><p id="subtitle"></p>
+<div id="heroActions">
+<a class="primary" href="#firmware"><span data-icon="download"></span><span data-zh="安装固件">Install firmware</span></a>
+<button id="trySim"><span data-icon="play"></span><span data-zh="在线试奏">Try the simulator</span></button>
+</div></div>
 </div>
 <div id="notice" role="status" hidden><span></span><progress max="1" hidden></progress></div>
-<div class="layout">
+@@overview@@
+<div class="layout" id="workspace" hidden>
 <div class="content">
-<section id="projects">
+<div id="libraryTabs">
+<a href="#projects" data-zh="工程与试听">Projects</a>
+<a href="#repertoire" data-view="repertoire" data-zh="名曲选听">Repertoire</a>
+</div>
+<section id="projects" hidden>
 <div class="tools"><label class="search"><span data-icon="search"></span><input type="search" id="filter" placeholder="Search projects or instruments" aria-label="Search projects or instruments"></label>
 <button id="import"><span data-icon="upload"></span><span data-zh="导入文件">Import file</span></button>
 <input type="file" hidden id="files" multiple accept=".fun,.json"></div>
+<button id="showDevice" data-zh="我的 FM-1 · 槽位与备份">Your FM-1 · Slots &amp; backup</button>
 <div id="groups" class="filters"></div>
 <div id="songs" class="panel"></div>
 </section>
@@ -67,7 +91,7 @@
 <div class="panel" id="pieces"></div>
 </section>
 </div>
-<aside>
+<aside tabindex="-1">
 <section class="panel device">
 <div class="deviceTop"><div><h2 data-zh="我的 FM-1">Your FM-1</h2><div id="connection"></div></div><button id="refresh" title="Refresh slots" aria-label="Refresh slots" data-icon="refresh"></button></div>
 <div class="inside"><div class="small" data-zh="项目槽位">Project slots</div><div id="slots"></div>
@@ -82,7 +106,7 @@
 <p data-zh="完整备份包含用户采样，可在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://hugelton.github.io/Felucca/webapp/editor/&quot;&gt;Felucca 编辑器&lt;/a&gt;中恢复。连接前请关闭其他 MIDI 编辑器。">Complete backups include user samples. Restore them in the <a target="_blank" rel="noopener noreferrer" href="https://hugelton.github.io/Felucca/webapp/editor/">Felucca editor</a>. Close other MIDI editors before connecting here.</p>
 </details>
 </aside></div>
-<footer><span>SiZhu 丝竹 &nbsp; / &nbsp; M-VAVE FM-1</span><a href="/catalog/" target="_blank" rel="noopener" data-zh="乐器索引">Instrument catalog</a><button id="credits" data-zh="来源与致谢">Sources &amp; credits</button></footer>
+<footer><span>SiZhu 丝竹 &nbsp; / &nbsp; M-VAVE FM-1</span><a href="/catalog/" target="_blank" rel="noopener" data-zh="乐器索引">Instrument catalog</a><a href="https://github.com/du-song/fm1-sizhu" target="_blank" rel="noopener" data-zh="源代码">Source code</a><button id="credits" data-zh="来源与致谢">Sources &amp; credits</button></footer>
 </main>
 <dialog id="dialog" aria-labelledby="question"><h2 id="question"></h2><div id="body"></div>
 <div class="actions"><button id="cancel">Cancel</button><button class="solid" id="accept">Install</button></div></dialog>
