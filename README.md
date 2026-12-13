@@ -1,6 +1,8 @@
-# 丝竹 SiZhu for FM-1
+<p align="center">
+  <img src="doc/media/sizhu.png" width="76" height="56" alt="丝竹 SiZhu">
+</p>
 
-![丝竹 SiZhu](doc/media/sizhu.png)
+# 丝竹 SiZhu for FM-1
 
 丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 固件，提供 45 种中国乐器的声音模型和 8 种环境音。乐器名称和演奏技法以简体中文显示。你可以[在线安装](https://sizhu.rollingcode.org)固件和示例工程，也可以直接在浏览器模拟器中演奏。
 
