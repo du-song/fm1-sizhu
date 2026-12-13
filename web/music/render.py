@@ -102,6 +102,62 @@ def waveform(samples):
   bars.append(math.sqrt(sum(s*s for s in segment)/len(segment)))
  return [max(2,round(28*(v/max(bars))**.87)) for v in bars]
 
+def reviewed_motion(direct,ids):
+ # A marked record stores an instrument ID in place of the parameter and value.
+ # Resolve each control against the instrument sounding on that particular step.
+ marks=int.from_bytes(direct[szp1.DIRECT:szp1.LOCK],'little')
+ locks=int.from_bytes(direct[szp1.LOCK:szp1.REV],'little')
+ changes={}
+ records=[]
+ for k in range(direct[szp1.MOTION]):
+  pos=szp1.MOTION+4+3*k
+  place,param,value=direct[pos:pos+3]
+  if marks>>k&1:
+   locked=locks>>k&1
+   changes[place]=(szp1.U16.unpack_from(direct,pos+1)[0],locked)
+   records.append((place,0,0,locked))
+  else:
+   records.append((place,(param&127)-szp1.E0,value,param>>7))
+ active={}
+ for t,uid in enumerate(ids):
+  for step in range(64):
+   place=t*64+step
+   active[place],locked=changes.get(place,(uid,0))
+   if not locked:uid=active[place]
+ techniques=sorted({controls[active[p]][c-4] for p,c,v,_ in records if c>=4 and v})
+ return techniques,len(records),sum(r[3] for r in records)
+
+def encode_preview(stem,fade):
+ raw=out/(stem+'.f32')
+ wav=out/(stem+'.wav')
+ def ff(*args):
+  return subprocess.run(['ffmpeg','-hide_banner','-nostats','-y',*args],check=True,stderr=subprocess.PIPE,text=True).stderr
+ ff('-f','f32le','-ar','44100','-ac','1','-i',raw,'-c:a','pcm_s24le',wav)
+ report=ff('-i',wav,'-af','ebur128=peak=true:framelog=verbose','-f','null','-')
+ loud,peak=map(float,re.findall(r'(?:I:|Peak:)\s+([-\d.]+)',report.split('Summary:')[-1]))
+ gain=min(-20-loud,-1-peak)
+ samples=array.array('f',raw.read_bytes())
+ sec=len(samples)/44100
+ ff('-i',wav,'-af',f'volume={gain:.2f}dB,afade=t=out:st={sec-fade}:d={fade}','-c:a','libmp3lame','-b:a','192k',dest/(stem+'.mp3'))
+ return samples
+
+def continuous_preview(row,by_stem):
+ # Join uncompressed simulator output before matching loudness, so dynamics
+ # carry across slot boundaries. De-click each splice without adding silence.
+ parts=row['parts']
+ assert parts[0]==row['stem'] and len(set(parts))==len(parts)>1
+ name=row['stem']+'-full'
+ with (out/(name+'.f32')).open('wb') as joined:
+  for i,stem in enumerate(parts):
+   part=by_stem[stem]
+   assert part['num']==row['num'] and part['ref']==row['ref'] and part['file'].endswith('.szp1.fun')
+   samples=array.array('f',(out/(stem+'.f32')).read_bytes())
+   for j in range(220):
+    if i:samples[j]*=j/220
+    if i+1<len(parts):samples[-j-1]*=j/220
+   samples.tofile(joined)
+ encode_preview(name,.06)
+
 def reviewed(row):
  # The project that passed listening review is the source of both downloads and audio.
  stem=row['stem']
@@ -110,30 +166,16 @@ def reviewed(row):
  szp1.validate_project(direct)
  (dest/(stem+'.szp1.fun')).write_bytes(direct)
  ids=[szp1.U16.unpack_from(direct,szp1.IDS+4*t)[0] for t in range(4)]
- records=[]
- for k in range(direct[szp1.MOTION]):
-  pos=szp1.MOTION+4+3*k
-  place,param,value=direct[pos:pos+3]
-  records.append((place>>6,place%64,(param&127)-szp1.E0,value,param>>7))
- techniques=sorted({controls[ids[t]][c-4] for t,_,c,v,_ in records if c>=4 and v})
+ techniques,count,locks=reviewed_motion(direct,ids)
  raw=out/(stem+'.f32')
- wav=out/(stem+'.wav')
  subprocess.run(['node',here/'preview.cjs',project,raw,row.get('channel','mono')],check=True)
- def ff(*args):
-  return subprocess.run(['ffmpeg','-hide_banner','-nostats','-y',*args],check=True,stderr=subprocess.PIPE,text=True).stderr
- ff('-f','f32le','-ar','44100','-ac','1','-i',raw,'-c:a','pcm_s24le',wav)
- report=ff('-i',wav,'-af','ebur128=peak=true:framelog=verbose','-f','null','-')
- loud,peak=map(float,re.findall(r'(?:I:|Peak:)\s+([-\d.]+)',report.split('Summary:')[-1]))
- gain=min(-20-loud,-1-peak)
- samples=array.array('f',raw.read_bytes())
+ samples=encode_preview(stem,row.get('fade',.06))
  bpm=szp1.U16.unpack_from(direct,8)[0]
  steps=direct[97]-64
  sec=len(samples)/44100
- fade=row.get('fade',.06)
- ff('-i',wav,'-af',f'volume={gain:.2f}dB,afade=t=out:st={sec-fade}:d={fade}','-c:a','libmp3lame','-b:a','192k',dest/(stem+'.mp3'))
  code=direct[3824:3836].rstrip(bytes(1)).decode('ascii')
  i=row['num']
- return dict(engine=target,trackIds=ids,techniques=techniques,motion=len(records),locks=sum(r[4] for r in records),
+ return dict(engine=target,trackIds=ids,techniques=techniques,motion=count,locks=locks,
              stem=stem,title=row['title'],group=family(i),en=row['en'],code=code,num=i,inst=instrument[i],
              zhInst=reg.names[ids[0]],bpm=bpm,steps=steps,
              bars=waveform(samples),seconds=round(sec),ref=row['ref'],start=0,szp1Sha=hashlib.sha256(direct).hexdigest())
@@ -190,6 +232,9 @@ if __name__=='__main__':
  assert all(re.fullmatch(r'[0-9]{3}',r['stem']) for r in rows)
  with ThreadPoolExecutor(5) as pool:records=list(pool.map(publish,rows))
  for key in ['code','szp1Sha']:assert len(set(d[key] for d in records))==len(records),key
+ by_stem={r['stem']:r for r in rows}
+ for row in rows:
+  if 'parts' in row:continuous_preview(row,by_stem)
  manifest=dest/'manifest.json'
  if verify:
   expected=json.loads(manifest.read_text())

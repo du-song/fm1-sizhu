@@ -30,6 +30,17 @@ The [project files](music/editions/) contain the reviewed notes, timing, dynamic
 
 The first entry for each instrument in [published.json](music/published.json) supplies its default preview. *High Mountains, Flowing Water* opens the guzheng selection. *Jasmine Flower* remains available in Studio.
 
+For a multipart performance, the first entry can list the project stems in playing order under `parts`. Instruments plays the joined excerpt with one loudness adjustment. Studio previews and installs each part separately. Each part uses one FM-1 slot.
+
+| Performance | Instruments | Bars in each project |
+|---|---|---|
+| 彩云追月 · Clouds Chasing the Moon | Gaohu, yangqin, ruan | 1–6, 7–12, 13–20 |
+| 百鸟朝凤 · Birds Paying Homage to the Phoenix | Suona with sheng, paigu and woodblock answering in the rests | 1–12, 13–28, 29–37 |
+| 春江花月夜 · Moonlit Spring River | Bianzhong, guzheng, xiao | 1–15 |
+| 江河水 · River Waters | Solo guanzi following Huang Haihuai’s erhu transcription | 1–7, 8–15, 16–20 |
+
+In *Clouds Chasing the Moon* and *Birds Paying Homage to the Phoenix*, some accompaniment tracks switch to the lead instrument for short notes. Those instrument changes stay in the project when you edit a track’s starting instrument.
+
 *Bamboo in the Moonlight* uses three projects for bars 1–14, 15–35 and 36–49. Each uses quarter-note steps at 135 BPM so the grace notes and faster passages fit the sequencer without overlapping. *Deep Night* combines two jinghu tracks, yueqin and large drum in one project with three steps per beat at 40 BPM.
 
 *Squabbling Ducks* has two independent four-track projects. The slow theme uses eighth-note steps at 64 BPM with repeated hits inside steps. The fast quarrel uses sixteenth-note steps at 116 BPM. Each occupies one slot. A small gong covers the yunluo part in both.

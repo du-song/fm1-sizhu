@@ -2,7 +2,7 @@
 
 [编曲室与网页模拟器](https://sizhu.rollingcode.org/#projects) · [制作说明](../README.md)
 
-共 16 个选段，每段占用一个工程槽位。《月光下的凤尾竹》分三段，《鸭子拌嘴》分慢板和快板，均可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出乐器 ID。
+共 26 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。
 
 | 乐器 | ID | 选段 · Preview | 技法 | 参数锁 / 自动化 | FM-1 | 时长 | 工程 | 参考 |
 |---|---|---|---|---|---|---|---|---|
@@ -22,3 +22,13 @@
 | 马头琴 | 47 | [鸿雁 · Wild Geese](https://sizhu.rollingcode.org/music/075.mp3) | 弓压、揉弦 | 111 / 4 | HONG YAN | 28 s | [SZP1](https://sizhu.rollingcode.org/music/075.szp1.fun) | [乐谱](https://v.sjs.com.cn/ebooks/58E2823C.pdf#page=17) |
 | 扬琴 | 95 | [金蛇狂舞 · Dance of the Golden Snake](https://sizhu.rollingcode.org/music/037.mp3) | 反竹、止音、轮音、颤竹 | 112 / 4 | JIN SHE KW | 23 s | [SZP1](https://sizhu.rollingcode.org/music/037.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20200205/8dd1b3e4f15737bfa089c312e1a7aff7.pdf#page=38) |
 | 京胡 | 42 / 42 / 19 / 162 | [夜深沉 · Deep Night](https://sizhu.rollingcode.org/music/068.mp3) | 弓压、揉弦、滑音、滚奏、鼓边 | 121 / 4 | YE SHEN CHEN | 30 s | [SZP1](https://sizhu.rollingcode.org/music/068.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=19) |
+| 高胡 | 34 / 95 / 16 / 34 | [彩云追月 · 一　主题 · Clouds Chasing the Moon · 1 Theme](https://sizhu.rollingcode.org/music/057.mp3) | 弓压、揉弦、滑音 | 76 / 4 | CAI YUN ZY 1 | 19 s | [SZP1](https://sizhu.rollingcode.org/music/057.szp1.fun) | [乐谱](https://orgs.wku.edu/cmc/music/folk/caiyunzhuiyue.pdf#page=1) |
+| 高胡 | 34 / 95 / 16 / 34 | [彩云追月 · 二　过门 · Clouds Chasing the Moon · 2 Interlude](https://sizhu.rollingcode.org/music/155.mp3) | 弓压、揉弦、滑音 | 78 / 4 | CAI YUN ZY 2 | 19 s | [SZP1](https://sizhu.rollingcode.org/music/155.szp1.fun) | [乐谱](https://orgs.wku.edu/cmc/music/folk/caiyunzhuiyue.pdf#page=1) |
+| 高胡 | 34 / 95 / 16 / 34 | [彩云追月 · 三　收束 · Clouds Chasing the Moon · 3 Cadence](https://sizhu.rollingcode.org/music/156.mp3) | 弓压、揉弦、滑音 | 112 / 4 | CAI YUN ZY 3 | 26 s | [SZP1](https://sizhu.rollingcode.org/music/156.szp1.fun) | [乐谱](https://orgs.wku.edu/cmc/music/folk/caiyunzhuiyue.pdf#page=1) |
+| 唢呐 | 129 / 117 / 167 / 225 | [百鸟朝凤 · 一　春回大地 · Birds Paying Homage to the Phoenix · 1 Spring Returns](https://sizhu.rollingcode.org/music/101.mp3) | 击力、气声、气震音、滑音、花舌 | 32 / 23 | BAI NIAO C 1 | 17 s | [SZP1](https://sizhu.rollingcode.org/music/101.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=32) |
+| 唢呐 | 129 / 117 / 167 / 225 | [百鸟朝凤 · 二　高音应答 · Birds Paying Homage to the Phoenix · 2 High Calls](https://sizhu.rollingcode.org/music/157.mp3) | 击力、气声、气震音、滑音、花舌 | 36 / 29 | BAI NIAO C 2 | 23 s | [SZP1](https://sizhu.rollingcode.org/music/157.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=32) |
+| 唢呐 | 129 | [百鸟朝凤 · 三　尾句 · Birds Paying Homage to the Phoenix · 3 Closing Phrase](https://sizhu.rollingcode.org/music/158.mp3) | 气震音 | 21 / 4 | BAI NIAO C 3 | 13 s | [SZP1](https://sizhu.rollingcode.org/music/158.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=32) |
+| 编钟 | 151 / 2 / 109 / 151 | [春江花月夜 · Moonlit Spring River](https://sizhu.rollingcode.org/music/126.mp3) | 击力、击点、止音 | 117 / 4 | CHUN JIANG | 26 s | [SZP1](https://sizhu.rollingcode.org/music/126.szp1.fun) | [乐谱](https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=27) |
+| 管子 | 136 | [江河水 · 一　起句 · River Waters · 1 Opening](https://sizhu.rollingcode.org/music/107.mp3) | 气震音、滑音 | 65 / 4 | JIANG HE S 1 | 29 s | [SZP1](https://sizhu.rollingcode.org/music/107.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38) |
+| 管子 | 136 | [江河水 · 二　断奏 · River Waters · 2 Detached Notes](https://sizhu.rollingcode.org/music/159.mp3) | 气震音、花舌 | 87 / 4 | JIANG HE S 2 | 33 s | [SZP1](https://sizhu.rollingcode.org/music/159.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38) |
+| 管子 | 136 | [江河水 · 三　渐慢 · River Waters · 3 Slowing Down](https://sizhu.rollingcode.org/music/160.mp3) | 气震音、滑音 | 46 / 4 | JIANG HE S 3 | 20 s | [SZP1](https://sizhu.rollingcode.org/music/160.szp1.fun) | [乐谱](https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38) |

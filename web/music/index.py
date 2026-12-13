@@ -5,7 +5,7 @@ here=Path(__file__).resolve().parent
 rows=json.loads((here/'library/manifest.json').read_text())
 lines=['# 丝竹 · FM-1 名曲选段', '',
        '[编曲室与网页模拟器](https://sizhu.rollingcode.org/#projects) · [制作说明](../README.md)', '',
-       f'共 {len(rows)} 个选段，每段占用一个工程槽位。《月光下的凤尾竹》分三段，《鸭子拌嘴》分慢板和快板，均可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出乐器 ID。','',
+       f'共 {len(rows)} 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。','',
        '| 乐器 | ID | 选段 · Preview | 技法 | 参数锁 / 自动化 | FM-1 | 时长 | 工程 | 参考 |',
        '|---|---|---|---|---|---|---|---|---|']
 for row in rows:

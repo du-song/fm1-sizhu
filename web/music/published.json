@@ -160,5 +160,120 @@
     "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=19",
     "zhNote": "京胡从弱拍起奏，月琴与大鼓应答。教材京胡旋律保留原调，另配月琴和大鼓。",
     "enNote": "The jinghu enters on the upbeat. New yueqin and large drum parts answer the original melody."
+  },
+  {
+    "stem": "057",
+    "num": 15,
+    "title": "彩云追月 · 一　主题",
+    "en": "Clouds Chasing the Moon · 1 Theme",
+    "file": "editions/clouds.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/folk/caiyunzhuiyue.pdf#page=1",
+    "zhNote": "第 1–6 小节。高胡从低音上行。听扬琴和阮如何衬托三次切分。",
+    "enNote": "Bars 1–6. The gaohu climbs out of its low register. Yangqin and ruan support three syncopated phrases.",
+    "parts": [
+      "057",
+      "155",
+      "156"
+    ]
+  },
+  {
+    "stem": "155",
+    "num": 15,
+    "title": "彩云追月 · 二　过门",
+    "en": "Clouds Chasing the Moon · 2 Interlude",
+    "file": "editions/clouds2.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/folk/caiyunzhuiyue.pdf#page=1",
+    "zhNote": "第 7–12 小节。高胡旋律落回低音区，扬琴与阮接出过门。",
+    "enNote": "Bars 7–12. The gaohu returns to its lower register as yangqin and ruan lead into the interlude."
+  },
+  {
+    "stem": "156",
+    "num": 15,
+    "title": "彩云追月 · 三　收束",
+    "en": "Clouds Chasing the Moon · 3 Cadence",
+    "file": "editions/clouds3.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/folk/caiyunzhuiyue.pdf#page=1",
+    "zhNote": "第 13–20 小节。听第十八小节的倚音与长弓，止于第一遍的落音。",
+    "enNote": "Bars 13–20. Listen for the grace note and sustained bow in bar 18. The excerpt closes at the first ending."
+  },
+  {
+    "stem": "101",
+    "num": 24,
+    "title": "百鸟朝凤 · 一　春回大地",
+    "en": "Birds Paying Homage to the Phoenix · 1 Spring Returns",
+    "file": "editions/phoenix.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=32",
+    "zhNote": "第 1–12 小节。取任同祥演奏谱第二段。唢呐停顿时，笙、排鼓与木鱼接奏。",
+    "enNote": "Bars 1–12. From the second section of Ren Tongxiang’s performance score. Sheng, paigu and woodblock answer the suona.",
+    "parts": [
+      "101",
+      "157",
+      "158"
+    ]
+  },
+  {
+    "stem": "157",
+    "num": 24,
+    "title": "百鸟朝凤 · 二　高音应答",
+    "en": "Birds Paying Homage to the Phoenix · 2 High Calls",
+    "file": "editions/phoenix2.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=32",
+    "zhNote": "第 13–28 小节。唢呐高音再入，笙与打击乐在第二次休止时接奏。",
+    "enNote": "Bars 13–28. The suona returns high above the staff. Sheng and percussion answer during the second pause."
+  },
+  {
+    "stem": "158",
+    "num": 24,
+    "title": "百鸟朝凤 · 三　尾句",
+    "en": "Birds Paying Homage to the Phoenix · 3 Closing Phrase",
+    "file": "editions/phoenix3.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=32",
+    "zhNote": "第 29–37 小节。听唢呐短倚音与长音的对照，止于本页最后一句。",
+    "enNote": "Bars 29–37. The suona plays alone. Short grace notes lead into sustained tones at the end of the page."
+  },
+  {
+    "stem": "126",
+    "num": 13,
+    "title": "春江花月夜",
+    "en": "Moonlit Spring River",
+    "file": "editions/spring.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=27",
+    "zhNote": "第 1–15 小节。用编钟演奏彭修文改编谱的主题，古筝衬低音，洞箫接续长音。",
+    "enNote": "Bars 1–15. Bianzhong plays the theme from Peng Xiuwen’s arrangement. Guzheng supports the bass while xiao sustains the phrase endings."
+  },
+  {
+    "stem": "107",
+    "num": 25,
+    "title": "江河水 · 一　起句",
+    "en": "River Waters · 1 Opening",
+    "file": "editions/river.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38",
+    "zhNote": "第 1–7 小节。管子独奏，依据黄海怀移植的二胡谱。听第三小节的大跳。",
+    "enNote": "Bars 1–7. A guanzi solo following Huang Haihuai’s erhu transcription. Listen for the leap in bar three.",
+    "parts": [
+      "107",
+      "159",
+      "160"
+    ]
+  },
+  {
+    "stem": "159",
+    "num": 25,
+    "title": "江河水 · 二　断奏",
+    "en": "River Waters · 2 Detached Notes",
+    "file": "editions/river2.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38",
+    "zhNote": "第 8–15 小节。管子以气息起伏模仿第九小节的震弓，随后转入断奏。",
+    "enNote": "Bars 8–15. The guanzi echoes the bow tremolo in bar nine with pulses of breath before the detached notes."
+  },
+  {
+    "stem": "160",
+    "num": 25,
+    "title": "江河水 · 三　渐慢",
+    "en": "River Waters · 3 Slowing Down",
+    "file": "editions/river3.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=38",
+    "zhNote": "第 16–20 小节。主题回到低音，末句渐慢，在第二段转调前收住。",
+    "enNote": "Bars 16–20. The melody returns to the low register and slows to a close before the key change."
   }
 ]

@@ -5,10 +5,17 @@ const wasm=new WebAssembly.Module(fs.readFileSync(__dirname+'/fm1.wasm'));
 const manifest=require(folder+'manifest.json');
 function withoutTechniques(bytes){
   const plain=Buffer.from(bytes);
+  // The direct-ID and lock bitmaps follow the record indices when compacting.
+  const marked=(offset,i)=>bytes[offset+(i>>3)]&(1<<(i&7));
+  plain.fill(0,3776,3808);
   let n=0;
   for(let k=0;k<bytes[2920];k++){
     const pos=2924+3*k;
-    if((bytes[pos+1]&127)<110)bytes.copy(plain,2924+3*n++,pos,pos+3);
+    if(!marked(3776,k)&&(bytes[pos+1]&127)>=110)continue;
+    for(const offset of [3776,3792]){
+      if(marked(offset,k))plain[offset+(n>>3)]|=1<<(n&7);
+    }
+    bytes.copy(plain,2924+3*n++,pos,pos+3);
   }
   plain[2920]=n;
   plain.fill(0,2924+3*n,3308);

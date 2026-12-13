@@ -66,7 +66,10 @@ for i,s in enumerate(songs):
     for k in range(s['motion']):
         place,param,value=direct[2924+3*k:2927+3*k]
         assert (1<<(place>>6)) & direct[2921] and place%64<s['steps']
-        assert (107<=param%128<=113 and value<=127) or (param==128+13 and value<=63)
+        if direct[szp1.DIRECT+k//8] & (1<<(k%8)):
+            assert (param | value<<8) in sizhu_registry.slots
+        else:
+            assert (107<=param%128<=113 and value<=127) or (param==128+13 and value<=63)
     s.update(id=i,direct=b64(direct),slot=0)
 firmware=[]
 if args.local_firmware and not supports_installer(args.local_firmware):
@@ -99,6 +102,12 @@ for song,entry in zip(songs,published):
     assert all(song[k]==entry[k] for k in ('stem','title','num','ref','en'))
     if entry['file'].endswith('.szp1.fun'):
         assert digest((src/'music'/entry['file']).read_bytes())==song['szp1Sha'], 'Rebuild the reviewed project'
+    if 'parts' in entry:
+        filename=song['stem']+'-full.mp3'
+        audio=(library/filename).read_bytes()
+        assert audio and entry['parts'][0]==song['stem']
+        site['music/'+filename]=audio
+        urls['full'+str(song['id'])]='music/'+filename+'?v='+digest(audio)[:16]
 
 def lib(name, symbols):
     code=(web/(name+'.js')).read_text().replace('export ','')

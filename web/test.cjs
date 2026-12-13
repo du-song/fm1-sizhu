@@ -143,6 +143,19 @@ function simulate(){
   assert.equal(await p.evaluate(()=>playing.title),'高山流水');
   await guzheng.locator('.audition').click();
   await click('[data-family="all"]');await p.waitForFunction(()=>document.querySelectorAll('.model').length===45);
+  // Instrument auditions play all the parts. The studio still previews one slot.
+  for(const [id,entry] of published.entries()){
+    if(!entry.parts)continue;
+    const button='#models [data-sample="'+id+'"]';
+    await click(button);
+    await p.waitForFunction(stem=>!player.paused&&player.currentTime>0&&
+      player.currentSrc.includes('/music/'+stem+'-full.mp3'),entry.stem);
+    const duration=await p.evaluate(()=>player.duration);
+    const total=await p.evaluate(parts=>songs.filter(s=>parts.includes(s.stem))
+      .reduce((sum,s)=>sum+s.seconds,0),entry.parts);
+    assert.ok(Math.abs(duration-total)<=entry.parts.length*.5,entry.title);
+    await click(button);
+  }
   await click('[data-family="scenes"]');await p.waitForSelector('#models',{state:'hidden'});
   assert.equal(await p.locator('#sceneNames span:visible').count(),8);
   await click('[data-family="all"]');await p.waitForSelector('#models');
@@ -329,6 +342,10 @@ function simulate(){
   assert.match(await p.locator('.gestures').first().innerText(),/弓压/);
   await p.fill('#filter','bow pressure');
   assert.ok(await p.locator('.row').count());
+  await p.fill('#filter','彩云追月');
+  assert.equal(await p.locator('.row').count(),3);
+  await click('.play');
+  await p.waitForFunction(()=>!player.paused&&player.currentSrc.includes('/music/057.mp3')&&player.duration<20);
   await p.fill('#filter','Bengawan Solo');
   assert.equal(await p.locator('.row').count(),1);
   assert.match(await p.innerText('.row'),/美丽的梭罗河[\s\S]*洞箫 · ID 109/);

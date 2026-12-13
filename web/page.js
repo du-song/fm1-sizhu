@@ -186,8 +186,10 @@ function updateTime() {
 }
 async function preview(s,seek=null) {
   studio.stop();
-  if(playing!==s) {
-    playing=s;player.src=catalogData.urls['audio'+s.id];
+  const full=activeView==='instruments'&&catalogData.urls['full'+s.id];
+  const src=full||catalogData.urls['audio'+s.id];
+  if(playing!==s||player.getAttribute('src')!==src) {
+    playing=s;player.src=src;
   } else if(!player.paused && seek===null){player.pause();return;}
   if(seek!==null)player.currentTime=seek*s.seconds;
   try{await player.play();}catch(e){if(e.name!=='AbortError')notice('Could not play the preview.',true);}
