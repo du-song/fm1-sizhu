@@ -25,9 +25,9 @@ a[aria-current=page]:after{content:"";position:absolute;bottom:-1px;background:v
 nav a:hover,#credits:hover:enabled,.repo:hover{background:none;color:var(--red)}
 #connect{min-height:38px;white-space:nowrap}
 .banner{position:relative;isolation:isolate;margin:32px 0 24px}
-.banner.front{overflow:hidden;border-radius:17px;background:#efeada;margin:24px 0 36px}
-.banner:not(.front)>svg{display:none}
-.banner>svg{position:absolute;width:100%;height:100%;z-index:-1;right:0;bottom:0}
+.banner.front{overflow:hidden;border-radius:17px;background:#001d17;color:#fff4d9;margin:24px 0 36px}
+.banner.front::before{content:"";position:absolute;z-index:-1;right:0;bottom:0;height:100%;aspect-ratio:2;background:url(/media/pipa.webp) right bottom/cover no-repeat;mask-image:linear-gradient(to right,transparent,black 38%)}
+.front #kicker{color:#ffca75}
 .front .intro{padding:50px 5%}
 #heading{outline:none}
 #kicker,.small{font-weight:650;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
@@ -38,13 +38,13 @@ h1{font:normal clamp(36px,4vw,48px)/1.12 var(--serif);letter-spacing:-.045em;mar
 p{color:var(--mid);line-height:1.6}
 .intro p{font-size:15px;color:#37534a}
 .front h1{font-size:clamp(68px,7vw,94px);line-height:1.04;letter-spacing:-.025em}
-.front p{font-size:17px;max-width:410px;text-wrap:balance}
+.front p{color:#e3eee1;font-size:17px;max-width:410px;text-wrap:balance}
 #heroActions{display:flex;gap:12px;margin-top:25px}
 #heroActions>*{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;font-weight:600;font-size:14px;padding:0 18px;min-height:44px;text-decoration:none}
-.primary{color:white;background:var(--green)}
-.primary:hover{background:#0b4339}
-#trySim{background:#fffaf0a6;border-color:#214c4047}
-#trySim:hover{background:#fffaf0}
+.primary{color:#0b3028;background:#ffca75}
+.primary:hover{background:#ffdc9c}
+#trySim{background:#062820cc;border-color:#fff4d980}
+#trySim:hover:enabled{background:#17493d}
 .content{min-width:0}
 
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,28%);gap:30px}

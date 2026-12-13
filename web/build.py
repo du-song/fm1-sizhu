@@ -1,6 +1,6 @@
 """Build the SiZhu project site for Cloudflare Pages."""
 from pathlib import Path
-import argparse, base64, hashlib, json, random, re
+import argparse, base64, hashlib, json, re
 from urllib.request import urlopen
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -26,41 +26,6 @@ def asset(key, data, ext):
     urls[key]=path
 def jsonstr(data):
     return json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-
-def landscape():
-    rng=random.Random(21)
-    out=[]
-    # Crags fading into mist, with small stands of pine on the near ridges.
-    for i,(color,heights) in enumerate([
-        ('#b3c9bc',[89,80,65,99,86,50,87,98,121,88,100,56,82,31,66,58,42]),
-        ('#84aca1',[145,134,123,100,120,80,104,129,147,132,120,102,125,85,104,89,65]),
-        ('#568c81',[177,143,149,126,105,134,128,160,163,165,141,138,118,125,110,83,95]),
-        ('#255e56',[216,146,142,113,140,150,162,180,187,187,183,174,149,151,124,135,98]),
-        ('#0f403a',[253,210,194,181,182,200,217,226,236,211,209,198,188,179,159,167,146])
-    ]):
-        def ridge(a,b,x,y):
-            if b-a<2: return [(a,x)]
-            m=(a+b)//2
-            h=(x+y)/2+rng.uniform(-1,1)*((b-a)**.6)*.94
-            return ridge(a,m,x,h)+ridge(m,b,h,y)
-        pts=[]
-        for j,h in enumerate(heights[:-1]):
-            pts+=ridge(340+j*54,394+j*54,h,heights[j+1])
-        d=' '.join(f'{x},{y:.1f}' for x,y in pts)
-        out.append(f'<path d="M{d} L1205,260H340Z" fill="{color}"/>')
-        if i>=3:
-            for x,y in pts:
-                if rng.random()>.28 or (715<x<910):continue
-                h=rng.uniform(3,14)*(1.5 if i==4 else 1)
-                out.append(f'<path transform="translate({x} {y+2:.1f}) scale({h/10:.2f})" fill="{color}" d="M0 -10L-1.4 -6H-.7L-2 -3H-1L-3 0H3L1 -3H2L.7 -6H1.4Z"/>')
-        if i==2:
-            out.append('<path fill="url(#mist)" d="M340 80H1200V181H340Z"/><path fill="url(#lake)" d="M340 165H1200V252H340Z"/>')
-            for j in range(115):
-                x=rng.randint(525,1100)
-                y=rng.randint(166,230)
-                color='#ffe9be' if abs(x-884)<32 else '#f9f8e8'
-                out.append(f'<path d="M{x} {y}h{rng.randint(4,62)}" stroke="{color}" opacity=".58"/>')
-    return ''.join(out)
 
 # Direct-ID projects are validated
 # against the same registry and original bytes as the firmware release.
@@ -148,16 +113,19 @@ for r in sorted(sizhu_registry.catalog,key=sizhu_registry.display_order):
                            slot=sizhu_registry.slots.index(uid),knobs=[controls[uid][f'K{k}'] for k in range(1,5)]))
 for illustration in (src/'media').glob('*.svg'):
     site['media/'+illustration.name]=illustration.read_bytes()
+for filename in ('pipa.webp','sizhu-social.jpg'):
+    site['media/'+filename]=(src/'media'/filename).read_bytes()
 site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
+social=(src/'social.html').read_text().strip()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
-for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
+for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),social=social,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
         data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
 site['index.html']=html.encode()
-site['catalog/index.html']=render_catalog().replace('@@target@@',target.upper()).encode()
+site['catalog/index.html']=render_catalog().replace('@@target@@',target.upper()).replace('@@social@@',social).encode()
 site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu for FM-1</a>'
 site['_headers']=b"""/*
   X-Content-Type-Options: nosniff
