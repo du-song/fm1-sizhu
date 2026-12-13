@@ -314,7 +314,6 @@ function renderSource(){
   $('releaseLink').textContent=f.filename+' ↗';
   $('releaseStatus').textContent=releaseReady()?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号'):'';
   $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节')+' · SHA-256 '+(useDownload()?f.releaseSha:f.sha);
-  $('buildNote').textContent=local('SZP1 · 16-bit instrument IDs','SZP1 · 16 位永久乐器编号');
 }
 $('versions').onchange=$('firmwareSource').onchange=()=>{
   selectedFile=null;

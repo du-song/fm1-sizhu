@@ -110,7 +110,7 @@ progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:var(--g
 .pad p,dialog p{margin:12px 0 18px}
 .pad label{display:block;font-weight:600}
 select{width:100%;margin-top:8px;padding:11px}
-#firmwareSource{margin-bottom:14px}
+#versions,#firmwareSource{margin-bottom:14px}
 #releasePanel{padding:14px 16px;margin-bottom:16px;background:#eef4ee;border-radius:10px;overflow-wrap:anywhere}
 #releasePanel p{margin:0 0 6px}
 .releaseButtons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
