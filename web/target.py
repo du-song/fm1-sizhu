@@ -7,10 +7,11 @@ source = root / 'src'
 sys.path.insert(0, str(source / 'tools'))
 from sizhu_identity import release_for_tag
 
-target = 'sz44'
-project_targets = {target}
+target = 'sz45'
+project_targets = {'sz44', target}
+replace_targets = {target}
 release_sha = {
-    'sz44': 'b2e110c57f13233cec0efb783da1a341969bcf6b0c45f318f9f5f5756c80101a',
+    'sz45': 'e1cfaccea83de84fb78709e43529184e6134d923a86a8f4180f76546e20c5b6e',
 }
 builds = list(release_sha)
 repository = 'du-song/fm1-sizhu'

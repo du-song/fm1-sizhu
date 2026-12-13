@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 root = src.parent
-from target import source,builds,image,target,project_targets,release_tag,repository,release_sha
+from target import source,builds,image,target,project_targets,replace_targets,release_tag,repository,release_sha
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--local-firmware', action='store_true', help='Use local firmware builds for development')
 args=parser.parse_args()
@@ -101,7 +101,10 @@ for i,s in enumerate(songs):
         assert (1<<(place>>6)) & direct[2921] and place%64<s['steps']
         assert 107<=param%128<=113 and value<=127
     s.update(id=i,direct=b64(direct),slot=0)
-project_ids = {r.editor: r.product for r in map(release_for_tag, sorted(project_targets))}
+project_ids = {}
+for tag in sorted(project_targets, reverse=True):
+    r = release_for_tag(tag)
+    project_ids[r.editor] = dict(product=r.product, replace=tag in replace_targets)
 firmware=[]
 for tag in builds:
     p=image(tag)

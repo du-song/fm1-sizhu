@@ -51,19 +51,22 @@ async function task(fn) {
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue='';}});
 function paintDevice() {
   const d=device;
-  $('connect').innerHTML=icon('usb')+tr(d?'Disconnect':'Connect');
+  $('connect').innerHTML=icon('usb')+tr(d?'Connected':'Connect');
+  $('connect').title=tr(d?'Disconnect':'Connect');
   $('connection').textContent=d?.version || tr('Disconnected');
   $('connection').classList.toggle('on',!!d);
   $('backup').disabled=busy||!d?.editor;
   $('refresh').disabled=busy||!d?.editor;
   $('slots').innerHTML=Array.from('ABCD',(l,k)=>{
     const b=d?.slots?.[k];
+    const issue=b?.length?slotIssue(d,b):'';
     const label=b?.length?projectName(b):tr(b?'Empty':!d?'Offline':d.editor?'Refresh to read':'Unavailable');
     const load=local('Load slot ','载入槽位 ')+l,save=local('Export slot ','导出槽位 ')+l;
-    return '<div class="slot"><b class="letter">'+l+'</b><span class="'+(b?.length?'':'muted')+'">'+esc(label)+'</span>'+
-      (b?.length?'<button data-load="'+k+'" aria-label="'+load+'">'+tr('Load')+'</button><button data-export="'+k+'" class="iconBtn" title="'+save+'" aria-label="'+save+'">'+icon('download')+'</button>':'')+'</div>';
+    return '<div class="slot"><b class="letter">'+l+'</b><span class="'+(b?.length?'':'muted')+'">'+esc(label)+(issue?'<br>'+tr('Protected'):'')+'</span>'+
+      (b?.length&&!issue?'<button data-load="'+k+'" aria-label="'+load+'">'+tr('Load')+'</button>':'')+
+      (b?.length?'<button data-export="'+k+'" class="iconBtn" title="'+save+'" aria-label="'+save+'">'+icon('download')+'</button>':'')+'</div>';
   }).join('');
-  $('flash').textContent=tr(d?.loader?'Review recovery':'Review installation');
+  $('flash').textContent=tr(d?.loader?'Review recovery':'Install');
   document.querySelectorAll('#connect,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#firmwareSource,#chooseFirmware,#languages button').forEach(b=>b.disabled=busy);
   $('flash').disabled=busy||(useDownload()&&!releaseReady());
 }
@@ -91,7 +94,11 @@ async function connect() {
   return d;
 }
 $('connect').onclick=()=>task(async()=>{
-  if(device){disconnect();notice('Disconnected.');}else await connect();
+  const d=device;
+  if(!d)return connect();
+  if(await ask('Disconnect from the FM-1?', '<p>'+esc(d.version)+'</p>', 'Disconnect') && device===d){
+    disconnect();notice('Disconnected.');
+  }
 });
 $('refresh').onclick=()=>task(async()=>{await readSlots(device);notice('Slots refreshed.');});
 async function backup(d) {
@@ -110,7 +117,8 @@ $('slots').onclick=e=>task(async()=>{
   requireOK(d.slots[k].length,'Slot is empty.');
   const slot=slotName(k);
   if(b.hasAttribute('data-export')){exportSlot(d,k);notice(()=>local('Exported slot '+slot+' to JSON.','已导出槽位 '+slot+' 的 JSON 文件。'));return;}
-  requireOK(compatibleSlot(d,d.slots[k]),'This project uses a different SiZhu format.');
+  const issue=slotIssue(d,d.slots[k]);
+  requireOK(!issue,issue);
   if(!await ask(local('Load slot '+slot+'?','载入槽位 '+slot+'？'), '<p>'+esc(projectName(d.slots[k]))+local(' will replace the current music, including unsaved edits. Stop playback first.',' 将替换当前乐曲，包括未保存的编辑。请先停止播放。')+'</p>','Load'))return;
   const r=await d.request(9,[0,k]);
   requireOK(equal(r,[0,k,1]),'Could not load this slot.');
@@ -215,21 +223,45 @@ async function installSong(s) {
   notice('Checking saved projects…');await readSlots(d);
   const preferred=d.slots.findIndex(x=>equal(x,b));
   const first=d.slots.findIndex(x=>!x.length);
-  const available=d.slots.map(x=>compatibleSlot(d,x));
-  requireOK(available.some(Boolean),'No compatible project slot.');
-  const k0=preferred>=0?preferred:first>=0?first:available[s.slot]?s.slot:available.indexOf(true);
+  const issues=d.slots.map(x=>slotIssue(d,x));
+  const allowed=d.slots.map((x,k)=>!issues[k] || (d.canReplace && projectChecksumOK(x)));
+  notice();
+  if(!allowed.some(Boolean)){
+    const help=d.canReplace?
+      local('Slot checksums failed. Back up your device and refresh the slots.','槽位校验失败。请备份设备并刷新槽位。'):
+      local('Install SiZhu SZ45 to overwrite an unknown project after backup and confirmation.',
+        '请安装丝竹 SZ45，即可在备份并确认后覆盖未知格式的工程。');
+    if(await ask('All four slots are protected','<p>'+help+'</p>','Save backup')){
+      requireOK(device===d,'Device disconnected.');
+      await backup(d);
+      notice('Complete backup verified. Check your browser downloads.');
+    }
+    return;
+  }
+  // Never preselect an unknown project, even when all four slots are unknown.
+  const k0=preferred>=0?preferred:first>=0?first:issues[s.slot]===''?s.slot:issues.indexOf('');
   const buttons=d.slots.map((x,k)=>{
-    if(!available[k])return '<label><input type="radio" name="slot" disabled><b class="letter">'+slotName(k)+'</b>'+local('Protected · export first','受保护 · 请先导出')+'</label>';
+    if(issues[k]){
+      const reason=!d.canReplace?local('Requires SZ45 to overwrite','需要 SZ45 才能覆盖'):tr(issues[k]);
+      return '<label><input type="radio" name="slot" value="'+k+'" '+(allowed[k]?'':'disabled')+'><b class="letter">'+slotName(k)+'</b><span>'+esc(projectName(x))+' · '+esc(reason)+'</span></label>';
+    }
     const label=x.length?esc(projectName(x))+' · '+(equal(x,b)?local('Already installed','已安装'):local('Replace','替换')):tr('Empty');
     return '<label><input type="radio" name="slot" value="'+k+'" '+(k===k0?'checked':'')+'><b class="letter">'+slotName(k)+'</b>'+label+'</label>';
   }).join('');
   const custom=s.bytes?'<p>'+local('Imported project. Check the original instrument mapping and user samples.','导入的项目。请核对原乐器映射和用户采样。')+'</p>':'';
-  notice();
-  const selected=()=>Number(document.querySelector('[name=slot]:checked').value);
+  const selected=()=>Number(document.querySelector('[name=slot]:checked')?.value??-1);
   if(!await ask('Choose a project slot','<p>'+esc(songLabel(s))+' · '+'SZP1'+'</p>'+custom+buttons+'<p id="effect"></p>','Install',()=>{
     const choice=()=>{
-      const k=selected(),slot=slotName(k),same=equal(d.slots[k],b);
+      const k=selected();
+      if(k<0){
+        $('effect').textContent=local('Select a slot to back up and overwrite.','请选择要备份并覆盖的槽位。');
+        $('accept').disabled=true;
+        return;
+      }
+      const slot=slotName(k),same=equal(d.slots[k],b);
       $('effect').textContent=same?local('This slot already has this project.','此槽位已有相同项目。'):
+        issues[k]?local('This project cannot be loaded. Save a full backup before confirming the overwrite.',
+          '此工程无法载入。确认覆盖前，请先保存完整备份。'):
         d.slots[k].length?local('A backup will download before replacement. Your current music stays loaded.','替换前会下载备份，当前乐曲保持载入。'):
         local('Only slot '+slot+' will be written. Your current music stays loaded.','仅写入槽位 '+slot+'，当前乐曲保持载入。');
       $('accept').disabled=same;
@@ -238,18 +270,28 @@ async function installSong(s) {
     document.querySelectorAll('[name=slot]').forEach(e=>e.onchange=choice);choice();
   }))return;
   const k=selected(),before=d.slots[k],slot=slotName(k);
+  requireOK(device===d && allowed[k],'Device changed. Reconnect first.');
+  let previousCRC=null;
   if(before.length) {
     const archive=await backup(d);
-    requireOK(archive.objects[k+2].crc===bkCrc(before),'Contents changed. Check the device again.');
+    const saved=archive.objects[k+2];
+    requireOK(equal(from64(saved.data),before),'Contents changed. Check the device again.');
     notice();
     const label=esc(songLabel(s)),old=esc(projectName(before));
-    if(!await ask('Confirm installation','<p>'+local('Check that the complete backup was saved to your computer. Install '+label+' in slot '+slot+' ('+old+')?',
+    if(issues[k]){
+      const warning=local('Check that your backup downloaded. Replacing '+old+' with '+label+' will remove the original from slot '+slot+'. Restoring it may require its original firmware.',
+        '请确认备份文件已下载。槽位 '+slot+' 中的 '+old+' 将被 '+label+' 覆盖。恢复原工程可能需要原固件。');
+      if(!await ask(local('Overwrite slot '+slot+'?','覆盖槽位 '+slot+'？'),'<p class="warning">'+warning+'</p>',
+        local('Overwrite '+slot,'覆盖 '+slot)))return;
+      previousCRC=saved.crc;
+    }else if(!await ask('Confirm installation','<p>'+local('Check that the complete backup was saved to your computer. Install '+label+' in slot '+slot+' ('+old+')?',
       '请确认完整备份已保存到电脑。是否用 '+label+' 替换槽位 '+slot+' 中的 '+old+'？')+'</p>',local('Install to ','安装至 ')+slot))return;
   }
+  requireOK(device===d,'Device changed. Reconnect first.');
   checkPorts(access);
   const now=await listObjects(d);
   requireOK(equal(await getObject(d,now[k+2]),before),'Device contents changed. Review the slot again.');
-  await writeProject(d,k,b,f=>notice(()=>local('Writing slot '+slot+' and checking the result…','正在写入并校验槽位 '+slot+'…'),false,f));
+  await writeProject(d,k,b,previousCRC,f=>notice(()=>local('Writing slot '+slot+' and checking the result…','正在写入并校验槽位 '+slot+'…'),false,f));
   notice(()=>local('Verified '+s.title+' in slot '+slot+'. Click Load, then press PLAY on the FM-1.','槽位 '+slot+' 中的 '+s.title+' 已通过校验。点击「载入」，再按 FM-1 的 PLAY 键。'));
 }
 const preferredBuild=firmware[0].tag;

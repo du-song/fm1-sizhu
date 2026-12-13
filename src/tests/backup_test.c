@@ -142,6 +142,18 @@ static uint32_t put_all(uint32_t id, const void *v, uint32_t len, uint32_t crc)
         rc = put_chunk(id, off, p + off, len - off > 256u ? 256u : len - off);
     return rc ? rc : put_end(id, 2);
 }
+static uint32_t replace_slot(uint32_t id, const project_store_t *next, uint32_t previous_crc)
+{
+    uint8_t commit[7] = {4, (uint8_t)id};
+    uint32_t len = next ? sizeof *next : 0;
+    uint32_t rc = put_begin(id, len, next ? st_crc32(next, len) : 0);
+    for (uint32_t off = 0; !rc && off < len; off += 256u)
+        rc = put_chunk(id, off, next->raw + off, 256u);
+    if (rc) return rc;
+    put32(commit + 2, previous_crc);
+    call(ED_BACKUP_PUT, commit, sizeof commit);
+    return rep[2];
+}
 /* LIST: rc; the length and CRC of object id */
 static uint32_t list(uint32_t id, uint32_t *len, uint32_t *crc)
 {
@@ -301,7 +313,24 @@ int main(int argc, char **argv)
         bad += check("unknown control revision blocks a backup replacement or clear",
             put_all(4, &st, sizeof st, st_crc32(&st, sizeof st)) == 2u &&
             put_all(4, &st, 0, 0) == 2u && !memcmp(&proj_slot[2], &unsupported, sizeof st));
-        proj_slot[2] = st;
+        uint32_t previous = st_crc32(&unsupported, sizeof unsupported);
+        before = erases;
+        bad += check("replacement cannot target live music or another slot",
+            replace_slot(0, &st, previous) == 1u && replace_slot(3, &st, previous) == 5u);
+        bad += check("replacement rejects a stale CRC, a clear and an invalid incoming project",
+            replace_slot(4, &st, previous ^ 1u) == 5u && replace_slot(4, 0, previous) == 2u &&
+            replace_slot(4, &unsupported, previous) == 2u && erases == before &&
+            !memcmp(&proj_slot[2], &unsupported, sizeof st));
+        erase_error = 1;
+        bad += check("failed replacement retains the unknown project",
+            replace_slot(4, &st, previous) == 4u && !memcmp(&proj_slot[2], &unsupported, sizeof st));
+        erase_error = 0;
+        bad += check("confirmed replacement commits directly to the chosen slot",
+            replace_slot(4, &st, previous) == 0 && !memcmp(&proj_slot[2], &st, sizeof st) &&
+            st_load(OBJ_PROJECT0 + 2, &proj_wire, sizeof proj_wire) == (int)sizeof st &&
+            !memcmp(&proj_wire, &st, sizeof st));
+        bad += check("replacement is unavailable for a compatible slot",
+            replace_slot(4, &st, st_crc32(&st, sizeof st)) == 5u);
     }
     {   /* FUN8 of 1.0.x (3584 bytes, 91 parameters) and FUN9 of 1.1 (3648, 99): restore as SZP1, E0 at P_E0, lanes
          * 100 %, the four 1.2 parameters at their defaults; a FUN9 with 64 motion records keeps them all */

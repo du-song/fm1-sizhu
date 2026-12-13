@@ -3,7 +3,7 @@
 all: installer
 
 firmware:
-	cd src && ./build.sh --release sz0044
+	cd src && ./build.sh --release sz0045
 
 docs:
 	python3 src/tools/sizhu_catalog.py

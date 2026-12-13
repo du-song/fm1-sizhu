@@ -1,12 +1,14 @@
-# 丝竹 SiZhu SZ44 for the M-VAVE FM-1
+# 丝竹 SiZhu SZ45 for the M-VAVE FM-1
 
 [Install firmware](https://sizhu.rollingcode.org/#firmware) · [Project library](https://sizhu.rollingcode.org/#projects) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
 ## Install and transfer projects
 
 1. Connect one FM-1 by USB data cable. Stop playback and close other MIDI editors. Open the installer in desktop Chrome or Edge and allow MIDI and SysEx access. **Save a complete backup before updating.** Single-project exports omit user samples.
-2. Select **SiZhu SZ44**. Use the bundled firmware or choose [`sizhu-sz0044.fwsc`](https://github.com/du-song/fm1-sizhu/releases/tag/sz0044) from GitHub. The installer checks the file’s SHA-256 and product ID (`FM-1_89640044`). Keep USB and power connected until verification finishes.
-3. Check that the device reports **SiZhu SZ44**. In the library, choose **Install** and a slot (A–D). After verification, click **Load** and press PLAY on the FM-1. Save any edits first because loading replaces the current project.
+2. Select **SiZhu SZ45**. Use the bundled firmware or choose [`sizhu-sz0045.fwsc`](https://github.com/du-song/fm1-sizhu/releases/tag/sz0045) from GitHub. The installer checks the file’s SHA-256 and product ID (`FM-1_89640045`). Keep USB and power connected until verification finishes.
+3. Check that the device reports **SiZhu SZ45**. In the library, choose **Install** and a slot (A–D). After verification, click **Load** and press PLAY on the FM-1. Save any edits first because loading replaces the current project.
+
+**Unknown project format or CHECK SZ ID** — With SZ45, choose the slot yourself and click **Back up & review**. Check that the complete backup downloaded before confirming **Overwrite** for that slot. The original project may require its original firmware to restore. Cancel to keep it. If the checksum fails, refresh the slots before retrying.
 
 [SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. The INST knob and live MIDI use local positions. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
 
@@ -115,11 +117,11 @@ From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below 
 Follow the [build instructions](../src/BUILDING.md) to set up the SDK and toolchain. From `src/`, run the following commands.
 
 ```sh
-./build.sh --release sz0044
+./build.sh --release sz0045
 sh tests/sizhu.sh
 ```
 
-The package is written to `build/release-sz0044/sizhu-sz0044.fwsc`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
+The package is written to `build/release-sz0045/sizhu-sz0045.fwsc`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
 
 ## Hardware checks
 

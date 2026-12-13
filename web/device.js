@@ -7,13 +7,17 @@ const bytesText = b => String.fromCharCode(...b).split('\0')[0].trim();
 const slotName = k => 'ABCD'[k];
 const projectName = b => b.length ? bytesText(b.slice(-16,-4)) || 'Untitled' : 'Empty';
 const requireOK = (ok,msg) => { if(!ok) throw Error(msg); };
+function projectChecksumOK(b) {
+  if(b.length!==3840)return false;
+  let hash=2166136261;
+  for(const x of b.subarray(0,-4))hash=Math.imul(hash^x,16777619);
+  return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(3836,true)===(hash>>>0);
+}
 function projectFormat(b) {
   const code=bytesText(b.slice(0,4));
   const v=new DataView(b.buffer,b.byteOffset,b.byteLength);
   requireOK(b.length===3840 && code==='SZP1' && v.getUint32(4,true)===3840,'Choose a 3,840-byte SZP1 project.');
-  let hash=2166136261;
-  for(const x of b.subarray(0,-4)) hash=Math.imul(hash^x,16777619);
-  requireOK(v.getUint32(3836,true)===(hash>>>0),'Project checksum mismatch.');
+  requireOK(projectChecksumOK(b),'Project checksum mismatch.');
   requireOK(!b[65] && !b[67] && b[63]===4 && b[66]===114,'Unknown SiZhu index table.');
   const {slots,control_revisions:revs,engine_id:sz}=catalogData.engine;
   const valid=ok=>requireOK(ok,'Unsupported SZP1 instrument or control layout.');
@@ -36,11 +40,14 @@ function projectFormat(b) {
   return 'direct';
 }
 function firmwareFormat(version,identity){
-  return catalogData.projectIds[version]===identity?'direct':null;
+  return catalogData.projectIds[version]?.product===identity?'direct':null;
 }
-function compatibleSlot(d,b){
-  if(!b.length)return true;
-  try{return projectFormat(b)===d.format;}catch{return false;}
+// Display the reason a project cannot be loaded, even when replacement is supported.
+function slotIssue(d,b){
+  if(!b.length)return '';
+  if(bytesText(b.slice(0,4))!=='SZP1')return projectChecksumOK(b)?'Not an SZP1 project':'Project checksum mismatch.';
+  try{return projectFormat(b)===d.format?'':'This project uses a different SiZhu format.';}
+  catch(e){return e.message;}
 }
 function parseProject(file) {
   requireOK(file.format==='felucca-project' && file.version===1 && file.object?.size===3840,'Choose a single Felucca project JSON file.');
@@ -74,6 +81,7 @@ async function findDevice(access) {
       device.version=bytesText(info.slice(0,24));
       requireOK(/^SiZhu SZ[1-9][0-9]{1,3}$/.test(device.version) || /^FELUCCA /.test(device.version),'Unknown editor protocol.');
       device.format=firmwareFormat(device.version,device.identity);
+      device.canReplace=device.format && catalogData.projectIds[device.version].replace;
       device.editor=true;
     }
     return device;
@@ -100,7 +108,7 @@ async function readSlots(d) {
   for(const o of manifest.slice(2,6)) next.push(await getObject(d,o));
   d.slots=next;
 }
-async function writeProject(d,k,b,progress) {
+async function writeProject(d,k,b,previousCRC,progress) {
   requireOK(Number.isInteger(k) && k>=0 && k<4,'Unknown slot.');
   requireOK(projectFormat(b)===d.format,'This project uses a different SiZhu format.');
   const id=2+k;
@@ -115,7 +123,8 @@ async function writeProject(d,k,b,progress) {
       await put(1,[...bkU32(off),...bkPack(b.subarray(off,off+256))]);
       progress((off+256)/b.length);
     }
-    await put(2);
+    if(previousCRC===null)await put(2);
+    else await put(4,bkU32(previousCRC)); // Only the reviewed, backed-up slot may be replaced.
   } catch(e) { await put(3).catch(()=>{}); throw e; }
   const after=await getObject(d,(await listObjects(d))[id]);
   requireOK(equal(after,b),local('Slot '+slotName(k)+' was written but readback differs. Refresh and check the slot before continuing.','槽位 '+slotName(k)+' 写入后回读不一致。请刷新并检查槽位。'));

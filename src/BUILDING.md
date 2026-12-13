@@ -32,15 +32,15 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 Run `make firmware` from the repository root or use the following command from `src/`.
 
 ```sh
-./build.sh --release sz0044
+./build.sh --release sz0045
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-The display and MIDI editor report `SiZhu SZ44`. The app and package use
-`FM-1_89640044`. Publish `sizhu-sz0044.fwsc` under the GitHub tag `sz0044`.
-The installer, simulator and music compiler use the unpadded key `sz44` in
+The display and MIDI editor report `SiZhu SZ45`. The app and package use
+`FM-1_89640045`. Publish `sizhu-sz0045.fwsc` under the GitHub tag `sz0045`.
+The installer, simulator and music compiler use the unpadded key `sz45` in
 [web/target.py](../web/target.py). Update the release checksum and regenerate
 the music library when changing the target.
 
@@ -48,9 +48,9 @@ Run `python3 tools/gen_sizhu.py` after changing the generator and include
 the updated `firmware/src/sizhu_waves.h` with the source changes.
 
 Run `python3 tests/sizhu_package.py` after compiling to check the package against
-the linked app and loader. The example writes `build/sizhu-sz0044.fwsc`.
-`build/release-sz0044/` contains the package, the app
-(`sizhu-sz0044-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
+the linked app and loader. The example writes `build/sizhu-sz0045.fwsc`.
+`build/release-sz0045/` contains the package, the app
+(`sizhu-sz0045-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
 `LICENSES/` (the package contains Apache-2.0 SDK files, so the licence texts travel with it).
 
 ## Tests and documentation
@@ -58,7 +58,7 @@ the linked app and loader. The example writes `build/sizhu-sz0044.fwsc`.
 For the full test suite, install Node.js and the [web build dependencies](../web/README.md#build-the-site).
 The host tests use a C compiler with AddressSanitizer and UndefinedBehaviorSanitizer.
 From the repository root, build the simulator and music library first, then build
-the firmware so the SZ44 firmware is the last linked image.
+the firmware so the SZ45 firmware is the last linked image.
 
 ```sh
 make simulator music

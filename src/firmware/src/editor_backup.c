@@ -88,15 +88,20 @@ static int ed_bk_panel_valid(const panel_t *p)
     }
     return 1;
 }
-static uint32_t ed_bk_commit(void)
+static uint32_t ed_bk_commit(const uint8_t *replace_crc)
 {
     uint8_t *raw = ED_BK_RAW;
     uint32_t obj;
     if (ed_bk_pos != ed_bk_len || st_crc32(raw, ed_bk_len) != ed_bk_crc) return 2;
     if (ed_bk_id == 0u || (ed_bk_id >= 2u && ed_bk_id <= 5u)) {
-        /* A protected slot may be exported or explicitly erased on-device.
-         * A backup restore (including a zero-length PUT) must not replace it. */
-        if (ed_bk_id && proj_slot_status(ed_bk_id - 2u) < 0) return 2;
+        /* Only a one-shot replacement commit can overwrite a protected project.
+         * Match the exact slot backed up by the editor, never clear it first. */
+        if (replace_crc) {
+            const project_store_t *old = &proj_slot[ed_bk_id - 2u];
+            if (ed_bk_len != sizeof *old || memcmp(raw, "SZP1", 4)) return 2;
+            if (proj_slot_status(ed_bk_id - 2u) >= 0 ||
+                st_crc32(old, sizeof *old) != ed_bk_r32(replace_crc)) return 5;
+        } else if (ed_bk_id && proj_slot_status(ed_bk_id - 2u) < 0) return 2;
         if (ed_bk_len && !proj_import(&proj_scratch, raw, (int)ed_bk_len)) return 2;
         if (ed_bk_len) {                            /* an older format becomes SZP1 inside its ranges */
             proj_bound(&proj_scratch);
@@ -166,7 +171,7 @@ static int proj_store_len(uint32_t len)
 static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
 {
     /* the arguments first: a malformed request never stops the transport */
-    if (n < 2u || a[0] > 3u || a[1] > 9u) return 1;
+    if (n < 2u || a[0] > 4u || a[1] > 9u) return 1;
     if (a[0] == 0u) {
         if (n != 12u || a[6] > 15u || a[11] > 15u) return 1;
         uint32_t len = ed_bk_r32(a + 2);
@@ -187,10 +192,14 @@ static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
     }
     ed_bk_ms = fm1_ms;
     if (a[0] == 3u) { ed_bk_put = 0; return n == 2u ? 0u : 1u; }
-    if (a[0] == 2u) {
-        if (n != 2u) return 1;
+    if (a[0] == 2u || a[0] == 4u) {
+        /* PUT 4: project slot ID and five 7-bit bytes of the old slot CRC. */
+        int replace = a[0] == 4u;
+        if (replace ? (n != 7u || a[1] < 2u || a[1] > 5u || a[6] > 15u) : n != 2u) return 1;
         if (ed_flash_stop()) return 3;
-        uint32_t rc = ed_bk_commit(); ed_bk_put = 0; return rc;
+        uint32_t rc = ed_bk_commit(replace ? a + 2 : 0);
+        ed_bk_put = 0;
+        return rc;
     }
     if (n < 9u || a[6] > 15u || ed_bk_r32(a + 2) != ed_bk_pos) return 1;
     uint32_t count = ed_unpack7(a + 7, n - 7u, ed_smp_buf, 256u);
