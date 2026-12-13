@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="doc/media/sizhu.png" width="76" height="56" alt="丝竹 SiZhu">
-</p>
+<p align="center"><img src="doc/media/sizhu.png" width="76" height="56" alt="丝竹 SiZhu"></p>
 
 # 丝竹 SiZhu for FM-1
 
@@ -8,13 +6,11 @@
 
 SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/hugelton/Felucca). It models 45 Chinese instruments and includes eight ambient soundscapes. The FM-1 displays instrument names and playing techniques in Simplified Chinese. Use the [web installer](https://sizhu.rollingcode.org) to install the firmware and example projects, or play the simulator directly in your browser.
 
-[在线安装](https://sizhu.rollingcode.org) · [演奏手册](doc/SIZHU.md) · [乐器索引](https://fm1-sizhu.pages.dev/catalog/)
-
-[Web installer](https://sizhu.rollingcode.org) · [Playing guide](doc/SIZHU.md) · [Instrument catalog](https://fm1-sizhu.pages.dev/catalog/)
+[在线安装 Web install](https://sizhu.rollingcode.org) · [演奏手册 Playing guide](doc/SIZHU.md) · [乐器索引 Instrument catalog](https://fm1-sizhu.pages.dev/catalog/)
 
 ![模拟器实录，古筝、二胡、曲笛的演奏动画与中文技法，以及细雨落在水面的环境音动画。 simulator showing guzheng, erhu and qudi with Chinese technique labels, followed by the Rain scene.](doc/media/sizhu.gif)
 
-*模拟器实录。从左至右为古筝《出水莲》、二胡《良宵》、曲笛《梅花三弄》和环境音「细雨」。 | Simulator recording, left to right — Lotus Emerging from the Water on guzheng, A Beautiful Evening on erhu, Three Variations on Plum Blossoms on qudi, and the Rain soundscape.*
+*模拟器实录。从左至右为古筝《出水莲》、二胡《良宵》、曲笛《梅花三弄》和环境音「细雨」。 Simulator recording, left to right: Lotus Emerging from the Water on guzheng, A Beautiful Evening on erhu, Three Variations on Plum Blossoms on qudi, and the Rain soundscape.*
 
 ## 代码
 
