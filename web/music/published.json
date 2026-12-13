@@ -753,5 +753,145 @@
     "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=36",
     "zhNote": "第 9–15 小节。第十三小节柳琴两次休止半拍，小锣在空隙里接话。",
     "enNote": "Bars 9–15. The liuqin pauses twice for half a beat in bar thirteen. The small gong answers in the gaps."
+  },
+  {
+    "stem": "190",
+    "num": 11,
+    "title": "梁祝 · 一　爱情主题",
+    "en": "The Butterfly Lovers · 1 Love Theme",
+    "file": "editions/butterfly.szp1.fun",
+    "ref": "https://www.gxjccb.com/uploads/file/20230621/20230621161244_71875.pdf#page=9",
+    "zhNote": "第 1–4 小节。取何占豪、陈钢《梁山伯与祝英台》爱情主题。箜篌独奏在第二小节从倚音跃向高音。",
+    "enNote": "Bars 1–4. Solo konghou plays the love theme from He Zhanhao and Chen Gang’s violin concerto. A grace note leads into the high register in bar two.",
+    "parts": [
+      "190",
+      "191",
+      "192"
+    ]
+  },
+  {
+    "stem": "191",
+    "num": 11,
+    "title": "梁祝 · 二　回旋",
+    "en": "The Butterfly Lovers · 2 Melodic Turns",
+    "file": "editions/butterfly2.szp1.fun",
+    "ref": "https://www.gxjccb.com/uploads/file/20230621/20230621161244_71875.pdf#page=9",
+    "zhNote": "第 5–7 小节。第五小节末的两个 5 连成一音。听第六小节两次附点后紧接的短音。",
+    "enNote": "Bars 5–7. The last two D notes in bar five are tied. Listen for the short notes that follow the dotted rhythms in bar six."
+  },
+  {
+    "stem": "192",
+    "num": 11,
+    "title": "梁祝 · 三　落音",
+    "en": "The Butterfly Lovers · 3 Cadence",
+    "file": "editions/butterfly3.szp1.fun",
+    "ref": "https://www.gxjccb.com/uploads/file/20230621/20230621161244_71875.pdf#page=9",
+    "zhNote": "第 8–9 小节。一串短音后，箜篌用滚奏收束，最后留出两拍半的休止。",
+    "enNote": "Bars 8–9. A short run leads to a final tremolo, followed by two and a half beats of rest."
+  },
+  {
+    "stem": "193",
+    "num": 7,
+    "title": "送别 · 一　长亭外",
+    "en": "Farewell · 1 By the Pavilion",
+    "file": "editions/farewell.szp1.fun",
+    "ref": "https://www.hbea.edu.cn/files/2015-9/2016%E5%B9%B4%E6%B9%96%E5%8C%97%E7%9C%81%E6%8A%80%E8%83%BD%E9%AB%98%E8%80%83%E6%8A%80%E8%83%BD%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B2%EF%BC%88%E5%AD%A6%E5%89%8D%E6%95%99%E8%82%B2%E4%B8%93%E4%B8%9A%EF%BC%89.pdf#page=58",
+    "zhNote": "第 1–8 小节。奥德威曲，李叔同填词。中阮领奏，大阮拨低音，竹笛在长音处接句。",
+    "enNote": "Bars 1–8. Zhongruan carries the song by John P. Ordway with Chinese lyrics by Li Shutong. Daruan supplies the bass and dizi answers the longer notes.",
+    "parts": [
+      "193",
+      "194"
+    ]
+  },
+  {
+    "stem": "194",
+    "num": 7,
+    "title": "送别 · 二　天之涯",
+    "en": "Farewell · 2 Far Horizons",
+    "file": "editions/farewell2.szp1.fun",
+    "ref": "https://www.hbea.edu.cn/files/2015-9/2016%E5%B9%B4%E6%B9%96%E5%8C%97%E7%9C%81%E6%8A%80%E8%83%BD%E9%AB%98%E8%80%83%E6%8A%80%E8%83%BD%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B2%EF%BC%88%E5%AD%A6%E5%89%8D%E6%95%99%E8%82%B2%E4%B8%93%E4%B8%9A%EF%BC%89.pdf#page=58",
+    "zhNote": "第 9–16 小节。第九小节两个高音 1 分别起奏。第十五小节末从 4 下行到低音 7。",
+    "enNote": "Bars 9–16. The two high tonics in bar nine sound separately. At the end of bar fifteen, the melody drops from F to the B below middle C."
+  },
+  {
+    "stem": "097",
+    "num": 23,
+    "title": "凤凰展翅 · 一　如歌地",
+    "en": "Phoenix Spreads Its Wings · 1 Cantabile",
+    "file": "editions/wings.szp1.fun",
+    "ref": "https://huayunband.org/wp-content/uploads/2025/02/%E5%87%A4%E5%87%B0%E5%B1%95%E7%BF%85-%E6%80%BB%E8%B0%B1_250301_125454.pdf#page=2",
+    "zhNote": "第 22–28 小节。董洪德、胡天泉曲。从总谱「如歌地」开始，笙分两轨奏出双音，扬琴和中阮伴奏。",
+    "enNote": "Bars 22–28. From the cantabile passage of Dong Hongde and Hu Tianquan’s piece. Two sheng tracks play the written intervals over yangqin and zhongruan.",
+    "parts": [
+      "097",
+      "195",
+      "196",
+      "197"
+    ]
+  },
+  {
+    "stem": "195",
+    "num": 23,
+    "title": "凤凰展翅 · 二　短句",
+    "en": "Phoenix Spreads Its Wings · 2 Short Phrases",
+    "file": "editions/wings2.szp1.fun",
+    "ref": "https://huayunband.org/wp-content/uploads/2025/02/%E5%87%A4%E5%87%B0%E5%B1%95%E7%BF%85-%E6%80%BB%E8%B0%B1_250301_125454.pdf#page=2",
+    "zhNote": "第 29–35 小节。第三十二小节笙短暂停顿，随后两次短句引出第三十五小节的三拍子。",
+    "enNote": "Bars 29–35. The sheng pauses in bar thirty-two. Two short calls lead into a single bar of triple meter."
+  },
+  {
+    "stem": "196",
+    "num": 23,
+    "title": "凤凰展翅 · 三　双音",
+    "en": "Phoenix Spreads Its Wings · 3 Paired Notes",
+    "file": "editions/wings3.szp1.fun",
+    "ref": "https://huayunband.org/wp-content/uploads/2025/02/%E5%87%A4%E5%87%B0%E5%B1%95%E7%BF%85-%E6%80%BB%E8%B0%B1_250301_125454.pdf#page=2",
+    "zhNote": "第 36–41 小节。回到二拍子。听笙的高声部反复同音时，低声部如何变化。",
+    "enNote": "Bars 36–41. Duple meter returns. Listen for the lower voice changing beneath repeated notes in the upper voice."
+  },
+  {
+    "stem": "197",
+    "num": 23,
+    "title": "凤凰展翅 · 四　应句",
+    "en": "Phoenix Spreads Its Wings · 4 Reply",
+    "file": "editions/wings4.szp1.fun",
+    "ref": "https://huayunband.org/wp-content/uploads/2025/02/%E5%87%A4%E5%87%B0%E5%B1%95%E7%BF%85-%E6%80%BB%E8%B0%B1_250301_125454.pdf#page=2",
+    "zhNote": "第 42–47 小节。连续双音之间穿插短促反复，最后两声部收回到单音。",
+    "enNote": "Bars 42–47. Repeated short strokes punctuate the paired notes before the sheng closes the excerpt on a single pitch."
+  },
+  {
+    "stem": "198",
+    "num": 39,
+    "title": "龙腾虎跃 · 一　起鼓",
+    "en": "Dragon and Tiger · 1 Opening",
+    "file": "editions/dragons.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=33",
+    "zhNote": "第 1–8 小节。李民雄曲。排鼓按教材第一行的音高起奏，大锣和钹分奏另两行，另配大鼓。",
+    "enNote": "Bars 1–8. In Li Minxiong’s piece, paigu follows the pitched line of the school score. Gong and cymbals play the other two lines, joined by a new bass drum part.",
+    "parts": [
+      "198",
+      "199",
+      "200"
+    ]
+  },
+  {
+    "stem": "199",
+    "num": 39,
+    "title": "龙腾虎跃 · 二　锣钹接奏",
+    "en": "Dragon and Tiger · 2 Gong and Cymbals",
+    "file": "editions/dragons2.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=33",
+    "zhNote": "第 9–15 小节。第十三小节排鼓落下最后一击，接着四小节由锣钹交替。",
+    "enNote": "Bars 9–15. After a single paigu stroke in bar thirteen, gong and cymbals take over for four bars."
+  },
+  {
+    "stem": "200",
+    "num": 39,
+    "title": "龙腾虎跃 · 三　滚奏收尾",
+    "en": "Dragon and Tiger · 3 Closing Rolls",
+    "file": "editions/dragons3.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=33",
+    "zhNote": "第 16–22 小节。锣钹继续应答。第十八小节排鼓以滚奏回归，最后一拍全体休止。",
+    "enNote": "Bars 16–22. The exchange continues until paigu returns with rolls in bar eighteen. All parts rest on the last beat."
   }
 ]

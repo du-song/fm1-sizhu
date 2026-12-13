@@ -53,6 +53,12 @@ For a multipart performance, the first entry can list the project stems in playi
 | 婚誓 · Wedding Vow | Lusheng with zhongruan | 1–6, 7–16, 17–24 |
 | 河南小曲 · Henan Melody | Solo zhuihu up to the slow section | 1–12, 13–24, 25–37, 38–51 |
 | 凤阳花鼓 · Fengyang Flower Drum | Liuqin with percussion kit and small gong | 1–8, 9–15 |
+| 梁祝 · The Butterfly Lovers | Solo konghou playing the love theme | 1–4, 5–7, 8–9 |
+| 送别 · Farewell | Zhongruan with daruan and dizi | 1–8, 9–16 |
+| 凤凰展翅 · Phoenix Spreads Its Wings | Two sheng voices with yangqin and zhongruan | 22–28, 29–35, 36–41, 42–47 |
+| 龙腾虎跃 · Dragon and Tiger | Paigu, large gong and cymbals with an added bass drum | 1–8, 9–15, 16–22 |
+
+*The Butterfly Lovers* spreads one konghou line over four tracks to keep its grace notes and dotted rhythms. *Phoenix Spreads Its Wings* follows the printed bar numbers, including the 3/4 bar at 35. In *Dragon and Tiger*, gong and cymbals carry bars 14–17 while both drums rest.
 
 *The Flowing Stream* and *Henan Melody* use note offsets to follow changes in tempo within each project. The BPM shown in Studio sets the sequencer grid. All four tracks in *Henan Melody* play zhuihu to fit the short bow strokes and grace notes.
 
