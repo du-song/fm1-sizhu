@@ -1,0 +1,168 @@
+"""Build the SiZhu installer site for Cloudflare Pages."""
+from pathlib import Path
+import argparse, base64, hashlib, json, random, re
+from urllib.request import urlopen
+from zipfile import ZipFile, ZIP_DEFLATED
+
+src = Path(__file__).resolve().parent
+root = src.parent
+from target import source,builds,image,target,release_tag,repository,release_sha
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--local-firmware', action='store_true', help='Use local firmware builds for development')
+args=parser.parse_args()
+web = src/'vendor'
+site={}
+urls={}
+def b64(b):
+    return base64.b64encode(b).decode()
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+def asset(key, data, ext):
+    path=f'assets/{key}-{digest(data)[:16]}.{ext}'
+    site[path]=data
+    urls[key]=path
+def jsonstr(data):
+    return json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+
+def landscape():
+    rng=random.Random(21)
+    out=[]
+    # Crags fading into mist, with small stands of pine on the near ridges.
+    for i,(color,heights) in enumerate([
+        ('#b3c9bc',[89,80,65,99,86,50,87,98,121,88,100,56,82,31,66,58,42]),
+        ('#84aca1',[145,134,123,100,120,80,104,129,147,132,120,102,125,85,104,89,65]),
+        ('#568c81',[177,143,149,126,105,134,128,160,163,165,141,138,118,125,110,83,95]),
+        ('#255e56',[216,146,142,113,140,150,162,180,187,187,183,174,149,151,124,135,98]),
+        ('#0f403a',[253,210,194,181,182,200,217,226,236,211,209,198,188,179,159,167,146])
+    ]):
+        def ridge(a,b,x,y):
+            if b-a<2: return [(a,x)]
+            m=(a+b)//2
+            h=(x+y)/2+rng.uniform(-1,1)*((b-a)**.6)*.94
+            return ridge(a,m,x,h)+ridge(m,b,h,y)
+        pts=[]
+        for j,h in enumerate(heights[:-1]):
+            pts+=ridge(340+j*54,394+j*54,h,heights[j+1])
+        d=' '.join(f'{x},{y:.1f}' for x,y in pts)
+        out.append(f'<path d="M{d} L1205,260H340Z" fill="{color}"/>')
+        if i>=3:
+            for x,y in pts:
+                if rng.random()>.28 or (715<x<910):continue
+                h=rng.uniform(3,14)*(1.5 if i==4 else 1)
+                out.append(f'<path transform="translate({x} {y+2:.1f}) scale({h/10:.2f})" fill="{color}" d="M0 -10L-1.4 -6H-.7L-2 -3H-1L-3 0H3L1 -3H2L.7 -6H1.4Z"/>')
+        if i==2:
+            out.append('<path fill="url(#mist)" d="M340 80H1200V181H340Z"/><path fill="url(#lake)" d="M340 165H1200V252H340Z"/>')
+            for j in range(115):
+                x=rng.randint(525,1100)
+                y=rng.randint(166,230)
+                color='#ffe9be' if abs(x-884)<32 else '#f9f8e8'
+                out.append(f'<path d="M{x} {y}h{rng.randint(4,62)}" stroke="{color}" opacity=".58"/>')
+    return ''.join(out)
+
+# Direct-ID projects are validated
+# against the same registry and original bytes as the firmware release.
+import sys
+sys.path.insert(0, str(source/'tools'))
+import szp1
+import sizhu_registry
+sizhu_registry.validate()
+sizhu_registry.check_models()
+library=src/'music/library'
+songs=json.loads((library/'manifest.json').read_text())
+wasm=(src/'sim/fm1.wasm').read_bytes()
+assert ('Felucca v1.8.5-'+target).encode() in wasm,'Rebuild the simulator for '+target
+asset('simWasm',wasm,'wasm')
+for i,s in enumerate(songs):
+    assert s['engine']==target, 'Recompile and render the library for '+target
+    stem=s['stem']
+    assert s['ref'].startswith('https://')
+    asset('audio'+str(i),(library/(stem+'.mp3')).read_bytes(),'mp3')
+    direct=(library/(stem+'.szp1.fun')).read_bytes()
+    assert digest(direct)==s['szp1Sha'] and szp1.convert(direct)[0]==direct
+    assert direct[:4]==b'SZP1' and not direct[65] and not direct[67]
+    assert len(s['trackIds'])==4 and sizhu_registry.names[s['trackIds'][0]]==s['zhInst']
+    for t,uid in enumerate(s['trackIds']):
+        assert uid in sizhu_registry.slots and direct[3760+4*t:3764+4*t]==uid.to_bytes(2,'little')*2
+        assert direct[182+692*t]==sizhu_registry.engine['engine_id']
+    assert 0<s['locks']<s['motion']==direct[2920]<=128
+    for k in range(s['motion']):
+        place,param,value=direct[2924+3*k:2927+3*k]
+        assert (1<<(place>>6)) & direct[2921] and place%64<s['steps']
+        assert 107<=param%128<=113 and value<=127
+    s.update(id=i,direct=b64(direct),slot=0)
+firmware=[]
+for tag in builds:
+    p=image(tag)
+    url=f'https://github.com/{repository}/releases/download/{release_tag(tag)}/{p.name}'
+    if not args.local_firmware:
+        with urlopen(url,timeout=30) as response:
+            raw=response.read(612217)
+        if digest(raw)!=release_sha[tag]:
+            raise ValueError('GitHub release checksum mismatch for '+p.name)
+    else:
+        raw=p.read_bytes()
+        assert digest(raw)+'  '+p.name in (p.parent/'SHA256SUMS').read_text().replace('  ./','  ')
+    sha=digest(raw)
+    assert re.fullmatch('sz[a-z0-9]*',tag)
+    assert len(raw)==612216 and ''.join(chr(raw[i*48+47]-i-1) for i in range(20) if raw[i*48+47]!=125)=='FM-1_918'
+    asset('fw-'+tag,raw,'fwsc')
+    firmware.append(dict(tag=tag,sha=sha,releaseSha=release_sha[tag],url=url,filename=p.name,size=len(raw)))
+assert len(firmware)==len(builds)
+catalog=[]
+for line in (root/'doc/SiZhu-repertoire-zh.md').read_text().splitlines():
+    if line.startswith('## '): family=line[3:]
+    if re.match(r'^\| \d',line):
+        _,num,name,links,note,_=[s.strip() for s in line.split('|')]
+        items=re.findall(r'\[(.*?)\]\((https://[^)]+)\)',links)
+        assert items
+        catalog.append([num,name,family,items,note])
+assert len(catalog)==45
+assert [(s['num'],s['title']) for s in songs]==[
+    (int(n),title.strip('《》')) for n,_,_,links,_ in catalog for title,url in links if '示范' not in title]
+
+def lib(name, symbols):
+    code=(web/(name+'.js')).read_text().replace('export ','')
+    return 'const {'+symbols+'}=(()=>{\n'+code+'\nreturn {'+symbols+'};})();\n'
+js=lib('fm1backup','bkU32,bkR32,bkPack,bkUnpack,bkCrc,bkCheck,bkManifest,captureBackup,BackupConnection')+lib('fm1ota','Updater')+lib('fm1pkg','Package,logicalImage,sha256hex')
+html=(src/'page.html').read_text()
+for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text(),
+        data=jsonstr(dict(songs=songs,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+    html=html.replace('@@'+name+'@@',value)
+assert '@@' not in html
+dest=src/'build/pages/index.html'
+site['index.html']=html.encode()
+site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu FM-1 Installer</a>'
+site['_headers']=b"""/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: midi=(self)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+"""
+site['license.txt']=(source/'LICENSE').read_bytes()
+site['licensing.txt']=(source/'LICENSING.md').read_bytes()
+site['attribution.txt']=(source/'assets/samples-cc0/ATTRIBUTION.txt').read_bytes()
+for path in (source/'LICENSES').glob('*.txt'):
+    site['LICENSES/'+path.name]=path.read_bytes()
+if max(map(len,site.values()))>25*1024**2 or len(site)>1000:
+    raise ValueError('Cloudflare Pages dashboard upload limits exceeded')
+dest.parent.mkdir(parents=True,exist_ok=True)
+# Only include files produced by this build in either upload method.
+for old in dest.parent.rglob('*'):
+    if old.is_symlink():
+        raise ValueError(f'Unexpected symlink: {old}')
+    if old.is_file() and old.relative_to(dest.parent).as_posix() not in site:
+        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-sz\d+)-[0-9a-f]{16}\.(mp3|wasm|fwsc)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
+            old.unlink()
+            continue
+        raise ValueError(f'Unexpected file in generated site: {old}. Move it before deploying.')
+archive=dest.parent.with_name('fm1-sizhu-pages.zip')
+with ZipFile(archive,'w',ZIP_DEFLATED) as z:
+    for name,data in site.items():
+        path=dest.parent/name
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(data)
+        z.writestr(name,data)
+print(archive,len(site),'files')
+print(dest,len(songs),'projects',len(firmware),'builds',dest.stat().st_size,'bytes')

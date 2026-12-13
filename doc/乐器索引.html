@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丝竹 · 乐器索引</title>
+<style>
+*{box-sizing:border-box} body{margin:0;color:#172f2e;background:#f7f6ef;font:15px/1.55 system-ui,sans-serif}
+main{width:min(1170px,94vw);margin:3vh auto}header{display:flex;align-items:center;gap:16px}
+b{background:#a5402d;color:white;font:23px/1.1 serif;padding:8px 10px;border-radius:4px}
+h1{margin:0;font:600 34px/1.3 "Songti SC",serif;letter-spacing:3px}
+p{margin:6px 0;color:#536663}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+input,select{font:inherit;color:inherit;background:white;border:1px solid #b6c4bc;padding:9px;border-radius:6px;min-width:0}
+input[type=search]{flex:1;min-width:205px}input[type=number]{width:100px}
+section{background:white;border:1px solid #d4dbd3;border-radius:8px;max-height:67vh;overflow:auto}
+table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}
+td,th{padding:11px 15px;border-bottom:1px solid #e3e6df;font-weight:400}
+thead th{position:sticky;top:0;background:#163f3e;color:white;font-size:14px}
+tbody th{font-size:17px;font-weight:600}td:first-child,td:last-child,small{color:#576c69;font-size:13px}
+small{display:block;font-weight:400}td.direct,td.endpoint{background:#ebf4ee;color:#17584b;font-weight:600}
+tr:hover>*{background:#f8f4df}strong{color:#a03c26}footer{font-size:14px;margin:14px 0}
+output{min-width:88px;text-align:right}#empty{padding:24px;text-align:center}
+nav{margin:14px 0 10px}nav+nav{margin-top:0}nav label{display:flex;align-items:center;gap:6px;font-size:14px}
+button{color:#17584b;background:#ebf4ee;border:1px solid #c4d7ce;border-radius:6px;padding:9px 14px;cursor:pointer}
+button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4){color:#536663}
+@media(max-width:680px){h1{font-size:28px}td,th{padding:8px}tbody th{position:sticky;left:0;background:white}thead th{z-index:1}section{max-height:60vh}}
+</style>
+<main>
+<header><b>丝<br>竹</b><div><h1>乐器索引</h1><p>FM-1　/　SiZhu　·　项目兼容性查询</p></div></header>
+<nav>
+<input id="q" type="search" placeholder="查名称、技法、ID 或 CTIS" aria-label="查找乐器">
+<label>INST <input id="slot" type="number" min="0" max="127" placeholder="如 19"></label>
+<select id="scope" aria-label="筛选范围">
+<option value="">所有条目</option><option value="direct">当前独立模型</option>
+<option value="endpoint">K4 变体</option><option value="conflict">旧版槽位冲突</option>
+<option value="old">古乐器增补</option><option value="absent">当前未直接实现</option></select>
+<output id="count" aria-live="polite"></output>
+</nav>
+<nav aria-label="分类筛选">
+<label>民乐分类 <select id="family"><option value="">全部</option><option>弹拨</option><option>拉弦</option><option>擦弦</option><option>击弦</option><option>吹奏</option><option>打击</option><option>组合</option></select></label>
+<label>八音归类 <select id="bayin"><option value="">全部</option><option>金</option><option>石</option><option>土</option><option>革</option><option>丝</option><option>木</option><option>匏</option><option>竹</option><option>混合</option><option>待考</option></select></label>
+<label>合成参考 <select id="dsp"><option value="">全部</option><option>拨弦</option><option>弓弦</option><option>擦弦</option><option>击弦</option><option>气柱</option><option>空腔</option><option>自由簧</option><option>双簧</option><option>唇振</option><option>待考</option><option>金属振动</option><option>石质振动</option><option>膜振动</option><option>木质振动</option><option>竹质振动</option><option>体鸣</option><option>组合</option></select></label>
+<button id="clear" type="button">清除筛选</button>
+</nav>
+<section>
+<table>
+<thead><tr><th>永久 ID</th><th>乐器</th><th>八音</th><th>合成参考</th><th>本版 INST</th><th>SZ1–2</th><th>SZ3</th><th>SZ4</th><th>SZ5–38</th><th>CTIS 标签</th></tr></thead>
+<tbody><tr data-tags="direct  conflict" data-slots="33 4"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="guqin GUQIN SiZhu">
+    <td>0001</td><th scope="row">古琴<small>弹拨 · 琴筝类 · SiZhu</small><small>滑音 · 吟猱 · 按弦 · 泛音</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">04</td><td>04</td><td>04 / <strong>33 滑音</strong></td><td>04</td><td>04</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="0 32"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="guzheng GUZHENG SiZhu">
+    <td>0002</td><th scope="row">古筝<small>弹拨 · 琴筝类 · SiZhu</small><small>摇指 · 揉弦 · 刮奏 · 泛音</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">00</td><td>00</td><td>00 / <strong>32 泛音</strong></td><td>00</td><td>00</td><td>T0255 古筝</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="se  故宫">
+    <td>0003</td><th scope="row">瑟<small>弹拨 · 琴筝类 · 故宫</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1157  CTIS">
+    <td>0004</td><th scope="row">雅托嘎<small>弹拨 · 琴筝类 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0007 雅托嘎</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1161  CTIS">
+    <td>0005</td><th scope="row">伽倻琴<small>弹拨 · 琴筝类 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0083 伽倻琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1160  CTIS">
+    <td>0006</td><th scope="row">伽倻琴(改良)<small>弹拨 · 琴筝类 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0082 伽倻琴(改良)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1159  CTIS">
+    <td>0007</td><th scope="row">玄琴<small>弹拨 · 琴筝类 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0081 玄琴</td></tr>
+<tr data-tags="direct  conflict" data-slots="32"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="duxianqin DUXIANQIN SiZhu">
+    <td>0008</td><th scope="row">独弦琴<small>弹拨 · 琴筝类 · SiZhu</small><small>滑音 · 揉弦 · 拨弦 · 泛音</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">32</td><td>—</td><td>—</td><td><strong>32</strong></td><td><strong>32</strong></td><td>T0317 独弦琴</td></tr>
+<tr data-tags="direct  " data-slots="10"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="konghou KONGHOU SiZhu">
+    <td>0009</td><th scope="row">箜篌<small>弹拨 · 箜篌类 · SiZhu</small><small>滚奏 · 揉弦 · 拨弦 · 泛音</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">10</td><td>10</td><td>10</td><td>10</td><td>10</td><td>T0254 箜篌</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="wo-konghou  凉州乐舞">
+    <td>0010</td><th scope="row">卧箜篌<small>弹拨 · 箜篌类 · 凉州乐舞</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="shu-konghou  凉州乐舞">
+    <td>0011</td><th scope="row">竖箜篌<small>弹拨 · 箜篌类 · 凉州乐舞</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="35 5"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="pipa PIPA SiZhu">
+    <td>0012</td><th scope="row">琵琶<small>弹拨 · 琵琶类 · SiZhu</small><small>轮指 · 揉弦 · 绞弦 · 扫弦</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">05</td><td>05</td><td>05 / <strong>35 扫弦</strong></td><td>05</td><td>05</td><td>T0262 琵琶</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="wuxian-pipa  凉州乐舞">
+    <td>0013</td><th scope="row">五弦琵琶<small>弹拨 · 琵琶类 · 凉州乐舞</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1165  CTIS">
+    <td>0014</td><th scope="row">南音琵琶<small>弹拨 · 琵琶类 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0294 南音琵琶</td></tr>
+<tr data-tags="direct  " data-slots="7"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="liuqin LIUQIN SiZhu">
+    <td>0015</td><th scope="row">柳琴<small>弹拨 · 琵琶类 · SiZhu</small><small>轮指 · 揉弦 · 闷音 · 扫弦</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">07</td><td>07</td><td>07</td><td>07</td><td>07</td><td>T0261 柳琴</td></tr>
+<tr data-tags="direct  conflict" data-slots="6"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="ruan RUAN SiZhu">
+    <td>0016</td><th scope="row">阮<small>弹拨 · 阮与月琴 · SiZhu</small><small>轮指 · 揉弦 · 闷音 · 琴型</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">06</td><td>—</td><td>—</td><td>—</td><td><strong>06</strong></td><td>—</td></tr>
+<tr data-tags="endpoint  conflict" data-slots="6"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="zhongruan  SiZhu">
+    <td>0017</td><th scope="row">中阮<small>弹拨 · 阮与月琴 · SiZhu</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="endpoint">06 · K4=0</td><td><strong>06</strong></td><td><strong>06</strong></td><td><strong>06</strong></td><td>—</td><td>T0260 中阮</td></tr>
+<tr data-tags="endpoint  conflict" data-slots="35 6"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="daruan  SiZhu">
+    <td>0018</td><th scope="row">大阮<small>弹拨 · 阮与月琴 · SiZhu</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="endpoint">06 · K4=127</td><td>—</td><td>—</td><td><strong>35</strong></td><td>—</td><td>T0238 大阮</td></tr>
+<tr data-tags="direct  " data-slots="9"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="yueqin YUEQIN SiZhu">
+    <td>0019</td><th scope="row">月琴<small>弹拨 · 阮与月琴 · SiZhu</small><small>轮指 · 揉弦 · 拨弦 · 滑音</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">09</td><td>09</td><td>09</td><td>09</td><td>09</td><td>T0171 月琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1163  CTIS">
+    <td>0020</td><th scope="row">八角月琴<small>弹拨 · 阮与月琴 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0116 八角月琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1164  CTIS">
+    <td>0021</td><th scope="row">双清<small>弹拨 · 阮与月琴 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0159 双清</td></tr>
+<tr data-tags="direct  " data-slots="8"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="sanxian SANXIAN SiZhu">
+    <td>0022</td><th scope="row">三弦<small>弹拨 · 三弦类 · SiZhu</small><small>滚奏 · 揉弦 · 弹挑 · 滑音</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">08</td><td>08</td><td>08</td><td>08</td><td>08</td><td>T0111 三弦<br>T0289 三弦2</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1166  CTIS">
+    <td>0023</td><th scope="row">南音三弦<small>弹拨 · 三弦类 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0295 南音三弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1167  CTIS">
+    <td>0024</td><th scope="row">澜沧小三弦<small>弹拨 · 三弦类 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0300 澜沧小三弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1171  CTIS">
+    <td>0025</td><th scope="row">民间热瓦普<small>弹拨 · 其他弹拨 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0320 民间热瓦普</td></tr>
+<tr data-tags="direct  conflict" data-slots="33"
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="bass-rawap BASS RAWAP SiZhu">
+    <td>0026</td><th scope="row">低音热瓦普<small>弹拨 · 其他弹拨 · SiZhu</small><small>滚奏 · 揉弦 · 拨弦 · 滑音</small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="direct">33</td><td>—</td><td>—</td><td><strong>33</strong></td><td><strong>33</strong></td><td>T0319 低音热瓦普</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1170  CTIS">
+    <td>0027</td><th scope="row">弹拨尔<small>弹拨 · 其他弹拨 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0318 弹拨尔</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1172  CTIS">
+    <td>0028</td><th scope="row">都它尔<small>弹拨 · 其他弹拨 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0323 都它尔</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1156  CTIS">
+    <td>0029</td><th scope="row">陶布舒尔<small>弹拨 · 其他弹拨 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0006 陶布舒尔</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1158  CTIS">
+    <td>0030</td><th scope="row">四股弦<small>弹拨 · 其他弹拨 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0078 四股弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1168  CTIS">
+    <td>0031</td><th scope="row">玎<small>弹拨 · 其他弹拨 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0301 玎</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="弹拨" data-bayin="丝" data-dsp="拨弦"
+    data-key="inst-1169  CTIS">
+    <td>0032</td><th scope="row">傈傈族奇奔<small>弹拨 · 其他弹拨 · CTIS</small><small></small></th>
+    <td>丝</td><td>拨弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0302 傈傈族奇奔</td></tr>
+<tr data-tags="direct  conflict" data-slots="1 34"
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="erhu ERHU SiZhu">
+    <td>0033</td><th scope="row">二胡<small>拉弦 · 胡琴类 · SiZhu</small><small>颤弓 · 揉弦 · 弓压 · 滑音</small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="direct">01</td><td>01</td><td>01 / <strong>34 滑音</strong></td><td>01</td><td>01</td><td>L0266 二胡</td></tr>
+<tr data-tags="direct  " data-slots="14"
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="gaohu GAOHU SiZhu">
+    <td>0034</td><th scope="row">高胡<small>拉弦 · 胡琴类 · SiZhu</small><small>颤弓 · 揉弦 · 弓压 · 滑音</small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="direct">14</td><td>14</td><td>14</td><td>14</td><td>14</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1151  CTIS">
+    <td>0035</td><th scope="row">扁八角高胡<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0291 扁八角高胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1152  CTIS">
+    <td>0036</td><th scope="row">六角高胡<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0292 六角高胡</td></tr>
+<tr data-tags="direct  " data-slots="15"
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="zhonghu ZHONGHU SiZhu">
+    <td>0037</td><th scope="row">中胡<small>拉弦 · 胡琴类 · SiZhu</small><small>颤弓 · 揉弦 · 弓压 · 滑音</small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="direct">15</td><td>15</td><td>15</td><td>15</td><td>15</td><td>L0297 中胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1134  CTIS">
+    <td>0038</td><th scope="row">大胡<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0157 大胡</td></tr>
+<tr data-tags="direct  " data-slots="16"
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="banhu BANHU SiZhu">
+    <td>0039</td><th scope="row">板胡<small>拉弦 · 胡琴类 · SiZhu</small><small>颤弓 · 揉弦 · 弓压 · 滑音</small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="direct">16</td><td>16</td><td>16</td><td>16</td><td>16</td><td>L0148 板胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1146  CTIS">
+    <td>0040</td><th scope="row">高音板胡<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0239 高音板胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1147  CTIS">
+    <td>0041</td><th scope="row">中音板胡<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0240 中音板胡</td></tr>
+<tr data-tags="direct  " data-slots="17"
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="jinghu JINGHU SiZhu">
+    <td>0042</td><th scope="row">京胡<small>拉弦 · 胡琴类 · SiZhu</small><small>颤弓 · 揉弦 · 弓压 · 滑音</small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="direct">17</td><td>17</td><td>17</td><td>17</td><td>17</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="37 40"
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="zhuihu ZHUIHU SiZhu">
+    <td>0043</td><th scope="row">坠胡<small>拉弦 · 胡琴类 · SiZhu</small><small>颤弓 · 揉弦 · 弓压 · 滑音</small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="direct">40</td><td>—</td><td><strong>37</strong></td><td><strong>40</strong></td><td><strong>40</strong></td><td>L0139 坠胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1148  CTIS">
+    <td>0044</td><th scope="row">雷琴<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0256 雷琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1150  CTIS">
+    <td>0045</td><th scope="row">椰胡<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0288 椰胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1153  CTIS">
+    <td>0046</td><th scope="row">牛角胡<small>拉弦 · 胡琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0312 牛角胡</td></tr>
+<tr data-tags="direct  conflict" data-slots="36 39"
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="matouqin MATOUQIN SiZhu">
+    <td>0047</td><th scope="row">马头琴<small>拉弦 · 马头琴 · SiZhu</small><small>颤弓 · 揉弦 · 弓压 · 泛音</small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="direct">39</td><td>—</td><td><strong>36</strong></td><td><strong>39</strong></td><td><strong>39</strong></td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1115  CTIS">
+    <td>0048</td><th scope="row">奚琴(传统)<small>拉弦 · 奚琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0084 奚琴(传统)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1116  CTIS">
+    <td>0049</td><th scope="row">奚琴(改良)<small>拉弦 · 奚琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0085 奚琴(改良)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1117  CTIS">
+    <td>0050</td><th scope="row">中音奚琴(改良)<small>拉弦 · 奚琴类 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0086 中音奚琴(改良)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1102  CTIS">
+    <td>0051</td><th scope="row">锡剧主胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0044 锡剧主胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1103  CTIS">
+    <td>0052</td><th scope="row">扬剧主胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0045 扬剧主胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1104  CTIS">
+    <td>0053</td><th scope="row">扬剧主胡F调<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0046 扬剧主胡F调</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1105  CTIS">
+    <td>0054</td><th scope="row">扬剧主胡(小西皮)<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0047 扬剧主胡(小西皮)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1106  CTIS">
+    <td>0055</td><th scope="row">广西彩调主胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0053 广西彩调主胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1107  CTIS">
+    <td>0056</td><th scope="row">牛腿琴<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0055 牛腿琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1108  CTIS">
+    <td>0057</td><th scope="row">壮剧马骨胡D调<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0056 壮剧马骨胡D调</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1109  CTIS">
+    <td>0058</td><th scope="row">盖板(新)D调<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0072 盖板(新)D调</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1110  CTIS">
+    <td>0059</td><th scope="row">盖板(传统)<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0073 盖板(传统)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1111  CTIS">
+    <td>0060</td><th scope="row">壮剧土胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0074 壮剧土胡<br>L0076 壮剧土胡2</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1112  CTIS">
+    <td>0061</td><th scope="row">晋剧晋胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0075 晋剧晋胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1113  CTIS">
+    <td>0062</td><th scope="row">晋剧二股弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0077 晋剧二股弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1114  CTIS">
+    <td>0063</td><th scope="row">吕剧坠琴<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0080 吕剧坠琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1118  CTIS">
+    <td>0064</td><th scope="row">莱芜梆子-梆胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0115 莱芜梆子-梆胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1119  CTIS">
+    <td>0065</td><th scope="row">六角弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0121 六角弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1120  CTIS">
+    <td>0066</td><th scope="row">壳仔弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0122 壳仔弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1121  CTIS">
+    <td>0067</td><th scope="row">陇剧陇胡(传统)<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0133 陇剧陇胡(传统)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1122  CTIS">
+    <td>0068</td><th scope="row">陇剧陇胡(改良)D调<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0134 陇剧陇胡(改良)D调</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1123  CTIS">
+    <td>0069</td><th scope="row">齐琴<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0135 齐琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1124  CTIS">
+    <td>0070</td><th scope="row">渔胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0136 渔胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1125  CTIS">
+    <td>0071</td><th scope="row">越胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0141 越胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1126  CTIS">
+    <td>0072</td><th scope="row">绍剧板胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0149 绍剧板胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1127  CTIS">
+    <td>0073</td><th scope="row">宛梆子梆胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0150 宛梆子梆胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1128  CTIS">
+    <td>0074</td><th scope="row">四弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0151 四弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1129  CTIS">
+    <td>0075</td><th scope="row">滇葫(小二胡)<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0152 滇葫(小二胡)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1130  CTIS">
+    <td>0076</td><th scope="row">云南花灯丝弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0153 云南花灯丝弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1131  CTIS">
+    <td>0077</td><th scope="row">仕胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0154 仕胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1132  CTIS">
+    <td>0078</td><th scope="row">伬胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0155 伬胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1133  CTIS">
+    <td>0079</td><th scope="row">工胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0156 工胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1135  CTIS">
+    <td>0080</td><th scope="row">低音伬胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0158 低音伬胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1136  CTIS">
+    <td>0081</td><th scope="row">丝弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0160 丝弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1137  CTIS">
+    <td>0082</td><th scope="row">滇胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0161 滇胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1138  CTIS">
+    <td>0083</td><th scope="row">襄阳专用胡琴<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0162 襄阳专用胡琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1139  CTIS">
+    <td>0084</td><th scope="row">雷胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0163 雷胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1140  CTIS">
+    <td>0085</td><th scope="row">赣胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0164 赣胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1141  CTIS">
+    <td>0086</td><th scope="row">高腔赣胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0165 高腔赣胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1142  CTIS">
+    <td>0087</td><th scope="row">高腔赣胡第2代<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0166 高腔赣胡第2代</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1143  CTIS">
+    <td>0088</td><th scope="row">黔胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0167 黔胡</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1144  CTIS">
+    <td>0089</td><th scope="row">花胡<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0168 花胡<br>L0169 花胡2</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1145  CTIS">
+    <td>0090</td><th scope="row">二股弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0170 二股弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1149  CTIS">
+    <td>0091</td><th scope="row">二弦<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0285 二弦</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1154  CTIS">
+    <td>0092</td><th scope="row">佤族独弦琴<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0313 佤族独弦琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="拉弦" data-bayin="丝" data-dsp="弓弦"
+    data-key="inst-1155  CTIS">
+    <td>0093</td><th scope="row">葫芦琴<small>拉弦 · 地方拉弦 · CTIS</small><small></small></th>
+    <td>丝</td><td>弓弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L0314 葫芦琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="擦弦" data-bayin="丝" data-dsp="擦弦"
+    data-key="inst-1162  CTIS">
+    <td>0094</td><th scope="row">雅筝<small>擦弦 · 擦弦筝 · CTIS</small><small></small></th>
+    <td>丝</td><td>擦弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>T0087 雅筝</td></tr>
+<tr data-tags="direct  " data-slots="11"
+    data-family="击弦" data-bayin="丝" data-dsp="击弦"
+    data-key="yangqin YANGQIN SiZhu">
+    <td>0095</td><th scope="row">扬琴<small>击弦 · 击弦乐器 · SiZhu</small><small>轮音 · 颤竹 · 反竹 · 止音</small></th>
+    <td>丝</td><td>击弦</td>
+    <td class="direct">11</td><td>11</td><td>11</td><td>11</td><td>11</td><td>D0015 扬琴<br>T0088 扬琴2<br>T0089 扬琴3<br>T0267 扬琴4</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="击弦" data-bayin="丝" data-dsp="击弦"
+    data-key="zhu-strings  国家民委">
+    <td>0096</td><th scope="row">筑<small>击弦 · 击弦乐器 · 国家民委</small><small></small></th>
+    <td>丝</td><td>击弦</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="2"
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="zhudi ZHUDI SiZhu">
+    <td>0097</td><th scope="row">竹笛<small>吹奏 · 笛与篪 · SiZhu</small><small>吐音 · 气震音 · 花舌 · 笛型</small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="direct">02</td><td>—</td><td>—</td><td>—</td><td><strong>02</strong></td><td>—</td></tr>
+<tr data-tags="endpoint  conflict" data-slots="2"
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="bangdi  SiZhu">
+    <td>0098</td><th scope="row">梆笛<small>吹奏 · 笛与篪 · SiZhu</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="endpoint">02 · K4=0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0237 G调梆笛</td></tr>
+<tr data-tags="endpoint  conflict" data-slots="19 2"
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="qudi  SiZhu">
+    <td>0099</td><th scope="row">曲笛<small>吹奏 · 笛与篪 · SiZhu</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="endpoint">02 · K4=127</td><td><strong>19</strong></td><td><strong>19</strong></td><td><strong>19</strong></td><td>—</td><td>C0280 A调曲笛</td></tr>
+<tr data-tags="absent  conflict" data-slots="2"
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="legacy-dizi  SiZhu">
+    <td>0100</td><th scope="row">笛子（旧版）<small>吹奏 · 笛与篪 · SiZhu</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td><strong>02</strong></td><td><strong>02</strong></td><td><strong>02</strong></td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="19"
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="dongdi DONGDI SiZhu">
+    <td>0101</td><th scope="row">侗笛<small>吹奏 · 笛与篪 · SiZhu</small><small>吐音 · 气震音 · 花舌 · 滑音</small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="direct">19</td><td>—</td><td>—</td><td>—</td><td><strong>19</strong></td><td>C0304 侗笛</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="chi  故宫">
+    <td>0102</td><th scope="row">篪<small>吹奏 · 笛与篪 · 故宫</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1001  CTIS">
+    <td>0103</td><th scope="row">大笒<small>吹奏 · 笛与篪 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0090 大笒</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1002  CTIS">
+    <td>0104</td><th scope="row">高音横笛<small>吹奏 · 笛与篪 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0091 高音横笛</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1004  CTIS">
+    <td>0105</td><th scope="row">中音横笛<small>吹奏 · 笛与篪 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0093 中音横笛</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1003  CTIS">
+    <td>0106</td><th scope="row">低音横笛<small>吹奏 · 笛与篪 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0092 低音横笛</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1025  CTIS">
+    <td>0107</td><th scope="row">G调新笛<small>吹奏 · 笛与篪 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0281 G调新笛</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="气柱"
+    data-key="gudi  河南博物院">
+    <td>0108</td><th scope="row">骨笛<small>吹奏 · 骨笛 · 河南博物院</small><small></small></th>
+    <td>待考</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  " data-slots="18"
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="dongxiao DONGXIAO SiZhu">
+    <td>0109</td><th scope="row">洞箫<small>吹奏 · 箫类 · SiZhu</small><small>吐音 · 气震音 · 气声 · 滑音</small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="direct">18</td><td>18</td><td>18</td><td>18</td><td>18</td><td>C0101 洞箫</td></tr>
+<tr data-tags="direct  " data-slots="21"
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="paixiao PAIXIAO SiZhu">
+    <td>0110</td><th scope="row">排箫<small>吹奏 · 箫类 · SiZhu</small><small>吐音 · 气震音 · 气声 · 震音</small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="direct">21</td><td>21</td><td>21</td><td>21</td><td>21</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1011  CTIS">
+    <td>0111</td><th scope="row">南音洞箫<small>吹奏 · 箫类 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0117 南音洞箫</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1008  CTIS">
+    <td>0112</td><th scope="row">短箫<small>吹奏 · 箫类 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0099 短箫</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1009  CTIS">
+    <td>0113</td><th scope="row">短箫(传统)<small>吹奏 · 箫类 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0100 短箫(传统)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="气柱"
+    data-key="inst-1026  CTIS">
+    <td>0114</td><th scope="row">萧<small>吹奏 · 箫类 · CTIS</small><small></small></th>
+    <td>竹</td><td>气柱</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0282 萧</td></tr>
+<tr data-tags="direct  " data-slots="20"
+    data-family="吹奏" data-bayin="土" data-dsp="空腔"
+    data-key="xun XUN SiZhu">
+    <td>0115</td><th scope="row">埙<small>吹奏 · 埙类 · SiZhu</small><small>吐音 · 气震音 · 气声 · 滑音</small></th>
+    <td>土</td><td>空腔</td>
+    <td class="direct">20</td><td>20</td><td>20</td><td>20</td><td>20</td><td>C0283 埙</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="吹奏" data-bayin="土" data-dsp="空腔"
+    data-key="taoxun  河南博物院">
+    <td>0116</td><th scope="row">陶埙<small>吹奏 · 埙类 · 河南博物院</small><small></small></th>
+    <td>土</td><td>空腔</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  " data-slots="22"
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="sheng SHENG SiZhu">
+    <td>0117</td><th scope="row">笙<small>吹奏 · 笙与竽 · SiZhu</small><small>吐音 · 气震音 · 气声 · 和音</small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="direct">22</td><td>22</td><td>22</td><td>22</td><td>22</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="inst-1021  CTIS">
+    <td>0118</td><th scope="row">传统笙<small>吹奏 · 笙与竽 · CTIS</small><small></small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0244 传统笙</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="inst-1020  CTIS">
+    <td>0119</td><th scope="row">高音键笙<small>吹奏 · 笙与竽 · CTIS</small><small></small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0243 高音键笙</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="inst-1024  CTIS">
+    <td>0120</td><th scope="row">中音笙<small>吹奏 · 笙与竽 · CTIS</small><small></small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0263 中音笙</td></tr>
+<tr data-tags="direct  conflict" data-slots="35"
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="bass-sheng BASS SHENG SiZhu">
+    <td>0121</td><th scope="row">低音笙<small>吹奏 · 笙与竽 · SiZhu</small><small>吐音 · 气震音 · 气声 · 和音</small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="direct">35</td><td>—</td><td>—</td><td>—</td><td><strong>35</strong></td><td>C0264 低音笙</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="yu-reeds  洛庄汉墓">
+    <td>0122</td><th scope="row">竽<small>吹奏 · 笙与竽 · 洛庄汉墓</small><small></small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="38 41"
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="lusheng LUSHENG SiZhu">
+    <td>0123</td><th scope="row">芦笙<small>吹奏 · 笙与竽 · SiZhu</small><small>吐音 · 气震音 · 气声 · 和音</small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="direct">41</td><td>—</td><td><strong>38</strong></td><td><strong>41</strong></td><td><strong>41</strong></td><td>L0307 芦笙</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="inst-1018  CTIS">
+    <td>0124</td><th scope="row">大芦笙<small>吹奏 · 笙与竽 · CTIS</small><small></small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0200 大芦笙</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="inst-1019  CTIS">
+    <td>0125</td><th scope="row">小芦笙<small>吹奏 · 笙与竽 · CTIS</small><small></small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0201 小芦笙</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="inst-1029  CTIS">
+    <td>0126</td><th scope="row">拉祜族葫芦笙<small>吹奏 · 笙与竽 · CTIS</small><small></small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0306 拉祜族葫芦笙</td></tr>
+<tr data-tags="direct  " data-slots="25"
+    data-family="吹奏" data-bayin="匏" data-dsp="自由簧"
+    data-key="hulusi HULUSI SiZhu">
+    <td>0127</td><th scope="row">葫芦丝<small>吹奏 · 葫芦丝 · SiZhu</small><small>吐音 · 气震音 · 副管 · 颤音</small></th>
+    <td>匏</td><td>自由簧</td>
+    <td class="direct">25</td><td>25</td><td>25</td><td>25</td><td>25</td><td>C0309 葫芦丝</td></tr>
+<tr data-tags="direct  conflict" data-slots="26 41"
+    data-family="吹奏" data-bayin="竹" data-dsp="自由簧"
+    data-key="bawu BAWU SiZhu">
+    <td>0128</td><th scope="row">巴乌<small>吹奏 · 巴乌 · SiZhu</small><small>吐音 · 气震音 · 滑音 · 颤音</small></th>
+    <td>竹</td><td>自由簧</td>
+    <td class="direct">26</td><td>26</td><td>26 / <strong>41 颤音</strong></td><td>26</td><td>26</td><td>C0310 F调巴乌</td></tr>
+<tr data-tags="direct  " data-slots="23"
+    data-family="吹奏" data-bayin="待考" data-dsp="双簧"
+    data-key="suona SUONA SiZhu">
+    <td>0129</td><th scope="row">唢呐<small>吹奏 · 唢呐类 · SiZhu</small><small>吐音 · 气震音 · 花舌 · 滑音</small></th>
+    <td>待考</td><td>双簧</td>
+    <td class="direct">23</td><td>23</td><td>23</td><td>23</td><td>23</td><td>C0094 唢呐<br>C0296 唢呐2</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="双簧"
+    data-key="inst-1016  CTIS">
+    <td>0130</td><th scope="row">高音唢呐<small>吹奏 · 唢呐类 · CTIS</small><small></small></th>
+    <td>待考</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0187 高音唢呐</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="双簧"
+    data-key="inst-1005  CTIS">
+    <td>0131</td><th scope="row">长唢呐<small>吹奏 · 唢呐类 · CTIS</small><small></small></th>
+    <td>待考</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0095 长唢呐</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="双簧"
+    data-key="inst-1017  CTIS">
+    <td>0132</td><th scope="row">低音唢呐<small>吹奏 · 唢呐类 · CTIS</small><small></small></th>
+    <td>待考</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0188 低音唢呐</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="双簧"
+    data-key="inst-1023  CTIS">
+    <td>0133</td><th scope="row">中音加键唢呐<small>吹奏 · 唢呐类 · CTIS</small><small></small></th>
+    <td>待考</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0259 中音加键唢呐</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="双簧"
+    data-key="inst-1022  CTIS">
+    <td>0134</td><th scope="row">低音加键唢呐<small>吹奏 · 唢呐类 · CTIS</small><small></small></th>
+    <td>待考</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0257 低音加键唢呐</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="双簧"
+    data-key="inst-1012  CTIS">
+    <td>0135</td><th scope="row">南嗳仔<small>吹奏 · 唢呐类 · CTIS</small><small></small></th>
+    <td>待考</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0123 南嗳仔</td></tr>
+<tr data-tags="direct  " data-slots="24"
+    data-family="吹奏" data-bayin="竹" data-dsp="双簧"
+    data-key="guanzi GUANZI SiZhu">
+    <td>0136</td><th scope="row">管子<small>吹奏 · 管与筚篥 · SiZhu</small><small>吐音 · 气震音 · 花舌 · 滑音</small></th>
+    <td>竹</td><td>双簧</td>
+    <td class="direct">24</td><td>24</td><td>24</td><td>24</td><td>24</td><td>C0265 管子</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="双簧"
+    data-key="bili  凉州乐舞">
+    <td>0137</td><th scope="row">筚篥<small>吹奏 · 管与筚篥 · 凉州乐舞</small><small></small></th>
+    <td>竹</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="34"
+    data-family="吹奏" data-bayin="竹" data-dsp="双簧"
+    data-key="xiao-bili XIAO BILI SiZhu">
+    <td>0138</td><th scope="row">小筚篥<small>吹奏 · 管与筚篥 · SiZhu</small><small>吐音 · 气震音 · 气声 · 滑音</small></th>
+    <td>竹</td><td>双簧</td>
+    <td class="direct">34</td><td>—</td><td>—</td><td><strong>34</strong></td><td><strong>34</strong></td><td>C0096 小筚篥</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="双簧"
+    data-key="inst-1006  CTIS">
+    <td>0139</td><th scope="row">中音筚篥<small>吹奏 · 管与筚篥 · CTIS</small><small></small></th>
+    <td>竹</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0097 中音筚篥</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="竹" data-dsp="双簧"
+    data-key="inst-1007  CTIS">
+    <td>0140</td><th scope="row">低音筚篥<small>吹奏 · 管与筚篥 · CTIS</small><small></small></th>
+    <td>竹</td><td>双簧</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0098 低音筚篥</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="唇振"
+    data-key="faluo  凉州乐舞">
+    <td>0141</td><th scope="row">法螺<small>吹奏 · 号与螺 · 凉州乐舞</small><small></small></th>
+    <td>待考</td><td>唇振</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="唇振"
+    data-key="inst-1010  CTIS">
+    <td>0142</td><th scope="row">尖子号<small>吹奏 · 号与螺 · CTIS</small><small></small></th>
+    <td>待考</td><td>唇振</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0113 尖子号<br>C0114 尖子号2</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="唇振"
+    data-key="inst-1014  CTIS">
+    <td>0143</td><th scope="row">长号<small>吹奏 · 号与螺 · CTIS</small><small></small></th>
+    <td>待考</td><td>唇振</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0182 长号</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="唇振"
+    data-key="inst-1015  CTIS">
+    <td>0144</td><th scope="row">老长号<small>吹奏 · 号与螺 · CTIS</small><small></small></th>
+    <td>待考</td><td>唇振</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0183 老长号</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="待考"
+    data-key="inst-1013  CTIS">
+    <td>0145</td><th scope="row">大吹<small>吹奏 · 其他吹奏 · CTIS</small><small></small></th>
+    <td>待考</td><td>待考</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0124 大吹</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="待考"
+    data-key="inst-1027  CTIS">
+    <td>0146</td><th scope="row">小闷笛<small>吹奏 · 其他吹奏 · CTIS</small><small></small></th>
+    <td>待考</td><td>待考</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0303 小闷笛</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="待考"
+    data-key="inst-1028  CTIS">
+    <td>0147</td><th scope="row">德<small>吹奏 · 其他吹奏 · CTIS</small><small></small></th>
+    <td>待考</td><td>待考</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0305 德</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="待考"
+    data-key="inst-1030  CTIS">
+    <td>0148</td><th scope="row">吐良<small>吹奏 · 其他吹奏 · CTIS</small><small></small></th>
+    <td>待考</td><td>待考</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0308 吐良</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="待考"
+    data-key="inst-1031  CTIS">
+    <td>0149</td><th scope="row">俄比<small>吹奏 · 其他吹奏 · CTIS</small><small></small></th>
+    <td>待考</td><td>待考</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0311 俄比</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="吹奏" data-bayin="待考" data-dsp="待考"
+    data-key="inst-1032  CTIS">
+    <td>0150</td><th scope="row">侗巴<small>吹奏 · 其他吹奏 · CTIS</small><small></small></th>
+    <td>待考</td><td>待考</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C0316 侗巴</td></tr>
+<tr data-tags="direct  " data-slots="12"
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="bianzhong BIANZHONG SiZhu">
+    <td>0151</td><th scope="row">编钟<small>打击 · 钟铃类 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="direct">12</td><td>12</td><td>12</td><td>12</td><td>12</td><td>D0241 编钟</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="bozhong  故宫">
+    <td>0152</td><th scope="row">镈钟<small>打击 · 钟铃类 · 故宫</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="niuzhong  洛庄汉墓">
+    <td>0153</td><th scope="row">钮钟<small>打击 · 钟铃类 · 洛庄汉墓</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="biannao  河南博物院">
+    <td>0154</td><th scope="row">编铙<small>打击 · 钟铃类 · 河南博物院</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1054  CTIS">
+    <td>0155</td><th scope="row">钟<small>打击 · 钟铃类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0127 钟</td></tr>
+<tr data-tags="direct  conflict" data-slots="36"
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="pengling PENGLING SiZhu">
+    <td>0156</td><th scope="row">碰铃<small>打击 · 钟铃类 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="direct">36</td><td>—</td><td>—</td><td><strong>36</strong></td><td><strong>36</strong></td><td>D0247 碰铃</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="tongling  河南博物院">
+    <td>0157</td><th scope="row">铜铃<small>打击 · 钟铃类 · 河南博物院</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1063  CTIS">
+    <td>0158</td><th scope="row">双铃<small>打击 · 钟铃类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0143 双铃</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1097  CTIS">
+    <td>0159</td><th scope="row">牛铃<small>打击 · 钟铃类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0299 牛铃</td></tr>
+<tr data-tags="direct  " data-slots="13"
+    data-family="打击" data-bayin="石" data-dsp="石质振动"
+    data-key="bianqing BIANQING SiZhu">
+    <td>0160</td><th scope="row">编磬<small>打击 · 磬类 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>石</td><td>石质振动</td>
+    <td class="direct">13</td><td>13</td><td>13</td><td>13</td><td>13</td><td>D0242 编磬</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="石" data-dsp="石质振动"
+    data-key="teqing  故宫">
+    <td>0161</td><th scope="row">特磬<small>打击 · 磬类 · 故宫</small><small></small></th>
+    <td>石</td><td>石质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  " data-slots="27"
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="dagu DAGU SiZhu">
+    <td>0162</td><th scope="row">大鼓<small>打击 · 鼓类 · SiZhu</small><small>滚奏 · 鼓边 · 击力 · 止音</small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="direct">27</td><td>27</td><td>27</td><td>27</td><td>27</td><td>D0248 中国大鼓</td></tr>
+<tr data-tags="direct  conflict" data-slots="39 42"
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="tanggu TANGGU SiZhu">
+    <td>0163</td><th scope="row">堂鼓<small>打击 · 鼓类 · SiZhu</small><small>滚奏 · 鼓边 · 击力 · 止音</small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="direct">42</td><td>—</td><td><strong>39</strong></td><td>42</td><td>42</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1080  CTIS">
+    <td>0164</td><th scope="row">小堂鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0250 小堂鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1043  CTIS">
+    <td>0165</td><th scope="row">川剧堂鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0066 川剧堂鼓</td></tr>
+<tr data-tags="direct  " data-slots="28"
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="bangu BANGU SiZhu">
+    <td>0166</td><th scope="row">板鼓<small>打击 · 鼓类 · SiZhu</small><small>滚奏 · 鼓边 · 击力 · 止音</small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="direct">28</td><td>28</td><td>28</td><td>28</td><td>28</td><td>D0278 板鼓</td></tr>
+<tr data-tags="direct  conflict" data-slots="38"
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="paigu PAIGU SiZhu">
+    <td>0167</td><th scope="row">排鼓<small>打击 · 鼓类 · SiZhu</small><small>滚奏 · 鼓边 · 击力 · 止音</small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="direct">38</td><td>—</td><td>—</td><td><strong>38</strong></td><td><strong>38</strong></td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1082  CTIS">
+    <td>0168</td><th scope="row">五音排鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0252 五音排鼓</td></tr>
+<tr data-tags="direct  " data-slots="44"
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="shougu SHOUGU SiZhu">
+    <td>0169</td><th scope="row">手鼓<small>打击 · 鼓类 · SiZhu</small><small>滚奏 · 鼓边 · 击力 · 止音</small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="direct">44</td><td>—</td><td>—</td><td>44</td><td>44</td><td>D0328 手鼓</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="jiangu  故宫">
+    <td>0170</td><th scope="row">建鼓<small>打击 · 鼓类 · 故宫</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="bofu  故宫">
+    <td>0171</td><th scope="row">搏拊<small>打击 · 鼓类 · 故宫</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="huzu-fenggu  河南博物院">
+    <td>0172</td><th scope="row">虎座凤鼓<small>打击 · 鼓类 · 河南博物院</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="xuangu  洛庄汉墓">
+    <td>0173</td><th scope="row">悬鼓<small>打击 · 鼓类 · 洛庄汉墓</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="yaogu  凉州乐舞">
+    <td>0174</td><th scope="row">腰鼓<small>打击 · 鼓类 · 凉州乐舞</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="qigu  凉州乐舞">
+    <td>0175</td><th scope="row">齐鼓<small>打击 · 鼓类 · 凉州乐舞</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="dangu  凉州乐舞">
+    <td>0176</td><th scope="row">担鼓<small>打击 · 鼓类 · 凉州乐舞</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1048  CTIS">
+    <td>0177</td><th scope="row">引鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0071 引鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1049  CTIS">
+    <td>0178</td><th scope="row">上杖鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0102 上杖鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1051  CTIS">
+    <td>0179</td><th scope="row">杖鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0105 杖鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1052  CTIS">
+    <td>0180</td><th scope="row">南鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0125 南鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1053  CTIS">
+    <td>0181</td><th scope="row">压脚鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0126 压脚鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1060  CTIS">
+    <td>0182</td><th scope="row">渔鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0137 渔鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1072  CTIS">
+    <td>0183</td><th scope="row">宜春三星鼓福鼓老鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0179 宜春三星鼓福鼓老鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1073  CTIS">
+    <td>0184</td><th scope="row">宜春三星鼓禄鼓老鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0180 宜春三星鼓禄鼓老鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1074  CTIS">
+    <td>0185</td><th scope="row">宜春三星鼓寿鼓老鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0181 宜春三星鼓寿鼓老鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1079  CTIS">
+    <td>0186</td><th scope="row">花盆鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0249 花盆鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1081  CTIS">
+    <td>0187</td><th scope="row">扁鼓<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0251 扁鼓</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="革" data-dsp="膜振动"
+    data-key="inst-1099  CTIS">
+    <td>0188</td><th scope="row">那格拉<small>打击 · 鼓类 · CTIS</small><small></small></th>
+    <td>革</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0325 那格拉</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="土" data-dsp="膜振动"
+    data-key="taogu  河南博物院">
+    <td>0189</td><th scope="row">陶鼓<small>打击 · 陶鼓 · 河南博物院</small><small></small></th>
+    <td>土</td><td>膜振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="direct  " data-slots="30"
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="daluo DALUO SiZhu">
+    <td>0190</td><th scope="row">大锣<small>打击 · 锣类 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="direct">30</td><td>30</td><td>30</td><td>30</td><td>30</td><td>—</td></tr>
+<tr data-tags="direct  conflict" data-slots="40 43"
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="xiaoluo XIAOLUO SiZhu">
+    <td>0191</td><th scope="row">小锣<small>打击 · 锣类 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="direct">43</td><td>—</td><td><strong>40</strong></td><td>43</td><td>43</td><td>D0103 小锣<br>D0275 小锣2</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1033  CTIS">
+    <td>0192</td><th scope="row">低音大锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0048 低音大锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1034  CTIS">
+    <td>0193</td><th scope="row">虎音锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0049 虎音锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1037  CTIS">
+    <td>0194</td><th scope="row">川小锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0060 川小锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1045  CTIS">
+    <td>0195</td><th scope="row">川大锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0068 川大锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1046  CTIS">
+    <td>0196</td><th scope="row">蛮锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0069 蛮锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1047  CTIS">
+    <td>0197</td><th scope="row">包锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0070 包锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1050  CTIS">
+    <td>0198</td><th scope="row">圆锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0104 圆锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1055  CTIS">
+    <td>0199</td><th scope="row">草锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0128 草锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1056  CTIS">
+    <td>0200</td><th scope="row">锣仔<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0129 锣仔</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1064  CTIS">
+    <td>0201</td><th scope="row">小叫锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0144 小叫锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1087  CTIS">
+    <td>0202</td><th scope="row">抄锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0272 抄锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1088  CTIS">
+    <td>0203</td><th scope="row">中虎<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0273 中虎</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1089  CTIS">
+    <td>0204</td><th scope="row">武锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0274 武锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1090  CTIS">
+    <td>0205</td><th scope="row">马锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0276 马锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1091  CTIS">
+    <td>0206</td><th scope="row">云锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0279 云锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1092  CTIS">
+    <td>0207</td><th scope="row">斗锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0284 斗锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1093  CTIS">
+    <td>0208</td><th scope="row">曲锣<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0286 曲锣</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1096  CTIS">
+    <td>0209</td><th scope="row">编铓<small>打击 · 锣类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0298 编铓</td></tr>
+<tr data-tags="direct  " data-slots="31"
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="bo BO SiZhu">
+    <td>0210</td><th scope="row">钹<small>打击 · 钹镲类 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="direct">31</td><td>31</td><td>31</td><td>31</td><td>31</td><td>D0051 钹</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1035  CTIS">
+    <td>0211</td><th scope="row">小钹<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0050 小钹</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1041  CTIS">
+    <td>0212</td><th scope="row">川大钵<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0064 川大钵</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1042  CTIS">
+    <td>0213</td><th scope="row">苏钵<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0065 苏钵</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1044  CTIS">
+    <td>0214</td><th scope="row">川铰<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0067 川铰</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1077  CTIS">
+    <td>0215</td><th scope="row">宜春三星鼓镲<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0186 宜春三星鼓镲</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1083  CTIS">
+    <td>0216</td><th scope="row">草帽镲<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0268 草帽镲</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1084  CTIS">
+    <td>0217</td><th scope="row">铙<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0269 铙</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1085  CTIS">
+    <td>0218</td><th scope="row">铙钹<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0270 铙钹</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1086  CTIS">
+    <td>0219</td><th scope="row">小镲<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0271 小镲</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1095  CTIS">
+    <td>0220</td><th scope="row">大镲<small>打击 · 钹镲类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0290 大镲</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1038  CTIS">
+    <td>0221</td><th scope="row">大铛铛<small>打击 · 铛类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0061 大铛铛</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1039  CTIS">
+    <td>0222</td><th scope="row">小铛铛<small>打击 · 铛类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0062 小铛铛</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1075  CTIS">
+    <td>0223</td><th scope="row">宜春三星鼓双铛<small>打击 · 铛类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0184 宜春三星鼓双铛</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="金" data-dsp="金属振动"
+    data-key="inst-1076  CTIS">
+    <td>0224</td><th scope="row">宜春三星鼓单铛<small>打击 · 铛类 · CTIS</small><small></small></th>
+    <td>金</td><td>金属振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0185 宜春三星鼓单铛</td></tr>
+<tr data-tags="direct  " data-slots="29"
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="muyu MUYU SiZhu">
+    <td>0225</td><th scope="row">木鱼<small>打击 · 木质打击 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="direct">29</td><td>29</td><td>29</td><td>29</td><td>29</td><td>D0277 木鱼</td></tr>
+<tr data-tags="direct  conflict" data-slots="37"
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="nanbangzi BANGZI SiZhu">
+    <td>0226</td><th scope="row">南梆子<small>打击 · 木质打击 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="direct">37</td><td>—</td><td>—</td><td><strong>37</strong></td><td><strong>37</strong></td><td>D0245 南梆子</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="zhu-box  故宫">
+    <td>0227</td><th scope="row">柷<small>打击 · 木质打击 · 故宫</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent old " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="yu-scraper  故宫">
+    <td>0228</td><th scope="row">敔<small>打击 · 木质打击 · 故宫</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="inst-1036  CTIS">
+    <td>0229</td><th scope="row">提手(板)<small>打击 · 木质打击 · CTIS</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0058 提手(板)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="inst-1059  CTIS">
+    <td>0230</td><th scope="row">拍<small>打击 · 木质打击 · CTIS</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0132 拍</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="inst-1061  CTIS">
+    <td>0231</td><th scope="row">简板<small>打击 · 木质打击 · CTIS</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0138 简板</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="inst-1062  CTIS">
+    <td>0232</td><th scope="row">脚梆子<small>打击 · 木质打击 · CTIS</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0140 脚梆子</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="inst-1065  CTIS">
+    <td>0233</td><th scope="row">拍板<small>打击 · 木质打击 · CTIS</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0145 拍板</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="木" data-dsp="木质振动"
+    data-key="inst-1078  CTIS">
+    <td>0234</td><th scope="row">北梆子<small>打击 · 木质打击 · CTIS</small><small></small></th>
+    <td>木</td><td>木质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0246 北梆子</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="竹" data-dsp="竹质振动"
+    data-key="inst-1066  CTIS">
+    <td>0235</td><th scope="row">四宝<small>打击 · 竹质打击 · CTIS</small><small></small></th>
+    <td>竹</td><td>竹质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0146 四宝</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="竹" data-dsp="竹质振动"
+    data-key="inst-1098  CTIS">
+    <td>0236</td><th scope="row">竹排琴<small>打击 · 竹质打击 · CTIS</small><small></small></th>
+    <td>竹</td><td>竹质振动</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0315 竹排琴</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1040  CTIS">
+    <td>0237</td><th scope="row">二馨<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0063 二馨</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1057  CTIS">
+    <td>0238</td><th scope="row">响盏<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0130 响盏<br>D0147 响盏2</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1058  CTIS">
+    <td>0239</td><th scope="row">小叫<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0131 小叫</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1067  CTIS">
+    <td>0240</td><th scope="row">碗碗<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0172 碗碗</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1068  CTIS">
+    <td>0241</td><th scope="row">代子<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0173 代子</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1069  CTIS">
+    <td>0242</td><th scope="row">福(新)<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0176 福(新)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1070  CTIS">
+    <td>0243</td><th scope="row">禄(新)<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0177 禄(新)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1071  CTIS">
+    <td>0244</td><th scope="row">寿(新)<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0178 寿(新)</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1094  CTIS">
+    <td>0245</td><th scope="row">深波<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0287 深波</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1100  CTIS">
+    <td>0246</td><th scope="row">库休克<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0326 库休克</td></tr>
+<tr data-tags="absent  " data-slots=""
+    data-family="打击" data-bayin="待考" data-dsp="体鸣"
+    data-key="inst-1101  CTIS">
+    <td>0247</td><th scope="row">萨巴依<small>打击 · 其他打击 · CTIS</small><small></small></th>
+    <td>待考</td><td>体鸣</td>
+    <td class="absent">—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>D0327 萨巴依</td></tr>
+<tr data-tags="direct  " data-slots="3"
+    data-family="组合" data-bayin="混合" data-dsp="组合"
+    data-key="min-kit MIN KIT SiZhu">
+    <td>0248</td><th scope="row">打击乐组<small>组合 · 打击乐组 · SiZhu</small><small>滚奏 · 击点 · 击力 · 止音</small></th>
+    <td>混合</td><td>组合</td>
+    <td class="direct">03</td><td>03</td><td>03</td><td>03</td><td>03</td><td>—</td></tr></tbody>
+</table>
+<div id="empty" hidden>没有匹配的条目。可清除槽位或更换筛选范围。</div>
+</section>
+<footer><strong>红色槽位</strong> 在旧版中有多种含义。INST 从 0 开始，和预设序号可能不同。乐器下方按 K1–K4 顺序列出技法。K4 的范围为 0–127。
+<p>永久 ID 标识乐器或模型。SZP1 直接保存 16 位永久 ID。INST 仅表示本地旋钮位置。表中“—”表示该列没有单独的映射。</p>
+<p>八音按传统器类类比，存疑项标为“待考”。合成参考用于选择发声模型，实际支持情况见本版 INST。</p></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const q=get("q"), slot=get("slot"), scope=get("scope")
+const categories=["family","bayin","dsp"].map(get)
+const fields=[q,slot,scope,...categories]
+const items=[...document.querySelectorAll("tbody tr")].map(r=>({
+ r, text:(r.textContent+" "+r.dataset.key).toLowerCase(),
+ slots:r.dataset.slots.split(" "), tags:r.dataset.tags.split(" ")
+}))
+function filter(){
+ let n=0, s=q.value.trim().toLowerCase()
+ for(const {r,text,slots,tags} of items){
+ const match=/^\d+$/.test(s)? Number(r.cells[0].textContent)===Number(s):text.includes(s)
+ r.hidden=!(match&&(!slot.value||slots.includes(String(Number(slot.value))))&&(!scope.value||tags.includes(scope.value))&&
+    categories.every(f=>!f.value||r.dataset[f.id]===f.value))
+ if(!r.hidden)n++
+ }
+ get("count").textContent=n+" / "+items.length+" 项"
+ get("empty").hidden=n!==0
+}
+for(const field of fields) field.addEventListener("input",filter)
+get("clear").addEventListener("click",()=>{for(const field of fields)field.value="";filter();q.focus()})
+filter()
+</script>
+</html>

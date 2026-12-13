@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; worker-src data:; connect-src 'self'; media-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>SiZhu · FM-1 Installer</title><style>@@css@@</style></head>
+<body>
+<header><div class="wrap top">
+<div class="logo">@@logo@@<b data-zh="FM-1 安装器">FM-1 Installer</b></div>
+<nav aria-label="Sections"><button data-view="projects" aria-pressed="true" data-zh="项目">Projects</button><button data-view="firmware" data-zh="固件">Firmware</button><button data-view="repertoire" data-zh="名曲选听">Repertoire</button></nav>
+<div id="languages" role="group" aria-label="Language / 语言">
+<button lang="en" data-lang="en" aria-label="English" title="English">EN</button>
+<button lang="zh-Hans" data-lang="zh-Hans" aria-label="简体中文" title="简体中文">中文</button>
+</div>
+<button id="connect" class="solid"></button>
+</div></header>
+<main class="wrap">
+<div class="banner">
+<svg viewBox="0 0 1200 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="fade"><stop offset=".28" stop-color="#efeada"/><stop offset=".59" stop-color="#efeada" stop-opacity="0"/></linearGradient>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#e8ebd9" stop-opacity="0"/><stop offset="1" stop-color="#f8efdc"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#e8e6cf"/><stop offset="1" stop-color="#72a69b"/></linearGradient>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="#efeada" d="M0 0h1200v240H0z"/>
+<circle cx="884" cy="85" r="44" fill="#ce5434"/>
+<g fill="none" stroke="#385953" stroke-width="1.5" stroke-linecap="round"><path d="M754 59q9 -2 12 4q4 -8 14 -9M798 42q6 -2 9 3q4 -6 10 -6M790 73q6 -1 9 3q3 -6 10 -6"/></g>
+@@landscape@@
+<path fill="url(#fade)" d="M0 0h1200v240H0z"/><path filter="url(#paper)" opacity=".12" d="M0 0h1200v240H0z"/>
+</svg>
+<div class="intro"><div id="kicker"></div><h1 id="heading"></h1><p id="subtitle"></p></div>
+</div>
+<div id="notice" role="status" hidden><span></span><progress max="1" hidden></progress></div>
+<div class="layout">
+<div class="content">
+<section id="projects">
+<div class="tools"><label class="search"><span data-icon="search"></span><input type="search" id="filter" placeholder="Search projects or instruments" aria-label="Search projects or instruments"></label>
+<button id="import"><span data-icon="upload"></span><span data-zh="导入文件">Import file</span></button>
+<input type="file" hidden id="files" multiple accept=".fun,.json"></div>
+<div id="groups" class="filters"></div>
+<div id="songs" class="panel"></div>
+</section>
+<section id="firmware" hidden class="panel pad">
+<h2 data-zh="安装丝竹固件">Install SiZhu firmware</h2>
+<p data-zh="传输曲目需要 SZ40 或 SZ41。可直接在网页上试听和模拟演奏。">Transfers require SZ40 or SZ41. Previews and the simulator work without a device.</p>
+<label for="versions" data-zh="固件版本">Firmware version</label><select id="versions"></select>
+<p id="buildNote"></p>
+<label for="firmwareSource" data-zh="固件来源">Firmware source</label>
+<select id="firmwareSource"><option value="bundled" id="bundledLabel"></option><option value="github" data-zh="从 GitHub Releases 下载文件">Download from GitHub Releases</option></select>
+<div id="releasePanel" hidden>
+<p data-zh="点击下方链接下载固件，然后选择文件进行校验。">Download the firmware below, then choose the file to verify it.</p>
+<a id="releaseLink" target="_blank" rel="noopener noreferrer"></a>
+<div class="releaseButtons">
+<button id="chooseFirmware" data-zh="选择 .fwsc 文件">Choose .fwsc file</button>
+<input id="firmwareFile" type="file" accept=".fwsc" hidden>
+</div>
+<div id="releaseStatus" role="status"></div>
+</div>
+<details><summary data-zh="固件包信息">Package details</summary><p id="hash"></p></details>
+<p class="warning" id="updateWarning" data-zh="请保持 USB 和电源连接，直到 FM-1 重新连接。更新中断可能需要使用硬件工具恢复。">Keep USB and power connected until the FM-1 reconnects. An interrupted update may require hardware recovery.</p>
+<button id="flash" class="solid">Review installation</button>
+</section>
+<section id="repertoire" hidden>
+<label class="search"><span data-icon="search"></span><input id="lookup" type="search" placeholder="Search by instrument, number or piece" aria-label="Search repertoire"></label>
+<div class="panel" id="pieces"></div>
+</section>
+</div>
+<aside>
+<section class="panel device">
+<div class="deviceTop"><div><h2 data-zh="我的 FM-1">Your FM-1</h2><div id="connection"></div></div><button id="refresh" title="Refresh slots" aria-label="Refresh slots" data-icon="refresh"></button></div>
+<div class="inside"><div class="small" data-zh="项目槽位">Project slots</div><div id="slots"></div>
+<button id="backup"><span data-icon="download"></span><span data-zh="备份设备">Back up device</span></button></div>
+</section>
+<details class="guide" open><summary data-zh="快速上手">Quick start</summary>
+<ol><li data-zh="用 USB 数据线连接 FM-1，停止播放。">Connect your FM-1 by USB and stop playback.</li><li data-zh="在 Chrome 或 Edge 中点击&lt;strong&gt;连接&lt;/strong&gt;，允许访问 MIDI 设备。">In Chrome or Edge, click <strong>Connect</strong> and allow MIDI access.</li><li data-zh="点击&lt;strong&gt;安装&lt;/strong&gt;并选择槽位。安装后点击&lt;strong&gt;载入&lt;/strong&gt;，再按 FM-1 的 PLAY 键播放。">Choose <strong>Install</strong> and a slot. Use <strong>Load</strong> to play that project on the FM-1.</li></ol>
+</details>
+<details class="guide"><summary data-zh="文件与兼容性">Files and compatibility</summary>
+<p data-zh="可导入 3,840 字节的 .fun 文件或单个 Felucca 项目 .json 文件。关闭页面后导入列表会清空。点击下载按钮保存项目 JSON，点击槽位旁的导出按钮从 FM-1 复制项目。">Import a 3,840-byte .fun or a single Felucca project .json. Imports last until you close the page. The download button saves a project JSON. Choose Export on a slot to copy it from the FM-1.</p>
+<p data-zh="曲库、模拟器和项目传输均使用 SZP1 格式。ID 是主奏乐器的永久编号。">The library, simulator and transfers use the SZP1 format. ID identifies the lead instrument.</p>
+<p data-zh="完整备份包含用户采样，可在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://hugelton.github.io/Felucca/webapp/editor/&quot;&gt;Felucca 编辑器&lt;/a&gt;中恢复。连接前请关闭其他 MIDI 编辑器。">Complete backups include user samples. Restore them in the <a target="_blank" rel="noopener noreferrer" href="https://hugelton.github.io/Felucca/webapp/editor/">Felucca editor</a>. Close other MIDI editors before connecting here.</p>
+</details>
+</aside></div>
+<footer><span>SiZhu 丝竹 &nbsp; / &nbsp; M-VAVE FM-1</span><button id="credits" data-zh="来源与致谢">Sources &amp; credits</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="question"><h2 id="question"></h2><div id="body"></div>
+<div class="actions"><button id="cancel">Cancel</button><button class="solid" id="accept">Install</button></div></dialog>
+<dialog id="sim" aria-labelledby="simName">
+<div class="simtop"><div><div class="small" data-zh="FM-1 网页模拟器 · @@target@@">FM-1 Web Simulator · @@target@@</div><h2 id="simName"></h2></div>
+<button id="simClose" data-zh="关闭">Close</button></div>
+<div class="simGrid">
+<canvas id="lcd" width="240" height="240" aria-label="FM-1 LCD"></canvas>
+<div class="simControls">
+<div id="simState" role="status"></div>
+<div class="transport"><button id="transport"></button><button id="restart" data-zh="从头播放">Restart</button></div>
+<label><span data-zh="速度">Tempo</span><output id="tempoValue" for="tempo"></output><input type="range" id="tempo" min="40" max="240"></label>
+<label><span data-zh="音量">Volume</span><output id="volumeValue" for="volume"></output><input type="range" id="volume" min="0" max="100" value="80"></label>
+<div class="steps"><progress id="stepMeter" max="64" value="0"></progress><span id="stepCount"></span></div>
+</div></div>
+<div id="keyboard"></div>
+<div class="simNote" data-zh="点击琴键合奏。模拟器独立运行，不会写入 FM-1。">Play along on the keys. Simulator changes stay in this window.</div>
+</dialog>
+<audio id="player" preload="none"></audio>
+<script>
+'use strict';
+const catalogData=@@data@@;
+@@js@@
+</script></body></html>

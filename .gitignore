@@ -1,0 +1,24 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+/src/build/
+/web/build/
+/.wrangler/
+/web/sim/fm1.wasm
+# Keep any old standalone copies out of Git.
+SiZhu-Installer.html
+*.fwsc
+*.flash
+*.raw
+*.arrow
+*.npz
+*.log
+node_modules/
+.zig-cache/
+zig-out/
+/work/
+/install/
+/sizhu-*/

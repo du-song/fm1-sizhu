@@ -1,0 +1,5 @@
+Felucca https://github.com/hugelton/Felucca.git f5b8b5d84fa322ec662f8918d78701a7366345d9
+firmware/bsp https://github.com/hugelton/felucca-bsp.git 34a15b91507691be3cec026fb39f41b902e8379a
+firmware/engines https://github.com/hugelton/Felucca-Engines.git 9a304aac5b2c29b14f38b8c7777f2dea5531bb92
+AC79_SDK https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git d179b4484759423312073f5fbb232501aa491047
+JieLi jieli-linux-toolchains-20260730.1 pi32v2/bin/clang sha256 c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f

@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Project operations over the Felucca editor protocol. Slot writes never target the live object.
+const from64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const to64 = b => btoa(String.fromCharCode(...b));
+const equal = (a,b) => a.length===b.length && a.every((v,i)=>v===b[i]);
+const bytesText = b => String.fromCharCode(...b).split('\0')[0].trim();
+const slotName = k => 'ABCD'[k];
+const projectName = b => b.length ? bytesText(b.slice(-16,-4)) || 'Untitled' : 'Empty';
+const requireOK = (ok,msg) => { if(!ok) throw Error(msg); };
+function projectFormat(b) {
+  const code=bytesText(b.slice(0,4));
+  const v=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  requireOK(b.length===3840 && code==='SZP1' && v.getUint32(4,true)===3840,'Choose a 3,840-byte SZP1 project.');
+  let hash=2166136261;
+  for(const x of b.subarray(0,-4)) hash=Math.imul(hash^x,16777619);
+  requireOK(v.getUint32(3836,true)===(hash>>>0),'Project checksum mismatch.');
+  requireOK(!b[65] && !b[67] && b[63]===4 && b[66]===114,'Unknown SiZhu index table.');
+  const {slots,control_revisions:revs,engine_id:sz}=catalogData.engine;
+  const valid=ok=>requireOK(ok,'Unsupported SZP1 instrument or control layout.');
+  const isSz=t=>b[182+692*t]===sz;
+  valid(!b.slice(3812,3824).some(Boolean) && b[2920]<=128);
+  for(let t=0;t<4;t++){
+    const off=68+692*t, id=v.getUint16(3760+4*t,true), cursor=v.getUint16(3762+4*t,true);
+    valid(revs[b[off+114]]===b[3808+t]);
+    if(isSz(t)){
+      valid(slots.includes(id) && b[off+106]===64);
+      valid(!b[off+115] || (b[off+115]===255 && !cursor && slots[t]===id));
+    } else valid(!id && !cursor);
+  }
+  for(let i=0;i<128;i++){
+    const pos=2924+3*i, mask=1<<(i%8), at=i>>3;
+    const active=i<b[2920] && isSz(b[pos]>>6);
+    if(b[3776+at]&mask) valid(active && slots.includes(v.getUint16(pos+1,true)));
+    else valid(!(b[3792+at]&mask) && !(active && (b[pos+1]&127)===106));
+  }
+  return 'direct';
+}
+function firmwareFormat(tag){
+  return catalogData.firmware.some(f=>f.tag===tag)?'direct':null;
+}
+function compatibleSlot(d,b){
+  if(!b.length)return true;
+  try{return projectFormat(b)===d.format;}catch{return false;}
+}
+function parseProject(file) {
+  requireOK(file.format==='felucca-project' && file.version===1 && file.object?.size===3840,'Choose a single Felucca project JSON file.');
+  const b=from64(file.object.data);
+  requireOK(b.length===file.object.size && bkCrc(b)===file.object.crc,'Project file checksum mismatch.');
+  projectFormat(b);
+  return b;
+}
+function exportFile(bytes,slot,firmware) {
+  return {format:'felucca-project',version:1,firmware,created:new Date().toISOString(),slot,
+    object:{size:bytes.length,crc:bkCrc(bytes),data:to64(bytes)}};
+}
+function checkPorts(access) {
+  const matches=group=>[...group.values()].filter(p=>p.state!=='disconnected' && /felucca|fm-1|^ota-/i.test(p.name));
+  requireOK(matches(access.inputs).length<=1 && matches(access.outputs).length<=1,'Connect only one FM-1, then retry.');
+}
+async function findDevice(access) {
+  checkPorts(access);
+  const updater=new Updater(access);
+  const dev=await updater.find(id=>/^(ota-)?FM-1$/.test(id.model));
+  requireOK(dev,'FM-1 not found. Use a USB data cable, close other MIDI editors and try again.');
+  dev.link.close();
+  const {input,output}=dev.link;
+  const loader=dev.id.model==='ota-FM-1';
+  const port=new BackupConnection(input,output);
+  const request=(cmd,args=[],timeout=4000)=>port.request([cmd,args],{timeout});
+  const device={input,output,port,request,loader,version:dev.id.text,updater,identity:dev.id.text};
+  try {
+    if(!loader && (/felucca/i.test(dev.name)||dev.id.version>=900)) {
+      const info=await request(1);
+      device.version=bytesText(info.slice(0,24));
+      requireOK(/^FELUCCA /.test(device.version),'Unknown editor protocol.');
+      device.tag=device.version.match(/-(sz[a-z0-9]*)$/i)?.[1].toLowerCase();
+      device.format=firmwareFormat(device.tag);
+      device.editor=true;
+    }
+    return device;
+  } catch(e) { port.close(); throw e; }
+}
+async function listObjects(d) {
+  return bkManifest(await d.request(65));
+}
+async function getObject(d,o) {
+  const b=new Uint8Array(o.size);
+  for(let off=0;off<o.size;off+=256) {
+    const n=Math.min(256,o.size-off);
+    const a=await d.request(66,[o.id,...bkU32(off),n&127,n>>7]);
+    bkCheck(a[1]);
+    requireOK(a[0]===o.id && bkR32(a,2)===off && (a[7]|a[8]<<7)===n,'Unexpected read offset. Retry.');
+    b.set(bkUnpack(a.slice(9),n),off);
+  }
+  requireOK(bkCrc(b)===o.crc,'Device contents changed. Refresh the slots.');
+  return b;
+}
+async function readSlots(d) {
+  const manifest=await listObjects(d);
+  const next=[];
+  for(const o of manifest.slice(2,6)) next.push(await getObject(d,o));
+  d.slots=next;
+}
+async function writeProject(d,k,b,progress) {
+  requireOK(Number.isInteger(k) && k>=0 && k<4,'Unknown slot.');
+  requireOK(projectFormat(b)===d.format,'This project uses a different SiZhu format.');
+  const id=2+k;
+  async function put(op,payload=[]) {
+    const a=await d.request(67,[op,id,...payload]);
+    requireOK(a.length===3 && a[0]===op && a[1]===id,'Unexpected write reply.');
+    bkCheck(a[2]);
+  }
+  await put(0,[...bkU32(b.length),...bkU32(bkCrc(b))]);
+  try {
+    for(let off=0;off<b.length;off+=256) {
+      await put(1,[...bkU32(off),...bkPack(b.subarray(off,off+256))]);
+      progress((off+256)/b.length);
+    }
+    await put(2);
+  } catch(e) { await put(3).catch(()=>{}); throw e; }
+  const after=await getObject(d,(await listObjects(d))[id]);
+  requireOK(equal(after,b),local('Slot '+slotName(k)+' was written but readback differs. Refresh and check the slot before continuing.','槽位 '+slotName(k)+' 写入后回读不一致。请刷新并检查槽位。'));
+  d.slots[k]=after;
+}
+async function assetBytes(key) {
+  const url=catalogData.urls[key];
+  const response=await fetch(url,{mode:'same-origin',redirect:'error'});
+  requireOK(response.ok,local('Download failed. Reload and try again.','下载失败，请刷新页面后重试。'));
+  return new Uint8Array(await response.arrayBuffer());
+}
+async function firmwareImage(f,downloaded) {
+  const raw=downloaded??await assetBytes('fw-'+f.tag);
+  requireOK(raw.length===f.size,'Incorrect firmware file size.');
+  const expected=downloaded?f.releaseSha:f.sha;
+  requireOK(await sha256hex(raw)===expected,'Firmware SHA-256 mismatch. Check the file and selected version.');
+  const pkg=new Package(raw);
+  requireOK(pkg.product==='FM-1_918','Incorrect device model.');
+  return logicalImage(raw);
+}

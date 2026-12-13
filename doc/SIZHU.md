@@ -1,0 +1,111 @@
+# 丝竹 SiZhu • FM-1 • 1.8.5-sz41
+
+Independent Felucca fork for the M-VAVE FM-1. Experimental hardware build. The SiZhu instrument and playing technique labels use Simplified Chinese. The .fwsc carries the Felucca 1.8 identity FM-1_918. Check the file hash to distinguish it from another 1.8 image.
+
+[Project migration](REGISTRY.md) · [SZP1 layout](SZP1.md) · [Searchable instrument table](乐器索引.html)
+
+SZ41 stores permanent IDs in each project. Export earlier projects before switching firmware. The INST knob and live MIDI still use local positions. The ID column below identifies a saved instrument across different builds.
+
+## Play from HOME
+
+**One instrument across the keyboard** — Hold GLO and tap G4, the ninth white key from the left (15th key counting black keys). Check that SOLO appears, then release GLO. Turn ALGORITHM to select a part. To change its instrument, hold EDIT and turn K2. GLO + C5 restores the four-way split.
+
+The fresh bank is a four-way split. Try a low F3 arpeggio, sustain C4 with a second finger, answer on G4, and tap the five highest keys. A restored project can replace the startup sounds. Back up your music and settings before changing firmware. Felucca’s RESTORE LAST setting still applies.
+
+Hold GLO and tap a white key in the range G4 through C5. Release GLO to play. The chosen layout key lights steadily. The split count is live and starts at four each boot. Positions below count all keys, including black keys, from the far left. The pitches shown assume normal octave and no transpose.
+
+| GLO + | Parts | Key positions and destinations |
+|---|---|---|
+| G4 | 1 | All 27 play the part selected by ALGORITHM |
+| A4 | 2 | 1–14 T1, 15–27 T2 |
+| B4 | 3 | 1–9 T1, 10–18 T2, 19–27 T3 |
+| C5 | 4 | 1–7 T1 古筝, 8–14 T2 二胡, 15–22 T3 竹笛, 23–27 T4 打击乐 |
+
+In the quartet, T4 starts at D♯5. D♯5, E5, F5, F♯5 and G5 play 大鼓, 板鼓, 木鱼, 大锣 and 钹. MIN KIT repeats this cycle by incoming MIDI note modulo five, with C4 (60) first. Transposition or scale snapping can change the pad order. Use a dedicated drum profile for pitched drum lines.
+
+A layout change affects new presses. Key-up uses the original part and chord. Each part keeps its own transpose, scale and voice mode. The normal sequencer page routes to the selected part for editing. Drum grid, name entry, song controls and held layers keep Felucca’s special mappings. All parts share eight sounding voices. When full, released voices are preferred for stealing.
+
+## Shape a sound
+
+1. Turn ALGORITHM to choose T1–T4. Hold EDIT and tap E5 (14th white key) for SIZHU. F5 and G5 are INIT and CLEAN dialogs. While holding EDIT, turn knob 2 to browse the engine’s sounds. The PRESETS browser also lists SIZHU. Use LIST ALL if a category or favourites filter hides it. SiZhu factory favourites have no dedicated storage. Save edited sounds as user presets or projects.
+2. Tap EDIT to reach BODY and PLAY. BODY knobs select INST, POS, TONE, RING. POS shifts the noise band and harmonic balance or the relative strike weights. TONE sets harmonic brightness. RING lengthens resonances or raises the sustained portion of a wind or bow. ENV release separately controls damping at key-up.
+3. See the technique table below for the instrument-specific PLAY controls.
+4. GLO + knobs 1–4 set part levels. The first four black keys with GLO toggle mutes. Use the existing FX, sequencer, motion and modulation pages. Default MIDI IN CH1–4 addresses T1–T4 independently of splits. CC74 moves TONE, CC64 sustains, and pitch bend, CC1 and pressure use Felucca’s expression and modulation paths. Use the matrix to assign expression. MIN KIT has fixed base pitches. The existing DRUM engine retains its own grid and GM kit. ADPCM is enabled and can be costly at high polyphony. DIGITAL remains available via upstream FM6 conversion.
+
+## Playing techniques
+
+From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below come from the firmware’s PLAY descriptors. Operational labels stay in English. The MIDI editor uses ASCII names. Numbers here and on the WAV files start at 00. The device list starts at 1.
+
+* For 古筝, try holding a note with K1 near 70% for 摇指. Add K4 for 泛音 or raise K3 before a new note for 刮奏.
+* On 竹笛, K4 笛型 blends 梆笛 at 0% through to 曲笛 at 100%. On 阮, K4 琴型 blends 中阮 at 0% through to 大阮 at 100%.
+* For 巴乌, keep K2 low and raise K4 to hear a trill. Set K3 before a fresh press to hear the slide.
+* Changing INST directly keeps the knob positions. Choose a factory preset again to recall its starting values. Check older projects for changed controls, especially the former 曲笛 and 大阮 slots.
+
+<!-- PLAY TABLE -->
+| ID | INST | Instrument | K1 | K2 | K3 | K4 | Listening cue |
+|---|---|---|---|---|---|---|---|
+| 2 | 00 | 古筝 Guzheng | 摇指 | 揉弦 | 刮奏 | 泛音 | Compare the pick’s first click, the ringing strings and the pitch bend after a pluck. |
+| 33 | 01 | 二胡 Erhu | 颤弓 | 揉弦 | 弓压 | 滑音 | Use the same melody to compare bow pressure, the start of vibrato and slides. |
+| 97 | 02 | 竹笛 Dizi | 吐音 | 气震音 | 花舌 | 笛型 | Turn 笛型 from 梆笛 at 0% to 曲笛 at 100%. These links feature dizi playing. Open the 曲笛 control below for more. |
+| 248 | 03 | 打击乐组 Percussion kit | 滚奏 | 击点 | 击力 | 止音 | Use these ensembles for balance. Compare individual hits in slots 27–31. |
+| 1 | 04 | 古琴 Guqin | 滑音 | 吟猱 | 按弦 | 泛音 | Compare a low open string with a stopped note as the finger moves on the string. |
+| 12 | 05 | 琵琶 Pipa | 轮指 | 揉弦 | 绞弦 | 扫弦 | Listen for the dry nail attack and how quickly the string quiets between strokes. |
+| 16 | 06 | 阮 Ruan | 轮指 | 揉弦 | 闷音 | 琴型 | Turn 琴型 from 中阮 at 0% to 大阮 at 100%. These links feature 中阮. Open 大阮 below for its references. |
+| 15 | 07 | 柳琴 Liuqin | 轮指 | 揉弦 | 闷音 | 扫弦 | Check how much of the bright upper register comes from the initial pick stroke. |
+| 22 | 08 | 三弦 Sanxian | 滚奏 | 揉弦 | 弹挑 | 滑音 | Compare the sharp pluck, the skin’s resonance and the buzz on sliding notes. |
+| 19 | 09 | 月琴 Yueqin | 轮指 | 揉弦 | 拨弦 | 滑音 | Listen to how much space each short, bright stroke leaves before the next. |
+| 9 | 10 | 箜篌 Konghou | 滚奏 | 揉弦 | 拨弦 | 泛音 | Trace the overlapping tails of a rolled chord and the weight of the bass strings. |
+| 95 | 11 | 扬琴 Yangqin | 轮音 | 颤竹 | 反竹 | 止音 | Separate the bamboo hammer strike from the shimmer of the paired strings. |
+| 151 | 12 | 编钟 Bronze bells | 滚奏 | 击点 | 击力 | 止音 | Follow the low ring beneath each metallic strike as upper tones fade. |
+| 160 | 13 | 编磬 Stone chimes | 滚奏 | 击点 | 击力 | 止音 | Compare the dry stone impact and the shorter ring with the bronze bells in 12. |
+| 34 | 14 | 高胡 Gaohu | 颤弓 | 揉弦 | 弓压 | 滑音 | Compare the high singing tone with the erhu, especially at the start of a bow. |
+| 37 | 15 | 中胡 Zhonghu | 颤弓 | 揉弦 | 弓压 | 滑音 | Listen for the lower, grainier bowed tone as a long note grows louder. |
+| 39 | 16 | 板胡 Banhu | 颤弓 | 揉弦 | 弓压 | 滑音 | Check the bright edge of each bow change in both high and middle registers. |
+| 42 | 17 | 京胡 Jinghu | 颤弓 | 揉弦 | 弓压 | 滑音 | Follow the narrow, penetrating tone through quick opera ornaments. |
+| 109 | 18 | 洞箫 Dongxiao | 吐音 | 气震音 | 气声 | 滑音 | Compare the hiss at the lip with the low, steady pitch at the center of a note. |
+| 101 | 19 | 侗笛 Dongdi | 吐音 | 气震音 | 花舌 | 滑音 | Listen for a light high note with a pronounced second harmonic. |
+| 115 | 20 | 埙 Xun | 吐音 | 气震音 | 气声 | 滑音 | Listen for the hollow pitch that emerges from a soft breath and recedes into air. |
+| 110 | 21 | 排箫 Paixiao | 吐音 | 气震音 | 气声 | 震音 | Compare the small burst of air that begins each pipe as the melody changes pitch. |
+| 117 | 22 | 笙 Sheng | 吐音 | 气震音 | 气声 | 和音 | Listen for the reed response as individual notes join and leave a sustained chord. |
+| 129 | 23 | 唢呐 Suona | 吐音 | 气震音 | 花舌 | 滑音 | Compare the force of the first reed attack and the bright overtones at full volume. |
+| 136 | 24 | 管子 Guanzi | 吐音 | 气震音 | 花舌 | 滑音 | Listen for the low reed growl and how the tone opens as the player bends upward. |
+| 127 | 25 | 葫芦丝 Hulusi | 吐音 | 气震音 | 副管 | 颤音 | Follow the soft melodic reed and listen separately for any steady drone below it. |
+| 128 | 26 | 巴乌 Bawu | 吐音 | 气震音 | 滑音 | 颤音 | Listen for the soft start and the steady nasal reed tone before adding a trill with K4. |
+| 162 | 27 | 大鼓 Large drum | 滚奏 | 鼓边 | 击力 | 止音 | Separate the stick impact from the low thump and the pitch drop as it fades. |
+| 166 | 28 | 板鼓 Bangu | 滚奏 | 鼓边 | 击力 | 止音 | Check the high, tight crack against the softer strokes in a rapid pattern. |
+| 225 | 29 | 木鱼 Wooden fish | 滚奏 | 击点 | 击力 | 止音 | Compare the pitch and length of the hollow knock across several block sizes. |
+| 190 | 30 | 大锣 Large gong | 滚奏 | 击点 | 击力 | 止音 | Trace the pitch after the strike. Use the opera patterns to check the decay in context. |
+| 210 | 31 | 钹 Cymbals | 滚奏 | 击点 | 击力 | 止音 | Compare the first clash, the spreading metallic wash and the effect of damping. |
+| 8 | 32 | 独弦琴 Duxianqin | 滑音 | 揉弦 | 拨弦 | 泛音 | A sustained single string with a prominent second harmonic. Try a pitch bend on a held note. |
+| 26 | 33 | 低音热瓦普 Bass rawap | 滚奏 | 揉弦 | 拨弦 | 滑音 | A deep pluck with a bright, short edge. The source is 低音热瓦普. The videos cover the wider rawap family. |
+| 138 | 34 | 小筚篥 Small bili | 吐音 | 气震音 | 气声 | 滑音 | A high reed sound with a strong central pitch and a nasal edge. The videos include related bili and guanzi performances. |
+| 121 | 35 | 低音笙 Bass sheng | 吐音 | 气震音 | 气声 | 和音 | Compare the slower reed attack and low register with 笙. Turn K4 to add a fifth. |
+| 156 | 36 | 碰铃 Paired bells | 滚奏 | 击点 | 击力 | 止音 | A bright metal contact followed by a much thinner, high ring. Try the upper register. |
+| 226 | 37 | 南梆子 Nanbangzi | 滚奏 | 击点 | 击力 | 止音 | A short wooden click with a harder edge than 木鱼. The videos cover woodblocks and opera percussion. |
+| 167 | 38 | 排鼓 Paigu | 滚奏 | 鼓边 | 击力 | 止音 | Play a run across the keyboard for a line of tuned drums. The source is 五音排鼓. |
+| 47 | 39 | 马头琴 Morin khuur | 颤弓 | 揉弦 | 弓压 | 泛音 | Listen to the coarse bow texture over the low, resonant pitch as the bow changes. |
+| 43 | 40 | 坠胡 Zhuihu | 颤弓 | 揉弦 | 弓压 | 滑音 | Check the voice-like bends and the rough leading edge of short bowed notes. |
+| 123 | 41 | 芦笙 Lusheng | 吐音 | 气震音 | 气声 | 和音 | Compare the reed pulse of a solo with the layered rhythm of the dance recordings. |
+| 163 | 42 | 堂鼓 Tanggu | 滚奏 | 鼓边 | 击力 | 止音 | Compare the compact drumhead ring with the lower, longer resonance in slot 27. |
+| 191 | 43 | 小锣 Small gong | 滚奏 | 击点 | 击力 | 止音 | Listen for the pitch rising after each light tap. Compare it with the large gong in 30. |
+| 169 | 44 | 手鼓 Hand drum | 滚奏 | 鼓边 | 击力 | 止音 | A tight hand strike with a resonant skin. The videos focus on Xinjiang frame drum playing. |
+<!-- END PLAY TABLE -->
+
+## Build from the included source
+
+Run the commands below from `src/`. See the [release guide](../README.md) to build the web installer.
+
+The Chinese glyph tables are checked in. Regenerate them with python3 tools/gen_sizhu_labels.py /path/to/NotoSansSC.ttf using the font revision identified by the SHA-256 in that script. The source URL is in the script. The Latin UI generator needs Pillow with libraqm.
+
+The engine and board sources are included. See [build prerequisites](../src/BUILDING.md) and [pinned revisions](../src/UPSTREAM.lock). Build from the source directory after setting up the toolchain and SDK.
+
+```sh
+./build.sh --release 1.8.5-sz41
+sh tests/sizhu.sh
+```
+
+To regenerate the checked-in harmonic tables after changing their profiles, run `python3 tools/gen_sizhu.py`. The package is written to `build/release-1.8.5-sz41/`. Building and testing do not install firmware.
+
+## Hardware checks
+
+SZ41 was tested with an offline emulator, host storage simulations and simulated MIDI. The connected FM-1 was left unchanged. Physical USB timing, audio output and power-cycle behavior on SZ41 remain unverified.

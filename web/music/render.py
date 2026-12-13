@@ -1,0 +1,117 @@
+"""Arrange each measured phrase for one slot, pack it and render the actual sequence."""
+from pathlib import Path
+import json,math,sys,subprocess,hashlib,wave,array,statistics
+from concurrent.futures import ThreadPoolExecutor
+from list import root,out,items
+from performance import track_ids,motions,controls,target,szp1
+here=Path(__file__).resolve().parent
+verify='--verify' in sys.argv
+dest=out/'check' if verify else here/'library'
+dest.mkdir(parents=True,exist_ok=True)
+fields=[tuple(s.split('|')) for s in (here/'names.txt').read_text().splitlines()]
+titles={zh:(code,en) for zh,code,en in fields}
+instrument=['','Guzheng','Erhu','Dizi','Percussion','Guqin','Pipa','Ruan','Liuqin','Sanxian','Yueqin','Konghou','Yangqin','Bianzhong','Bianqing','Gaohu','Zhonghu','Banhu','Jinghu','Xiao','Dongdi','Xun','Panpipes','Sheng','Suona','Guanzi','Hulusi','Bawu','Dagu','Bangu','Woodblock','Large gong','Cymbals','Duxianqin','Bass rawap','Small bili','Bass sheng','Paired bells','Nanbangzi','Paigu','Morin khuur','Zhuihu','Lusheng','Tanggu','Small gong','Hand drum']
+drums={4,28,29,31,38,39,43,44,45}
+duplicates={t for t in titles if sum(e['title']==t for e in items)>1}
+def family(i):
+ if i in drums or i in (13,14):return 'Percussion'
+ if i in (2,15,16,17,18,40,41):return 'Bowed'
+ if i in (1,5,6,7,8,9,10,11,12,33,34):return 'Strings'
+ return 'Winds'
+def arrange(d):
+ i=d['num'];n=d['steps'];title=d['title']
+ group=family(i);hit=i in drums
+ # Separate bow lengths and grace notes over four voices to keep sub-step timing.
+ lanes=[[[0,0,0] for _ in range(64)] for _ in range(4)]
+ gates=[121,84,42,105] if not hit else [89,75,97,81]
+ ids=track_ids(d)
+ played=[]
+ # The global guide uses display numbers. Use the firmware registry for
+ # sound IDs, including supporting percussion parts.
+ color={3:127 if title in ['姑苏行','牧笛','鹧鸪飞','梅花三弄'] else 0,7:127 if title in ['花下醉','阳关三叠'] else 0}.get(i,-1)
+ pitches=[e[1] for e in d['events']]
+ mid=statistics.median(pitches)
+ # Tune percussion registers separately. Keep the relative head pitches.
+ transpose=-12 if i in (34,36) and mid>58 else 0
+ for time,p,v,duration in d['events']:
+  j=(time+8)//16
+  if j>=n:continue
+  shift=time-j*16
+  if hit:
+   if i==4:lane=0 if p<mid+1 else 2 if p<mid+4 else 3
+   elif i in (31,44,29,38):lane=0 if p>=mid else 1
+   else:lane=0 if v>95 else 1
+  else:lane=2 if duration<=6 else 1 if duration<13 else 0
+  lane=next((k for k in dict.fromkeys([lane,3,1,0,2]) if lanes[k][j][0]==0),None)
+  if lane is None:continue
+  if hit:
+   which=ids[lane]
+   rootNote={162:39,166:83,190:52,210:68,226:77,167:54,163:48,191:79,169:63}.get(which,55)
+   note=(60 if p<mid-2 else 61) if which==248 else round(rootNote+(p-mid)*(.95 if i==39 else .44))
+   v=min(117,v)
+  else:
+   note=p+transpose
+   if i==14 and title=='竹枝词':note-=12
+  lanes[lane][j]=[note,v,shift]
+  ties=0
+  if not hit:
+   ties=max(0,round((duration+shift)/16-gates[lane]/128))
+   for step in range(j+1,min(n,j+ties+1)):lanes[lane][step]=[-1,0,0]
+  played.append((lane,j,min(n-j,ties+1)))
+ assert sum(a[0]>0 for lane in lanes for a in lane)==len(d['events']),d['key']
+ fields=[d['bpm'],d['division'],n]
+ for k,lane in enumerate(lanes):
+  fields.extend([ids[k],(97 if not hit else 87)-[0,1,4,2][k],[0,-4,4,1][k],gates[k],12 if hit else 21,color])
+  for evt in lane:fields.extend(evt)
+ records=motions(d,ids,played)
+ fields.append(len(records))
+ for record in records:fields.extend(record)
+ return fields,ids,records
+def generate(pair):
+ idx,d=pair;i=d['num'];key=d['key'];title=d['title']
+ code,en=titles[title]
+ code=code[:12].strip() if title not in duplicates else code[:9].strip()+' '+str(i).zfill(2)
+ stem=f'{idx:03}'
+ wav=out/(stem+'.wav')
+ fun=dest/(stem+'.szp1.fun')
+ args,ids,records=arrange(d)
+ subprocess.run([str(out/'pack'),code,str(fun),str(wav)],input=' '.join(map(str,args)),text=True,check=True)
+ direct=fun.read_bytes()
+ assert szp1.convert(direct)[0]==direct and direct[2920]==len(records)
+ assert all(direct[2924+3*k:2927+3*k]==bytes([lane*64+step,106+ctrl+128*lock,value])
+            for k,(lane,step,ctrl,value,lock) in enumerate(records))
+ with wave.open(str(wav)) as f:
+  samples=array.array('h',f.readframes(f.getnframes()))
+  sec=f.getnframes()/f.getframerate()
+ peak=max(max(samples),-min(samples))
+ rms=math.sqrt(sum(s*s for s in samples[::16])/(len(samples)//16))
+ assert peak>150 and rms>12,(key,peak,rms)
+ bars=[]
+ for a in range(52):
+  segment=samples[a*len(samples)//52:(a+1)*len(samples)//52:12]
+  bars.append(math.sqrt(sum(s*s for s in segment)/len(segment)))
+ bars=[max(2,round(28*(s/max(bars))**.87)) for s in bars]
+ gain=min(29000/peak,3650/rms)
+ subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(wav),'-af',f'volume={gain:.4f},afade=t=out:st={sec-.055:.4f}:d=0.055','-ac','1','-ar','32000','-b:a','64k',str(dest/(stem+'.mp3'))],check=True)
+ print(key,code,len(d['events']),round(sec,2),peak,int(rms),flush=True)
+ ref=d['source']
+ assert ref.startswith('https://')
+ techniques=sorted({controls[ids[lane]][ctrl-4] for lane,_,ctrl,_,_ in records if ctrl>=4})
+ assert techniques, key
+ return dict(engine=target,trackIds=ids,techniques=techniques,motion=len(records),locks=sum(r[4] for r in records),stem=stem,title=title,group=family(i),en=en,code=code,num=i,inst=instrument[i],zhInst=d['name'],bpm=d['bpm'],steps=d['steps'],bars=bars,seconds=round(sec),ref=ref,start=d['start'],szp1Sha=hashlib.sha256(direct).hexdigest())
+if __name__=='__main__':
+ score=here/'phrases.json'
+ rows=json.loads(score.read_text())
+ assert [r['key'] for r in rows]==[r['key'] for r in items]
+ assert {r['title'] for r in rows}==set(titles)
+ with ThreadPoolExecutor(5) as pool:records=list(pool.map(generate,enumerate(rows,1)))
+ for key in ['code','szp1Sha']:assert len(set(d[key] for d in records))==len(records),key
+ (dest/'manifest.json').write_text(json.dumps(records,ensure_ascii=False).replace('}, {','},\n{')+'\n')
+
+ if verify:
+  saved=here/'library'
+  assert records==json.loads((saved/'manifest.json').read_text())
+  for entry in records:
+   name=entry['stem']+'.szp1.fun'
+   assert (saved/name).read_bytes()==(dest/name).read_bytes(),name
+  print('Matched',len(records),'projects and their manifest')
