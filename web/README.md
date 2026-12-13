@@ -4,7 +4,7 @@
 
 | Section | What you can do |
 |---|---|
-| [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, launch the simulator, find releases or visit the source repository. |
+| [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how the first knob works, or launch the simulator. |
 | [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
 | [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 45 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
 | [Studio](https://sizhu.rollingcode.org/#projects) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |

@@ -5,13 +5,25 @@
   </div>
   <div id="families"></div>
   <div class="feature">
-    <div>
+    <div class="lesson">
       <div class="small" data-zh="演奏指南">Playing guide</div>
-      <h2 data-zh="四个旋钮，随乐器变换技法">Four knobs, different techniques</h2>
-      <p data-zh="同一个旋钮，在古筝上控制摇指，在二胡上控制颤弓。丝竹在 FM-1 屏幕上用中文显示每件乐器的技法和演奏动画。">Turn the first knob for tremolo on the guzheng or a trembling bow on the erhu. The FM-1 screen shows each technique in Chinese and animates the instrument as you play.</p>
+      <h2 id="lessonTitle" data-zh="四个旋钮，随乐器变换技法">Four knobs, different techniques</h2>
+      <div id="lessonControls" role="group" aria-labelledby="lessonTitle">
+        <button type="button" aria-pressed="true" aria-controls="guzhengTip" data-zh="古筝">Guzheng</button>
+        <button type="button" aria-pressed="false" aria-controls="erhuTip" data-zh="二胡">Erhu</button>
+        <button type="button" aria-pressed="false" aria-controls="qudiTip" data-zh="曲笛">Qudi</button>
+      </div>
+      <div id="lessonTips" aria-live="polite">
+        <p id="guzhengTip" data-zh="按住一个音，慢慢转动第一个旋钮。听拨弦声逐渐连成一串，奏出古筝的摇指。">Hold a note and turn the first knob. A single pluck becomes the rapid repeated strokes of a guzheng tremolo.</p>
+        <p id="erhuTip" hidden data-zh="换成二胡，同一个旋钮控制颤弓。按住一个音，听弓毛在弦上来回擦过。">Switch to erhu and the same knob controls a trembling bow. Hold a note to hear the bow move back and forth.</p>
+        <p id="qudiTip" hidden data-zh="吹奏曲笛时，第一个旋钮控制吐音。转动第三个旋钮，还可以给长音加上花舌。">On the qudi, the first knob controls tonguing. Turn the third knob to add flutter tonguing to a sustained note.</p>
+      </div>
       <a href="#guide"><span data-zh="学习演奏">Learn to play</span> →</a>
     </div>
-    <img src="/media/sizhu.gif" loading="lazy" alt="SiZhu FM-1 · 古筝 Guzheng · 二胡 Erhu · 曲笛 Qudi · 细雨 Rain">
+    <div class="fmPanel">
+      <img src="/media/fm1.svg" width="600" height="346" loading="lazy" alt="M-VAVE FM-1">
+      <div class="fmScreen"><img id="lessonScreen" src="/media/sizhu.gif" loading="lazy" alt=""></div>
+    </div>
   </div>
   <div class="projectInfo">
     <div>

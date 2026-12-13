@@ -9,6 +9,17 @@ const models=catalogData.models;
 const familyOf=m=>families.find(f=>f.types.includes(m.family));
 const sceneNames=['Bamboo 竹风','Rain 细雨','Shore 海岸','Steppe 草原','Desert 大漠','Spring 山泉','Courtyard 庭院','Night 月夜'];
 let modelGroup='all';
+// The animation strip shows guzheng, erhu, qudi and rain side by side.
+const lessonButtons=$('lessonControls').querySelectorAll('button');
+lessonButtons.forEach((button,index)=>{
+  button.onclick=()=>{
+    for(const choice of lessonButtons){
+      choice.setAttribute('aria-pressed',choice===button);
+      $(choice.getAttribute('aria-controls')).hidden=choice!==button;
+    }
+    $('lessonScreen').style.transform='translateX('+(-25*index)+'%)';
+  };
+});
 function renderHome(){
   $('families').innerHTML=families.map(f=>{
     const example=songs.find(s=>s.group.toLowerCase()===f.key);

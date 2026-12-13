@@ -130,6 +130,27 @@ function simulate(){
   assert.ok(await p.isHidden('aside'));
   await p.waitForFunction(()=>[...document.querySelectorAll('.family img')].every(i=>i.naturalWidth>0));
   await p.screenshot({path:resolve(tmpdir(),'sizhu-home.png')});
+  await p.locator('.fmPanel').scrollIntoViewIfNeeded();
+  await p.waitForFunction(()=>[...document.querySelectorAll('.fmPanel img')].every(i=>i.naturalWidth>0));
+  const checkLesson=async(name,tip,index)=>{
+    assert.equal(await p.innerText('#lessonControls [aria-pressed=true]'),name);
+    assert.match(await p.innerText('#lessonTips p:visible'),tip);
+    const screen=await p.locator('.fmScreen').boundingBox();
+    const strip=await p.locator('#lessonScreen').boundingBox();
+    assert.ok(Math.abs(strip.x+index*screen.width-screen.x)<1);
+    assert.ok(Math.abs(strip.width-4*screen.width)<1);
+  };
+  await checkLesson('Guzheng',/tremolo/,0);
+  await click('[aria-controls="erhuTip"]');
+  await checkLesson('Erhu',/bow/,1);
+  await zh();
+  await checkLesson('二胡',/颤弓/,1);
+  await p.locator('[aria-controls="qudiTip"]').press('Enter');
+  await checkLesson('曲笛',/花舌/,2);
+  await en();
+  await checkLesson('Qudi',/tonguing/,2);
+  await click('[aria-controls="guzhengTip"]');
+  await checkLesson('Guzheng',/tremolo/,0);
   await click('.family.strings .audition');await p.waitForFunction(()=>!player.paused);
   assert.equal(await p.evaluate(()=>playing.title),'高山流水');
   await click('.family .audition');await p.waitForFunction(()=>player.paused);

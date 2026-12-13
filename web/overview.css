@@ -18,9 +18,20 @@
 .family .audition{position:absolute;right:15px;bottom:19px}
 .audition[aria-pressed=true],.audition:hover:enabled{background:var(--green);color:white}
 .feature,.projectInfo{margin-top:42px;padding:40px 0 0;border-top:1px solid var(--line);gap:5%}
-.feature img{width:53%;border-radius:10px}
+.lesson{width:44%}
+.lesson .small{color:var(--red)}
 .feature h2{margin-top:10px}
-.feature p,.projectInfo p,.scenes p,#guide p{margin:12px 0;font-size:15px;line-height:1.7}
+#lessonControls{display:flex;gap:26px;margin:22px 0 16px;border-bottom:1px solid #ccd6cc}
+#lessonControls button{border-radius:0;border:0;border-bottom:2px solid transparent;background:none;font-size:16px;padding:0 3px 8px;color:var(--mid);font-weight:400;margin-bottom:-1px}
+#lessonControls button[aria-pressed=true]{color:var(--red);border-color:currentColor;font-weight:600}
+#lessonControls button:hover{color:var(--red)}
+#lessonTips p{font-size:16px;line-height:1.7;min-height:3.4em;margin-bottom:22px;text-wrap:balance}
+.fmPanel{width:49%;flex:none;position:relative}
+.fmPanel>img{display:block;width:100%;height:auto}
+/* The display is a 149-unit square at (155,28) in the 600 × 346 illustration. */
+.fmScreen{position:absolute;top:8.09%;left:25.83%;width:24.833%;aspect-ratio:1;overflow:hidden;border-radius:4%;filter:invert(1) sepia(.27) hue-rotate(60deg) brightness(.96)}
+#lessonScreen{display:block;position:absolute;top:-1.765%;width:400%;height:auto}
+.projectInfo p,.scenes p,#guide p{margin:12px 0;font-size:15px;line-height:1.7}
 .projectInfo>div:first-child{max-width:650px}
 .resources{min-width:29%}
 .resources a{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -79,7 +90,13 @@
   #families{grid-template-columns:repeat(2,1fr)}
   .family h3{font-size:21px}
   .feature,.projectInfo{align-items:start;flex-direction:column;gap:22px;margin-top:30px;padding-top:26px}
-  .feature img,.resources{width:100%}
+  .feature{gap:0}
+  .lesson{display:contents}
+  #lessonControls{width:100%;margin-top:18px}
+  #lessonTips p{margin-bottom:12px;font-size:15px}
+  .fmPanel{width:min(100%,560px);align-self:center;order:2;margin:4px 0 16px}
+  .lesson a{order:3}
+  .resources{width:100%}
   .front .intro{padding:36px 4%}
   #heroActions>*{font-size:13px}
 }
