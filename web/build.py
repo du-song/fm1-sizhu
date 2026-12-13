@@ -113,19 +113,19 @@ for r in sorted(sizhu_registry.catalog,key=sizhu_registry.display_order):
                            slot=sizhu_registry.slots.index(uid),knobs=[controls[uid][f'K{k}'] for k in range(1,5)]))
 for illustration in (src/'media').glob('*.svg'):
     site['media/'+illustration.name]=illustration.read_bytes()
-for filename in ('pipa.webp','sizhu-social.jpg'):
+for filename in ('pipa.webp','sizhu-social.jpg','favicon.png','apple-touch-icon.png'):
     site['media/'+filename]=(src/'media'/filename).read_bytes()
 site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
-social=(src/'social.html').read_text().strip()
+shared_head=(src/'shared-head.html').read_text().strip()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
-for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),social=social,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
+for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
         data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
 site['index.html']=html.encode()
-site['catalog/index.html']=render_catalog().replace('@@target@@',target.upper()).replace('@@social@@',social).encode()
+site['catalog/index.html']=render_catalog().replace('@@target@@',target.upper()).replace('@@head@@',shared_head).encode()
 site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu for FM-1</a>'
 site['_headers']=b"""/*
   X-Content-Type-Options: nosniff
