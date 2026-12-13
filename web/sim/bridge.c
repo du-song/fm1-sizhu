@@ -8,6 +8,8 @@ EXPORT uint32_t sim_tempo(int bpm) {
     if(bpm) song.g[G_BPM]=clamp(bpm,40,240);
     return song.g[G_BPM];
 }
+/* Use the sequencer's clock for previews, including triplet divisions. */
+EXPORT unsigned sim_step_frames(void) { return div_samples(trk[0].p[P_SDIV]); }
 EXPORT void sim_transport(int start) { transport_req=start?(song.playing?3:1):2; }
 /* Limit only the virtual performance to a page. Keep automation that was
  * already in effect at its start, but never carry over single-step locks. */

@@ -1,15 +1,13 @@
 [
   {
-    "stem": "150",
+    "stem": "002",
     "num": 1,
-    "title": "茉莉花",
-    "en": "Jasmine Flower",
-    "file": "editions/jasmine.szp1.fun",
-    "ref": "https://tonalics.com/play/piano?song=mo-li-hua&size=61&key=C",
-    "zhNote": "听前两句的结尾。第一句轻揉弦，第二句用短摇指延长尾音。",
-    "enNote": "Compare the first two phrase endings. A gentle vibrato gives way to a brief thumb tremolo in the repeat.",
-    "channel": "left",
-    "fade": 0.12
+    "title": "高山流水",
+    "en": "High Mountains, Flowing Water",
+    "file": "editions/mountains.szp1.fun",
+    "ref": "https://www.eryixian.cn/qpbz/qpdq/1825.html",
+    "zhNote": "浙派慢板前二十小节。开头高低弦同时拨响，听上声部怎样按滑，第二十小节止音。",
+    "enNote": "The first twenty bars of the Zhejiang version. Listen for the upper string bending against the low plucked notes and the stop in bar twenty."
   },
   {
     "stem": "047",
@@ -90,5 +88,77 @@
     "ref": "https://organic.cpu.edu.cn/~partridge/ChiInstrumentalMusic/Slides/L5/L05-Percussion.html",
     "zhNote": "取快板「争吵」八小节。听小钹和水钹一问一答，忽然收住余音。云锣声部由小锣代奏。",
     "enNote": "Eight bars from the fast quarrel. Listen for the small cymbals and water cymbals answering each other with abruptly muted strokes. A small gong plays the yunluo part."
+  },
+  {
+    "stem": "150",
+    "num": 1,
+    "title": "茉莉花",
+    "en": "Jasmine Flower",
+    "file": "editions/jasmine.szp1.fun",
+    "ref": "https://tonalics.com/play/piano?song=mo-li-hua&size=61&key=C",
+    "zhNote": "听前两句的结尾。第一句轻揉弦，第二句用短摇指延长尾音。",
+    "enNote": "Compare the first two phrase endings. A gentle vibrato gives way to a brief thumb tremolo in the repeat.",
+    "channel": "left",
+    "fade": 0.12
+  },
+  {
+    "stem": "110",
+    "num": 26,
+    "title": "月光下的凤尾竹 · 一　前奏与主题",
+    "en": "Bamboo in the Moonlight · Prelude",
+    "file": "editions/bamboo.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/hulusi/22.html",
+    "zhNote": "第 1–14 小节。前奏后，第九小节的倚音带出主题。",
+    "enNote": "Bars 1–14. A grace note introduces the theme in bar nine after the prelude."
+  },
+  {
+    "stem": "153",
+    "num": 26,
+    "title": "月光下的凤尾竹 · 二　主题再现",
+    "en": "Bamboo in the Moonlight · Return",
+    "file": "editions/bamboo2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/hulusi/22.html",
+    "zhNote": "第 15–35 小节。主题再现后，听第二十五小节开始的连续短音。",
+    "enNote": "Bars 15–35. The returning melody gives way to quick runs in bar twenty-five."
+  },
+  {
+    "stem": "154",
+    "num": 26,
+    "title": "月光下的凤尾竹 · 三　高音长句",
+    "en": "Bamboo in the Moonlight · High Phrase",
+    "file": "editions/bamboo3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/hulusi/22.html",
+    "zhNote": "第 36–49 小节。从高音起句，听第四十六小节的停顿和末尾长音的气震。",
+    "enNote": "Bars 36–49. Listen for the pause in bar forty-six and the breath vibrato on the last sustained note."
+  },
+  {
+    "stem": "075",
+    "num": 40,
+    "title": "鸿雁",
+    "en": "Wild Geese",
+    "file": "editions/geese.szp1.fun",
+    "ref": "https://v.sjs.com.cn/ebooks/58E2823C.pdf#page=17",
+    "zhNote": "听第二、五小节相同的上行音型，再比较第四、八小节长弓的弓压和揉弦。",
+    "enNote": "Compare the rising phrases in bars two and five, then listen to the changes in bow pressure and vibrato in bars four and eight."
+  },
+  {
+    "stem": "037",
+    "num": 12,
+    "title": "金蛇狂舞",
+    "en": "Dance of the Golden Snake",
+    "file": "editions/snake.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20200205/8dd1b3e4f15737bfa089c312e1a7aff7.pdf#page=38",
+    "zhNote": "扬琴奏主题。听乐句从四拍缩到三拍、两拍，左右琴竹交替，句末用短轮音。",
+    "enNote": "As the phrases shorten from four beats to three and then two, listen for alternating hammer strokes and brief tremolos."
+  },
+  {
+    "stem": "068",
+    "num": 18,
+    "title": "夜深沉",
+    "en": "Deep Night",
+    "file": "editions/night.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=19",
+    "zhNote": "京胡从弱拍起奏，月琴与大鼓应答。教材京胡旋律保留原调，另配月琴和大鼓。",
+    "enNote": "The jinghu enters on the upbeat. New yueqin and large drum parts answer the original melody."
   }
 ]

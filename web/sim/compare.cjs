@@ -61,7 +61,8 @@ for(const song of manifest){
     }
     assert.fail('No automatic stop for '+song.title);
   };
-  const expected=44100*60*song.steps/240/(1<<(data[98]-64));
+  const expected=full.ex.sim_step_frames()*song.steps;
+  if(song.stem==='068')assert.equal(expected,61*3675); // Three steps per beat at 240 BPM
   assert.ok(Math.abs(pass()*1024-expected)<2048,song.title);
   for(let start=0;start<song.steps;start+=8){
     const loop=engine(data,start);

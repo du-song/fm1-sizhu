@@ -130,12 +130,18 @@ function simulate(){
   assert.ok(await p.isHidden('aside'));
   await p.waitForFunction(()=>[...document.querySelectorAll('.family img')].every(i=>i.naturalWidth>0));
   await p.screenshot({path:resolve(tmpdir(),'sizhu-home.png')});
-  await click('.family .audition');await p.waitForFunction(()=>!player.paused);
+  await click('.family.strings .audition');await p.waitForFunction(()=>!player.paused);
+  assert.equal(await p.evaluate(()=>playing.title),'高山流水');
   await click('.family .audition');await p.waitForFunction(()=>player.paused);
   await click('#trySim');await p.waitForFunction(()=>session?.running);
   await click('#simClose');
   await click('.family a');await p.waitForSelector('.model');
   assert.equal(await p.locator('.model').count(),11);
+  const guzheng=p.locator('.model').filter({hasText:'Guzheng'});
+  await guzheng.locator('.audition').click();
+  await p.waitForFunction(()=>!player.paused);
+  assert.equal(await p.evaluate(()=>playing.title),'高山流水');
+  await guzheng.locator('.audition').click();
   await click('[data-family="all"]');await p.waitForFunction(()=>document.querySelectorAll('.model').length===45);
   await click('[data-family="scenes"]');await p.waitForSelector('#models',{state:'hidden'});
   assert.equal(await p.locator('#sceneNames span:visible').count(),8);
@@ -256,7 +262,7 @@ function simulate(){
   await click('#draftPlay');
   await p.waitForSelector('#draftGrid .sounding');
   await click('#pitchUp');
-  assert.equal(await p.inputValue('#draftPitch'),'65');
+  assert.equal(await p.inputValue('#draftPitch'),'43');
   await p.selectOption('#draftPitch','72');
   await p.fill('#draftVelocity','81');
   await p.selectOption('#draftInstrument','33');
@@ -297,7 +303,7 @@ function simulate(){
   await click('#accept');await check(/Verified.*slot A/);
   assert.equal(await p.evaluate(()=>to64(fake.slots[2])),savedDraft.object.data);
   await click('#draftReset');
-  assert.equal(await p.inputValue('#draftBpm'),'84');
+  assert.equal(await p.inputValue('#draftBpm'),'44');
   assert.ok(await p.isDisabled('#draftReset'));
   await p.setInputFiles('#files',[{name:'draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(savedDraft))}]);
   await check(/Imported 1/);
@@ -325,6 +331,10 @@ function simulate(){
   assert.equal(await p.locator('.row').count(),2);
   assert.match(await p.locator('.row').first().innerText(),/慢板主题[\s\S]*64 BPM/);
   assert.match(await p.locator('.row').last().innerText(),/快板争吵[\s\S]*116 BPM/);
+  await p.fill('#filter','月光下的凤尾竹');
+  assert.equal(await p.locator('.row').count(),3);
+  await p.fill('#filter','夜深沉');
+  await click('.play');await p.waitForFunction(()=>!player.paused&&player.duration>30&&player.duration<31);
   await p.fill('#filter','茉莉花');assert.equal(await p.locator('.row').count(),1);
   await p.fill('#filter','');
   await click('.simulate');

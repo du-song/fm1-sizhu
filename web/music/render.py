@@ -128,7 +128,7 @@ def reviewed(row):
  samples=array.array('f',raw.read_bytes())
  bpm=szp1.U16.unpack_from(direct,8)[0]
  steps=direct[97]-64
- sec=60*steps/bpm/(1<<(direct[98]-64))
+ sec=len(samples)/44100
  fade=row.get('fade',.06)
  ff('-i',wav,'-af',f'volume={gain:.2f}dB,afade=t=out:st={sec-fade}:d={fade}','-c:a','libmp3lame','-b:a','192k',dest/(stem+'.mp3'))
  code=direct[3824:3836].rstrip(bytes(1)).decode('ascii')

@@ -28,6 +28,10 @@ Note and instrument editing requires a regular SiZhu track. The studio uses its 
 
 The [project files](music/editions/) contain the reviewed notes, timing, dynamics and technique changes. The site renders one pass through the WebAssembly simulator for each preview, matches loudness to −20 LUFS with peak headroom and fades the last fraction of a second. Jasmine Flower uses the left channel and a 120 ms fade to match its approved audition. The other files in this directory use the stereo average and a 60 ms fade.
 
+The first entry for each instrument in [published.json](music/published.json) supplies its default preview. *High Mountains, Flowing Water* opens the guzheng selection. *Jasmine Flower* remains available in Studio.
+
+*Bamboo in the Moonlight* uses three projects for bars 1–14, 15–35 and 36–49. Each uses quarter-note steps at 135 BPM so the grace notes and faster passages fit the sequencer without overlapping. *Deep Night* combines two jinghu tracks, yueqin and large drum in one project with three steps per beat at 40 BPM.
+
 *Squabbling Ducks* has two independent four-track projects. The slow theme uses eighth-note steps at 64 BPM with repeated hits inside steps. The fast quarrel uses sixteenth-note steps at 116 BPM. Each occupies one slot. A small gong covers the yunluo part in both.
 
 [Bengawan Solo](music/bengawan.json) uses the first eight bars of [Gesang Martohartono’s melody](https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf), transposed to C. The dongxiao leads with daruan, zhongruan and konghou. Each note gives its step, length in steps, velocity, nudge and one or two pitches.
