@@ -55,7 +55,7 @@ The existing [Cloudflare Pages project](https://fm1-sizhu.pages.dev/) uses Direc
 ```sh
 npx wrangler@4 login --scopes account:read user:read pages:write
 make pages
-npx wrangler@4 pages deploy web/build/pages --project-name fm1-sizhu --branch main
+npx wrangler@4 pages deploy web/build/pages --project-name sizhu --branch main
 ```
 
 The generated files and Wrangler state are ignored by Git. See the [Direct Upload guide](https://developers.cloudflare.com/pages/get-started/direct-upload/).

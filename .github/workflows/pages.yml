@@ -89,4 +89,4 @@ jobs:
             exit 0
           fi
           "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" pages deploy web/build/pages \
-            --project-name fm1-sizhu --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
+            --project-name sizhu --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
