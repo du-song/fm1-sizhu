@@ -1,5 +1,8 @@
-"""SiZhu simulator, project codec and installer targets."""
+"""Source engine and FM-1 project protocol capabilities."""
+import json
+import os
 from pathlib import Path
+import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
@@ -7,21 +10,34 @@ source = root / 'src'
 sys.path.insert(0, str(source / 'tools'))
 from sizhu_identity import release_for_tag
 
-target = 'sz46'
-project_targets = {'sz44', 'sz45', target}
-replace_targets = {'sz45', target}
-release_sha = {
-    'sz46': '7cf57e1293cc102023a144cff2332167c2527f276e57a6bebb1ef7526c4daf49',
-}
-builds = list(release_sha)
 repository = 'du-song/fm1-sizhu'
 
-def release_tag(tag):
-    return release_for_tag(tag).github_tag
+
+def release_key(value):
+    match = re.fullmatch(r'sz([0-9]{4})', value)
+    if not match:
+        raise ValueError('Expected a GitHub tag in the format szNNNN')
+    tag = f'sz{int(match[1])}'
+    release_for_tag(tag)
+    return tag
+
+
+def source_target():
+    # A new source build can set its identity before regenerating the library.
+    override = os.environ.get('SIZHU_RELEASE')
+    if override:
+        return release_key(override)
+    manifest = root / 'web/music/library/manifest.json'
+    return json.loads(manifest.read_text())[0]['engine']
+
+
+target = source_target()
+
 
 def image(tag):
     release = release_for_tag(tag)
     return source / 'build' / release.directory / f'{release.stem}.fwsc'
+
 
 if __name__ == '__main__':
     release = release_for_tag(target)

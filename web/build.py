@@ -6,9 +6,12 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 root = src.parent
-from target import source,builds,image,target,project_targets,replace_targets,release_tag,repository,release_sha
+from target import source, image, target, repository, release_key
+from releases import PACKAGE_SIZE, published_firmware, supports_installer
+from sizhu_identity import release_for_tag
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--local-firmware', action='store_true', help='Use local firmware builds for development')
+parser.add_argument('--local-firmware', nargs='?', const=release_for_tag(target).github_tag,
+                    type=release_key, metavar='szNNNN', help='Bundle a local package (default: simulator version)')
 args=parser.parse_args()
 web = src/'vendor'
 site={}
@@ -66,7 +69,6 @@ sys.path.insert(0, str(source/'tools'))
 import szp1
 import sizhu_registry
 from fm1_install import product_of
-from sizhu_identity import release_for_tag
 from catalog.render import render_catalog
 sizhu_registry.validate()
 sizhu_registry.check_models()
@@ -101,30 +103,29 @@ for i,s in enumerate(songs):
         assert (1<<(place>>6)) & direct[2921] and place%64<s['steps']
         assert (107<=param%128<=113 and value<=127) or (param==128+13 and value<=63)
     s.update(id=i,direct=b64(direct),slot=0)
-project_ids = {}
-for tag in sorted(project_targets, reverse=True):
-    r = release_for_tag(tag)
-    project_ids[r.editor] = dict(product=r.product, replace=tag in replace_targets)
 firmware=[]
-for tag in builds:
+if args.local_firmware and not supports_installer(args.local_firmware):
+    raise ValueError(f'{args.local_firmware} does not support protected project replacement')
+builds = {args.local_firmware: None} if args.local_firmware else published_firmware()
+for tag,expected in builds.items():
     p=image(tag)
-    url=f'https://github.com/{repository}/releases/download/{release_tag(tag)}/{p.name}'
+    release=release_for_tag(tag)
+    url=f'https://github.com/{repository}/releases/download/{release.github_tag}/{p.name}'
     if not args.local_firmware:
         with urlopen(url,timeout=30) as response:
-            raw=response.read(612217)
-        if digest(raw)!=release_sha[tag]:
+            raw=response.read(PACKAGE_SIZE+1)
+        if digest(raw)!=expected:
             raise ValueError('GitHub release checksum mismatch for '+p.name)
     else:
         raw=p.read_bytes()
         assert digest(raw)+'  '+p.name in (p.parent/'SHA256SUMS').read_text().replace('  ./','  ')
     sha=digest(raw)
-    release=release_for_tag(tag)
     product=release.product
-    if len(raw)!=612216 or product_of(raw)!=product:
-        raise ValueError(f'Expected a 612216-byte {product} package for {tag}')
+    if len(raw)!=PACKAGE_SIZE or product_of(raw)!=product:
+        raise ValueError(f'Expected a {PACKAGE_SIZE}-byte {product} package for {tag}')
     asset('fw-'+tag,raw,'fwsc')
     firmware.append(dict(tag=tag,product=product,editor=release.editor,label='SiZhu '+tag.upper(),
-                         sha=sha,releaseSha=release_sha[tag],url=url,filename=p.name,size=len(raw)))
+                         sha=sha,url=url,filename=p.name,size=len(raw)))
 assert len(firmware)==len(builds)
 catalog=[]
 for line in (src/'music/SiZhu-repertoire-zh.md').read_text().splitlines():
@@ -155,7 +156,7 @@ site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text()+(src/'overview.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,projectIds=project_ids,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+        data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'

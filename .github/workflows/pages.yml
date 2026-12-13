@@ -3,20 +3,32 @@ name: Build SiZhu and deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A push and a release can build different firmware lists for the same commit.
+concurrency:
+  group: fm1-sizhu-production
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build and test the installer
-    if: github.ref == 'refs/heads/main' && github.repository == 'du-song/fm1-sizhu'
+    if: github.repository == 'du-song/fm1-sizhu' && (github.ref == 'refs/heads/main' || (github.event_name == 'release' && !github.event.release.prerelease))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
         with:
+          # A release event points at the firmware tag. Build the current website.
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -33,6 +45,7 @@ jobs:
           python -m pip install --only-binary=:all: -r src/requirements.txt ziglang==0.13.0
       - name: Build simulator, render projects and previews, and package the site
         run: |
+          python web/test_releases.py
           export ZIG="$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')"
           make simulator pages
       - name: Verify playback and technique changes
@@ -51,9 +64,8 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    concurrency:
-      group: fm1-sizhu-production
-      cancel-in-progress: false
+    env:
+      BUILD_SHA: ${{ needs.build.outputs.commit }}
     steps:
       - name: Check that the build is still current
         id: current
@@ -61,7 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
-          if [[ "$head" == "$GITHUB_SHA" ]]; then
+          if [[ "$head" == "$BUILD_SHA" ]]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "Skipped deployment because main has advanced." >> "$GITHUB_STEP_SUMMARY"
@@ -92,4 +104,4 @@ jobs:
             exit 0
           fi
           "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" pages deploy web/build/pages \
-            --project-name sizhu --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
+            --project-name sizhu --branch main --commit-hash "$BUILD_SHA" --commit-dirty=true

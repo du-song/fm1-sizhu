@@ -40,9 +40,12 @@ Run `make firmware` from the repository root or use the following command from `
 
 The display and MIDI editor report `SiZhu SZ46`. The app and package use
 `FM-1_89640046`. Publish `sizhu-sz0046.fwsc` under the GitHub tag `sz0046`.
-The installer, simulator and music compiler use the unpadded key `sz46` in
-[web/target.py](../web/target.py). Update the release checksum and regenerate
-the music library when changing the target.
+By default, `make firmware` and the simulator use the source engine recorded in
+the [music manifest](../web/music/library/manifest.json). Set `SIZHU_RELEASE`
+to a four-digit tag when preparing a new version, for example
+`SIZHU_RELEASE=sz0046 make firmware`. Regenerate the music library with
+the same setting when updating its engine. The website discovers firmware
+and checksums from GitHub Releases at build time.
 
 Run `python3 tools/gen_sizhu.py` after changing the generator and include
 the updated `firmware/src/sizhu_waves.h` with the source changes.
@@ -58,7 +61,7 @@ the linked app and loader. The example writes `build/sizhu-sz0046.fwsc`.
 For the full test suite, install Node.js and the [web build dependencies](../web/README.md#build-the-site).
 The host tests use a C compiler with AddressSanitizer and UndefinedBehaviorSanitizer.
 From the repository root, build the simulator and music library first, then build
-the firmware so the SZ46 firmware is the last linked image.
+the firmware so the target firmware is the last linked image.
 
 ```sh
 make simulator music

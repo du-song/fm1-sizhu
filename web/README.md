@@ -5,10 +5,10 @@
 | Section | What you can do |
 |---|---|
 | [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, launch the simulator, find releases or visit the source repository. |
+| [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
 | [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 45 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
 | [Library](https://sizhu.rollingcode.org/#projects) | Play, download and transfer projects. Open [Repertoire](https://sizhu.rollingcode.org/#repertoire) for listening notes and reference performances. |
 | [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
-| [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
 
 The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments** or **Repertoire**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/).
 
@@ -32,10 +32,14 @@ The other arrangements use automatic transcriptions and rhythmic reductions. The
 
 ## Transfer
 
-Connect one FM-1 with a USB data cable. Close other editors and stop playback. Click **Connect** and grant MIDI and SysEx permission. The button changes to **Connected**. Click it again to confirm disconnection. Choose **Install** and select one of four slots. Before replacing a saved project, check that the backup downloaded. The installer reads back the written data. **Load** replaces the current music, including unsaved edits. Press PLAY on the device.
+Connect one FM-1 with a USB data cable. Close other editors and stop playback. Click **Connect** and grant MIDI and SysEx permission. The button changes to **Connected**. Click it again to confirm disconnection. Choose **Install** and select one of four slots. Before replacing a saved project, check that the backup downloaded. The installer reads back the written data. **Load** replaces the current music, including unsaved edits, and leaves playback stopped.
 
-- On SZ45 or later, select an unknown project manually and choose **Back up & review**. Check the downloaded backup, then confirm **Overwrite** for that slot. Restoring the original may require its original firmware. A failed checksum blocks the write. SZ44 supports ordinary transfers only.
-- SZP1 transfers check the MIDI editor name and FM-1 product ID against the supported project targets in [target.py](target.py), independently of the download list. Back up before switching firmware. Keep USB and power connected until the update completes. Resume an interrupted update only with the same package.
+Under **Your FM-1**, **Play** and **Stop** control the current project without reloading the slot. Use the PLAY key on the device if these controls are unavailable. An external clock project still needs its USB or TRS clock.
+
+The installer shows these controls when a recognized firmware reports the INFO trailer `58 01 52` (hex). Command 82 accepts one byte, 1 for play or 2 for stop. Its reply echoes the operation and reports the clock source (0 internal, 1 USB, 2 TRS). It acknowledges the request before the audio engine processes it.
+
+- Select an unknown project manually and choose **Back up & review**. Check the downloaded backup, then confirm **Overwrite** for that slot. Restoring the original may require its original firmware. A failed checksum blocks the write.
+- SZP1 transfers require a matching MIDI editor name and FM-1 product ID from the installer list. An FM-1 running earlier SiZhu firmware can still connect for backup and firmware updates. Back up before switching firmware. Keep USB and power connected until the update completes. Resume an interrupted update only with the same package.
 - The arrow downloads a Felucca project JSON. **Import file** accepts an individual project JSON or raw 3,840-byte SZP1 file for this session. User samples are separate.
 - **Back up device** downloads a complete archive. Restore in the [Felucca editor](https://hugelton.github.io/Felucca/webapp/editor/) with compatible firmware.
 
@@ -63,15 +67,17 @@ Git tracks the scores and manifest. The generated `.szp1.fun` and `.mp3` files i
 
 ## GitHub Releases
 
-The site bundles the published [SZ46 firmware](https://github.com/du-song/fm1-sizhu/releases/tag/sz0046). The build verifies the SHA-256 digests in [target.py](target.py). The browser checks the selected firmware again before installation. To test [locally built firmware](../src/BUILDING.md#build), run `make simulator music` followed by `python3 web/build.py --local-firmware`.
+The [site builder](releases.py) queries the [GitHub Releases API](https://api.github.com/repos/du-song/fm1-sizhu/releases) and bundles stable SiZhu firmware in descending version order. The installer requires the protected slot replacement command introduced in SZ45. It skips earlier firmware, drafts, prereleases and unrelated assets. For a new release, upload the matching package (for example, `sizhu-sz0046.fwsc` for `sz0046`) before publishing. No list edit is needed.
 
-To use a fresh download, choose **Firmware → Firmware source → Download from GitHub Releases**. Follow the file link, then choose the downloaded `.fwsc`. GitHub's asset server blocked direct JavaScript access in Chromium during testing. The installer reads the chosen file locally and checks its size, pinned SHA-256 and FM-1 model before enabling installation. Switching versions clears the selection. No GitHub token is needed.
+The highest numbered stable release with a matching package is selected by default. The build checks each package against GitHub’s SHA-256 digest, the expected size and the FM-1 product ID for that tag. It fails if verification fails or no releases qualify. The browser checks the selected package again before installation.
 
-For a new release, add the verified asset digest to `release_sha` in [target.py](target.py) and review the release tag, device compatibility, simulator and library against it. Verify the public links with the [browser tests](#browser-tests).
+The simulator and previews use the engine recorded in the [music manifest](music/library/manifest.json). Publishing firmware updates the installer without relabeling those assets. To regenerate the library for a new engine, set `SIZHU_RELEASE` to its four-digit GitHub tag before following the rendering steps below. To test [locally built firmware](../src/BUILDING.md#build), run `make simulator music` followed by `python3 web/build.py --local-firmware`. This bundles only the local target and skips GitHub discovery. To test a different firmware build while retaining the simulator and music library, pass its tag after `--local-firmware`.
+
+Choose a version and click **Download** to save its `.fwsc` file without connecting a device. **Install** uses the site’s verified copy by default. For a separate download from GitHub Releases, open **Package details**. **Choose local file** verifies the file’s size, SHA-256 and FM-1 model against the selected version. Switching versions or choosing **Use website firmware** clears the file selection.
 
 ## Cloudflare Pages
 
-Every push to `main` runs [the production workflow](../.github/workflows/pages.yml). It builds the simulator, generates 148 projects and previews from the scores, verifies the project hashes and pinned firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
+Pushing to `main` or publishing a stable release runs [the production workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow builds the simulator, generates 148 projects and previews from the scores, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
 A separate job deploys that same artifact to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/) if its commit is still at the tip of `main`. Missing Cloudflare credentials produce a warning and skip publication. The build remains downloadable even if deployment fails. Use **Run workflow** on `main` for a manual retry.
 
@@ -95,7 +101,7 @@ The generated files and Wrangler state are ignored by Git. See the [Direct Uploa
 
 ## Browser tests
 
-Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test reads the SZ46 package from [local firmware builds](../src/BUILDING.md#build). Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published package instead.
+Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test uses the highest numbered package from the generated site. Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published package instead.
 
 After [building the site](#build-the-site), run these commands in separate terminals from the repository root.
 

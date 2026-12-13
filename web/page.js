@@ -8,7 +8,7 @@ const paths={
  download:'M12 3v13m-5-5 5 5 5-5M3 15v5h18v-5',
  refresh:'M21 11a9 9 0 1 0-2 7M21 4v7h-7',
  usb:'M12 21V3m-3 3 3-4 3 4M12 17l-7-5V9m7 5 7-5V6M4 9h2M18 6h2M11 21h2',
- play:'M7 4L20 12L7 20Z', pause:'M6 5h3v14H6zM15 5h3v14h-3z'
+ play:'M7 4L20 12L7 20Z', pause:'M6 5h3v14H6zM15 5h3v14h-3z',stop:'M5 5h14v14H5z'
 };
 const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" fill="'+(['pause','play'].includes(k)?'currentColor':'none')+'"><path d="'+paths[k]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
@@ -57,6 +57,8 @@ function paintDevice() {
   $('connection').classList.toggle('on',!!d);
   $('backup').disabled=busy||!d?.editor;
   $('refresh').disabled=busy||!d?.editor;
+  $('deviceTransport').hidden=!d?.canPlay;
+  $('devicePlay').disabled=$('deviceStop').disabled=busy||!d?.canPlay;
   $('slots').innerHTML=Array.from('ABCD',(l,k)=>{
     const b=d?.slots?.[k];
     const issue=b?.length?slotIssue(d,b):'';
@@ -67,8 +69,8 @@ function paintDevice() {
       (b?.length?'<button data-export="'+k+'" class="iconBtn" title="'+save+'" aria-label="'+save+'">'+icon('download')+'</button>':'')+'</div>';
   }).join('');
   $('flash').textContent=tr(d?.loader?'Review recovery':'Install');
-  document.querySelectorAll('#connect,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#firmwareSource,#chooseFirmware,#languages button').forEach(b=>b.disabled=busy);
-  $('flash').disabled=busy||(useDownload()&&!releaseReady());
+  document.querySelectorAll('#connect,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#downloadFirmware,#chooseFirmware,#clearFirmware,#languages button').forEach(b=>b.disabled=busy);
+  $('flash').disabled=busy||(selectedFile!==null&&!selectedFile.raw);
 }
 function disconnect() {
   device?.port.close(); device=null;paintDevice();
@@ -101,6 +103,24 @@ $('connect').onclick=()=>task(async()=>{
   }
 });
 $('refresh').onclick=()=>task(async()=>{await readSlots(device);notice('Slots refreshed.');});
+function deviceTransport(op){
+  return task(async()=>{
+    const d=device;
+    requireOK(d?.canPlay,'Device changed. Reconnect first.');
+    if(op===1)player.pause();
+    const reply=await d.request(82,[op]);
+    requireOK(device===d,'Device changed. Reconnect first.');
+    requireOK(reply.length===2 && reply[0]===op && reply[1]<=2,
+      local('Unexpected playback reply from the FM-1.','FM-1 返回的播放状态异常。'));
+    if(op===2)notice(()=>local('Stop sent to the FM-1.','已向 FM-1 发送停止指令。'));
+    else if(reply[1]){
+      const source=reply[1]===1?'USB':'TRS';
+      notice(()=>local('Play sent. The FM-1 needs a '+source+' MIDI clock.','已发送播放指令。FM-1 需要 '+source+' MIDI 时钟。'));
+    }else notice(()=>local('Play sent to the FM-1.','已向 FM-1 发送播放指令。'));
+  });
+}
+$('devicePlay').onclick=()=>deviceTransport(1);
+$('deviceStop').onclick=()=>deviceTransport(2);
 async function backup(d) {
   const archive=await captureBackup((r,opt)=>d.port.request(r,opt),d.version,(x,total)=>notice('Backing up the FM-1…',false,x/total));
   download('SiZhu-backup-'+stamp(),archive);
@@ -122,7 +142,8 @@ $('slots').onclick=e=>task(async()=>{
   if(!await ask(local('Load slot '+slot+'?','载入槽位 '+slot+'？'), '<p>'+esc(projectName(d.slots[k]))+local(' will replace the current music, including unsaved edits. Stop playback first.',' 将替换当前乐曲，包括未保存的编辑。请先停止播放。')+'</p>','Load'))return;
   const r=await d.request(9,[0,k]);
   requireOK(equal(r,[0,k,1]),'Could not load this slot.');
-  notice(()=>local('Slot '+slot+' loaded. Press PLAY on the FM-1.','已载入槽位 '+slot+'。请按 FM-1 上的 PLAY 键。'));
+  notice(()=>d.canPlay?local('Slot '+slot+' loaded. Click Play under Your FM-1.','已载入槽位 '+slot+'。点击“我的 FM-1”中的“播放”。'):
+    local('Slot '+slot+' loaded. Press PLAY on the FM-1.','已载入槽位 '+slot+'。请按 FM-1 上的 PLAY 键。'));
 });
 function matches(q,id,fields){
   const number=q.match(/^id\s*(\d+)$/);
@@ -188,7 +209,7 @@ $('songs').onclick=e=>{
   if(b.matches('.iconBtn')){
     const bytes=songBytes(s);
     projectFormat(bytes);
-    const version=device?.format?device.version:firmware.find(f=>f.tag===preferredBuild).editor;
+    const version=device?.format?device.version:catalogData.simulator;
     download('SiZhu-'+songLabel(s),exportFile(bytes,s.slot,s.firmware||version));
     const name='SZP1';
     notice(()=>local('Downloaded '+songLabel(s)+' as '+name+' project JSON.','已下载 '+songLabel(s)+' 的 '+name+' 项目 JSON。'));
@@ -215,7 +236,7 @@ $('files').onchange=()=>task(async()=>{
 async function installSong(s) {
   player.pause();
   const d=device||await connect();
-  const supported=Object.keys(catalogData.projectIds).join(' / ');
+  const supported=firmware.map(f=>f.editor).join(' / ');
   requireOK(d.editor && d.format,local('Project transfers require '+supported+'. Check the firmware and reconnect.',
     '传输工程需要 '+supported+'。请检查固件版本并重新连接。'));
   const b=songBytes(s);
@@ -224,13 +245,10 @@ async function installSong(s) {
   const preferred=d.slots.findIndex(x=>equal(x,b));
   const first=d.slots.findIndex(x=>!x.length);
   const issues=d.slots.map(x=>slotIssue(d,x));
-  const allowed=d.slots.map((x,k)=>!issues[k] || (d.canReplace && projectChecksumOK(x)));
+  const allowed=d.slots.map((x,k)=>!issues[k] || projectChecksumOK(x));
   notice();
   if(!allowed.some(Boolean)){
-    const help=d.canReplace?
-      local('Slot checksums failed. Back up your device and refresh the slots.','槽位校验失败。请备份设备并刷新槽位。'):
-      local('Install SiZhu SZ45 or later to overwrite an unknown project after backup and confirmation.',
-        '请安装丝竹 SZ45 或更高版本，即可在备份并确认后覆盖未知格式的工程。');
+    const help=local('Slot checksums failed. Back up your device and refresh the slots.','槽位校验失败。请备份设备并刷新槽位。');
     if(await ask('All four slots are protected','<p>'+help+'</p>','Save backup')){
       requireOK(device===d,'Device disconnected.');
       await backup(d);
@@ -242,8 +260,7 @@ async function installSong(s) {
   const k0=preferred>=0?preferred:first>=0?first:issues[s.slot]===''?s.slot:issues.indexOf('');
   const buttons=d.slots.map((x,k)=>{
     if(issues[k]){
-      const reason=!d.canReplace?local('Requires SZ45 or later to overwrite','需要 SZ45 或更高版本才能覆盖'):tr(issues[k]);
-      return '<label><input type="radio" name="slot" value="'+k+'" '+(allowed[k]?'':'disabled')+'><b class="letter">'+slotName(k)+'</b><span>'+esc(projectName(x))+' · '+esc(reason)+'</span></label>';
+      return '<label><input type="radio" name="slot" value="'+k+'" '+(allowed[k]?'':'disabled')+'><b class="letter">'+slotName(k)+'</b><span>'+esc(projectName(x))+' · '+esc(tr(issues[k]))+'</span></label>';
     }
     const label=x.length?esc(projectName(x))+' · '+(equal(x,b)?local('Already installed','已安装'):local('Replace','替换')):tr('Empty');
     return '<label><input type="radio" name="slot" value="'+k+'" '+(k===k0?'checked':'')+'><b class="letter">'+slotName(k)+'</b>'+label+'</label>';
@@ -292,12 +309,10 @@ async function installSong(s) {
   const now=await listObjects(d);
   requireOK(equal(await getObject(d,now[k+2]),before),'Device contents changed. Review the slot again.');
   await writeProject(d,k,b,previousCRC,f=>notice(()=>local('Writing slot '+slot+' and checking the result…','正在写入并校验槽位 '+slot+'…'),false,f));
-  notice(()=>local('Verified '+s.title+' in slot '+slot+'. Click Load, then press PLAY on the FM-1.','槽位 '+slot+' 中的 '+s.title+' 已通过校验。点击「载入」，再按 FM-1 的 PLAY 键。'));
+  notice(()=>local('Verified '+s.title+' in slot '+slot+'. Click Load to open it on the FM-1.','槽位 '+slot+' 中的 '+s.title+' 已通过校验。点击“载入”在 FM-1 上打开。'));
 }
 const preferredBuild=firmware[0].tag;
 let selectedFile=null;
-const useDownload=()=>$('firmwareSource').value==='github';
-const releaseReady=()=>selectedFile?.build===chosenBuild();
 function renderVersions(){
   const current=$('versions').value||preferredBuild;
   $('versions').innerHTML=firmware.map(f=>'<option value="'+f.tag+'">'+f.label+'</option>').join('');
@@ -307,15 +322,22 @@ function renderVersions(){
 const chosenBuild=()=>firmware.find(f=>f.tag===$('versions').value);
 function renderSource(){
   const f=chosenBuild();
-  $('bundledLabel').textContent=catalogData.fromRelease?
-    local('Verified GitHub release','已校验的 GitHub 发布版'):local('Site firmware','网站固件');
-  $('releasePanel').hidden=!useDownload();
+  $('downloadFirmware').title=f.filename;
+  $('releaseLink').hidden=!catalogData.fromRelease;
   $('releaseLink').href=f.url;
-  $('releaseLink').textContent=f.filename+' ↗';
-  $('releaseStatus').textContent=releaseReady()?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号'):'';
-  $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节')+' · SHA-256 '+(useDownload()?f.releaseSha:f.sha);
+  $('releaseLink').textContent='GitHub Releases · '+f.filename+' ↗';
+  $('clearFirmware').hidden=!selectedFile;
+  $('releaseStatus').textContent=selectedFile?
+    selectedFile.name+' · '+(selectedFile.raw?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号'):local('Unverified','未校验')):'';
+  $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节')+' · SHA-256 '+f.sha;
 }
-$('versions').onchange=$('firmwareSource').onchange=()=>{
+$('downloadFirmware').onclick=()=>{
+  const f=chosenBuild(),a=document.createElement('a');
+  a.href=catalogData.urls['fw-'+f.tag];
+  a.download=f.filename;
+  a.click();
+};
+$('versions').onchange=$('clearFirmware').onclick=()=>{
   selectedFile=null;
   notice();renderSource();paintDevice();
 };
@@ -324,19 +346,19 @@ $('firmwareFile').onchange=()=>task(async()=>{
   const file=$('firmwareFile').files[0];
   $('firmwareFile').value='';
   if(!file)return;
-  selectedFile=null;notice();renderSource();
+  selectedFile={name:file.name};notice();renderSource();
   const build=chosenBuild();
   requireOK(file.size===build.size,'Incorrect firmware file size.');
   const raw=new Uint8Array(await file.arrayBuffer());
   await firmwareImage(build,raw);
-  selectedFile={build,raw};
+  selectedFile.raw=raw;
   renderSource();
 });
 $('flash').onclick=()=>task(async()=>{
   player.pause();
   const f=chosenBuild();
-  if(useDownload())requireOK(releaseReady(),local('Choose the matching release file.','请选择对应的发布文件。'));
-  const image=await firmwareImage(f,useDownload()?selectedFile.raw:undefined);
+  if(selectedFile)requireOK(selectedFile.raw,local('Choose the matching release file.','请选择对应的发布文件。'));
+  const image=await firmwareImage(f,selectedFile?.raw);
   const d=device||await connect();
   const version=f.label;
   const warn='<p class="warning">'+esc($('updateWarning').textContent)+'</p>';
@@ -392,7 +414,7 @@ function renderView(){
     projects:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Project library','项目库'),local('Play in your browser or transfer a project to your FM-1.','在线演奏，或将工程安装到 FM-1。')],
     firmware:['SiZhu · '+preferredBuild.toUpperCase(),local('Firmware','固件'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。')],
     repertoire:[local('SiZhu · '+byPreset.length+' instruments','丝竹 · '+byPreset.length+' 种乐器'),local('Repertoire','名曲选听'),local('Listen to the original performances on external sites.','点击曲名，前往原网站欣赏演奏视频。')],
-    guide:['M-VAVE FM-1 · '+preferredBuild.toUpperCase(),local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
+    guide:['M-VAVE FM-1 · '+catalogData.simulator,local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
   };
   const home=activeView==='home',libraryView=['projects','repertoire'].includes(activeView);
   const hardware=['projects','firmware'].includes(activeView);
@@ -466,8 +488,8 @@ $('languages').onclick=e=>{
   renderLanguage();
 };
 $('credits').onclick=()=>ask('Sources & credits','<p>'+local(
-  'Each excerpt fits one project slot. The melodies and rhythms were transcribed from recordings, with some bowed solos edited by hand. Accompaniment and ornaments can affect the transcription. Links include alternate performances and short clips. Previews and the simulator use '+preferredBuild.toUpperCase()+'.',
-  '每首选段占用一个工程槽位。旋律和节奏来自录音转写，部分弓弦乐独奏经手工修订。伴奏和装饰音可能影响识别。参考链接包含不同演奏版本和试听片段。试听和模拟器均采用 '+preferredBuild.toUpperCase()+' 合成引擎。')+
+  'Each excerpt fits one project slot. The melodies and rhythms were transcribed from recordings, with some bowed solos edited by hand. Accompaniment and ornaments can affect the transcription. Links include alternate performances and short clips. Previews and the simulator use '+catalogData.simulator+'.',
+  '每首选段占用一个工程槽位。旋律和节奏来自录音转写，部分弓弦乐独奏经手工修订。伴奏和装饰音可能影响识别。参考链接包含不同演奏版本和试听片段。试听和模拟器均采用 '+catalogData.simulator+' 合成引擎。')+
   '</p><p>'+local('Erhu references','二胡参考资料')+' · <a href="https://zenodo.org/records/11387046" target="_blank" rel="noopener noreferrer">CCOM-HuQin</a> · Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
   local('Check rights separately before reusing the example pieces or arrangements.','示例曲目和编曲的使用权需另行确认。')+'</p><p>'+
   local('Independent SiZhu code','丝竹独立开发的代码')+' · <a href="agpl.txt">AGPLv3</a><br>'+

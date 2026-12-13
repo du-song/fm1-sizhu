@@ -1,12 +1,13 @@
-# 丝竹 SiZhu SZ46 for the M-VAVE FM-1
+# 丝竹 SiZhu for the M-VAVE FM-1
 
 [Install firmware](https://sizhu.rollingcode.org/#firmware) · [Project library](https://sizhu.rollingcode.org/#projects) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
 ## Install and transfer projects
 
 1. Connect one FM-1 by USB data cable. Stop playback and close other MIDI editors. Open the installer in desktop Chrome or Edge and allow MIDI and SysEx access. **Save a complete backup before updating.** Single-project exports omit user samples.
-2. Select **SiZhu SZ46**. Use the bundled firmware or choose [`sizhu-sz0046.fwsc`](https://github.com/du-song/fm1-sizhu/releases/tag/sz0046) from GitHub. The installer checks the file’s SHA-256 and product ID (`FM-1_89640046`). Keep USB and power connected until verification finishes.
-3. Check that the device reports **SiZhu SZ46**. In the library, choose **Install** and a slot (A–D). After verification, click **Load** and press PLAY on the FM-1. Save any edits first because loading replaces the current project.
+2. Choose a firmware version. **Download** saves the selected package. **Install** uses the website copy unless you choose a local file. The installer verifies its size, SHA-256 and product ID. Keep USB and power connected until verification finishes.
+3. Check that the device reports the selected version. In the library, choose **Install** and a slot (A–D). Save any edits before clicking **Load**. Loading replaces the current project and leaves playback stopped.
+4. Under **Your FM-1**, click **Play** or **Stop** to control the current project. If those buttons are unavailable, use the PLAY key on the FM-1. Projects set to USB or TRS clock need an external MIDI clock.
 
 **Unknown project format or CHECK SZ ID** — With SZ45 or later, choose the slot yourself and click **Back up & review**. Check that the complete backup downloaded before confirming **Overwrite** for that slot. The original project may require its original firmware to restore. Cancel to keep it. If the checksum fails, refresh the slots before retrying.
 
@@ -114,14 +115,14 @@ From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below 
 
 ## Build from the included source
 
-Follow the [build instructions](../src/BUILDING.md) to set up the SDK and toolchain. From `src/`, run the following commands.
+Follow the [build instructions](../src/BUILDING.md) to set up the SDK and toolchain. From the repository root, run the following commands.
 
 ```sh
-./build.sh --release sz0046
-sh tests/sizhu.sh
+make firmware
+sh src/tests/sizhu.sh
 ```
 
-The package is written to `build/release-sz0046/sizhu-sz0046.fwsc`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
+Look for the `.fwsc` package in the release directory under `src/build/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
 
 ## Hardware checks
 

@@ -3,7 +3,7 @@
 all: installer
 
 firmware:
-	cd src && ./build.sh --release sz0046
+	sh src/build.sh --release "$$(python3 web/target.py --build)"
 
 docs:
 	python3 src/tools/sizhu_catalog.py
@@ -27,6 +27,7 @@ installer pages: music
 
 # Run the checks after a build. Keep time-intensive browser tests separate.
 test: test-simulator
+	python3 web/test_releases.py
 	python3 src/tests/sizhu_identity_test.py
 	sh src/tests/sizhu.sh
 	sh src/tests/szp1_storage.sh

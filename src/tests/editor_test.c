@@ -173,6 +173,9 @@ static int preferences(void)
     uint8_t a[4] = {0, 7, 0, 0};
     reset();
     uint32_t n = request(ED_INFO, a, 0);
+    bad += check("INFO advertises current-project playback",
+        host_wire[n - 4] == 0x58 && host_wire[n - 3] == 1 && host_wire[n - 2] == 82);
+    n -= 3u;                                            /* preceding capabilities keep their offsets */
     uint32_t e = n - 6u;                                  /* (1.5.5: 4B 01 NCOND, 1.6: 45 01 5 last, below) */
     bad += check("INFO explicitly tags display capabilities after SONG without changing command 33",
         ED_SONG == 33 && ED_UI_STATE == 34 && ED_FAV_SET == 38 &&
@@ -195,7 +198,7 @@ static int preferences(void)
         host_wire[e - 4] == 0x43 && host_wire[e - 3] == 1 && host_wire[e - 2] == ML_N);   /* 1.5: MIDI LEARN */
     bad += check("INFO 1.5.5: 4B 01 11, a step's condition after its nudge",
         host_wire[n - 7] == 0x4B && host_wire[n - 6] == 1 && host_wire[n - 5] == NCOND);
-    bad += check("INFO 1.6: 45 01 5, CUSTOM's colours, last",
+    bad += check("INFO 1.6: 45 01 5, CUSTOM's colours",
         host_wire[n - 4] == 0x45 && host_wire[n - 3] == 1 && host_wire[n - 2] == 5);
     request(ED_UI_SET, a, 2);
     bad += check("UI_SET updates the actual palette and reports RAM-only saving",
@@ -493,6 +496,37 @@ static int song_protocol(void)
             bad += check("SET of QUANTIZE waits while a song plays (its slots set it)", trk[0].p[P_SQNT] == 1);
         }
     }
+    return bad;
+}
+
+static int project_transport(void)
+{
+    uint8_t save[] = {1, 1}, load[] = {0, 1}, play[] = {1, 0}, stop[] = {2}, invalid[] = {3};
+    int bad = 0;
+    reset();
+    song.g[G_BPM] = 88;
+    request(ED_PROJECT, save, 2);
+    song.g[G_BPM] = 99;
+    bad += check("PROJECT load restores the slot and waits for PLAY",
+                 request(ED_PROJECT, load, 2) == 9u && host_wire[7] == 1 && song.g[G_BPM] == 88 && !transport_busy());
+    bad += check("TRANSPORT refuses missing, invalid and extra arguments",
+                 !request(ED_TRANSPORT, play, 0) && !request(ED_TRANSPORT, invalid, 1) &&
+                 !request(ED_TRANSPORT, play, 2) && !transport_req);
+    song.g[G_BPM] = 97;
+    bad += check("PLAY queues the current project without reloading the slot",
+                 request(ED_TRANSPORT, play, 1) == 8u && host_wire[5] == 1 && !host_wire[6] &&
+                 transport_req == 1 && song.g[G_BPM] == 97);
+    events_block(64);
+    bad += check("PLAY starts the sequencer exactly once",
+                 song.playing && !chain.running && request(ED_TRANSPORT, play, 1) == 8u && !transport_req);
+    bad += check("STOP queues a stop",
+                 request(ED_TRANSPORT, stop, 1) == 8u && host_wire[5] == 2 && transport_req == 2);
+    events_block(64);
+    bad += check("STOP leaves the sequencer stopped", !transport_busy());
+    song.g[G_CLOCK] = 1;
+    bad += check("PLAY reports the external clock without changing it",
+                 request(ED_TRANSPORT, play, 1) == 8u && host_wire[6] == 1 && song.g[G_CLOCK] == 1);
+    reset();
     return bad;
 }
 
@@ -1349,7 +1383,7 @@ static int custom_palette(void)
 #ifndef EDITOR_TEST_NO_MAIN                              /* (robust_test.c, fuzz_*.c: this file is their base) */
 int main(void)
 {
-    int bad = preferences() + motion_locks() + framing() + uart_recovery() + steps() + samples() + song_protocol() + malformed_saves() +
+    int bad = preferences() + motion_locks() + framing() + uart_recovery() + steps() + samples() + song_protocol() + project_transport() + malformed_saves() +
               fm6_patches() + user_preset_roundtrip() + live_sync() + usb_burst() + menu_protocol() + drum_kit_retired() +
               learn_protocol() + custom_palette();
     printf("%s\n", bad ? "EDITOR TEST FAILED" : "editor test passed");

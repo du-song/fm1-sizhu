@@ -96,6 +96,8 @@ h2{font:normal 25px/1.25 var(--serif);letter-spacing:-.02em}
 .slot button{font-size:12px;min-height:30px;padding:4px 8px}
 .slot .iconBtn{min-width:28px;padding:4px}
 #slots{margin:5px 0 13px}
+#deviceTransport{display:flex;gap:8px;margin-bottom:8px}
+#deviceTransport button{flex:1}
 #backup{width:100%}
 .guide{padding:17px 6px;border-bottom:1px solid var(--line)}
 summary{font-weight:600;cursor:pointer}
@@ -110,11 +112,11 @@ progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:var(--g
 .pad p,dialog p{margin:12px 0 18px}
 .pad label{display:block;font-weight:600}
 select{width:100%;margin-top:8px;padding:11px}
-#versions,#firmwareSource{margin-bottom:14px}
-#releasePanel{padding:14px 16px;margin-bottom:16px;background:#eef4ee;border-radius:10px;overflow-wrap:anywhere}
-#releasePanel p{margin:0 0 6px}
+.firmwareVersion{display:flex;gap:10px;margin:8px 0 14px}
+#versions{flex:1;min-width:0;margin:0}
+#downloadFirmware{flex:none}
 .releaseButtons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#releaseStatus:not(:empty){margin-top:10px;font-weight:600}
+#releaseStatus:not(:empty){margin-top:10px;font-weight:600;overflow-wrap:anywhere}
 .warning{padding:12px;border-radius:10px}
 #hash{overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace}
 #repertoire .tools a{font-size:14px;white-space:nowrap}

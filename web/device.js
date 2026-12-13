@@ -40,7 +40,7 @@ function projectFormat(b) {
   return 'direct';
 }
 function firmwareFormat(version,identity){
-  return catalogData.projectIds[version]?.product===identity?'direct':null;
+  return firmware.some(f=>f.editor===version && f.product===identity)?'direct':null;
 }
 // Display the reason a project cannot be loaded, even when replacement is supported.
 function slotIssue(d,b){
@@ -81,7 +81,8 @@ async function findDevice(access) {
       device.version=bytesText(info.slice(0,24));
       requireOK(/^SiZhu SZ[1-9][0-9]{1,3}$/.test(device.version) || /^FELUCCA /.test(device.version),'Unknown editor protocol.');
       device.format=firmwareFormat(device.version,device.identity);
-      device.canReplace=device.format && catalogData.projectIds[device.version].replace;
+      // SiZhu INFO trailer: current-project transport v1, command 82.
+      device.canPlay=!!device.format && equal(info.slice(-3),[0x58,1,82]);
       device.editor=true;
     }
     return device;
@@ -139,8 +140,7 @@ async function assetBytes(key) {
 async function firmwareImage(f,downloaded) {
   const raw=downloaded??await assetBytes('fw-'+f.tag);
   requireOK(raw.length===f.size,'Incorrect firmware file size.');
-  const expected=downloaded?f.releaseSha:f.sha;
-  requireOK(await sha256hex(raw)===expected,'Firmware SHA-256 mismatch. Check the file and selected version.');
+  requireOK(await sha256hex(raw)===f.sha,'Firmware SHA-256 mismatch. Check the file and selected version.');
   const pkg=new Package(raw);
   requireOK(pkg.product===f.product,'Incorrect firmware identity.');
   return logicalImage(raw);

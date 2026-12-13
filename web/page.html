@@ -11,10 +11,10 @@
 <a class="logo" href="#home" aria-label="SiZhu">@@logo@@</a>
 <nav aria-label="Sections">
 <a href="#home" data-view="home" data-zh="首页">Overview</a>
+<a href="#firmware" data-view="firmware" data-zh="固件">Firmware</a>
 <a href="#instruments" data-view="instruments" data-zh="乐器">Instruments</a>
 <a href="#projects" data-view="projects" data-zh="曲库">Library</a>
 <a href="#guide" data-view="guide" data-zh="演奏指南">Guide</a>
-<a href="#firmware" data-view="firmware" data-zh="固件">Firmware</a>
 </nav>
 <a class="repo" href="https://github.com/du-song/fm1-sizhu" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.69.07-.67.07-.67 1.11.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.19 3.21.91.1-.71.39-1.19.7-1.46-2.44-.28-5-1.22-5-5.44 0-1.2.42-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.13a10.5 10.5 0 0 1 5.51 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.51.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.4.35.74 1.01.74 2.04v3.01c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></svg></a>
 <div id="languages" role="group" aria-label="Language / 语言">
@@ -67,22 +67,24 @@
 </section>
 <section id="firmware" hidden class="panel pad">
 <h2 data-zh="安装丝竹固件">Install SiZhu firmware</h2>
-<p data-zh="覆盖未知格式的工程需要 SiZhu @@target@@。可直接在网页上试听和模拟演奏。">Overwriting unknown projects requires SiZhu @@target@@. Previews and the simulator work without a device.</p>
-<label for="versions" data-zh="固件版本">Firmware version</label><select id="versions"></select>
-<label for="firmwareSource" data-zh="固件来源">Firmware source</label>
-<select id="firmwareSource"><option value="bundled" id="bundledLabel"></option><option value="github" data-zh="从 GitHub Releases 下载文件">Download from GitHub Releases</option></select>
-<div id="releasePanel" hidden>
-<p data-zh="点击下方链接下载固件，然后选择文件进行校验。">Download the firmware below, then choose the file to verify it.</p>
+<p data-zh="更新固件前请备份 FM-1。无需连接设备即可试听和模拟演奏。">Back up your FM-1 before updating the firmware. Previews and the simulator work without a device.</p>
+<label for="versions" data-zh="固件版本">Firmware version</label>
+<div class="firmwareVersion">
+<select id="versions"></select>
+<button id="downloadFirmware"><span data-icon="download"></span><span data-zh="下载固件">Download</span></button>
+</div>
+<details><summary data-zh="固件包信息">Package details</summary>
+<p id="hash"></p>
 <a id="releaseLink" target="_blank" rel="noopener noreferrer"></a>
+</details>
+<p class="warning" id="updateWarning" data-zh="请保持 USB 和电源连接，直到 FM-1 重新连接。更新中断可能需要使用硬件工具恢复。">Keep USB and power connected until the FM-1 reconnects. An interrupted update may require hardware recovery.</p>
 <div class="releaseButtons">
-<button id="chooseFirmware" data-zh="选择 .fwsc 文件">Choose .fwsc file</button>
+<button id="flash" class="solid">Install</button>
+<button id="chooseFirmware" data-zh="选择本地文件">Choose local file</button>
 <input id="firmwareFile" type="file" accept=".fwsc" hidden>
+<button id="clearFirmware" hidden data-zh="改用网站固件">Use website firmware</button>
 </div>
 <div id="releaseStatus" role="status"></div>
-</div>
-<details><summary data-zh="固件包信息">Package details</summary><p id="hash"></p></details>
-<p class="warning" id="updateWarning" data-zh="请保持 USB 和电源连接，直到 FM-1 重新连接。更新中断可能需要使用硬件工具恢复。">Keep USB and power connected until the FM-1 reconnects. An interrupted update may require hardware recovery.</p>
-<button id="flash" class="solid">Install</button>
 </section>
 <section id="repertoire" hidden>
 <div class="tools"><label class="search"><span data-icon="search"></span><input id="lookup" type="search" placeholder="Search by instrument, number or piece" aria-label="Search repertoire"></label>
@@ -94,10 +96,14 @@
 <section class="panel device">
 <div class="deviceTop"><div><h2 data-zh="我的 FM-1">Your FM-1</h2><div id="connection"></div></div><button id="refresh" title="Refresh slots" aria-label="Refresh slots" data-icon="refresh"></button></div>
 <div class="inside"><div class="small" data-zh="项目槽位">Project slots</div><div id="slots"></div>
+<div id="deviceTransport" hidden>
+<button id="devicePlay" class="solid"><span data-icon="play"></span><span data-zh="播放">Play</span></button>
+<button id="deviceStop"><span data-icon="stop"></span><span data-zh="停止">Stop</span></button>
+</div>
 <button id="backup"><span data-icon="download"></span><span data-zh="备份设备">Back up device</span></button></div>
 </section>
 <details class="guide" open><summary data-zh="快速上手">Quick start</summary>
-<ol><li data-zh="用 USB 数据线连接 FM-1，停止播放。">Connect your FM-1 by USB and stop playback.</li><li data-zh="在 Chrome 或 Edge 中点击&lt;strong&gt;连接&lt;/strong&gt;，允许访问 MIDI 设备。">In Chrome or Edge, click <strong>Connect</strong> and allow MIDI access.</li><li data-zh="点击&lt;strong&gt;安装&lt;/strong&gt;并选择槽位。安装后点击&lt;strong&gt;载入&lt;/strong&gt;，再按 FM-1 的 PLAY 键播放。">Choose <strong>Install</strong> and a slot. Use <strong>Load</strong> to play that project on the FM-1.</li></ol>
+<ol><li data-zh="用 USB 数据线连接 FM-1，停止播放。">Connect your FM-1 by USB and stop playback.</li><li data-zh="在 Chrome 或 Edge 中点击&lt;strong&gt;连接&lt;/strong&gt;，允许访问 MIDI 设备。">In Chrome or Edge, click <strong>Connect</strong> and allow MIDI access.</li><li data-zh="点击&lt;strong&gt;安装&lt;/strong&gt;并选择槽位，再点击&lt;strong&gt;载入&lt;/strong&gt;。">Choose <strong>Install</strong> and a slot, then click <strong>Load</strong>.</li><li data-zh="点击“我的 FM-1”中的&lt;strong&gt;播放&lt;/strong&gt;。若没有此按钮，请按机身 PLAY 键。">Click <strong>Play</strong> under Your FM-1. If the button is unavailable, press PLAY on the device.</li></ol>
 </details>
 <details class="guide"><summary data-zh="文件与兼容性">Files and compatibility</summary>
 <p data-zh="可导入 3,840 字节的 .fun 文件或单个 Felucca 项目 .json 文件。关闭页面后导入列表会清空。点击下载按钮保存项目 JSON，点击槽位旁的导出按钮从 FM-1 复制项目。">Import a 3,840-byte .fun or a single Felucca project .json. Imports last until you close the page. The download button saves a project JSON. Choose Export on a slot to copy it from the FM-1.</p>
