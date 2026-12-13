@@ -127,17 +127,14 @@ for tag,expected in builds.items():
     firmware.append(dict(tag=tag,product=product,editor=release.editor,label='SiZhu '+tag.upper(),
                          sha=sha,url=url,filename=p.name,size=len(raw)))
 assert len(firmware)==len(builds)
-catalog=[]
-for line in (src/'music/SiZhu-repertoire-zh.md').read_text().splitlines():
-    if line.startswith('## '): family=line[3:]
-    if re.match(r'^\| \d',line):
-        _,num,name,links,note,_=[s.strip() for s in line.split('|')]
-        items=re.findall(r'\[(.*?)\]\((https://[^)]+)\)',links)
-        assert items
-        catalog.append([num,name,family,items,note])
-assert len(catalog)==45
-assert [(s['num'],s['title']) for group in catalog for s in songs if s['num']==int(group[0])]==[
-    (int(n),title.strip('《》')) for n,_,_,links,_ in catalog for title,url in links if '示范' not in title]
+# Never publish drafts, even when repackaging an old local build.
+published=json.loads((src/'music/published.json').read_text())
+assert len(songs)==len(published)>0
+for song,entry in zip(songs,published):
+    assert all(song[k]==entry[k] for k in ('stem','title','num','ref','en'))
+    if entry['file'].endswith('.szp1.fun'):
+        assert digest((src/'music'/entry['file']).read_bytes())==song['szp1Sha'], 'Rebuild the reviewed project'
+    song.update(zhNote=entry['zhNote'],enNote=entry['enNote'])
 
 def lib(name, symbols):
     code=(web/(name+'.js')).read_text().replace('export ','')
@@ -156,7 +153,7 @@ site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text()+(src/'overview.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+        data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
@@ -185,6 +182,12 @@ for old in dest.parent.rglob('*'):
     if old.is_symlink():
         raise ValueError(f'Unexpected symlink: {old}')
     if old.is_file() and old.relative_to(dest.parent).as_posix() not in site:
+        if old.parent==dest.parent/'music' and re.fullmatch(r'[0-9]{3}\.(mp3|szp1\.fun)',old.name):
+            # Retire generated copies only. Keep any unrecognized local edits safe.
+            cached=library/old.name
+            if cached.is_file() and old.read_bytes()==cached.read_bytes():
+                old.unlink()
+                continue
         if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-sz\d+)-[0-9a-f]{16}\.(mp3|wasm|fwsc)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
             old.unlink()
             continue

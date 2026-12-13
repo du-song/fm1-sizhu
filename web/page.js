@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 function $(id){return document.getElementById(id);}
-const {songs,firmware,catalog}=catalogData;
+const {songs,firmware}=catalogData;
 const esc=t=>String(t).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const paths={
  search:'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6',
@@ -152,7 +152,7 @@ function matches(q,id,fields){
 function draw() {
   const q=$('filter').value.toLowerCase().trim();
   const inGroup=(s,g)=>g==='All'||s.group===g;
-  const labels=['All','Strings','Bowed','Winds','Percussion'];
+  const labels=['All',...new Set(songs.map(s=>s.group))];
   if(library.length>songs.length)labels.push('Imported');
   $('groups').innerHTML=labels.map(g=>'<button aria-pressed="'+(g===group)+'" data-group="'+g+'">'+tr(g)+' <small>'+library.filter(s=>inGroup(s,g)).length+'</small></button>').join('');
   const rows=library.filter(s=>inGroup(s,group)&&matches(q,s.trackIds?.[0],[s.title,s.en,s.inst,s.zhInst,s.bpm,s.code,s.techniques,s.techniques?.map(englishTechnique)]));
@@ -388,18 +388,13 @@ $('flash').onclick=()=>task(async()=>{
   requireOK(next.version===f.editor && next.identity===f.product,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。'));
   notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。'));
 });
-const byPreset=catalog.map(([n,name,f,links,note])=>{
-  const works=songs.filter(s=>s.num===Number(n));
-  const videos=links.filter(([title])=>!title.includes('示范'));
-  return {n,name,f,works,videos,note};
-}).filter(r=>r.works.length);
 function repertoire(){
   const q=$('lookup').value.toLowerCase().trim();
-  $('pieces').innerHTML=byPreset.map(({n,name,f,works,videos,note})=>{
-    const first=works[0],enNote=listeningNotes[first.num];
-    if(!matches(q,first.trackIds[0],[name,f,first.inst,first.group,...works.flatMap(s=>[s.title,s.en,s.code])]))return '';
-    return '<article class="piece"><b>ID '+first.trackIds[0]+'　'+esc(local(first.inst+' · '+name,name))+'</b><span>'+esc(local(first.group,f))+'</span><div>'+
-      videos.map(([title,url],i)=>'<a rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+esc(local(works[i].en,title))+' ↗</a>').join('')+'</div><p>'+esc(local(enNote,note))+'</p></article>';
+  $('pieces').innerHTML=songs.map(s=>{
+    const id=s.trackIds[0];
+    if(!matches(q,id,[s.zhInst,s.inst,s.group,tr(s.group),s.title,s.en,s.code]))return '';
+    return '<article class="piece"><b>ID '+id+'　'+esc(local(s.inst+' · '+s.zhInst,s.zhInst))+'</b><span>'+esc(tr(s.group))+'</span><div>'+
+      '<a rel="noopener noreferrer" target="_blank" href="'+esc(s.ref)+'">'+esc(local(s.en,'《'+s.title+'》'))+' ↗</a></div><p>'+esc(local(s.enNote,s.zhNote))+'</p></article>';
   }).join('')||'<p class="pad">'+local('No matches. Try another instrument or title.','没有匹配项，请尝试其他乐器或曲名。')+'</p>';
 }
 $('lookup').oninput=repertoire;
@@ -413,7 +408,7 @@ function renderView(){
       local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。')],
     projects:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Project library','项目库'),local('Play in your browser or transfer a project to your FM-1.','在线演奏，或将工程安装到 FM-1。')],
     firmware:['M-VAVE FM-1',local('Firmware','固件'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。')],
-    repertoire:[local('SiZhu · '+byPreset.length+' instruments','丝竹 · '+byPreset.length+' 种乐器'),local('Repertoire','名曲选听'),local('Explore reference performances and scores.','点击曲名查看演奏视频或乐谱。')],
+    repertoire:[local('SiZhu · '+songs.length+' pieces','丝竹 · '+songs.length+' 首曲目'),local('Repertoire','名曲选听'),local('Open a score and follow the listening notes.','点击曲名查看参考乐谱。')],
     guide:['M-VAVE FM-1',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
   };
   const home=activeView==='home',libraryView=['projects','repertoire'].includes(activeView);
@@ -488,9 +483,9 @@ $('languages').onclick=e=>{
   renderLanguage();
 };
 $('credits').onclick=()=>ask('Sources & credits','<p>'+local(
-  'Each excerpt fits one project slot. Bengawan Solo follows the published score. Other melodies and rhythms were transcribed from recordings, with some bowed solos edited by hand. Accompaniment and ornaments can affect the transcription. Links include alternate performances and short clips. Previews and the simulator use '+catalogData.simulator+'.',
-  '每首选段占用一个工程槽位。《美丽的梭罗河》按谱编配，其余曲目的旋律和节奏来自录音转写，部分弓弦乐独奏经手工修订。伴奏和装饰音可能影响识别。参考链接包含不同演奏版本和试听片段。试听和模拟器均采用 '+catalogData.simulator+' 合成引擎。')+
-  '</p><p>'+local('Erhu references','二胡参考资料')+' · <a href="https://zenodo.org/records/11387046" target="_blank" rel="noopener noreferrer">CCOM-HuQin</a> · Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
+  'Each arrangement follows the linked score and fits one project slot. Previews and the simulator use '+catalogData.simulator+'.',
+  '每首选段按所附参考谱编配，占用一个工程槽位。试听和模拟器均采用 '+catalogData.simulator+' 合成引擎。')+
+  '</p><p>Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
   local('Check rights separately before reusing the example pieces or arrangements.','示例曲目和编曲的使用权需另行确认。')+'</p><p>'+
   local('Independent SiZhu code','丝竹独立开发的代码')+' · <a href="agpl.txt">AGPLv3</a><br>'+
   '<a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener noreferrer">Felucca</a>'+local(' and derived code',' 及其衍生代码')+' · <a href="license.txt">GPLv3</a><br>'+

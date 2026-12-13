@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const families=[
-  {key:'strings',en:'Plucked & struck',zh:'弹拨与击弦',types:['弹拨','击弦'],example:12},
-  {key:'bowed',en:'Bowed strings',zh:'拉弦',types:['拉弦','擦弦'],example:33},
-  {key:'winds',en:'Winds',zh:'吹管',types:['吹奏'],example:97},
-  {key:'percussion',en:'Percussion',zh:'打击乐',types:['打击','组合'],example:162}
+  {key:'strings',en:'Plucked & struck',zh:'弹拨与击弦',types:['弹拨','击弦']},
+  {key:'bowed',en:'Bowed strings',zh:'拉弦',types:['拉弦','擦弦']},
+  {key:'winds',en:'Winds',zh:'吹管',types:['吹奏']},
+  {key:'percussion',en:'Percussion',zh:'打击乐',types:['打击','组合']}
 ];
 const models=catalogData.models;
 const familyOf=m=>families.find(f=>f.types.includes(m.family));
@@ -11,14 +11,14 @@ const sceneNames=['Bamboo 竹风','Rain 细雨','Shore 海岸','Steppe 草原','
 let modelGroup='all';
 function renderHome(){
   $('families').innerHTML=families.map(f=>{
-    const example=songs.find(s=>s.trackIds[0]===f.example);
+    const example=songs.find(s=>s.group.toLowerCase()===f.key);
     const title=local(f.en,f.zh);
-    const name=local(example.inst,example.zhInst);
+    const listen=example?'<button class="audition" data-sample="'+example.id+'" aria-label="'+esc(local('Preview '+example.en,'试听'+example.title))+'"></button>':'';
     const count=models.filter(m=>familyOf(m)===f).length;
     return '<article class="family '+f.key+'"><a href="#instruments/'+f.key+'">'+
       '<img src="/media/'+f.key+'.svg" alt=""><h3>'+esc(title)+' <span>↗</span></h3>'+
       '<p>'+count+local(' instruments',' 种乐器')+'</p></a>'+
-      '<button class="audition" data-sample="'+example.id+'" aria-label="'+esc(local('Preview ','试听')+name+' · '+example.title)+'"></button></article>';
+      listen+'</article>';
   }).join('');
   updateAuditions();
 }

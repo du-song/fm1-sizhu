@@ -15,13 +15,13 @@ headers:
 simulator: headers
 	sh web/sim/build.sh
 
-music: headers
+music: simulator
 	sh web/music/compile.sh
 	python3 web/music/render.py --verify
 
 installer: simulator docs
 
-# Both build the library. The pages target reuses an existing simulator.
+# Use the same simulator for previews and live playback.
 installer pages: music
 	python3 web/build.py
 

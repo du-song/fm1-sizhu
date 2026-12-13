@@ -32,7 +32,7 @@ SiZhu uses the [SZP1 project format](doc/SZP1.md), future versions of firmware s
 
 - [src/](src/) - [发声与界面](src/firmware/src/)、板级支持、音色资源、生成工具、主机测试和上游版本记录
 - [doc/](doc/) - [乐器与技法](doc/INSTRUMENTS.md)、[永久编号表](doc/registry/instruments.csv)、[SZP1 格式](doc/SZP1.md)、[演奏手册](doc/USAGE.md)
-- [web/](web/) - 项目网站、固件安装器、[乐器索引模板](web/catalog/index.html.in)、浏览器模拟器、[乐谱](web/music/phrases.json)、[名曲选段](web/music/SiZhu-Projects.md)、[中国民族乐器名曲选听](web/music/SiZhu-repertoire-zh.md)
+- [web/](web/) - 项目网站、固件安装器、[乐器索引模板](web/catalog/index.html.in)、浏览器模拟器、[名曲选段](web/music/SiZhu-Projects.md)、[名曲选听](https://sizhu.rollingcode.org/#repertoire)
 
 ## 构建 Build
 

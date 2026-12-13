@@ -7,30 +7,24 @@
 | [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, launch the simulator, find releases or visit the source repository. |
 | [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
 | [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 45 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
-| [Library](https://sizhu.rollingcode.org/#projects) | Play, download and transfer projects. Open [Repertoire](https://sizhu.rollingcode.org/#repertoire) for listening notes and reference performances. |
+| [Library](https://sizhu.rollingcode.org/#projects) | Play, download and transfer projects. Open [Repertoire](https://sizhu.rollingcode.org/#repertoire) for listening notes and reference scores. |
 | [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
 
 The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments** or **Repertoire**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/).
 
 ## Listen and play
 
-The [project list](music/SiZhu-Projects.md) covers 149 one-slot arrangements of 138 titles for 42 instruments in the [repertoire](music/SiZhu-repertoire-zh.md). The three presets with only technique demonstrations are omitted. Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `轮指`. Each row lists the lead instrument ID and programmed technique controls. The index includes supporting parts and motion counts.
+The [project list](music/SiZhu-Projects.md) includes the reviewed arrangements in [published.json](music/published.json). Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `摇指`.
 
 The triangle plays the synthesized preview. **Play in simulator** loads the same project bytes into a virtual FM-1. Adjust tempo and volume, play along, stop or restart. Closing the simulator discards adjustments. Imported files are available for transfer only.
 
 ## Performance data
 
-Each measured entry in [phrases.json](music/phrases.json) contains a reference, measurement source, offset, tempo, division and two aligned arrays.
-
-- Each `events` entry stores onset, pitch or percussion register, velocity and duration. The time unit is 1/16 of a step. Tempo, nudges, gates and ties fit the phrase to a maximum of 64 steps.
-- Each `expression` entry stores relative brightness, attack strength, upward bend and vibrato depth in cents, pulse rate in tenths of a hertz, level change and relative strengths of the second harmonic and the fifth. [Measurement code](music/measure.py) estimates these from 20 ms spectral frames.
-- [Performance mapping](music/performance.py) uses each instrument’s [K1–K4 controls](../doc/registry/play.csv) and firmware preset values. For example, an erhu can increase bow pressure and develop vibrato after the attack. A pipa can strum on strong bright attacks. Fast amplitude pulses on a held note can trigger a roll. Position, tone and decay vary with the performance. Step locks and automation share 128 records per project. Each onset gets priority over secondary gestures.
-
-[Four edited solos](music/bowed.py) use one legato part for 二泉映月, 江河水 (erhu), 病中吟 and 河南小曲. A descending slide uses the first half of a beat-synced sine wave to reach the destination pitch over two steps. Ties keep the bow moving and delayed vibrato shapes the longer notes. The same projects drive the previews and simulator.
+The [solo projects](music/editions/) contain the reviewed notes, timing, dynamics and technique changes. The site renders one pass through the WebAssembly simulator for each preview, matches loudness to −20 LUFS with peak headroom and fades the last fraction of a second. Jasmine Flower uses the left channel and a 120 ms fade to match its approved audition. Other solos use the stereo average and a 60 ms fade.
 
 [Bengawan Solo](music/bengawan.json) uses the first eight bars of [Gesang Martohartono’s melody](https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf), transposed to C. The dongxiao leads with daruan, zhongruan and konghou. Each note gives its step, length in steps, velocity, nudge and one or two pitches.
 
-The other arrangements use automatic transcriptions and rhythmic reductions. Their techniques are inferred. Dense accompaniment, pitch bends and repeated notes can affect the result. Some sources are alternate performances or clips. The excerpts have not all been checked by ear. The installer embeds no source recordings.
+The earlier [transcriptions](music/phrases.json) and [reference list](music/SiZhu-repertoire-zh.md) remain available for reworking pieces. The site never discovers new releases by scanning these files. After comparing a new arrangement with its score and approving the audition, add its source file and an entry in [published.json](music/published.json) with a stable three-digit stem, source link and bilingual listening notes. Keep the stem when revising a piece. Regenerate the manifest and index as described below.
 
 ## Transfer
 
@@ -47,7 +41,7 @@ The installer shows these controls when a recognized firmware reports the INFO t
 
 ## Build the site
 
-Run commands from the repository root. Install Python 3.12, Pillow with libraqm support, Zig 0.13.0, a C compiler (`cc`) and FFmpeg with libmp3lame. The site uses published firmware, so you can build it without the JieLi toolchain or SDK.
+Run commands from the repository root. Install Python 3.12, Pillow with libraqm support, Zig 0.13.0, Node.js, a C compiler (`cc`) and FFmpeg with libmp3lame. The site uses published firmware, so you can build it without the JieLi toolchain or SDK.
 
 ```sh
 python3 -m pip install -r src/requirements.txt
@@ -59,8 +53,8 @@ Set `ZIG` to the Zig executable if it is not on your path. The build writes the 
 | Command | Purpose |
 |---|---|
 | `make simulator` | Compile the 44.1 kHz WebAssembly simulator to `web/sim/fm1.wasm`. |
-| `make pages` | Reuse the built simulator, render the music library, verify the firmware downloads and package the site. |
-| `make music` or `make verify-music` | Render 149 SZP1 projects and MP3 previews from the [scores](music/phrases.json) and check project hashes against the [manifest](music/library/manifest.json). |
+| `make pages` | Build the simulator, render the music library, verify the firmware downloads and package the site. |
+| `make music` or `make verify-music` | Build the simulator, render the [published projects](music/published.json) and MP3 previews and check project hashes against the [manifest](music/library/manifest.json). |
 | `make docs` | Refresh the [project index](music/SiZhu-Projects.md) and the [playing guide](../doc/USAGE.md) control table. |
 | `make test-simulator` | Use Node.js to check playback, instrument IDs and technique changes for every generated project. |
 | `make browser` | Test a running site with Playwright, Chromium and simulated MIDI ports. See [browser tests](#browser-tests). |
@@ -79,7 +73,7 @@ Choose a version and click **Download** to save its `.fwsc` file without connect
 
 ## Cloudflare Pages
 
-Pushing to `main` or publishing a stable release runs [the production workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow builds the simulator, generates 149 projects and previews from the scores, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
+Pushing to `main` or publishing a stable release runs [the production workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
 A separate job deploys that same artifact to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/) if its commit is still at the tip of `main`. Missing Cloudflare credentials produce a warning and skip publication. The build remains downloadable even if deployment fails. Use **Run workflow** on `main` for a manual retry.
 
@@ -119,12 +113,12 @@ To check production, set `INSTALLER_URL` to the deployed HTTPS URL. Simulated MI
 
 ## Format and verification
 
-The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../doc/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The renderer uses the firmware serializer and verifies a byte-for-byte import and repack before rendering audio.
+The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../doc/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The simulator imports the solo projects directly. The score compiler verifies a byte-for-byte import and repack of the ensemble project.
 
 After editing the scores, run the following commands from the repository root to update the manifest and project index. Review both changes before committing.
 
 ```sh
-make headers
+make simulator
 sh web/music/compile.sh
 python3 web/music/render.py
 python3 web/music/index.py
@@ -136,4 +130,4 @@ With the library and simulator already built, `python3 web/build.py` repackages 
 
 Independent SiZhu code, including the [site builder](build.py) and [music arrangement tools](music/render.py), defaults to [AGPLv3](../LICENSE). Felucca by Leo Kuroshita, Hügelton Instruments, and its derivatives remain under [GPLv3](../src/LICENSE). Keep the license specified in each file’s SPDX header. See the [vendored libraries](vendor/), [emulator sources](../src/web/emu/) and [upstream licensing notes](../src/LICENSING.md).
 
-Three transcriptions use [CCOM-HuQin](https://zenodo.org/records/11387046) recordings. The Horse Racing opening uses the dataset’s onset annotations.
+Three archived transcriptions use [CCOM-HuQin](https://zenodo.org/records/11387046) recordings. The Horse Racing opening uses the dataset’s onset annotations.

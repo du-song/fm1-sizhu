@@ -128,7 +128,8 @@ for row in json.loads((library/'manifest.json').read_text()):
     assert hashlib.sha256(data).hexdigest()==row['szp1Sha']
     codec.validate_project(data)
     files.append(f)
-assert len(files)==149
+published = json.loads((library.parent/'published.json').read_text())
+assert files and files == [library/(entry['stem']+'.szp1.fun') for entry in published]
 full = bytearray(fixture(33))
 full[2920] = 128
 full[68+692:68+692+116] = full[68:184]

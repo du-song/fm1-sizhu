@@ -3,24 +3,21 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const folder=__dirname+'/../music/library/';
 const wasm=new WebAssembly.Module(fs.readFileSync(__dirname+'/fm1.wasm'));
 const manifest=require(folder+'manifest.json');
-// The opening of 二泉映月 is a single fall from E5 to C♯5. Estimate the
-// period in short windows so a missing pitch lock or retrigger is audible
-// to the test even when the project format still round-trips.
-function checkFall(audio){
-  const pitches=[];
-  for(const ms of [50,150,250,350,450]){
-    const start=Math.round(ms*44.1)-900;
+// The approved erhu score starts with a 900 ms rest, five short notes
+// and a sustained A3. Measure the actual pitches between bow changes.
+function checkOpening(audio){
+  assert.ok(audio.subarray(0,38000).every(x=>Math.abs(x)<.001));
+  for(const [i,note] of [64,62,64,60,59,57].entries()){
+    const start=Math.round((1.02+.30*i)*44100);
+    const expected=44100/(440*2**((note-69)/12));
     let best=Infinity,period=0;
-    for(let lag=60;lag<=88;lag++){
+    for(let lag=Math.floor(expected*.85);lag<=expected*1.15;lag++){
       let error=0;
-      for(let i=start;i<start+1800;i++)error+=(audio[i]-audio[i+lag])**2;
+      for(let j=start;j<start+2050;j++)error+=(audio[j]-audio[j+lag])**2;
       if(error<best){best=error;period=lag;}
     }
-    pitches.push(69+12*Math.log2(44100/(period*440)));
+    assert.ok(Math.abs(12*Math.log2(expected/period))<.6,'二泉映月 opening note '+i);
   }
-  assert.ok(pitches[0]>75.5 && Math.abs(pitches[4]-73)<.35 &&
-    pitches.slice(1).every((v,i)=>v<pitches[i] && pitches[i]-v<1.45),
-    '二泉映月 opening slide '+pitches.join(', '));
 }
 for(const song of manifest){
   const ex=new WebAssembly.Instance(wasm,{wasi_snapshot_preview1:{
@@ -37,14 +34,15 @@ for(const song of manifest){
   const base=read();
   let peak=0,changed=false;
   const audio=new Float32Array(mem,ex.web_out_l(),1024);
-  const opening=song.title==='二泉映月'?new Float32Array(22*1024):null;
-  for(let i=0;i<50||(!changed && i<song.seconds*44);i++){
+  const blocks=song.title==='二泉映月'?114:50;
+  const opening=song.title==='二泉映月'?new Float32Array(blocks*1024):null;
+  for(let i=0;i<blocks||(!changed && i<song.seconds*44);i++){
     ex.web_render(1024);
-    if(opening && i<22)opening.set(audio,i*1024);
+    if(opening && i<blocks)opening.set(audio,i*1024);
     if(read()!==base)changed=true;
     for(const x of audio)peak=Math.max(peak,Math.abs(x));
   }
-  if(opening)checkFall(opening);
+  if(opening)checkOpening(opening);
   assert.ok(changed,song.title+' technique controls unchanged');
   assert.ok(peak>.001 && peak<=1,song.title+' '+peak);
   assert.ok(ex.sim_step()>0 && ex.sim_step()<song.steps);

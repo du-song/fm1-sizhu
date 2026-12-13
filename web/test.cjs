@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {resolve}=require('node:path');
+const published=require('./music/published.json');
 const {tmpdir}=require('node:os');
 function simulate(){
   function convert(bytes,from,to){
@@ -118,8 +119,10 @@ function simulate(){
       const b=from64(s.direct);
       if(projectFormat(b)!=='direct'||s.techniques.some(t=>!techniqueNames[t])||s.trackIds.some((id,i)=>id!==b[3760+4*i]+256*b[3761+4*i]) || !equal(parseProject(exportFile(b,0,'test')),b))throw Error('bad project');
     }
-    return [songs.length,firmware.length,catalog.length];
+    return [songs.length,firmware.length];
   }));
+  assert.deepEqual(await p.evaluate(()=>songs.map(s=>s.title)),published.map(s=>s.title));
+  assert.equal(await p.locator('.family .audition').count(),await p.evaluate(()=>new Set(songs.map(s=>s.group)).size));
   const zh=()=>click('[data-lang="zh-Hans"]'),en=()=>click('[data-lang="en"]');
   await assert.rejects(p.evaluate(()=>firmwareImage({...firmware[0],product:'FM-1_000'})),/Incorrect firmware identity/);
   assert.equal(await p.innerText('#heading'),'SiZhu');
@@ -143,7 +146,7 @@ function simulate(){
   await click('.model a');await p.waitForSelector('#filter');
   assert.equal(await p.inputValue('#filter'),'ID 33');
   await p.fill('#filter','');
-  assert.equal(await p.locator('.row').count(),149);
+  assert.equal(await p.locator('.row').count(),published.length);
   await click('[data-view="guide"]');await click('[data-split="1"]');
   assert.equal(await p.locator('#splitKeys .part1').count(),13);
   await p.goBack();await p.waitForSelector('#projects');
@@ -225,7 +228,7 @@ function simulate(){
   await p.setViewportSize({width:1320,height:900});
   await click('[data-view="projects"]');await zh();
   assert.equal(await p.locator('#versions option').count(),tags.length);
-  await p.fill('#filter','ID 1');assert.equal(await p.locator('.row').count(),6);
+  await p.fill('#filter','ID 1');assert.equal(await p.locator('.row').count(),1);
   await p.fill('#filter','ID 33');
   assert.ok(await p.locator('.row').count());
   assert.match(await p.locator('.gestures').first().innerText(),/弓压/);
@@ -235,7 +238,7 @@ function simulate(){
   assert.equal(await p.locator('.row').count(),1);
   assert.match(await p.innerText('.row'),/美丽的梭罗河[\s\S]*洞箫 · ID 109/);
   await click('.play');await p.waitForFunction(()=>!player.paused&&player.duration>22&&player.duration<24);
-  await p.fill('#filter','梅花三弄');assert.equal(await p.locator('.row').count(),2);
+  await p.fill('#filter','茉莉花');assert.equal(await p.locator('.row').count(),1);
   await p.fill('#filter','');
   await click('.simulate');
   await p.waitForFunction(()=>session?.running && $('stepMeter').value>=2);
@@ -246,9 +249,9 @@ function simulate(){
   await click('#simClose');await p.waitForFunction(()=>!session);
   assert.ok(await p.evaluate(()=>!access&&!fake.writeCount));
   await click('.play');await p.waitForFunction(()=>player.currentTime>0);await en();
-  assert.equal(await p.locator('.row').count(),149);
+  assert.equal(await p.locator('.row').count(),published.length);
   assert.ok(await p.evaluate(()=>!player.paused));await click('.play');
-  await click('[data-group="All"]');await click('.play');await p.waitForFunction(()=>!player.paused);await p.fill('#filter','guqin');assert.ok(await p.evaluate(()=>player.paused));assert.equal(await p.locator('.row').count(),6);
+  await click('[data-group="All"]');await click('.play');await p.waitForFunction(()=>!player.paused);await p.fill('#filter','guqin');assert.ok(await p.evaluate(()=>player.paused));assert.equal(await p.locator('.row').count(),1);
   await p.fill('#filter','');
   const [download]=await Promise.all([p.waitForEvent('download'),click('.row .iconBtn')]);
   const project=JSON.parse(fs.readFileSync(await download.path()));
@@ -262,7 +265,7 @@ function simulate(){
   project.object.crc=0;
   await p.setInputFiles('#files',[{name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))}]);
   await check(/checksum mismatch/);
-  await p.setInputFiles('#files',resolve(__dirname,'music/library/051.szp1.fun'));await check(/Imported 1/);
+  await p.setInputFiles('#files',resolve(__dirname,'music/library/047.szp1.fun'));await check(/Imported 1/);
   await click('[data-group="All"]');await click('#connect');await check(/Connected/);
   const disconnectFM1=async()=>{
     await click('#connect');
@@ -319,7 +322,7 @@ function simulate(){
   await disconnectFM1();await p.evaluate(()=>delete fake.product);await click('#connect');await check(/Connected/);
   await click('[data-group="Strings"]');await p.locator('.install').nth(1).click();await click('#accept');await check(/Verified.*slot C/);
   await p.evaluate(()=>{fake.slots[4][65]=1;});
-  await p.locator('.install').nth(2).click();
+  await click('[data-group="Bowed"]');await click('.install');
   assert.equal(await p.locator('[name=slot]:disabled').count(),1);
   await click('#accept');await check(/Verified.*slot D/);
   assert.equal(await p.evaluate(()=>projectFormat(fake.slots[5])),'direct');
@@ -392,7 +395,7 @@ function simulate(){
   assert.equal(await p.innerText('#transport'),'Stop');
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!session);
   assert.equal(await p.evaluate(()=>fake.writeCount),5);
-  await click('[data-view="repertoire"]');await p.fill('#lookup','琵琶');assert.ok(await p.locator('.piece').count());
+  await click('[data-view="repertoire"]');await p.fill('#lookup','二胡');assert.ok(await p.locator('.piece').count());
   const [catalog]=await Promise.all([
     p.waitForEvent('popup'),click('#repertoire a[href="/catalog/"]')
   ]);
@@ -426,7 +429,7 @@ function simulate(){
   assert.ok(await catalog.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await catalog.click('#language');
   await catalog.close();
-  await p.fill('#lookup','');assert.equal(await p.locator('.piece a').count(),149);
+  await p.fill('#lookup','');assert.equal(await p.locator('.piece a').count(),published.length);
   await p.fill('#lookup','guqin');await zh();assert.equal(await p.locator('.piece').count(),1);
   await click('[data-view="firmware"]');await en();
   const warning=await p.innerText('#updateWarning');

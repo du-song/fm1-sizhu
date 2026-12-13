@@ -1,10 +1,10 @@
-"""Arrange each measured phrase for one slot, pack it and render the actual sequence."""
+"""Build only the reviewed projects and previews listed in published.json."""
 from pathlib import Path
-import json,math,sys,subprocess,hashlib,wave,array,statistics
+import re,json,math,sys,subprocess,hashlib,wave,array,statistics
 from concurrent.futures import ThreadPoolExecutor
 from list import root,out,items
 from bowed import SOLOS,solo
-from performance import track_ids,motions,controls,target,szp1
+from performance import reg,track_ids,motions,controls,target,szp1
 here=Path(__file__).resolve().parent
 verify='--verify' in sys.argv
 dest=here/'library'
@@ -95,6 +95,49 @@ def ensemble(d):
  records=d['motion']
  return fields,ids,records
 
+def waveform(samples):
+ bars=[]
+ for a in range(52):
+  segment=samples[a*len(samples)//52:(a+1)*len(samples)//52:12]
+  bars.append(math.sqrt(sum(s*s for s in segment)/len(segment)))
+ return [max(2,round(28*(v/max(bars))**.87)) for v in bars]
+
+def reviewed(row):
+ # The project that passed listening review is the source of both downloads and audio.
+ stem=row['stem']
+ project=here/row['file']
+ direct=project.read_bytes()
+ szp1.validate_project(direct)
+ (dest/(stem+'.szp1.fun')).write_bytes(direct)
+ ids=[szp1.U16.unpack_from(direct,szp1.IDS+4*t)[0] for t in range(4)]
+ records=[]
+ for k in range(direct[szp1.MOTION]):
+  pos=szp1.MOTION+4+3*k
+  place,param,value=direct[pos:pos+3]
+  records.append((place>>6,place%64,(param&127)-szp1.E0,value,param>>7))
+ techniques=sorted({controls[ids[t]][c-4] for t,_,c,v,_ in records if c>=4 and v})
+ raw=out/(stem+'.f32')
+ wav=out/(stem+'.wav')
+ subprocess.run(['node',here/'preview.cjs',project,raw,row.get('channel','mono')],check=True)
+ def ff(*args):
+  return subprocess.run(['ffmpeg','-hide_banner','-nostats','-y',*args],check=True,stderr=subprocess.PIPE,text=True).stderr
+ ff('-f','f32le','-ar','44100','-ac','1','-i',raw,'-c:a','pcm_s24le',wav)
+ report=ff('-i',wav,'-af','ebur128=peak=true:framelog=verbose','-f','null','-')
+ loud,peak=map(float,re.findall(r'(?:I:|Peak:)\s+([-\d.]+)',report.split('Summary:')[-1]))
+ gain=min(-20-loud,-1-peak)
+ samples=array.array('f',raw.read_bytes())
+ bpm=szp1.U16.unpack_from(direct,8)[0]
+ steps=direct[97]-64
+ sec=60*steps/bpm/(1<<(direct[98]-64))
+ fade=row.get('fade',.06)
+ ff('-i',wav,'-af',f'volume={gain:.2f}dB,afade=t=out:st={sec-fade}:d={fade}','-c:a','libmp3lame','-b:a','192k',dest/(stem+'.mp3'))
+ code=direct[3824:3836].rstrip(bytes(1)).decode('ascii')
+ i=row['num']
+ return dict(engine=target,trackIds=ids,techniques=techniques,motion=len(records),locks=sum(r[4] for r in records),
+             stem=stem,title=row['title'],group=family(i),en=row['en'],code=code,num=i,inst=instrument[i],
+             zhInst=reg.names[ids[0]],bpm=bpm,steps=steps,
+             bars=waveform(samples),seconds=round(sec),ref=row['ref'],start=0,szp1Sha=hashlib.sha256(direct).hexdigest())
+
 def generate(pair):
  idx,d=pair;i=d['num'];key=d['key'];title=d['title']
  code,en=titles[title]
@@ -123,11 +166,7 @@ def generate(pair):
  peak=max(max(samples),-min(samples))
  rms=math.sqrt(sum(s*s for s in samples[::16])/(len(samples)//16))
  assert peak>150 and rms>12,(key,peak,rms)
- bars=[]
- for a in range(52):
-  segment=samples[a*len(samples)//52:(a+1)*len(samples)//52:12]
-  bars.append(math.sqrt(sum(s*s for s in segment)/len(segment)))
- bars=[max(2,round(28*(s/max(bars))**.87)) for s in bars]
+ bars=waveform(samples)
  gain=min(29000/peak,3650/rms)
  subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(wav),'-af',f'volume={gain:.4f},afade=t=out:st={sec-.055:.4f}:d=0.055','-ac','1','-ar','32000','-b:a','64k',str(dest/(stem+'.mp3'))],check=True)
  print(key,code,round(sec,2),peak,int(rms),flush=True)
@@ -136,15 +175,20 @@ def generate(pair):
  techniques=sorted({controls[ids[lane]][ctrl-4] for lane,_,ctrl,_,_ in records if ctrl>=4})
  assert techniques, key
  return dict(engine=target,trackIds=ids,techniques=techniques,motion=len(records),locks=sum(r[4] for r in records),stem=stem,title=title,group=family(i),en=en,code=code,num=i,inst=instrument[i],zhInst=d['name'],bpm=d['bpm'],steps=d['steps'],bars=bars,seconds=round(sec),ref=ref,start=d['start'],szp1Sha=hashlib.sha256(direct).hexdigest())
-if __name__=='__main__':
- rows=json.loads((here/'phrases.json').read_text())
- # Append hand scores so published excerpt numbers stay stable.
- score=json.loads((here/'bengawan.json').read_text())
+
+def publish(row):
+ if row['file'].endswith('.szp1.fun'):
+  return reviewed(row)
+ score=json.loads((here/row['file']).read_text())
  entry=next(e for e in items if e['key']==score['key'])
- rows.append(dict(entry,**score,source=entry['url'],start=0))
- assert sorted(r['key'] for r in rows)==sorted(e['key'] for e in items)
- assert {r['title'] for r in rows}==set(titles)
- with ThreadPoolExecutor(5) as pool:records=list(pool.map(generate,enumerate(rows,1)))
+ assert (entry['num'],entry['title'],entry['url'])==(row['num'],row['title'],row['ref'])
+ return generate((int(row['stem']),dict(entry,**score,source=row['ref'],start=0)))
+
+if __name__=='__main__':
+ rows=json.loads((here/'published.json').read_text())
+ assert rows and len({r['stem'] for r in rows})==len(rows)
+ assert all(re.fullmatch(r'[0-9]{3}',r['stem']) for r in rows)
+ with ThreadPoolExecutor(5) as pool:records=list(pool.map(publish,rows))
  for key in ['code','szp1Sha']:assert len(set(d[key] for d in records))==len(records),key
  manifest=dest/'manifest.json'
  if verify:

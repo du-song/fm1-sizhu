@@ -1,0 +1,54 @@
+[
+  {
+    "stem": "150",
+    "num": 1,
+    "title": "茉莉花",
+    "en": "Jasmine Flower",
+    "file": "editions/jasmine.szp1.fun",
+    "ref": "https://tonalics.com/play/piano?song=mo-li-hua&size=61&key=C",
+    "zhNote": "听前两句的结尾。第一句轻揉弦，第二句用短摇指延长尾音。",
+    "enNote": "Compare the first two phrase endings. A gentle vibrato gives way to a brief thumb tremolo in the repeat.",
+    "channel": "left",
+    "fade": 0.12
+  },
+  {
+    "stem": "047",
+    "num": 2,
+    "title": "二泉映月",
+    "en": "Moon Reflected in the Second Spring",
+    "file": "editions/erquan.szp1.fun",
+    "ref": "https://nnovcons.ru/files/APVMO_3_70_2023__.pdf#page=47",
+    "zhNote": "听第二小节的长弓，弓压渐强再收，揉弦从长音中间展开。",
+    "enNote": "Listen for a swell in bow pressure and the gradual onset of vibrato in the second bar."
+  },
+  {
+    "stem": "151",
+    "num": 3,
+    "title": "沂蒙山小调",
+    "en": "Yimeng Mountain Song",
+    "file": "editions/yimeng.szp1.fun",
+    "ref": "https://yyxy.wzu.edu.cn/__local/9/CF/E8/C3AC3C890235D8FA1CB856D7949_46C20322_D8328D.pdf#page=85",
+    "zhNote": "听曲笛怎样从第二小节渐轻的短音过渡到第三小节带气震的长音。",
+    "enNote": "Listen for the softer short notes in bar two leading into a sustained note with breath vibrato in bar three."
+  },
+  {
+    "stem": "023",
+    "num": 5,
+    "title": "阳关三叠",
+    "en": "Three Refrains at Yang Pass",
+    "file": "editions/yangguan.szp1.fun",
+    "ref": "https://www.silkqin.com/01mywk/pdf/GuqinQuji2010-1.pdf#page=67",
+    "zhNote": "第三小节先听滑入，再听同音重拨后的吟猱。第五小节有低弦双音。",
+    "enNote": "Listen for a slide and then vibrato on the repeated note in bar three. Two low strings sound together in bar five."
+  },
+  {
+    "stem": "149",
+    "num": 19,
+    "title": "美丽的梭罗河",
+    "en": "Bengawan Solo",
+    "file": "bengawan.json",
+    "ref": "https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf",
+    "zhNote": "听箜篌怎样在洞箫换气时接句。",
+    "enNote": "Listen for the konghou picking up the melody as the dongxiao takes a breath."
+  }
+]
