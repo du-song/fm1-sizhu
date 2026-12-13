@@ -50,7 +50,7 @@ render(-1,out/'Moon-Gate.wav')
 # The kit uses fixed pitches in pad order. Check strong early modes rather
 # than fitting a single F0 to an inharmonic gong or cymbal.
 kit = read(out / '03.wav')
-for ms, expected in [(0, 68), (710, 1733), (1150, 664), (1600, 613), (2870, 2369)]:
+for ms, expected in [(0, 68), (710, 1855), (1150, 664), (1600, 613), (2870, 2369)]:
     a = int(ms * 44.1)
     z = kit[a:a + 2650]
     fft = abs(np.fft.rfft(z * np.hanning(len(z)), 65536))
@@ -70,6 +70,23 @@ for index, note, ratios in [(0, 67, (.34, .22)), (1, 74, (.275, .498)), (2, 93, 
     rel = np.array(h[1:]) / h[0]
     print('Harmonics 2, 3 relative to fundamental', index, rel)
     assert max(abs(rel - ratios)) < .18
+
+# Check register-specific tone changes on dry plucks. These loose bounds
+# distinguish the new cycles from the published SZ41 bank.
+with tempfile.TemporaryDirectory() as tmp:
+    def partials(index, note, start):
+        x = render(index, Path(tmp)/'pluck.wav', note)
+        spectrum = abs(np.fft.rfft(x[start:start+8820] * np.hanning(8820), 44100))
+        f0 = 440 * 2 ** ((note-69)/12)
+        return [max(spectrum[round(i*f0)-12:round(i*f0)+13]) for i in range(1,10)]
+
+    zheng = partials(0, 57, 13000)  # A3, upper modes persist after the attack
+    assert .05 < zheng[8]/zheng[1] < .14
+    qin = partials(4, 45, 13000)    # A2, wound string still carries H4 through H6
+    assert min(qin[3:6]) > .30 * qin[2]
+    pipa = partials(5, 76, 1000)    # E5, fundamental leads the upper course
+    assert .12 < pipa[2]/pipa[0] < .40
+print('Guzheng, guqin and pipa register checks passed')
 
 # Compare like-for-like held notes. A roll must remain energized late in
 # the note. A harmonic reduces upper partials. Slides approach from below.

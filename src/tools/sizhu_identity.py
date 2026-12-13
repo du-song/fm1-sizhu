@@ -16,6 +16,12 @@ class Release(NamedTuple):
         return "release-" + self.github_tag.removeprefix("v")
 
     @property
+    def engine_define(self):
+        if self.legacy:
+            return "SIZHU_" + self.version.split("-")[-1].upper()
+        return "SIZHU_RELEASE"
+
+    @property
     def editor(self):
         return "FELUCCA " + self.version if self.legacy else self.version
 

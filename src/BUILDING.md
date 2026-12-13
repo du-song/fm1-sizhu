@@ -45,7 +45,14 @@ release tag, asset filename and product ID.
 
 SZ100 uses `FM-1_89640100`. Increment the SZ number for each
 release, even when the upstream version changes. The maximum is SZ9999.
-SZ40 and SZ41 retain their published identity `FM-1_918`.
+SZ40 and SZ41 retain their published identity `FM-1_918`. The legacy builds
+select the frozen engine and waves in `firmware/src/sz41/`. The simulator
+and music compiler follow the target in `web/target.py`. Keep that target
+on the published version until the new package and library are ready.
+
+For SZ42 and later, edit `firmware/src/eng_sizhu.c` and `tools/gen_sizhu.py`.
+Run `python3 tools/gen_sizhu.py` after changing the generator and include
+the updated `firmware/src/sizhu_waves.h` with the source changes.
 
 Run `python3 tests/sizhu_package.py` after compiling to check the package against
 the linked app and loader. The example writes `build/sizhu-sz0042.fwsc`.

@@ -2,17 +2,18 @@
 .PHONY: all firmware docs simulator installer pages test browser verify-music test-simulator
 all: installer
 
-# The two variants share src/build, so compile them in order, SZ41 last.
+# The web installer pins the published builds. Leave the candidate linked for tests.
 firmware:
 	cd src && ./build.sh --release 1.8.5-sz40
 	cd src && ./build.sh --release 1.8.5-sz41
+	cd src && ./build.sh --release sz0042
 
 docs:
 	python3 src/tools/sizhu_catalog.py
 	python3 web/music/index.py
 
 simulator:
-	sh src/build.sh --headers-only
+	sh src/build.sh --headers-only --release "$$(python3 web/target.py --build)"
 	sh web/sim/build.sh
 
 installer: simulator docs

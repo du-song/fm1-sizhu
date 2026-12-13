@@ -23,4 +23,7 @@ def image(tag):
     return source / 'build' / release.directory / f'{release.stem}.fwsc'
 
 if __name__ == '__main__':
-    print(release_for_tag(target).version if sys.argv[1:]==['--sim'] else target)
+    release = release_for_tag(target)
+    options = {'--sim': release.version, '--define': release.engine_define,
+               '--build': release.github_tag.removeprefix('v')}
+    print(options[sys.argv[1]] if sys.argv[1:] else target)

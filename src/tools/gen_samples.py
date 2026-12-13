@@ -100,9 +100,9 @@ ENV = {"wave":(5, 80, 100, 50), "kit": (0, 127, 127, 60), "multi": (0, 85, 0, 75
        "oneshot": (0, 127, 127, 70), "sus": (12, 80, 120, 60)}
 
 # PIANO's notes cut to 0.75 s (saves flash), faded out over the last SET_FADE s
-# SZP1: keep both SAX zones, root notes and 60 ms crossfade. Shorten
-# sustained loops by 80 ms to leave room for the direct-ID project codec.
-SET_KEEP = {"PIANO": 0.75, "SAX": 0.87}
+# Keep the SAX zones and 60 ms crossfade. Trim 11 ms per loop from SZ42
+# to fit the new models. Older packages retain their original sample bank.
+SET_KEEP = {"PIANO": 0.75, "SAX": 0.87 if os.getenv("SIZHU_LEGACY_BANK") == "1" else 0.859}
 # Optional build. Reuse the middle sax recording below MIDI 53. Keep all set IDs.
 COMPACT_SAX = os.environ.get("SIZHU_COMPACT_SAX") == "1"
 SET_FADE = {"PIANO": 0.15}
@@ -430,7 +430,7 @@ def input_key(have_cc0):
     here = Path(__file__).resolve().parent
     for p in (here / "gen_samples.py", here / "sampleio.py"):
         h.update(p.read_bytes())
-    h.update(repr((sys.version_info[:2], have_cc0, slice_on(), COMPACT_SAX)).encode())   # sum() differs across versions
+    h.update(repr((sys.version_info[:2], have_cc0, slice_on(), COMPACT_SAX, SET_KEEP)).encode())   # sum() differs across versions
     files = sorted(GENDIR.glob("*.wav"))
     if have_cc0:
         files += sorted(CC0.glob("*/*.wav"))

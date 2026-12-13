@@ -33,7 +33,12 @@ static uint8_t eng_mem_owner[NPART];       /* engine index + 1 whose state is in
 #include "../engines/src/eng_trio.c"
 #include "../engines/src/eng_wheel.c"
 #include "eng_grain.c"
+/* Keep the published SZ40/SZ41 models in sync with their web previews. */
+#if defined(SIZHU_SZ40) || defined(SIZHU_SZ41)
+#include "sz41/eng_sizhu.c"
+#else
 #include "eng_sizhu.c"
+#endif
 #include "eng_phys.c"           /* PHYS: DaisySP physical models (phys_dsp.c, MIT) */
 #include "eng_drum.c"           /* DRUM: the 8-lane kit (drum_voice.c) */
 #include "../engines/src/eng_noise.c"

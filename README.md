@@ -22,7 +22,7 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 | 命令 | 用途 |
 |---|---|
-| `make firmware` | 生成两版固件及各自的校验文件和署名，输出到 `src/build/release-1.8.5-sz*/` |
+| `make firmware` | 构建 SZ40、SZ41 和 SZ42 候选版，固件包、校验文件和署名位于 `src/build/release-*/` |
 | `make pages` | 使用已构建的模拟器和 GitHub 发布版固件，生成含乐器索引的 [Cloudflare Pages 部署目录及 ZIP](web/README.md#cloudflare-pages) |
 | `make docs` | 从乐器表与曲库清单生成手册表格和工程列表 |
 | `make test-simulator` | 核对曲库全部工程的乐器、播放及技法变化。需要 Node.js |

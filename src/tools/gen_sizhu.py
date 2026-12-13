@@ -86,7 +86,7 @@ def cycles(idx,note,limit):
     if idx==0:
         zheng={
             53:[17,97,81,57,40,54,23,14],
-            57:[23,88,62,40,62,31,14,12],
+            57:[25,86,53,48,60,32,23,14],
             60:[31,90,62,27,29,21,11,8],
             62:[90,51,33,23,16,8,4,4],
             65:[97,36,21,21,13,7,4,3],
@@ -100,6 +100,7 @@ def cycles(idx,note,limit):
     if idx==5:
         if note==53: a[:7]=[16,28,63,62,68,52,27]
         if note==65: a[:6]=[14,103,68,34,22,15]
+        if note==76: a[:8]=[90,61,36,16,13,8,6,4]
     if idx==1 and note==76:
         a[2]*=.80
         a[1]*=.90
@@ -131,6 +132,45 @@ def cycles(idx,note,limit):
         if peak<best:
             best=peak
             result=pair*min(69,125/peak)
+    if idx==0 and note==57:
+        # Preserve the attack phases. Let upper string modes persist
+        # while the third partial gives way to the second after the pluck.
+        from numpy.fft import rfft, irfft
+        f=rfft(result)
+        f[0, 3]*=.81
+        f[0, 6:9]*=[1.71, 1.60, 1.28]
+        f[1, 3]*=1.145
+        f[1, 5]*=.945
+        f[1, 6:9]*=[.86, 1.03, .94]
+        # G3 to Bb3: shape the bridge resonance and retain a narrow
+        # band of upper partials in the string after the initial pluck.
+        f[:, 1:9]*=array([[94, 104, 120, 94, 76, 111, 79, 105], [97, 90, 97, 108, 82, 83, 83, 105]])/100.
+        f[0, 9:19]*=3.75
+        f[1, 9:19]*=2.8
+        f[:, 19:21]*=1.45
+        f[:, 21:]*=.65
+        result=irfft(f)
+        result*=min(1, 126/magnitude(result).max())
+    if idx==4 and note==53:
+        # Retain the paired phases. Shift the lowest guqin register
+        # away from the fundamental towards its middle partials.
+        from numpy import angle, exp, fft, rint, std
+        old=rint(result)
+        spectrum=fft.rfft(old)
+        spectrum[:,1:6]*=array([40,130,115,150,140])/100
+        shaped=fft.irfft(spectrum)
+        shaped*=std(old,axis=1)[:,None]/std(shaped,axis=1)[:,None]
+        result=rint(shaped)
+        result[0]=rint(result[0]*1.10)
+        assert magnitude(result).max()<=127
+        # Keep the soft cycle and the phase of each partial. The hard
+        # cycle carries the upper modes of the longer, wound strings.
+        f=fft.rfft(result[1])/64
+        f[1:9]=array([4, 11, 34, 31, 34, 34, 13, 11])*exp(1j*angle(f[1:9]))
+        f[9:]*=1.3
+        w=fft.irfft(f)*64
+        w*=min(126/abs(w).max(),50/std(w))
+        result[1]=rint(w)
     return [[round(float(x)) for x in list(w)+[w[0]]] for w in result]
 # Synthetic spectral anchors by register. Columns H1, H2, H3, H4 and
 # root-sum-square magnitude above H4. These are design weights, not samples.

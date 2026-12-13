@@ -19,7 +19,9 @@ def reply(product):
 class IdentityTest(unittest.TestCase):
     def test_versions(self):
         for version in (40, 41):
-            self.assertEqual(release_for_tag(f"sz{version}").product, "FM-1_918")
+            release = release_for_tag(f"sz{version}")
+            self.assertEqual(release.product, "FM-1_918")
+            self.assertEqual(release.engine_define, f"SIZHU_SZ{version}")
         for version in range(42, 10000):
             self.assertEqual(release_for_tag(f"sz{version}").product, f"FM-1_{89640000 + version}")
         for tag in ("sz", "sz39", "sz042", "sz42a", "sz10000", "sz４２"):
@@ -33,6 +35,7 @@ class IdentityTest(unittest.TestCase):
             self.assertEqual(release.stem, f"sizhu-sz{number:04d}")
             self.assertEqual(release.directory, f"release-sz{number:04d}")
             self.assertEqual(release.editor, f"SiZhu SZ{number}")
+            self.assertEqual(release.engine_define, "SIZHU_RELEASE")
             self.assertEqual(release.display, release.editor)
         old = release_for_tag("sz41")
         self.assertEqual(old.stem, "felucca-1.8.5-sz41")

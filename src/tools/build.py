@@ -95,10 +95,11 @@ def tc_all(*cmds):
         return list(ex.map(lambda c: tc(*c), cmds))
 
 
-def generate():
+def generate(legacy=False):
     """generated headers (UI fonts, icons, keycaps, palettes, tables, samples)"""
     # Use the szgrass bank. Its mid sax zone covers notes below MIDI 53.
     os.environ.setdefault("SIZHU_COMPACT_SAX", "1")
+    os.environ["SIZHU_LEGACY_BANK"] = "1" if legacy else "0"
     GEN.mkdir(parents=True, exist_ok=True)
     for old in ("felucca_font.h", "felucca_icons.h"):     # headers of the bitmap font and icon atlas
         (GEN / old).unlink(missing_ok=True)
@@ -395,9 +396,7 @@ def main():
     ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sz0042 (FM-1_89640042)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
-    if a.headers_only:
-        generate()
-        return 0
+    legacy = False
     name = "felucca.fwsc"
     if a.release:
         version = a.release.lower()
@@ -411,16 +410,17 @@ def main():
                 ap.error(str(error))
             PRODUCT, VERSION = release.product, release.version
             stem, directory = release.stem, release.directory
-            if not release.legacy:
-                CFLAGS.append("-DSIZHU_RELEASE")
-            if tag == "sz40":
-                CFLAGS.append("-DSIZHU_SZ40")
+            legacy = release.legacy
+            CFLAGS.append("-D" + release.engine_define)
         elif m:
             PRODUCT, VERSION = "FM-1_9" + m[1] + m[2], "v" + version
             stem, directory = f"felucca-{a.release}", f"release-{a.release}"
         else:
             ap.error(f"Invalid release {a.release!r}, expected szNNNN or X.Y[.Z[.W]][-suffix]")
         name = f"{stem}.fwsc"
+    if a.headers_only:
+        generate(legacy)
+        return 0
     if not (FW / "engines" / "src" / "felucca_engine.h").exists():
         raise SystemExit("firmware/engines is empty: the Felucca-Engines submodule "
                          "(git submodule update --init, or clone with --recurse-submodules)")
@@ -433,7 +433,7 @@ def main():
             print(f"warning: SDK {rel} differs from AC79NN_SDK_V1.2.1; the package will not match the reference")
     OUT.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(2) as ex:
-        gen, ldr = ex.submit(generate), ex.submit(build_loader)
+        gen, ldr = ex.submit(generate, legacy), ex.submit(build_loader)
         gen.result()
         ota = ldr.result()
     img, syms, dis, rt = build_app()
