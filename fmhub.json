@@ -1,6 +1,7 @@
 {
   "what": "Play traditional Chinese instruments and ambient soundscapes on the FM-1. Shape guzheng tremolo, erhu bow pressure and dizi vibrato with knobs. The screen shows traditional instrument names and playing techniques in Simplified Chinese.",
   "author": "Song Du",
+  "verify": "hub-a3d1622b",
   "kinds": [
     "synth"
   ],
