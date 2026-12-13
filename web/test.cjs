@@ -205,6 +205,39 @@ function simulate(){
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!session);
   assert.equal(await p.evaluate(()=>fake.writeCount),4);
   await click('[data-view="repertoire"]');await p.fill('#lookup','琵琶');assert.ok(await p.locator('.piece').count());
+  const [catalog]=await Promise.all([
+    p.waitForEvent('popup'),click('#repertoire a[href="/catalog/"]')
+  ]);
+  catalog.on('pageerror',e=>errors.push(e.message));
+  await catalog.waitForLoadState();
+  assert.equal(new URL(catalog.url()).pathname,'/catalog/');
+  assert.equal(await catalog.innerText('h1'),'Instrument catalog');
+  const visible=catalog.locator('tbody tr:visible');
+  assert.equal(await visible.count(),248);
+  assert.equal(await catalog.locator('thead th').count(),6);
+  await catalog.selectOption('#scope','direct');
+  assert.equal(await visible.count(),45);
+  await catalog.fill('#q','33');
+  assert.equal(await visible.count(),1);
+  assert.match(await visible.innerText(),/二胡/);
+  await catalog.click('#language');
+  assert.equal(await catalog.innerText('h1'),'乐器索引');
+  assert.equal(await visible.count(),1);
+  await catalog.click('#clear');
+  await catalog.selectOption('#scope','endpoint');
+  assert.equal(await visible.count(),4);
+  await catalog.fill('#slot','2');
+  assert.equal(await visible.count(),2);
+  await catalog.fill('#q','曲笛');
+  assert.match(await visible.innerText(),/02 · K4=127/);
+  await catalog.click('#clear');
+  await catalog.fill('#slot','19');
+  assert.equal(await visible.count(),1);
+  assert.match(await visible.innerText(),/侗笛/);
+  await catalog.setViewportSize({width:360,height:800});
+  assert.ok(await catalog.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await catalog.click('#language');
+  await catalog.close();
   await p.fill('#lookup','');assert.equal(await p.locator('.piece a').count(),148);
   await p.fill('#lookup','guqin');await zh();assert.equal(await p.locator('.piece').count(),1);
   await click('[data-view="firmware"]');await en();
@@ -231,7 +264,7 @@ function simulate(){
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     await p.screenshot({path:resolve(tmpdir(),'sizhu-test-'+lang+width+'.png')});
   }
-  assert.deepEqual(errors,[]);console.log('PASS: previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ40, SZ41, SZP1, update, viewport widths.');
+  assert.deepEqual(errors,[]);console.log('PASS: instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ40, SZ41, SZP1, update, viewport widths.');
  }catch(e){console.log(errors,await p.locator('body').innerText().then(t=>t.slice(-1100)));throw e;}
  finally{await browser.close();}
 })()

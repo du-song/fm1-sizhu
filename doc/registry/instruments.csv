@@ -98,7 +98,7 @@ id,key,name,family,subfamily,bayin,dsp,sort,source,ctis,factory
 97,zhudi,竹笛,吹奏,笛与篪,竹,气柱,970,SiZhu,,ZHUDI
 98,bangdi,梆笛,吹奏,笛与篪,竹,气柱,980,SiZhu,C0237,
 99,qudi,曲笛,吹奏,笛与篪,竹,气柱,990,SiZhu,C0280,
-100,legacy-dizi,笛子（旧版）,吹奏,笛与篪,竹,气柱,1000,SiZhu,,
+100,legacy-dizi,笛子（保留）,吹奏,笛与篪,竹,气柱,1000,SiZhu,,
 101,dongdi,侗笛,吹奏,笛与篪,竹,气柱,1010,SiZhu,C0304,DONGDI
 102,chi,篪,吹奏,笛与篪,竹,气柱,1020,故宫,,
 103,inst-1001,大笒,吹奏,笛与篪,竹,气柱,1030,CTIS,C0090,

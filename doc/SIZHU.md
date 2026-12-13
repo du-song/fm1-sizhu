@@ -2,9 +2,9 @@
 
 Independent Felucca fork for the M-VAVE FM-1. Experimental hardware build. The SiZhu instrument and playing technique labels use Simplified Chinese. The .fwsc carries the Felucca 1.8 identity FM-1_918. Check the file hash to distinguish it from another 1.8 image.
 
-[Project migration](REGISTRY.md) · [SZP1 layout](SZP1.md) · [Searchable instrument table](乐器索引.html)
+[Project validation](REGISTRY.md) · [SZP1 layout](SZP1.md) · [Searchable instrument table](https://fm1-sizhu.pages.dev/catalog/)
 
-SZ41 stores permanent IDs in each project. Export earlier projects before switching firmware. The INST knob and live MIDI still use local positions. The ID column below identifies a saved instrument across different builds.
+SZ40 and SZ41 store permanent IDs in each project. The INST knob and live MIDI still use local positions. The ID column below identifies a saved instrument across different builds.
 
 ## Play from HOME
 
@@ -39,7 +39,7 @@ From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below 
 * For 古筝, try holding a note with K1 near 70% for 摇指. Add K4 for 泛音 or raise K3 before a new note for 刮奏.
 * On 竹笛, K4 笛型 blends 梆笛 at 0% through to 曲笛 at 100%. On 阮, K4 琴型 blends 中阮 at 0% through to 大阮 at 100%.
 * For 巴乌, keep K2 low and raise K4 to hear a trill. Set K3 before a fresh press to hear the slide.
-* Changing INST directly keeps the knob positions. Choose a factory preset again to recall its starting values. Check older projects for changed controls, especially the former 曲笛 and 大阮 slots.
+* Changing INST directly keeps the knob positions. Choose a factory preset again to recall its starting values.
 
 <!-- PLAY TABLE -->
 | ID | INST | Instrument | K1 | K2 | K3 | K4 | Listening cue |

@@ -65,6 +65,7 @@ import sys
 sys.path.insert(0, str(source/'tools'))
 import szp1
 import sizhu_registry
+from catalog.render import render_catalog
 sizhu_registry.validate()
 sizhu_registry.check_models()
 library=src/'music/library'
@@ -78,7 +79,8 @@ for i,s in enumerate(songs):
     assert s['ref'].startswith('https://')
     asset('audio'+str(i),(library/(stem+'.mp3')).read_bytes(),'mp3')
     direct=(library/(stem+'.szp1.fun')).read_bytes()
-    assert digest(direct)==s['szp1Sha'] and szp1.convert(direct)[0]==direct
+    szp1.validate_project(direct)
+    assert digest(direct)==s['szp1Sha']
     assert direct[:4]==b'SZP1' and not direct[65] and not direct[67]
     assert len(s['trackIds'])==4 and sizhu_registry.names[s['trackIds'][0]]==s['zhInst']
     for t,uid in enumerate(s['trackIds']):
@@ -131,6 +133,7 @@ for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').re
 assert '@@' not in html
 dest=src/'build/pages/index.html'
 site['index.html']=html.encode()
+site['catalog/index.html']=render_catalog().encode()
 site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu FM-1 Installer</a>'
 site['_headers']=b"""/*
   X-Content-Type-Options: nosniff

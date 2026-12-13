@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丝竹 · 乐器索引</title>
+<style>
+*{box-sizing:border-box} body{margin:0;color:#172f2e;background:#f7f6ef;font:15px/1.55 system-ui,sans-serif}
+main{width:min(1170px,94vw);margin:3vh auto}header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+b{background:#a5402d;color:white;font:23px/1.1 serif;padding:8px 10px;border-radius:4px}
+h1{margin:0;font:600 34px/1.3 "Songti SC",serif;letter-spacing:3px}
+p{margin:6px 0;color:#536663}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+input,select{font:inherit;color:inherit;background:white;border:1px solid #b6c4bc;padding:9px;border-radius:6px;min-width:0}
+input[type=search]{flex:1;min-width:205px}input[type=number]{width:100px}
+section{background:white;border:1px solid #d4dbd3;border-radius:8px;max-height:67vh;overflow:auto}
+table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}
+td,th{padding:11px 15px;border-bottom:1px solid #e3e6df;font-weight:400}
+thead th{position:sticky;top:0;background:#163f3e;color:white;font-size:14px}
+tbody th{font-size:17px;font-weight:600}td:first-child,td:last-child,small{color:#576c69;font-size:13px}
+small{display:block;font-weight:400}td.direct,td.endpoint{background:#ebf4ee;color:#17584b;font-weight:600}
+tr:hover>*{background:#f8f4df}a{color:#17584b;text-underline-offset:3px}header a{margin-left:auto;font-size:14px}header button{font-size:13px}footer{font-size:14px;margin:14px 0}
+output{min-width:88px;text-align:right}#empty{padding:24px;text-align:center}
+nav{margin:14px 0 10px}nav+nav{margin-top:0}nav label{display:flex;align-items:center;gap:6px;font-size:14px}
+button{color:#17584b;background:#ebf4ee;border:1px solid #c4d7ce;border-radius:6px;padding:9px 14px;cursor:pointer}
+button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4){color:#536663}
+@media(max-width:680px){nav label,select{max-width:100%}h1{font-size:25px}td,th{padding:8px}tbody th{position:sticky;left:0;background:white}thead th{z-index:1}section{max-height:60vh}}
+</style>
+<main>
+<header><b>丝<br>竹</b><div><h1 data-en="Instrument catalog">乐器索引</h1><p>FM-1 · SZ40 / SZ41</p></div><a href="/" data-en="Installer">返回安装器</a><button id="language" type="button">EN</button></header>
+<nav>
+<input id="q" type="search" placeholder="查名称、技法、ID 或 CTIS" aria-label="查找乐器">
+<label>INST <input id="slot" type="number" min="0" max="<!--max-slot-->" placeholder="如 19"></label>
+<select id="scope" aria-label="筛选范围">
+<option value="" data-en="All entries">所有条目</option><option value="direct" data-en="Playable models">当前独立模型</option>
+<option value="endpoint" data-en="K4 variants">K4 变体</option>
+<option value="ancient" data-en="Historical instruments">古乐器增补</option><option value="absent" data-en="Unmapped">未映射</option></select>
+<output id="count" aria-live="polite"></output>
+</nav>
+<nav aria-label="分类筛选">
+<label><span data-en="Family">民乐分类</span> <select id="family"><option value="" data-en="All">全部</option><!--family--></select></label>
+<label><span data-en="Eight sounds">八音归类</span> <select id="bayin"><option value="" data-en="All">全部</option><!--bayin--></select></label>
+<label><span data-en="Synthesis">合成参考</span> <select id="dsp"><option value="" data-en="All">全部</option><!--dsp--></select></label>
+<button id="clear" type="button" data-en="Clear filters">清除筛选</button>
+</nav>
+<section>
+<table>
+<thead><tr><th data-en="Permanent ID">永久 ID</th><th data-en="Instrument">乐器</th><th data-en="Eight sounds">八音</th><th data-en="Synthesis">合成参考</th><th data-en="INST">本版 INST</th><th data-en="CTIS labels">CTIS 标签</th></tr></thead>
+<tbody><!--table--></tbody>
+</table>
+<div id="empty" hidden data-en="No matches. Clear INST or change the filters.">没有匹配的条目。可清除 INST 或更换筛选范围。</div>
+</section>
+<footer><p data-en="INST starts at 0 and can differ from the preset number. Techniques follow the K1–K4 controls on the device. K4 ranges from 0 to 127.">INST 从 0 开始，和预设序号可能不同。乐器下方按 K1–K4 顺序列出技法。K4 的范围为 0–127。</p>
+<p data-en="SZP1 stores a permanent 16-bit instrument ID. INST shows the local knob position. A dash indicates no mapping.">永久 ID 标识乐器或模型。SZP1 直接保存 16 位永久 ID。INST 仅表示本地旋钮位置。表中“—”表示该列没有单独的映射。</p>
+<p data-en="The Eight Sounds column uses traditional material categories. 待考 means unconfirmed. Check INST for model availability.">八音按传统器类类比，存疑项标为“待考”。合成参考用于选择发声模型，实际支持情况见本版 INST。</p></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const q=get("q"), slot=get("slot"), scope=get("scope")
+const categories=["family","bayin","dsp"].map(get)
+const fields=[q,slot,scope,...categories]
+const labels=[...document.querySelectorAll("[data-en]")].map(el=>[el,el.textContent])
+const preference="sizhu.installer.language"
+let english=true
+try { english=localStorage.getItem(preference)!=="zh-Hans" } catch {}
+function language(){
+ document.documentElement.lang=english?"en":"zh-Hans"
+ document.title="丝竹 · "+(english?"Instrument catalog":"乐器索引")
+ get("language").textContent=english?"中文":"EN"
+ for(const [el,zh] of labels)el.textContent=english?el.dataset.en:zh
+ q.placeholder=english?"Search name, technique, ID or CTIS":"查名称、技法、ID 或 CTIS"
+ q.setAttribute("aria-label",q.placeholder)
+ slot.placeholder=english?"e.g. 19":"如 19"
+ scope.setAttribute("aria-label",english?"Scope":"筛选范围")
+ document.querySelector("nav[aria-label]").setAttribute("aria-label",english?"Categories":"分类筛选")
+ filter()
+}
+get("language").onclick=()=>{
+ english=!english
+ language()
+ try { localStorage.setItem(preference,document.documentElement.lang) } catch {}
+}
+const items=[...document.querySelectorAll("tbody tr")].map(r=>({
+ r, text:(r.textContent+" "+r.dataset.key).toLowerCase(),
+ inst:r.dataset.slot, tags:r.dataset.tags.split(" ")
+}))
+function filter(){
+ let n=0, s=q.value.trim().toLowerCase()
+ for(const {r,text,inst,tags} of items){
+ const match=/^\d+$/.test(s)? Number(r.cells[0].textContent)===Number(s):text.includes(s)
+ r.hidden=!(match&&(!slot.value||inst===String(Number(slot.value)))&&(!scope.value||tags.includes(scope.value))&&
+    categories.every(f=>!f.value||r.dataset[f.id]===f.value))
+ if(!r.hidden)n++
+ }
+ get("count").textContent=n+" / "+items.length+(english?" entries":" 项")
+ get("empty").hidden=n!==0
+}
+for(const field of fields) field.addEventListener("input",filter)
+get("clear").addEventListener("click",()=>{for(const field of fields)field.value="";filter();q.focus()})
+language()
+</script>
+</html>

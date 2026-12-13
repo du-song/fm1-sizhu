@@ -2,6 +2,8 @@
 
 [Open the web installer](https://fm1-sizhu.pages.dev/) in desktop Chrome or Edge for Web MIDI. **EN / 中文** switches languages. Only the language preference is stored. The page loads previews, the SZ41 WebAssembly simulator and firmware on demand.
 
+The [instrument catalog](https://fm1-sizhu.pages.dev/catalog/) lists permanent IDs, current INST positions, K1–K4 techniques and K4 variants. Open it from **Repertoire** or the footer. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/) and includes it in the Pages ZIP.
+
 ## Listen and play
 
 The [project list](../doc/SiZhu-Projects.md) covers 148 one-slot arrangements of 137 titles for 42 instruments in the [repertoire](../doc/SiZhu-repertoire-zh.md). The three presets with only technique demonstrations are omitted. Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `轮指`. Each row lists the lead instrument ID and programmed technique controls. The index includes supporting parts and motion counts.
@@ -66,7 +68,7 @@ The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each libr
 
 Run from the repository root after following the [build guide](../README.md).
 
-- Run `python3 web/build.py` to assemble the page and `python3 web/music/index.py` to regenerate the index.
+- Run `python3 web/build.py` to assemble the installer and catalog. Run `python3 web/music/index.py` to regenerate the project list.
 - To render from the saved scores, run `sh web/music/compile.sh` and `python3 web/music/render.py` with FFmpeg installed. This replaces the project and preview files. Use `make verify-music` to check the saved scores in a separate directory. The measurement code documents how the expression fields were derived. Reference audio and the intermediate analysis arrays are excluded from this repository.
 - To rebuild the simulator with Zig 0.13.0, set ZIG to the executable and run `sh web/sim/build.sh`. Web Audio runs the emulator at 44.1 kHz.
 - Run `node web/sim/test.cjs` for project playback, instrument IDs and motion checks. Run `node web/sim/compare.cjs` to compare audio with and without the programmed K1–K4 gestures. Run `node web/test.cjs` with Playwright and Chromium for browser tests. CHROME_BIN can specify a Chromium executable. Simulated MIDI ports exercise transfers, cancellation, failed writes, backups and firmware updates. Hardware timing and flash behavior require a physical device.

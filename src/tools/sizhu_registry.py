@@ -22,7 +22,6 @@ def rows(name):
 catalog = rows("instruments.csv")
 names = {int(r["id"]): r["name"] for r in catalog}
 by_key = {r["key"]: int(r["id"]) for r in catalog}
-dizi_choices = {"梆笛": by_key["bangdi"], "曲笛": by_key["qudi"]}
 families = ("弹拨", "拉弦", "擦弦", "击弦", "吹奏", "打击", "组合")
 bayin = (*"金石土革丝木匏竹", "混合", "待考")
 
@@ -31,13 +30,6 @@ def display_order(r):
     return families.index(r["family"]), int(r["sort"]), r["key"]
 
 
-versions = json.loads((REG / "legacy/versions.json").read_text())
-profiles = {}
-for key, ids in versions.items():
-    first, _, last = key.partition("-")
-    for version in range(int(first[2:]), int((last or first)[2:])+1):
-        check(version not in profiles, f"duplicate source SZ{version}")
-        profiles[version] = ids
 engine = json.loads((REG / "engine.json").read_text())
 revisions = engine["control_revisions"]
 slots = engine["slots"]
@@ -62,15 +54,9 @@ def validate():
           sorted(refs) == sorted(r["code"] for r in rows("ctis.csv")), "CTIS mismatch")
     check(0 < len(slots) <= 128 and len(set(slots)) == len(slots) and set(slots) <= names.keys(), "bad engine slots")
     check(len(revisions) == 16 and all(1 <= v <= 255 for v in revisions), "bad revisions")
-    for model in versions.values():
-        check(set(model) <= names.keys(), "unknown legacy ID")
     for i, (parent, value) in endpoints.items():
         check(i in names and i not in slots and parent in slots and value in (0, 127),
               "bad endpoint")
-
-
-def candidates(slot):
-    return {ids[slot] for ids in versions.values() if 0 <= slot < len(ids)}
 
 
 def check_models():

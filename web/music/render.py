@@ -77,7 +77,8 @@ def generate(pair):
  args,ids,records=arrange(d)
  subprocess.run([str(out/'pack'),code,str(fun),str(wav)],input=' '.join(map(str,args)),text=True,check=True)
  direct=fun.read_bytes()
- assert szp1.convert(direct)[0]==direct and direct[2920]==len(records)
+ szp1.validate_project(direct)
+ assert direct[2920]==len(records)
  assert all(direct[2924+3*k:2927+3*k]==bytes([lane*64+step,106+ctrl+128*lock,value])
             for k,(lane,step,ctrl,value,lock) in enumerate(records))
  with wave.open(str(wav)) as f:

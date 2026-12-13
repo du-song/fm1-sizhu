@@ -1,8 +1,8 @@
-# 丝竹乐器表与工程迁移
+# 丝竹乐器表与工程检查
 
-[查乐器、技法和旧槽位](乐器索引.html) · [45 件乐器的 K1–K4](SIZHU.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
+[查乐器、技法和 INST](https://fm1-sizhu.pages.dev/catalog/) · [45 件乐器的 K1–K4](SIZHU.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
 
-SZ40 和 SZ41 采用直接保存 16 位永久编号的 SZP1。主表收录 248 项，其中 45 个独立发声模型、4 个 K4 端点。目录还收录历史身份、候选乐器和古乐器。录入主表不会自动生成音色。
+SZ40 和 SZ41 采用直接保存 16 位永久编号的 SZP1。主表收录 248 项，其中 45 个独立发声模型、4 个 K4 端点。目录还收录保留编号、候选乐器和古乐器。录入主表不会自动生成音色。
 
 | 乐器 | 永久 ID | SZ41 本机 INST | 工程保存的含义 |
 |---|---:|---:|---|
@@ -15,25 +15,15 @@ SZ40 和 SZ41 采用直接保存 16 位永久编号的 SZP1。主表收录 248 �
 
 ## 选择文件
 
-| 来源 | 判断方法 | 操作 |
-|---|---|---|
-| SZ39–41 | SZP1，第 65、67 字节都为零 | 直接使用，迁移工具可检查编号 |
-| SZI、SZI31 实验版 | SZP1，第 65、67 字节分别为 1、0 | 主机转换，不传版本号 |
-| 丝竹 SZ1–38 | FUN10，文件开头为 ANUF | 确认最后保存它的丝竹版本，指定 --from |
-| 来源未知或其他固件 | 相同的魔数和引擎号可能另有含义 | 保留原件，先核实写入来源 |
+SZ40 和 SZ41 使用同一套永久编号。安装器可导入单工程 JSON 或 3,840 字节的 SZP1 文件。更换固件前请导出仍需使用的工程。遇到 CHECK SZ ID 时请保留原始数据，先核对[工程格式](SZP1.md#兼容边界)。
 
-**切换前请导出仍需使用的工程。** SZ40 和 SZ41 不会自动改写旧槽位。看到 CHECK SZ ID 时可导出原始数据，核实版本并在电脑上转换，再写入另一个空槽位。旧版固件可能把新版槽位显示为空，回退时避免覆盖。此处的转换器处理单个原始 .fun 文件。安装器还支持单工程 JSON，完整备份应通过相应备份工具处理。
-
-在 src 目录执行以下命令。省略 -o 只报告结果，提供 -o 时只创建新文件。
+在 `src/` 目录运行以下命令可检查单个 SZP1 工程的校验和、乐器编号、控制版本、自动化和参数锁。工具只读取文件。
 
 ```sh
 python3 tools/sizhu_index.py ../web/music/library/001.szp1.fun
-python3 tools/sizhu_index.py --from 5 old.fun -o migrated.szp1.fun
 ```
 
-- SZ1–4 的旧笛子需加 `--dizi 梆笛` 或 `--dizi 曲笛`。旧独立技法、共享预设以及与固定 K4 端点冲突的自动化会报告需人工处理。不会擅自换成相近乐器。
-- 旧 INST 19 在 SZ4 是曲笛，SZ5 起为侗笛。35 在 SZ3 是琵琶扫弦，SZ4 是大阮，SZ5 起为低音笙。旧文件按实际 P_E0 解析，浏览游标独立处理。
-- 声音由发声 ID、参数和序列决定。编号稳定保证选中正确的模型，后续 DSP 改进仍可能改变听感。
+永久编号保证工程选中对应的模型。实际听感还取决于参数、序列和合成算法。
 
 ## 数据与代码
 
@@ -44,11 +34,11 @@ python3 tools/sizhu_index.py --from 5 old.fun -o migrated.szp1.fun
 | [engine.json](registry/engine.json) | 本机 slots 的顺序、K4 端点、LCD 简称、引擎号和控制版本 |
 | [play.csv](registry/play.csv) | 按永久编号关联英文名、简体中文技法和试听提示。测试逐项比对固件实际 PLAY 标签 |
 | [ctis.csv](registry/ctis.csv) | 219 个 CTIS 标签对照。一个条目可对应多个标签 |
-| [legacy](registry/legacy/) | 旧丝竹各版本槽位、实验版短码，只供主机兼容查询与转换 |
 | [sizhu_registry.py](../src/tools/sizhu_registry.py) | 校验身份、工厂音色与 LCD 顺序，生成固件映射 |
-| [szp1.py](../src/tools/szp1.py) | 识别格式、压缩与还原 FM6、转换自动化和锁 |
-| [sizhu_index.py](../src/tools/sizhu_index.py) | 单工程检查、迁移和生成头文件的命令行入口 |
-| [sizhu_catalog.py](../src/tools/sizhu_catalog.py) | 同时生成查阅页和演奏手册表格 |
+| [szp1.py](../src/tools/szp1.py) | 校验 SZP1 工程、自动化与参数锁，压缩与还原 FM6 |
+| [sizhu_index.py](../src/tools/sizhu_index.py) | 单工程检查和生成头文件的命令行入口 |
+| [sizhu_catalog.py](../src/tools/sizhu_catalog.py) | 生成演奏手册表格 |
+| [乐器索引](../web/catalog/render.py) · [网页模板](../web/catalog/index.html.in) | 构建网站时从当前乐器表生成 /catalog/ |
 | [sizhu_project.h](../src/firmware/src/sizhu_project.h) | 固件的本地槽位与永久 ID 转换、版本检查和位打包 |
 | [project.c](../src/firmware/src/project.c) · [editor_backup.c](../src/firmware/src/editor_backup.c) | 工程保存、载入、原始字节保留和覆盖保护 |
 
@@ -61,7 +51,7 @@ python3 tools/sizhu_index.py --header firmware/src/sizhu_index.h
 python3 tools/sizhu_catalog.py
 ```
 
-构建入口会检查并生成映射。修改乐器表后运行上面两条命令，然后执行固件和网页测试。曲库校验读取当前的 SZP1 文件和清单。
+构建入口会检查并生成映射。修改乐器表后在 src 目录运行上面两条命令，回到仓库根目录执行 `make` 重新生成网站与乐器索引，再运行测试。曲库校验读取当前的 SZP1 文件和清单。
 
 ## 参考范围
 
