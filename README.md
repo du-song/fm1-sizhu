@@ -20,7 +20,7 @@
 
 [打开丝竹网页安装器](https://fm1-sizhu.pages.dev/) · [源码与部署说明](web/README.md#cloudflare-pages)
 
-安装器运行在 Cloudflare Pages。构建时从 GitHub Releases 获取 [SZ41](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz41) 和 [SZ40](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz40) 并验证 SHA-256。网页按需加载试听、模拟器和固件。推送到 `main` 时，[GitHub Actions](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) 会构建网站、测试模拟器并自动部署到生产环境。
+安装器运行在 Cloudflare Pages。构建时从 GitHub Releases 获取 [SZ41](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz41) 和 [SZ40](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz40) 并验证 SHA-256。网页按需加载试听、模拟器和固件。每次推送到 `main` 时，[GitHub Actions](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) 会构建网站并测试模拟器。测试通过后，可在该次运行的 **Artifacts** 下下载 `fm1-sizhu-pages` 压缩包，保留 14 天。配置 Cloudflare 凭据后，部署任务会自动发布 `main` 最新提交的构建结果。
 
 构建网站需要支持 libraqm 的 Pillow。自行编译硬件固件时，请另按[固件构建说明](src/BUILDING.md)准备 JieLi 工具链、AC79 SDK 和 C 编译器。依赖版本见 [UPSTREAM.lock](src/UPSTREAM.lock)。浏览器模拟器使用 Zig 0.13.0。请让 `zig` 位于 PATH，或将 `ZIG` 设为可执行文件的绝对路径。在仓库根目录运行以下命令。
 

@@ -36,7 +36,9 @@ For a new release, add the verified asset digest to `release_sha` in [target.py]
 
 ## Cloudflare Pages
 
-Every push to `main` runs [the production workflow](../.github/workflows/pages.yml). It builds the simulator from source, downloads and verifies the pinned firmware, checks playback and technique changes for all 148 projects, then publishes only `web/build/pages/` to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/). Pull requests, other branches and tags do not deploy. Use [Run workflow](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) on `main` for a manual retry.
+Every push to `main` runs [the production workflow](../.github/workflows/pages.yml). It builds the simulator from source, downloads and verifies the pinned firmware, and checks playback and technique changes for all 148 projects. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
+
+A separate job deploys that same artifact to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/) if its commit is still at the tip of `main`. Missing Cloudflare credentials produce a warning and skip publication. The build remains downloadable even if deployment fails. Use **Run workflow** on `main` for a manual retry.
 
 GitHub Actions uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN`. Restrict the token to **Cloudflare Pages → Edit** for the hosting account. Only the deploy step receives the token. For rotation, replace the GitHub secret and run the workflow again.
 

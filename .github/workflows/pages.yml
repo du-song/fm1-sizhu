@@ -1,4 +1,4 @@
-name: Deploy SiZhu to Cloudflare Pages
+name: Build SiZhu and deploy to Cloudflare Pages
 
 on:
   push:
@@ -8,12 +8,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: fm1-sizhu-production
-  cancel-in-progress: false
-
 jobs:
-  deploy:
+  build:
+    name: Build and test the installer
     if: github.ref == 'refs/heads/main' && github.repository == 'du-song/fm1-sizhu'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -28,9 +25,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install web build tools
-        run: |
-          python -m pip install --only-binary=:all: -r src/requirements.txt ziglang==0.13.0
-          npm install --prefix "$RUNNER_TEMP/cloudflare" --no-audit --no-fund wrangler@4.173.1
+        run: python -m pip install --only-binary=:all: -r src/requirements.txt ziglang==0.13.0
       - name: Build the simulator and verify the published firmware
         run: |
           export ZIG="$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')"
@@ -38,13 +33,59 @@ jobs:
           make pages
       - name: Verify playback and technique changes
         run: make test-simulator
+      - name: Save the tested site as a downloadable ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fm1-sizhu-pages
+          path: web/build/pages/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  deploy:
+    name: Publish the tested installer
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: fm1-sizhu-production
+      cancel-in-progress: false
+    steps:
+      - name: Check that the build is still current
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipped deployment because main has advanced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.current.outputs.publish == 'true'
+        with:
+          name: fm1-sizhu-pages
+          path: web/build/pages/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.current.outputs.publish == 'true'
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Wrangler
+        if: steps.current.outputs.publish == 'true'
+        run: npm install --prefix "$RUNNER_TEMP/cloudflare" --no-audit --no-fund wrangler@4.173.1
       - name: Deploy to fm1-sizhu.pages.dev
+        if: steps.current.outputs.publish == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: 'false'
         run: |
-          : "${CLOUDFLARE_ACCOUNT_ID:?Configure the Cloudflare account ID repository variable}"
-          : "${CLOUDFLARE_API_TOKEN:?Configure the Cloudflare Pages API token repository secret}"
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::warning::Deployment skipped. Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN."
+            echo "Deployment skipped because Cloudflare credentials are missing. Download fm1-sizhu-pages from this run." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" pages deploy web/build/pages \
             --project-name fm1-sizhu --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
