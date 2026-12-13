@@ -47,7 +47,8 @@ jobs:
         run: |
           python web/test_releases.py
           export ZIG="$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')"
-          make simulator pages
+          make music
+          SIZHU_RELEASES_TOKEN="${{ github.token }}" python web/build.py
       - name: Verify playback and technique changes
         run: make test-simulator
       - name: Save the tested site as a downloadable ZIP

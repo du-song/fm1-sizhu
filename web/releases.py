@@ -1,7 +1,8 @@
 """Discover published SiZhu firmware for the static installer."""
 import json
+import os
 import re
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from target import release_for_tag, release_key, repository
 
@@ -18,7 +19,11 @@ def github_releases():
     page = 1
     while True:
         url = f'https://api.github.com/repos/{repository}/releases?per_page=100&page={page}'
-        with urlopen(url, timeout=30) as response:
+        request = Request(url)
+        # Use the workflow's read-only quota for this API request only.
+        if token := os.environ.get('SIZHU_RELEASES_TOKEN'):
+            request.add_unredirected_header('Authorization', f'Bearer {token}')
+        with urlopen(request, timeout=30) as response:
             releases = json.load(response)
         yield from releases
         if len(releases) < 100:
