@@ -99,7 +99,7 @@ for i,s in enumerate(songs):
     for k in range(s['motion']):
         place,param,value=direct[2924+3*k:2927+3*k]
         assert (1<<(place>>6)) & direct[2921] and place%64<s['steps']
-        assert 107<=param%128<=113 and value<=127
+        assert (107<=param%128<=113 and value<=127) or (param==128+13 and value<=63)
     s.update(id=i,direct=b64(direct),slot=0)
 project_ids = {}
 for tag in sorted(project_targets, reverse=True):

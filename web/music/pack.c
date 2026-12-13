@@ -12,8 +12,8 @@ int main(int argc,char **argv) {
         return 0;
     }
     assert(argc==4 && strlen(argv[1])<=12);
-    int bpm,div,n;
-    assert(scanf("%d%d%d",&bpm,&div,&n)==3 && bpm>=40 && bpm<=240 && n>=4 && n<=64);
+    int bpm,div,n,solo;
+    assert(scanf("%d%d%d%d",&bpm,&div,&n,&solo)==4 && bpm>=40 && bpm<=240 && n>=4 && n<=64);
     reset();
     song.master_q12=4096;
     song.g[G_SLOT]=1;
@@ -35,13 +35,22 @@ int main(int argc,char **argv) {
         if(color>=0)t->p[P_E7]=color;
         // Keep short ornaments straight. Sustained notes open up via motion.
         if(t->p[P_E5]>0)t->p[P_E5]=t->p[P_E5]*(i==0?3:1)/5;
+        if(solo && i==0) {
+            t->p[P_VOICE]=V_LEGATO;
+            t->p[P_ATK]=42;t->p[P_REL]=42;t->p[P_REV]=17;
+            t->p[P_E2]=75;t->p[P_E5]=7;
+            // Note-triggered quarter-note sine starts at maximum and falls
+            // to zero after two sixteenth notes. Only slide steps enable it.
+            t->p[P_LSYNC]=5;t->p[P_LWAVE]=0;t->p[P_LPHASE]=32;
+            t->p[P_LTRIG]=0;t->p[P_LPOL]=1;t->p[P_LFADE]=0;t->p[P_LD_PIT]=0;
+        }
         memset(t->step,0,sizeof(t->step));
         for(int k=0;k<64;k++) {
-            int note,vel,dt;
-            assert(scanf("%d%d%d",&note,&vel,&dt)==3);
+            int note,vel,dt,join;
+            assert(scanf("%d%d%d%d",&note,&vel,&dt,&join)==4);
             assert(note>=-1 && note<=127 && vel<=127 && dt>=-8 && dt<=7);
             uint8_t notes[4]={note>0?note:0};
-            put_step(t,k,note>0,notes,note>0?ST_NOTE:note<0?ST_TIE:ST_REST,0);
+            put_step(t,k,note>0,notes,note>0?ST_NOTE:note<0?ST_TIE:ST_REST,join?SF_SLIDE:0);
             t->step[k].vel=note>0?vel:0;
             if(note>0)step_set_nudge(t->step+k,dt);
         }
@@ -49,10 +58,10 @@ int main(int argc,char **argv) {
     int count;
     assert(scanf("%d",&count)==1 && count>0 && count<=MOTION_MAX);
     for(int i=0;i<count;i++){
-        int lane,step,knob,value,lock;
-        assert(scanf("%d%d%d%d%d",&lane,&step,&knob,&value,&lock)==5);
-        assert(lane>=0 && lane<NTRK && step>=0 && step<n && knob>=1 && knob<=7);
-        assert(!motion_put(trk+lane,step,P_E0+knob,value,lock?MOTION_LOCK:0));
+        int lane,step,param,value,lock;
+        assert(scanf("%d%d%d%d%d",&lane,&step,&param,&value,&lock)==5);
+        assert(lane>=0 && lane<NTRK && step>=0 && step<n && ((param>P_E0 && param<=P_E7) || (solo && param==P_LD_PIT && lock)));
+        assert(!motion_put(trk+lane,step,param,value,lock?MOTION_LOCK:0));
     }
     assert(motion_valid(&motion) && motion.count==count);
     project_t project,test;

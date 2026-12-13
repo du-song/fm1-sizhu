@@ -466,8 +466,8 @@ $('languages').onclick=e=>{
   renderLanguage();
 };
 $('credits').onclick=()=>ask('Sources & credits','<p>'+local(
-  'These one-slot transcriptions estimate melody or rhythm from performances. Source links include alternate recordings and short clips. Accompaniment and ornaments can affect the notes. Playing techniques are inferred from the recordings. Previews and the simulator use '+preferredBuild.toUpperCase()+'.',
-  '这些单槽位选段由演奏录音自动提取旋律或节奏编配而成。参考链接包含不同演奏版本和试听片段。伴奏和装饰音可能影响识别。技法由录音特征推断。试听和模拟器均采用 '+preferredBuild.toUpperCase()+' 合成引擎。')+
+  'Each excerpt fits one project slot. The melodies and rhythms were transcribed from recordings, with some bowed solos edited by hand. Accompaniment and ornaments can affect the transcription. Links include alternate performances and short clips. Previews and the simulator use '+preferredBuild.toUpperCase()+'.',
+  '每首选段占用一个工程槽位。旋律和节奏来自录音转写，部分弓弦乐独奏经手工修订。伴奏和装饰音可能影响识别。参考链接包含不同演奏版本和试听片段。试听和模拟器均采用 '+preferredBuild.toUpperCase()+' 合成引擎。')+
   '</p><p>'+local('Erhu references','二胡参考资料')+' · <a href="https://zenodo.org/records/11387046" target="_blank" rel="noopener noreferrer">CCOM-HuQin</a> · Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
   local('Check rights separately before reusing the example pieces or arrangements.','示例曲目和编曲的使用权需另行确认。')+'</p><p>'+
   local('Independent SiZhu code','丝竹独立开发的代码')+' · <a href="agpl.txt">AGPLv3</a><br>'+

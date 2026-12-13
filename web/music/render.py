@@ -3,6 +3,7 @@ from pathlib import Path
 import json,math,sys,subprocess,hashlib,wave,array,statistics
 from concurrent.futures import ThreadPoolExecutor
 from list import root,out,items
+from bowed import SOLOS,solo
 from performance import track_ids,motions,controls,target,szp1
 here=Path(__file__).resolve().parent
 verify='--verify' in sys.argv
@@ -18,17 +19,11 @@ def family(i):
  if i in (2,15,16,17,18,40,41):return 'Bowed'
  if i in (1,5,6,7,8,9,10,11,12,33,34):return 'Strings'
  return 'Winds'
-def arrange(d):
- i=d['num'];n=d['steps'];title=d['title']
- group=family(i);hit=i in drums
+def measured(d,ids,gates):
+ i=d['num'];n=d['steps'];hit=i in drums
  # Separate bow lengths and grace notes over four voices to keep sub-step timing.
- lanes=[[[0,0,0] for _ in range(64)] for _ in range(4)]
- gates=[121,84,42,105] if not hit else [89,75,97,81]
- ids=track_ids(d)
+ lanes=[[[0,0,0,0] for _ in range(64)] for _ in range(4)]
  played=[]
- # The global guide uses display numbers. Use the firmware registry for
- # sound IDs, including supporting percussion parts.
- color={3:127 if title in ['姑苏行','牧笛','鹧鸪飞','梅花三弄'] else 0,7:127 if title in ['花下醉','阳关三叠'] else 0}.get(i,-1)
  pitches=[e[1] for e in d['events']]
  mid=statistics.median(pitches)
  # Tune percussion registers separately. Keep the relative head pitches.
@@ -51,21 +46,39 @@ def arrange(d):
    v=min(117,v)
   else:
    note=p+transpose
-   if i==14 and title=='竹枝词':note-=12
-  lanes[lane][j]=[note,v,shift]
+   if i==14 and d['title']=='竹枝词':note-=12
+  lanes[lane][j]=[note,v,shift,0]
   ties=0
   if not hit:
    ties=max(0,round((duration+shift)/16-gates[lane]/128))
-   for step in range(j+1,min(n,j+ties+1)):lanes[lane][step]=[-1,0,0]
+   for step in range(j+1,min(n,j+ties+1)):lanes[lane][step]=[-1,0,0,0]
   played.append((lane,j,min(n-j,ties+1)))
  assert sum(a[0]>0 for lane in lanes for a in lane)==len(d['events']),d['key']
- fields=[d['bpm'],d['division'],n]
+ return lanes,motions(d,ids,played)
+
+def parameter(ctrl):
+ # Control zero uses the pitch LFO instead of a SiZhu patch parameter.
+ return 106+ctrl if ctrl else 13
+
+def arrange(d):
+ i=d['num'];n=d['steps'];title=d['title'];hit=i in drums
+ gates=[121,84,42,105] if not hit else [89,75,97,81]
+ ids=track_ids(d)
+ color={3:127 if title in ['姑苏行','牧笛','鹧鸪飞','梅花三弄'] else 0,7:127 if title in ['花下醉','阳关三叠'] else 0}.get(i,-1)
+ bowed=d['key'] in SOLOS
+ if bowed:
+  lead,records=solo(d)
+  lanes=[lead]+[[[0,0,0,0] for _ in range(64)] for _ in range(3)]
+  gates[0]=120
+ else:
+  lanes,records=measured(d,ids,gates)
+ fields=[d['bpm'],d['division'],n,int(bowed)]
  for k,lane in enumerate(lanes):
   fields.extend([ids[k],(97 if not hit else 87)-[0,1,4,2][k],[0,-4,4,1][k],gates[k],12 if hit else 21,color])
   for evt in lane:fields.extend(evt)
- records=motions(d,ids,played)
  fields.append(len(records))
- for record in records:fields.extend(record)
+ for lane,step,ctrl,value,lock in records:
+  fields.extend([lane,step,parameter(ctrl),value,lock])
  return fields,ids,records
 def generate(pair):
  idx,d=pair;i=d['num'];key=d['key'];title=d['title']
@@ -79,7 +92,7 @@ def generate(pair):
  direct=fun.read_bytes()
  szp1.validate_project(direct)
  assert direct[2920]==len(records)
- assert all(direct[2924+3*k:2927+3*k]==bytes([lane*64+step,106+ctrl+128*lock,value])
+ assert all(direct[2924+3*k:2927+3*k]==bytes([lane*64+step,parameter(ctrl)+128*lock,value])
             for k,(lane,step,ctrl,value,lock) in enumerate(records))
  with wave.open(str(wav)) as f:
   samples=array.array('h',f.readframes(f.getnframes()))
@@ -94,7 +107,7 @@ def generate(pair):
  bars=[max(2,round(28*(s/max(bars))**.87)) for s in bars]
  gain=min(29000/peak,3650/rms)
  subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(wav),'-af',f'volume={gain:.4f},afade=t=out:st={sec-.055:.4f}:d=0.055','-ac','1','-ar','32000','-b:a','64k',str(dest/(stem+'.mp3'))],check=True)
- print(key,code,len(d['events']),round(sec,2),peak,int(rms),flush=True)
+ print(key,code,round(sec,2),peak,int(rms),flush=True)
  ref=d['source']
  assert ref.startswith('https://')
  techniques=sorted({controls[ids[lane]][ctrl-4] for lane,_,ctrl,_,_ in records if ctrl>=4})

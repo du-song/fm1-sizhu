@@ -26,7 +26,9 @@ Each entry in [phrases.json](music/phrases.json) contains a reference, measureme
 - Each `expression` entry stores relative brightness, attack strength, upward bend and vibrato depth in cents, pulse rate in tenths of a hertz, level change and relative strengths of the second harmonic and the fifth. [Measurement code](music/measure.py) estimates these from 20 ms spectral frames.
 - [Performance mapping](music/performance.py) uses each instrument’s [K1–K4 controls](../doc/registry/play.csv) and firmware preset values. For example, an erhu can increase bow pressure and develop vibrato after the attack. A pipa can strum on strong bright attacks. Fast amplitude pulses on a held note can trigger a roll. Position, tone and decay vary with the performance. Step locks and automation share 128 records per project. Each onset gets priority over secondary gestures.
 
-These are automatic transcriptions and rhythmic reductions. The techniques are inferred. Dense accompaniment, pitch bends and repeated notes can affect the result. Some sources are alternate performances or clips. The excerpts have not all been checked by ear. The installer embeds no source recordings.
+[Four edited solos](music/bowed.py) use one legato part for 二泉映月, 江河水 (erhu), 病中吟 and 河南小曲. A descending slide uses the first half of a beat-synced sine wave to reach the destination pitch over two steps. Ties keep the bow moving and delayed vibrato shapes the longer notes. The same projects drive the previews and simulator.
+
+The other arrangements use automatic transcriptions and rhythmic reductions. Their techniques are inferred. Dense accompaniment, pitch bends and repeated notes can affect the result. Some sources are alternate performances or clips. The excerpts have not all been checked by ear. The installer embeds no source recordings.
 
 ## Transfer
 
