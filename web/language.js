@@ -105,7 +105,7 @@ const listeningNotes={
   40:'Compare the hoofbeat rhythm of Ten Thousand Galloping Horses with the long bows of Swan Goose.',
   41:'Listen for speech-like slides in Song Fei’s performance.',
   3:'Listen for breath changes in Flight of the Partridge and the opera-like accents of Three, Five, Seven.',
-  19:'In Moon over the Mountain Pass, listen to the breath in the long notes and how each phrase fades.',
+  19:'In Moon over the Mountain Pass, listen to the breath in the long notes and how each phrase fades. In Bengawan Solo, the konghou answers while the xiao pauses for breath.',
   20:'Follow the highest voice as the players pass a phrase between them.',
   21:'Begin with the deep, breathy solo. The other two pieces are modern song arrangements.',
   22:'Listen for the change in attack as the player moves between pipes.',

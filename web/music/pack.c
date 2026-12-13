@@ -11,7 +11,8 @@ int main(int argc,char **argv) {
         }
         return 0;
     }
-    assert(argc==4 && strlen(argv[1])<=12);
+    int ensemble=argc==5 && !strcmp(argv[4],"--ensemble");
+    assert((argc==4 || ensemble) && strlen(argv[1])<=12);
     int bpm,div,n,solo;
     assert(scanf("%d%d%d%d",&bpm,&div,&n,&solo)==4 && bpm>=40 && bpm<=240 && n>=4 && n<=64);
     reset();
@@ -35,6 +36,11 @@ int main(int argc,char **argv) {
         if(color>=0)t->p[P_E7]=color;
         // Keep short ornaments straight. Sustained notes open up via motion.
         if(t->p[P_E5]>0)t->p[P_E5]=t->p[P_E5]*(i==0?3:1)/5;
+        if(ensemble) {
+            int attack,release;
+            assert(scanf("%d%d",&attack,&release)==2);
+            t->p[P_ATK]=attack;t->p[P_REL]=release;
+        }
         if(solo && i==0) {
             t->p[P_VOICE]=V_LEGATO;
             t->p[P_ATK]=42;t->p[P_REL]=42;t->p[P_REV]=17;
@@ -49,8 +55,10 @@ int main(int argc,char **argv) {
             int note,vel,dt,join;
             assert(scanf("%d%d%d%d",&note,&vel,&dt,&join)==4);
             assert(note>=-1 && note<=127 && vel<=127 && dt>=-8 && dt<=7);
-            uint8_t notes[4]={note>0?note:0};
-            put_step(t,k,note>0,notes,note>0?ST_NOTE:note<0?ST_TIE:ST_REST,join?SF_SLIDE:0);
+            int second=0;
+            if(ensemble)assert(scanf("%d",&second)==1 && second>=0 && second<=127);
+            uint8_t notes[4]={note>0?note:0,second};
+            put_step(t,k,(note>0)+(second>0),notes,note>0?ST_NOTE:note<0?ST_TIE:ST_REST,join?SF_SLIDE:0);
             t->step[k].vel=note>0?vel:0;
             if(note>0)step_set_nudge(t->step+k,dt);
         }

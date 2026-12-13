@@ -143,7 +143,7 @@ function simulate(){
   await click('.model a');await p.waitForSelector('#filter');
   assert.equal(await p.inputValue('#filter'),'ID 33');
   await p.fill('#filter','');
-  assert.equal(await p.locator('.row').count(),148);
+  assert.equal(await p.locator('.row').count(),149);
   await click('[data-view="guide"]');await click('[data-split="1"]');
   assert.equal(await p.locator('#splitKeys .part1').count(),13);
   await p.goBack();await p.waitForSelector('#projects');
@@ -231,6 +231,10 @@ function simulate(){
   assert.match(await p.locator('.gestures').first().innerText(),/弓压/);
   await p.fill('#filter','bow pressure');
   assert.ok(await p.locator('.row').count());
+  await p.fill('#filter','Bengawan Solo');
+  assert.equal(await p.locator('.row').count(),1);
+  assert.match(await p.innerText('.row'),/美丽的梭罗河[\s\S]*洞箫 · ID 109/);
+  await click('.play');await p.waitForFunction(()=>!player.paused&&player.duration>22&&player.duration<24);
   await p.fill('#filter','梅花三弄');assert.equal(await p.locator('.row').count(),2);
   await p.fill('#filter','');
   await click('.simulate');
@@ -242,7 +246,7 @@ function simulate(){
   await click('#simClose');await p.waitForFunction(()=>!session);
   assert.ok(await p.evaluate(()=>!access&&!fake.writeCount));
   await click('.play');await p.waitForFunction(()=>player.currentTime>0);await en();
-  assert.equal(await p.locator('.row').count(),148);
+  assert.equal(await p.locator('.row').count(),149);
   assert.ok(await p.evaluate(()=>!player.paused));await click('.play');
   await click('[data-group="All"]');await click('.play');await p.waitForFunction(()=>!player.paused);await p.fill('#filter','guqin');assert.ok(await p.evaluate(()=>player.paused));assert.equal(await p.locator('.row').count(),6);
   await p.fill('#filter','');
@@ -422,7 +426,7 @@ function simulate(){
   assert.ok(await catalog.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await catalog.click('#language');
   await catalog.close();
-  await p.fill('#lookup','');assert.equal(await p.locator('.piece a').count(),148);
+  await p.fill('#lookup','');assert.equal(await p.locator('.piece a').count(),149);
   await p.fill('#lookup','guqin');await zh();assert.equal(await p.locator('.piece').count(),1);
   await click('[data-view="firmware"]');await en();
   const warning=await p.innerText('#updateWarning');

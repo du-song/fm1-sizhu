@@ -2,7 +2,7 @@
 
 [曲库与网页模拟器](https://sizhu.rollingcode.org/#projects) · [推荐曲目](SiZhu-repertoire-zh.md) · [制作说明](../README.md)
 
-共 148 个单槽位选段，涵盖 137 个曲名、42 种乐器。点击曲名试听合成版本。曲目以录音转写为基础，部分弓弦乐选段经手工修订。伴奏、滑音和装饰音可能引起偏差。部分选段采用其他演奏版本。参考时间从视频、试听片段或数据集音频开头计算。
+共 149 个单槽位选段，涵盖 138 个曲名、42 种乐器。点击曲名试听合成版本。《美丽的梭罗河》选用开头八小节，按谱编配。其余曲目以录音转写为基础，部分弓弦乐选段经手工修订。伴奏、滑音和装饰音可能引起偏差。部分选段采用其他演奏版本。参考时间从视频、试听片段或数据集音频开头计算。
 
 丝竹采用直接保存 16 位永久乐器编号的 [SZP1](../../doc/SZP1.md)。多乐器工程按轨道顺序列出四个 ID。技法栏列出根据录音特征编配的旋钮变化，参数锁与自动化事件共用 128 条记录。
 
@@ -156,3 +156,4 @@
 | 南梆子 | 226 / 166 / 226 / 166 | [快鼓段 · Fast Drum Passage](https://sizhu.rollingcode.org/music/146.mp3) | 击力、击点、止音、鼓边 | 122 / 6 | KUAI GU DUAN | 15 s | [SZP1](https://sizhu.rollingcode.org/music/146.szp1.fun) | [49.67 s](https://www.youtube.com/watch?v=tAwiEd1qMgc&t=49s) |
 | 小锣 | 191 / 166 / 191 / 226 | [小锣圆场 · Small Gong Circle](https://sizhu.rollingcode.org/music/147.mp3) | 击力、击点、止音、鼓边 | 108 / 9 | XIAO LUO YC | 19 s | [SZP1](https://sizhu.rollingcode.org/music/147.szp1.fun) | [0.65 s](https://www.youtube.com/watch?v=0GNkMkVdVGk&t=0s) |
 | 小锣 | 191 / 166 / 191 / 226 | [小锣帽子头 · Small Gong Opening](https://sizhu.rollingcode.org/music/148.mp3) | 击力、击点、止音、鼓边 | 127 / 1 | XIAO LUO MZT | 20 s | [SZP1](https://sizhu.rollingcode.org/music/148.szp1.fun) | [0.07 s](https://www.youtube.com/watch?v=W52xGvmCnWs&t=0s) |
+| 洞箫 | 109 / 16 / 16 / 9 | [美丽的梭罗河 · Bengawan Solo](https://sizhu.rollingcode.org/music/149.mp3) | 拨弦、气声、气震音、滑音、闷音 | 59 / 13 | BENGAWAN | 23 s | [SZP1](https://sizhu.rollingcode.org/music/149.szp1.fun) | [乐谱](https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf) |

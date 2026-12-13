@@ -1,6 +1,6 @@
 # 丝竹 · 中国民族乐器名曲选听
 
-按 FM-1 的 45 个丝竹预设分组。表中序号表示排列顺序，永久乐器 ID 和各曲演奏技法见[工程列表](SiZhu-Projects.md)。以古曲、地方乐种、戏曲曲牌和民歌为主，也选入近现代器乐名作。点击曲名可打开演奏视频。末组的技法示范只供选听。
+按 FM-1 的 45 个丝竹预设分组。表中序号表示排列顺序，永久乐器 ID 和各曲演奏技法见[工程列表](SiZhu-Projects.md)。以古曲、地方乐种、戏曲曲牌和民歌为主，也选入近现代器乐名作。点击曲名查看演奏视频或乐谱。末组的技法示范只供选听。
 
 **同曲换乐器**　想辨认音色，可以挑一对来听，跟着同一句旋律比较发音和收尾。
 - 《江河水》　[管子](https://www.youtube.com/watch?v=_t2VP31TioU) / [二胡](https://www.youtube.com/watch?v=ZP9HJPVNo50)　比较吹管换气和弓弦换弓时，长音怎样断开又接上。
@@ -42,7 +42,7 @@
 | 序号 | 乐器 | 推荐顺序 | 听什么 |
 |---|---|---|---|
 | 03 | 竹笛 | [《姑苏行》](https://www.youtube.com/watch?v=zlh25zKrBZY)、[《牧笛》](https://www.youtube.com/watch?v=EIy-qnZDLnc)、[《鹧鸪飞》](https://www.youtube.com/watch?v=e3IeQLYWMm8)、[《三五七》](https://www.youtube.com/watch?v=7Zl7LioD2es)、[《梅花三弄》](https://www.youtube.com/watch?v=RZFm_8cG7Bo) | 《鹧鸪飞》听气息带出的音色变化，《三五七》听戏曲腔调的顿挫。 |
-| 19 | 洞箫 | [《秋江夜泊》](https://www.youtube.com/watch?v=augKuSYg0zg)、[《晚霞》](https://www.youtube.com/watch?v=4YNWHDfZq8g)、[《忆江南》](https://www.youtube.com/watch?v=EFDe41mZwfg)、[《关山月》](https://www.youtube.com/watch?v=m6yLjQBmAd4) | 《关山月》听长音里的气声和句尾的收束。 |
+| 19 | 洞箫 | [《秋江夜泊》](https://www.youtube.com/watch?v=augKuSYg0zg)、[《晚霞》](https://www.youtube.com/watch?v=4YNWHDfZq8g)、[《忆江南》](https://www.youtube.com/watch?v=EFDe41mZwfg)、[《关山月》](https://www.youtube.com/watch?v=m6yLjQBmAd4)、[《美丽的梭罗河》](https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf) | 《关山月》听长音里的气声和句尾的收束。《美丽的梭罗河》听箜篌怎样在洞箫换气时接句。 |
 | 20 | 侗笛 | [《侗乡素描》](https://www.youtube.com/watch?v=r8E4VdxU3Qo) | 侗笛重奏，留意高声部在各声部交接时的音色。 |
 | 21 | 埙 | [《楚歌》](https://www.youtube.com/watch?v=4c36P2oOFi4)、[《山鬼》](https://www.youtube.com/watch?v=kfiPmTJ-RUM)、[《大鱼》](https://www.youtube.com/watch?v=aMg7slUT2M4) | 先听《楚歌》独奏的低沉气声。后两首为现代歌曲演奏版。 |
 | 22 | 排箫 | [《残月》](https://www.youtube.com/watch?v=ke_JTs3l-o0)、[《恰似你的温柔》](https://www.youtube.com/watch?v=-aQ_GvO3vb8)、[《菊花台》](https://www.youtube.com/watch?v=iA3mqPrVYVE) | 排箫演奏版本，后两首为歌曲移植。听换管时的气头。 |

@@ -14,19 +14,21 @@ The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes histori
 
 ## Listen and play
 
-The [project list](music/SiZhu-Projects.md) covers 148 one-slot arrangements of 137 titles for 42 instruments in the [repertoire](music/SiZhu-repertoire-zh.md). The three presets with only technique demonstrations are omitted. Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `轮指`. Each row lists the lead instrument ID and programmed technique controls. The index includes supporting parts and motion counts.
+The [project list](music/SiZhu-Projects.md) covers 149 one-slot arrangements of 138 titles for 42 instruments in the [repertoire](music/SiZhu-repertoire-zh.md). The three presets with only technique demonstrations are omitted. Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `轮指`. Each row lists the lead instrument ID and programmed technique controls. The index includes supporting parts and motion counts.
 
 The triangle plays the synthesized preview. **Play in simulator** loads the same project bytes into a virtual FM-1. Adjust tempo and volume, play along, stop or restart. Closing the simulator discards adjustments. Imported files are available for transfer only.
 
 ## Performance data
 
-Each entry in [phrases.json](music/phrases.json) contains a reference, measurement source, offset, tempo, division and two aligned arrays.
+Each measured entry in [phrases.json](music/phrases.json) contains a reference, measurement source, offset, tempo, division and two aligned arrays.
 
 - Each `events` entry stores onset, pitch or percussion register, velocity and duration. The time unit is 1/16 of a step. Tempo, nudges, gates and ties fit the phrase to a maximum of 64 steps.
 - Each `expression` entry stores relative brightness, attack strength, upward bend and vibrato depth in cents, pulse rate in tenths of a hertz, level change and relative strengths of the second harmonic and the fifth. [Measurement code](music/measure.py) estimates these from 20 ms spectral frames.
 - [Performance mapping](music/performance.py) uses each instrument’s [K1–K4 controls](../doc/registry/play.csv) and firmware preset values. For example, an erhu can increase bow pressure and develop vibrato after the attack. A pipa can strum on strong bright attacks. Fast amplitude pulses on a held note can trigger a roll. Position, tone and decay vary with the performance. Step locks and automation share 128 records per project. Each onset gets priority over secondary gestures.
 
 [Four edited solos](music/bowed.py) use one legato part for 二泉映月, 江河水 (erhu), 病中吟 and 河南小曲. A descending slide uses the first half of a beat-synced sine wave to reach the destination pitch over two steps. Ties keep the bow moving and delayed vibrato shapes the longer notes. The same projects drive the previews and simulator.
+
+[Bengawan Solo](music/bengawan.json) uses the first eight bars of [Gesang Martohartono’s melody](https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf), transposed to C. The dongxiao leads with daruan, zhongruan and konghou. Each note gives its step, length in steps, velocity, nudge and one or two pitches.
 
 The other arrangements use automatic transcriptions and rhythmic reductions. Their techniques are inferred. Dense accompaniment, pitch bends and repeated notes can affect the result. Some sources are alternate performances or clips. The excerpts have not all been checked by ear. The installer embeds no source recordings.
 
@@ -58,7 +60,7 @@ Set `ZIG` to the Zig executable if it is not on your path. The build writes the 
 |---|---|
 | `make simulator` | Compile the 44.1 kHz WebAssembly simulator to `web/sim/fm1.wasm`. |
 | `make pages` | Reuse the built simulator, render the music library, verify the firmware downloads and package the site. |
-| `make music` or `make verify-music` | Render 148 SZP1 projects and MP3 previews from the [scores](music/phrases.json) and check project hashes against the [manifest](music/library/manifest.json). |
+| `make music` or `make verify-music` | Render 149 SZP1 projects and MP3 previews from the [scores](music/phrases.json) and check project hashes against the [manifest](music/library/manifest.json). |
 | `make docs` | Refresh the [project index](music/SiZhu-Projects.md) and the [playing guide](../doc/USAGE.md) control table. |
 | `make test-simulator` | Use Node.js to check playback, instrument IDs and technique changes for every generated project. |
 | `make browser` | Test a running site with Playwright, Chromium and simulated MIDI ports. See [browser tests](#browser-tests). |
@@ -77,7 +79,7 @@ Choose a version and click **Download** to save its `.fwsc` file without connect
 
 ## Cloudflare Pages
 
-Pushing to `main` or publishing a stable release runs [the production workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow builds the simulator, generates 148 projects and previews from the scores, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
+Pushing to `main` or publishing a stable release runs [the production workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow builds the simulator, generates 149 projects and previews from the scores, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
 A separate job deploys that same artifact to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/) if its commit is still at the tip of `main`. Missing Cloudflare credentials produce a warning and skip publication. The build remains downloadable even if deployment fails. Use **Run workflow** on `main` for a manual retry.
 

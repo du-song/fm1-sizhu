@@ -136,7 +136,7 @@ for line in (src/'music/SiZhu-repertoire-zh.md').read_text().splitlines():
         assert items
         catalog.append([num,name,family,items,note])
 assert len(catalog)==45
-assert [(s['num'],s['title']) for s in songs]==[
+assert [(s['num'],s['title']) for group in catalog for s in songs if s['num']==int(group[0])]==[
     (int(n),title.strip('《》')) for n,_,_,links,_ in catalog for title,url in links if '示范' not in title]
 
 def lib(name, symbols):

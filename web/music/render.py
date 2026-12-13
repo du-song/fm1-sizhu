@@ -76,10 +76,25 @@ def arrange(d):
  for k,lane in enumerate(lanes):
   fields.extend([ids[k],(97 if not hit else 87)-[0,1,4,2][k],[0,-4,4,1][k],gates[k],12 if hit else 21,color])
   for evt in lane:fields.extend(evt)
- fields.append(len(records))
- for lane,step,ctrl,value,lock in records:
-  fields.extend([lane,step,parameter(ctrl),value,lock])
  return fields,ids,records
+
+def ensemble(d):
+ # Written parts preserve the counterpoint and paired notes of the ruan.
+ ids=[]; fields=[d['bpm'],d['division'],d['steps'],0]
+ for part in d['tracks']:
+  ids.append(part['id'])
+  fields.extend(part[k] for k in ('id','level','pan','gate','verb','color','attack','release'))
+  lane=[[0,0,0,0,0] for _ in range(64)]
+  for start,length,velocity,nudge,pitch,*second in part['notes']:
+   assert len(second)<=1 and all(1<=v<=127 for v in [pitch,*second])
+   end=start+length
+   assert 0<=start<end<=d['steps'] and not any(x[0] for x in lane[start:end])
+   lane[start]=[pitch,velocity,nudge,0,second[0] if second else 0]
+   for k in range(start+1,end):lane[k]=[-1,0,0,0,0]
+  for event in lane:fields.extend(event)
+ records=d['motion']
+ return fields,ids,records
+
 def generate(pair):
  idx,d=pair;i=d['num'];key=d['key'];title=d['title']
  code,en=titles[title]
@@ -87,8 +102,16 @@ def generate(pair):
  stem=f'{idx:03}'
  wav=out/(stem+'.wav')
  fun=dest/(stem+'.szp1.fun')
- args,ids,records=arrange(d)
- subprocess.run([str(out/'pack'),code,str(fun),str(wav)],input=' '.join(map(str,args)),text=True,check=True)
+ cmd=[str(out/'pack'),code,str(fun),str(wav)]
+ if 'tracks' in d:
+  cmd.append('--ensemble')
+  fields,ids,records=ensemble(d)
+ else:
+  fields,ids,records=arrange(d)
+ fields.append(len(records))
+ for lane,step,ctrl,value,lock in records:
+  fields.extend([lane,step,parameter(ctrl),value,lock])
+ subprocess.run(cmd,input=' '.join(map(str,fields)),text=True,check=True)
  direct=fun.read_bytes()
  szp1.validate_project(direct)
  assert direct[2920]==len(records)
@@ -114,9 +137,12 @@ def generate(pair):
  assert techniques, key
  return dict(engine=target,trackIds=ids,techniques=techniques,motion=len(records),locks=sum(r[4] for r in records),stem=stem,title=title,group=family(i),en=en,code=code,num=i,inst=instrument[i],zhInst=d['name'],bpm=d['bpm'],steps=d['steps'],bars=bars,seconds=round(sec),ref=ref,start=d['start'],szp1Sha=hashlib.sha256(direct).hexdigest())
 if __name__=='__main__':
- score=here/'phrases.json'
- rows=json.loads(score.read_text())
- assert [r['key'] for r in rows]==[r['key'] for r in items]
+ rows=json.loads((here/'phrases.json').read_text())
+ # Append hand scores so published excerpt numbers stay stable.
+ score=json.loads((here/'bengawan.json').read_text())
+ entry=next(e for e in items if e['key']==score['key'])
+ rows.append(dict(entry,**score,source=entry['url'],start=0))
+ assert sorted(r['key'] for r in rows)==sorted(e['key'] for e in items)
  assert {r['title'] for r in rows}==set(titles)
  with ThreadPoolExecutor(5) as pool:records=list(pool.map(generate,enumerate(rows,1)))
  for key in ['code','szp1Sha']:assert len(set(d[key] for d in records))==len(records),key

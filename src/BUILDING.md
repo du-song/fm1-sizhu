@@ -69,7 +69,7 @@ make firmware
 make test
 ```
 
-`make test` checks simulator playback and technique changes across all 148 projects,
+`make test` checks simulator playback and technique changes across all 149 projects,
 then runs firmware identity, audio, UI, packaging, SZP1 storage and instruction
 budget tests. Run the [browser tests](../web/README.md#browser-tests) separately.
 
