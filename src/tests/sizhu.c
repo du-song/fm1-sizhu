@@ -55,6 +55,30 @@ static void checks(void)
     assert(midi_channel(1)->wheel==108);
     puts("432 layout transitions, quartet, stealing, MIDI bend and pedal passed");
     assert(NELEM(sz_bank)==45 && NELEM(sz_bodies)==45);
+    /* All 128 notes, including the partial top octave. The received
+     * note must survive for note-off even though the pad fixes pitch. */
+    static const uint8_t expected[]={27,28,29,30,31,42,37,38,43,44,36,12};
+    static const uint8_t pitches[]={35,93,76,55,72,62,89,55,76,72,98,85};
+    host_preset(trk,ENGI_SIZHU,3);
+    for (unsigned n=0;n<128;n++) {
+        const sz_pad *pad=sz_kit_pad(n);
+        assert(pad->model==expected[n%12] && pad->pitch==pitches[n%12]);
+        assert(sz_bodies[pad->model].kind==SZ_HIT);
+        trk_note_on(trk,n,101);
+        tick();
+        int found=0;
+        for (int j=0;j<NVOICE;j++) {
+            voice_t *v=trk->v+j;
+            if (!v->active || !v->gate || v->note!=n) continue;
+            assert(sz_slot(trk,v)->id==expected[n%12]);
+            found++;
+        }
+        assert(found==1);
+        trk_note_off(trk,n);
+        tick();
+        assert(!gates(0));
+    }
+    puts("12 percussion pads and 128 MIDI note routes passed");
     for(int id=0;id<45;id++) {
         assert(sz_bank[id].e[7]==0);
         assert((unsigned)sz_bank[id].e[0]<NELEM(sz_bodies));

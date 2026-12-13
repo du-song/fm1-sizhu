@@ -23,23 +23,23 @@ static const sz_body sz_bodies[] = {
     {SZ_PICK,47,64,33,11,12}, {SZ_PICK,68,100,93,16,15},
     {SZ_PICK,49,97,48,9,26}, {SZ_PICK,56,80,65,11,13},
     {SZ_PICK,48,29,30,15,7}, {SZ_PICK,56,85,69,43,5},
-    {SZ_HIT,50,24,71,0,0}, {SZ_HIT,50,68,88,0,0},
+    {SZ_HIT,50,57,86,0,0}, {SZ_HIT,50,87,109,0,0},
     {SZ_BOW,65,48,75,0,-38}, {SZ_BOW,47,51,36,0,-42},
     {SZ_BOW,58,72,85,0,-37}, {SZ_BOW,69,56,72,0,-55},
     {SZ_AIR,45,67,46,0,-18}, {SZ_AIR,53,62,76,0,-15},
     {SZ_AIR,38,27,30,0,-27}, {SZ_AIR,55,90,74,0,-41},
     {SZ_REED,46,18,32,0,-8}, {SZ_REED,64,56,94,0,-74},
     {SZ_REED,52,38,68,0,-39}, {SZ_REED,51,24,37,0,-18},
-    {SZ_REED,57,32,43,0,-20}, {SZ_HIT,50,254,47,0,0},
-    {SZ_HIT,50,127,73,0,0}, {SZ_HIT,50,83,96,0,0},
+    {SZ_REED,57,32,43,0,-20}, {SZ_HIT,50,253,38,0,0},
+    {SZ_HIT,50,117,91,0,0}, {SZ_HIT,50,92,105,0,0},
     {SZ_HIT,50,39,115,0,0}, {SZ_HIT,50,127,87,0,0},
     {SZ_PICK,48,31,49,5,1}, {SZ_PICK,53,101,52,26,18},
     {SZ_REED,64,75,66,0,-29}, {SZ_REED,44,52,31,0,-13},
-    {SZ_HIT,51,68,84,0,0}, {SZ_HIT,51,68,75,0,0},
-    {SZ_HIT,51,81,74,0,0},
+    {SZ_HIT,51,105,146,0,0}, {SZ_HIT,51,167,103,0,0},
+    {SZ_HIT,51,90,43,0,0},
     {SZ_BOW,43,62,31,0,-18}, {SZ_BOW,62,52,48,0,-78},
-    {SZ_REED,42,22,45,0,-9}, {SZ_HIT,50,89,35,0,0},
-    {SZ_HIT,50,93,166,0,0}, {SZ_HIT,51,80,62,0,0}
+    {SZ_REED,42,22,45,0,-9}, {SZ_HIT,50,142,61,0,0},
+    {SZ_HIT,50,96,160,0,0}, {SZ_HIT,51,171,95,0,0}
 };
 _Static_assert(NELEM(sz_index)==NELEM(sz_bodies)+3,"cycle map");
 
@@ -69,30 +69,31 @@ static inline int sz_read(const int8_t *wave, uint32_t phase, unsigned half)
 /* Each row is a group of modes, with frequency ratios Q10 and relative
  * strike weights. Metal has closely spaced pairs and a long wash. */
 typedef struct {
-    uint16_t ratio[8];
+    uint16_t ratio[8]; /* Q10, except fixed body slots 6 and 7 in Hz */
     uint8_t amp[8];
     uint16_t decay, slope;
 } sz_modes;
 static const sz_modes sz_struck[] = {
     /* Bianzhong: anchor the first three modes to replica a-4
      * (1099, 1376, 2851 Hz). Other modes add a short metallic onset. */
-    {{1024,1282,2656,3096,4094,5303,5890,6239},{118,20,46,58,42,32,21,16},58,85},
-    {{1024,1874,2464,3673,3630,4742,6894,8502},{83,75,103,54,21,17,6,5},97,34},
-    /* Dagu: let the low skin and the second mode carry the decay. */
-    {{1020,2166,3127,4174,1895,5016,7736,10978},{96,45,28,38,27,49,46,47},424,93},
-    {{1096,1877,1804,1184,1001,2004,845,2640},{92,43,34,35,25,25,23,25},1100,8},
-    {{1024,906,982,1102,2018,2629,3360,4028},{98,53,78,20,18,9,8,8},1050,48},
-    {{1024,3951,3200,7098,10089,2942,5225,14989},{69,57,64,27,46,18,20,11},44,9},
-    {{4629,7697,5874,5216,4562,11023,1024,14931},{47,25,16,16,44,24,35,19},112,14},
-    {{1024,1710,3451,4503,2455,3185,2636,1596},{114,36,57,28,22,16,13,13},496,178},
-    /* Xiaoluo: the 1.60 and 3.05 kHz groups at E5 ring above
-     * the rising low mode. The outer plate decays first. */
-    {{1024,2048,4020,4730,2480,3000,5440,8950},{29,13,28,42,73,43,53,48},130,32},
-    {{1024,2822,2852,5124,5164,3072,1045,5097},{36,89,52,115,51,37,17,18},82,52},
-    {{1024,1194,866,1002,965,908,1748,1710},{112,75,45,46,44,34,27,21},1870,162},
-    {{1024,712,1612,2353,3180,2119,1465,3536},{114,40,58,32,22,17,13,11},496,135},
-    {{1024,581,1242,1448,878,1106,1349,342},{108,66,66,36,48,34,32,23},550,91}
-
+    {{1024,1282,2656,3096,4094,5303,5890,6239},{118,20,50,58,40,24,17,12},61,97},
+    /* Stone, with a close high pair and a harder initial edge. */
+    {{1024,1874,2464,3673,3630,4742,6894,8502},{82,86,106,67,32,18,10,5},94,44},
+    /* Dagu, bangu, muyu. The upper two slots are contact/body modes in Hz. */
+    {{1020,2166,3127,4174,1895,5016,1070,1710},{95,66,28,36,30,37,21,13},424,83},
+    {{1096,1877,1804,1184,1001,2004,1910,3420},{83,41,38,30,20,27,32,33},990,20},
+    {{1024,906,982,1102,2018,2629,1318,2870},{108,36,39,16,14,10,11,5},1060,64},
+    /* Large gong. Unbent plate doublets above the falling boss. */
+    {{1024,2042,3200,3241,3951,7098,10089,16460},{91,64,65,33,40,28,23,9},58,12},
+    /* Cymbal, tanggu and small gong. */
+    {{4629,7697,5874,5216,4562,11023,1024,14931},{40,26,22,18,36,28,29,23},98,15},
+    {{1024,1211,1709,2640,2201,3340,974,1271},{81,51,52,43,37,26,49,24},554,116},
+    {{1024,2048,4020,4730,2480,3000,5440,8950},{32,16,36,38,69,43,51,39},126,33},
+    /* Pengling, bangzi, paigu and shougu. */
+    {{1024,1045,2822,2852,5124,5164,3072,5097},{34,22,71,62,127,92,21,40},134,65},
+    {{1024,1194,866,1002,965,908,2390,3620},{96,70,46,29,34,29,38,13},1510,118},
+    {{1024,1612,712,2375,3180,3536,1154,1840},{119,37,35,36,17,14,19,10},395,93},
+    {{1024,581,1242,1448,878,1106,1072,1674},{85,75,62,45,55,29,37,25},450,58}
 };
 static inline int sz_fall(int x, int rate)
 {
@@ -132,7 +133,10 @@ static __attribute__((noinline)) int sz_gesture_pitch(const sz_voice *s,
     }
 
     if (id==SZ_DUXIAN && qin_slide) bend+=sz_slide(s->age,10400,(2390*qin_slide)>>7);
-    if (id==SZ_TANGGU) bend+=s->burst>>5;
+    /* Membrane tension relaxes at a different rate on each drum. */
+    if (id==SZ_TANGGU) bend+=(s->burst>>4)+(s->bright>>5);
+    if (id==SZ_PAIGU) bend+=(s->burst>>6)+(s->bright>>7);
+    if (id==SZ_SHOUGU) bend+=s->burst>>5;
     if (id==27) bend+=(s->burst>>4)+(s->bright>>5);
     if (id==28) bend+=(s->burst>>7)-300;
     return bend;
@@ -1135,7 +1139,7 @@ static __attribute__((noinline)) void sz_strike(sz_voice *s,uint32_t *step,int *
     const sz_modes *bank=&sz_struck[index];
     int rate=bank->decay*(kit?203-ring:212-ring);
     /* A glancing cymbal contact sustains the dispersed modes. */
-    if (id==31) rate-=rim*64;
+    if (id==31) rate-=rim*54;
     /* Dagu: let an open skin ring longer. Fade this extension out
      * across the first sixteen steps of hand damping. */
     if (id==27 && damp<16) rate-=(16-damp)*1024;
@@ -1159,6 +1163,13 @@ static __attribute__((noinline)) void sz_strike(sz_voice *s,uint32_t *step,int *
         if (j && !(id==12 && j==1)) weight=(weight*(color+35+(osc_sine(j*pos*16777216u)>>10)))>>7;
         amp[j]=step[j] ? (weight*s->level[j])>>8 : 0;
         s->level[j]=sz_fall(s->level[j],(rate>>7)+(id==12 && j==1?6:j*bank->slope)+damp*9);
+    }
+    /* Head and wood instruments store two body resonances in Hz.
+     * Keep those frequencies fixed when the main modes transpose.
+     * The band limit above also tames the contact at extreme keys. */
+    if ((index>=2 && index<=4) || index==7 || index>=10) {
+        step[6]=bank->ratio[6]*97392u;
+        step[7]=bank->ratio[7]*97392u;
     }
 }
 
@@ -1438,6 +1449,61 @@ static __attribute__((noinline)) int sz_gong_pitch(const sz_voice *s,int vel,int
     return ((slow*(200+drive*6)+fast*(pull*35))>>15)-232;
 }
 
+/* Control rate. A short strike excites the rim or the plate. Decay,
+ * pitch and the roll clock remain separate from the contact envelope. */
+static __attribute__((noinline)) int sz_contact(const sz_voice *s,int *amp,
+        int strength,int vel,int rim,int *airMix)
+{
+    unsigned id=s->id;
+    if (id==30 || id==31 || id==SZ_XIAOLUO) {
+        int spread=id==30 ? 177-(s->burst>>8) :
+                   id==31 ? 145-(s->burst>>9) : 134-(s->burst>>9);
+        for (unsigned j=2;j<8;j++) amp[j]=(amp[j]*spread)>>7;
+    } else if (id!=12 && id!=13 && id!=SZ_PENGLING) {
+        int impact=49+vel+(rim>>1);
+        amp[6]=(amp[6]*impact)>>7;
+        amp[7]=(amp[7]*impact)>>7;
+    }
+    /* Dagu: harder blows excite a brief noisy skin response after
+     * contact. Keep the faster tension drop on its own envelope. */
+    int contact=s->burst;
+    if (id==27) contact+=((s->bright-contact)*(11+(vel>>2)))>>7;
+    if (id==SZ_BANGZI || id==12 || id==SZ_PENGLING)
+        contact=(contact*(contact>>7))>>8;
+    if (id==SZ_SHOUGU || id==SZ_TANGGU || id==SZ_PAIGU || id==13)
+        contact+=((s->bright-contact)*(vel+rim))>>9;
+    int grain=(strength*(contact>>7))>>9;
+    /* Follow the sixth mode so K4 stops the diffuse sound too. */
+    if (id==SZ_XIAOLUO) grain+=(strength*(s->level[5]>>8))>>6;
+    /* On a hard gong stroke the upper plate mode and its diffuse
+     * band build after contact. Follow the damped mode on release. */
+    if (id==30) {
+        int wash=(6+clamp((int)vel-84,0,43))*(s->level[7]-s->burst);
+        grain+=(strength*(s->bright>>8))>>9;
+        grain+=wash>>7;
+        if (amp[7]) amp[7]+=wash>>9;
+    }
+    /* Metal contact dies quickly. Let a quieter diffuse band follow
+     * the plate modes, including on muted and repeated strokes. */
+    if (id==31) {
+        /* Keep the diffuse metal sound coupled to a damped mode.
+         * The faster contact widens the noise band on impact.
+         * Worst product: (127*127) * (15+255) * (64+3*127). */
+        int splash=(s->bright>>11)+(s->level[1]>>7);
+        grain+=(strength*splash*(64+vel*3))>>16;
+        /* The wash blooms after the initial contact. Use the gap
+         * between the bright and slow modes even on a re-strike. */
+        int wash=clamp((s->level[1]-s->bright)>>7,0,255);
+        grain+=((strength>>2)*rim*wash)>>15;
+        *airMix+=(s->bright>>9)+(((s->bright-4096)*rim)>>15);
+        grain=clamp(grain,0,31000);
+    }
+    if (id==29 || id==SZ_BANGZI) grain+=(strength*(s->level[2]>>8))>>10;
+    if (id==28) grain=(strength*(s->level[0]>>7))>>8;
+    if (id==31) grain=(grain*(128-(s->burst>>9)))>>7;
+    return grain;
+}
+
 static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *out,
         uint32_t n,const vmod_t *m,const int16_t *p,int tone,uint32_t inc,int kit)
 {
@@ -1557,39 +1623,9 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     if (fan) strength=(strength*(256-fan*2))>>8;
     /* Continuous noise component per family, from pick to reed. */
     static const uint8_t noise_shift[][2]={{9,16},{10,3},{10,2},{10,4},{9,16},{9,16}};
-    /* Dagu: harder blows excite a brief noisy skin response after
-     * contact. Keep the faster tension drop on its own envelope. */
-    int contact=s->burst;
-    if (id==27) contact+=((s->bright-contact)*(16+(v->vel>>1)))>>7;
-    int grain=((strength*(contact>>7))>>noise_shift[b->kind][0])+
-              (strength>>noise_shift[b->kind][1]);
-    /* Follow the sixth mode so K4 stops the diffuse sound too. */
-    if (id==SZ_XIAOLUO) grain+=(strength*(s->level[5]>>8))>>6;
-    /* On a hard gong stroke the upper plate mode and its diffuse
-     * band build after contact. Follow the damped mode on release. */
-    if (id==30) {
-        int wash=clamp((int)v->vel-94,0,33)*(s->level[7]-s->burst);
-        grain+=(strength*(s->bright>>8))>>9;
-        grain+=wash>>6;
-        amp[7]+=wash>>8;
-    }
-    /* Metal contact dies quickly. Let a quieter diffuse band follow
-     * the plate modes, including on muted and repeated strokes. */
     int airMix=16;
-    if (id==31) {
-        /* Keep the diffuse metal sound coupled to a damped mode.
-         * The faster contact widens the noise band on impact.
-         * Worst product: (127*119) * (31+255) * (64+3*127). */
-        int splash=(s->bright>>10)+(s->level[1]>>7);
-        grain+=(strength*splash*(64+v->vel*3))>>16;
-        /* The wash blooms after the initial contact. Use the gap
-         * between the bright and slow modes even on a re-strike. */
-        int wash=clamp((s->level[1]-s->bright)>>7,0,255);
-        grain+=((strength>>2)*rim*wash)>>15;
-        airMix+=(s->bright>>8)+(((s->bright-4096)*rim)>>15);
-        grain=clamp(grain,0,31000);
-    }
-    if (id==28) grain=(strength*(s->level[0]>>7))>>8;
+    int grain=hit ? sz_contact(s,amp,strength,v->vel,rim,&airMix) :
+        ((strength*(s->burst>>7))>>noise_shift[b->kind][0])+(strength>>noise_shift[b->kind][1]);
     int gain=32767;
     if ((id==19 || id==24) && tool)
         gain-=((32767-osc_sine(s->lfo*5u))*tool)>>9;
@@ -1632,7 +1668,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
                 s->phase[j]+=step[j];
             }
             if (id==31) texture=s->bp+(((noise-s->hiss)*airMix+s->bp*rim)>>7);
-            if (id==28) texture+=((noise-s->hiss)*7)>>4;
+            if (id==28) texture+=((noise-s->hiss)*5)>>4;
             if (id==30 || id==31 || id==SZ_XIAOLUO) y+=((y>>1)*(s->hiss>>2))>>15;
         } else {
             int a=sz_read(soft,ph,half), c=sz_read(hard,ph,half);
@@ -1688,6 +1724,21 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     s->burst=sz_fall(s->burst,pick?3600:hit?2400:b->kind==SZ_BOW?1090:1780);
     s->bright=sz_fall(s->bright,id==30?88:id==31?1120+damp*10:id==SZ_XIAOLUO?360:310+damping*4);
 }
+/* One chromatic octave, repeated from every C. Model indices are
+ * local to this bank. The second field is the fixed sounding pitch.
+ * Share this map with the performance view so its label follows audio. */
+typedef struct { uint8_t model, pitch; } sz_pad;
+static const sz_pad sz_kit[] = {
+    {27,35}, {28,93}, {29,76}, {30,55}, {31,72},  /* C through E */
+    {SZ_TANGGU,62}, {SZ_BANGZI,89}, {SZ_PAIGU,55}, {SZ_XIAOLUO,76},
+    {SZ_SHOUGU,72}, {SZ_PENGLING,98}, {12,85}
+};
+_Static_assert(NELEM(sz_kit)==12,"one pad per semitone");
+static inline const sz_pad *sz_kit_pad(unsigned note)
+{
+    return &sz_kit[note%12u];
+}
+
 static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p=t->p+P_E0;
@@ -1698,9 +1749,9 @@ static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     int kit=id==3;
     int gesture=morph;
     if (kit) {
-        static const uint8_t notes[]={35,93,76,55,72};
-        id=27+v->note%5;
-        inc=pitch_inc(notes[id-27]*16);
+        const sz_pad *pad=sz_kit_pad(v->note);
+        id=pad->model;
+        inc=pitch_inc(pad->pitch*16);
     }
     if (s->id!=id) {
         s->id=id;

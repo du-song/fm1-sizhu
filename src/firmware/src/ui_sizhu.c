@@ -90,9 +90,14 @@ static void graph_sizhu(const track_t *selected)
 
     sz_small=cv_h==LG_H_GRAPH;
     cv_oy=0;
-    sz_plate(id);
+    unsigned plate=id;
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+    /* A chord keeps every key marker, with one drawing for the lead pad. */
+    if (id==3 && lead>=0) plate=sz_kit_pad(t->v[lead].note)->model;
+#endif
+    sz_plate((ui_prefs & PREF_ANIM_OFF) ? id : plate);
     int base=sz_small?23:99;
-    cv_text(13,base,&AF_S,sz_active_name(t),T_TEXT);
+    cv_text(13,base,&AF_S,plate!=id ? sz_zh[plate] : sz_active_name(t),T_TEXT);
     if (!sz_small)
         for (int k=0;k<25;k++) cv_rect(64+5*k,k%12?106:104,1,k%12?3:7,k%12?T_DIM:T_MID);
 
@@ -101,7 +106,11 @@ static void graph_sizhu(const track_t *selected)
         if (!v->active || t->engine!=ENGI_SIZHU) continue;
         unsigned note=v->note;
         const volatile sz_voice *s=voices+i;
+#if defined(SIZHU_SZ40) || defined(SIZHU_SZ41)
         if (s->id!=(id==3?27+note%5:id)) continue;
+#else
+        if (s->id!=(id==3?sz_kit_pad(note)->model:id)) continue;
+#endif
         if (i==lead) latest=note;
         int level=clamp(v->env_out,0,32767);
         if (kind==SZ_PICK || hit) level=level*clamp(s->level[0],0,32767)>>15;
@@ -122,11 +131,18 @@ static void graph_sizhu(const track_t *selected)
         int x=60+key*5, y=sz_sin(phase,vib>>4);
         uint16_t ink=ux_mix(T_DIM,T_ACCENT,clamp(30+power*3,0,100));
         if (hit) {
-            /* Mallet position and force. Use the kit's actual five-way key map. */
+            /* Draw ripples only on the instrument currently pictured. */
+            if (plate!=id && i!=lead) continue;
             static const uint8_t drums[]={51,84,125,174};
-            x=id==3?40+40*(note%5):id==38?drums[note%4]:id==31?77+86*(note%2):
-                id==36?83+74*(note%2):id==12 || id==13?56+32*(note%5):120;
-            x+=(id==12?s->strike:vib)>>4; y=0;
+#if defined(SIZHU_SZ40) || defined(SIZHU_SZ41)
+            if (plate==3) x=40+40*(note%5);
+            else
+#else
+            if (id==3) note=sz_kit_pad(note)->pitch;
+#endif
+            x=plate==38?drums[note%4]:plate==31?77+86*(note%2):
+                plate==36?83+74*(note%2):plate==12 || plate==13?56+32*(note%5):120;
+            x+=(plate==12?s->strike:vib)>>4; y=0;
             for (int j=0;j<3;j++) {
                 int r=3+((clock/370+j*9)%26)*(128-depth)/128;
                 sz_oval(x,y,r,r,j?ink:T_TEXT);

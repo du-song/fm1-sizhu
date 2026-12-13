@@ -100,9 +100,9 @@ ENV = {"wave":(5, 80, 100, 50), "kit": (0, 127, 127, 60), "multi": (0, 85, 0, 75
        "oneshot": (0, 127, 127, 70), "sus": (12, 80, 120, 60)}
 
 # PIANO's notes cut to 0.75 s (saves flash), faded out over the last SET_FADE s
-# Keep the SAX zones and 60 ms crossfade. Trim 11 ms per loop from SZ42
-# to fit the new models. Older packages retain their original sample bank.
-SET_KEEP = {"PIANO": 0.75, "SAX": 0.87 if os.getenv("SIZHU_LEGACY_BANK") == "1" else 0.859}
+# SZ43 preview keeps both SAX zones and their 60 ms crossfades.
+# Shorten each SZ42 sustain by 20 ms. SZ40 and SZ41 use the legacy bank.
+SET_KEEP = {"PIANO": 0.75, "SAX": 0.87 if os.getenv("SIZHU_LEGACY_BANK") == "1" else 0.839}
 # Optional build. Reuse the middle sax recording below MIDI 53. Keep all set IDs.
 COMPACT_SAX = os.environ.get("SIZHU_COMPACT_SAX") == "1"
 SET_FADE = {"PIANO": 0.15}

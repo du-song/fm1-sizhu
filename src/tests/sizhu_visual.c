@@ -122,6 +122,22 @@ int main(void)
         advance(8000);
         assert(art()==idle[id]);
     }
+    /* Isolate the plate from attack rings, including long gong tails. It
+     * should then match the corresponding solo model, even an octave up. */
+    for (int k=0;k<24;k++) {
+        start_plate(3);
+        trk_note_on(trk,60+k,108);
+        advance(90);
+        int lead=-1;
+        assert(sz_focus(trk,&lead)==trk && lead>=0);
+        assert(sz_slot(trk,trk->v+lead)->id==sz_kit_pad(60+k)->model);
+        trk->v[lead].env_out=0;
+        sz_slot(trk,trk->v+lead)->clock=16000;
+        ui.force=1; frame(); frame();
+        assert(art()==idle[sz_kit_pad(60+k)->model]);
+        trk_note_off(trk,60+k);
+    }
+    puts("Two octaves of percussion plates passed");
     fclose(fp);
     check_split();
     check_expression();
