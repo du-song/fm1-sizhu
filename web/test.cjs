@@ -161,6 +161,7 @@ function simulate(){
   assert.equal(await p.inputValue('#versions'),latest.tag);
   assert.equal(await p.locator('nav [data-view="firmware"] + [data-view="instruments"]').count(),1);
   await click('[data-view="firmware"]');
+  assert.equal(await p.innerText('#kicker'),'M-VAVE FM-1');
   assert.equal(await p.locator('#firmware select').count(),1);
   assert.equal(await p.innerText('#downloadFirmware'),'下载固件');
   assert.equal(await p.innerText('#flash'),'安装');await en();
@@ -208,6 +209,7 @@ function simulate(){
   const other=tags.find(tag=>tag!==latest.tag);
   if(other){
     await p.selectOption('#versions',other);
+    assert.equal(await p.innerText('#kicker'),'M-VAVE FM-1');
     assert.ok(await p.isEnabled('#flash'));
     assert.equal(await p.innerText('#releaseStatus'),'');
     await downloadFirmware();
@@ -450,6 +452,7 @@ function simulate(){
     await p.waitForSelector('#'+view);
     for(const lang of [en,zh]){
       await lang();
+      if(view==='firmware'||view==='guide')assert.equal(await p.innerText('#kicker'),'M-VAVE FM-1');
       for(const width of [320,390,760,860,1280]){
         await p.setViewportSize({width,height:900});
         assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,view+' '+width);
