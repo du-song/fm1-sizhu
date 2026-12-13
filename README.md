@@ -12,6 +12,12 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 *模拟器实录。从左至右为古筝《出水莲》、二胡《良宵》、曲笛《梅花三弄》和环境音「细雨」。 Simulator recording, left to right: Lotus Emerging from the Water on guzheng, A Beautiful Evening on erhu, Three Variations on Plum Blossoms on qudi, and the Rain soundscape.*
 
+## 工程兼容性 | Project compatibility
+
+丝竹使用 [SZP1 工程格式](doc/SZP1.md)。SZ40、SZ41 和 SZ42 共用永久乐器编号，同一工程在不同版本上的音色可能略有差异。切换固件前，请先完整备份设备。丝竹无法直接载入原厂或其他固件的工程。单个工程文件不含用户采样，需另行备份。
+
+SiZhu uses the [SZP1 project format](doc/SZP1.md). SZ40, SZ41 and SZ42 share permanent instrument IDs, though the same project can sound slightly different across versions. Back up the device before switching firmware. SiZhu cannot load stock FM-1 projects or other firmware formats directly. Back up user samples separately from individual project exports.
+
 ## 代码
 
 - [src/](src/) - [发声与界面](src/firmware/src/)、板级支持、音色资源、生成工具、主机测试和上游版本记录
@@ -36,6 +42,10 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 丝竹可免费使用和分发，代码采用 [AGPLv3](LICENSE) 许可。另见 Felucca 固件的 [GPL 3.0 声明](src/LICENSE)、[上游许可说明](src/LICENSING.md)、[第三方许可](src/LICENSES/)、[署名](src/CREDITS.md)和[采样来源](src/assets/samples-cc0/ATTRIBUTION.txt)。
 SiZhu is free to use and distribute under the [AGPLv3](LICENSE). See also the [GPL 3.0 license for the Felucca firmware](src/LICENSE), [upstream licensing notes](src/LICENSING.md), [third-party licenses](src/LICENSES/), [credits](src/CREDITS.md), and [sample sources](src/assets/samples-cc0/ATTRIBUTION.txt).
+
+Felucca 的 SAMPLE 引擎使用了 11 个钢琴、长笛和萨克斯采样片段。它们来自 Versilian Studios 的 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 和 [VCSL](https://github.com/sgossner/VCSL)，均以 CC0 1.0 发布。
+
+The Felucca SAMPLE engine uses 11 piano, flute and saxophone sample excerpts from Versilian Studios’ [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and [VCSL](https://github.com/sgossner/VCSL). Both libraries are released under CC0 1.0.
 
 声音引擎研发过程中主要参考了 [CCMusic](https://github.com/ccmusic-database) 的中国传统乐器音响数据库。测试曲目来自互联网。
 The main reference for the sound engine was [CCMusic](https://github.com/ccmusic-database)’s database of traditional Chinese instrument sounds. The pieces used for testing came from online sources.

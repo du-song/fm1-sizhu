@@ -1,0 +1,9 @@
+{
+  "what": "Play 45 Chinese instruments and eight ambient soundscapes on the FM-1. Shape guzheng tremolo, erhu bow pressure and dizi vibrato with four knobs. The screen shows instrument names and playing techniques in Simplified Chinese.",
+  "author": "du-song",
+  "kinds": ["synth"],
+  "play": "https://sizhu.rollingcode.org/",
+  "cheat": "https://sizhu.rollingcode.org/catalog/",
+  "image": "doc/media/fmhub.png",
+  "color": "#609FFF"
+}
