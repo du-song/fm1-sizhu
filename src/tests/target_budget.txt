@@ -60,7 +60,8 @@ rev_side_mix 8
 track_insert 0
 ins_drive 166
 ins_swept 228
-sz_render 44
+sz_render 0
+sz_restart 11
 sz_cycles 529
 sz_family 423
 sz_yang_gain 0

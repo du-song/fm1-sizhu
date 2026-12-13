@@ -12,7 +12,7 @@ function simulate(){
   }
   const pack7=b=>convert(b,8,7),unpack7=b=>convert(b,7,8);
   const ids=[0,1,2,3,4,5,6,7,8,9,32,33,34];
-  const state=window.fake={tag:'sz45',writeCount:0,beginCount:0,abortCount:0,boot:false};
+  const state=window.fake={tag:'sz46',writeCount:0,beginCount:0,abortCount:0,boot:false};
   const slots=state.slots=Object.fromEntries(ids.map(id=>[id,new Uint8Array()]));
   slots[0]=slots[1]=new Uint8Array([22]);
   let pending;
@@ -22,7 +22,7 @@ function simulate(){
     if(data[1]===0 && (data.length===10 || data.length===12)) {
       const full=data.length===12;
       if(full && (state.boot || unpack7(data.slice(1,-1)).join()!=='0,89,17,1,0,0,1,254'))return;
-      const id=state.product||'FM-1_89640045';
+      const id=state.product||'FM-1_89640046';
       const m=new Uint8Array(34); m.set([0,89,17]);
       m.set(new TextEncoder().encode(state.boot?'ota-FM-1_900':full?id:id.slice(0,8)),6);
       m.set([0xef,0x40,0x14],30); // flash ID after the NUL-terminated identity
@@ -39,7 +39,7 @@ function simulate(){
     if(data[1]!==125){
       const r=unpack7(data.slice(1,-1));
       console.log('OTA reply address high byte '+r[10]);if(r[10]===224)state.boot=true;
-      else if(r[10]===240){state.boot=false;state.tag='sz45';state.installed=true;}
+      else if(r[10]===240){state.boot=false;state.tag='sz46';state.installed=true;}
       else if(r[11]===64)state.served=(state.served||0)+1;
       return;
     }
@@ -61,7 +61,7 @@ function simulate(){
       }
       if(op===2||op===4){
         if(op===4){
-          if(state.tag!=='sz45'||a.length!==7||bkR32(a,2)!==bkCrc(slots[id]))return reply([op,id,5]);
+          if(!['sz45','sz46'].includes(state.tag)||a.length!==7||bkR32(a,2)!==bkCrc(slots[id]))return reply([op,id,5]);
           state.replaced=id;
         }else if(slots[id].length&&slotIssue(device,slots[id]))return reply([op,id,2]);
         if(bkCrc(pending.data)!==pending.crc)throw Error('write CRC');
@@ -94,7 +94,7 @@ function simulate(){
     d.port.close();
     catalogData.firmware=downloads;
     return [d.identity,d.version,d.format];
-  }),['FM-1_89640045','SiZhu SZ45','direct']);
+  }),['FM-1_89640046','SiZhu SZ46','direct']);
   const wait=()=>p.waitForFunction(()=>!busy);
   const click=selector=>p.locator(selector).first().click();
   const check=async text=>{await wait();assert.match(await p.innerText('#notice'),text);};
@@ -144,15 +144,15 @@ function simulate(){
   assert.equal(await p.innerText('#body a[href="agpl.txt"]'),'AGPLv3');
   assert.equal(await p.innerText('#body a[href="license.txt"]'),'GPLv3');
   await click('#cancel');
-  assert.equal(await p.inputValue('#versions'),'sz45');
+  assert.equal(await p.inputValue('#versions'),'sz46');
   await click('[data-view="firmware"]');
   assert.equal(await p.innerText('#flash'),'安装');await en();
   assert.equal(await p.innerText('#flash'),'Install');
   await p.selectOption('#firmwareSource','github');
   assert.ok(await p.isDisabled('#flash'));
-  const file='sizhu-sz0045.fwsc';
-  assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/sz0045/'+file);
-  let releaseFile=resolve(__dirname,'../src/build/release-sz0045',file);
+  const file='sizhu-sz0046.fwsc';
+  assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/sz0046/'+file);
+  let releaseFile=resolve(__dirname,'../src/build/release-sz0046',file);
   if(process.env.TEST_GITHUB_DOWNLOADS==='1'){
     const [dl]=await Promise.all([p.waitForEvent('download'),click('#releaseLink')]);
     assert.equal(dl.suggestedFilename(),file);
@@ -209,7 +209,7 @@ function simulate(){
   const [download]=await Promise.all([p.waitForEvent('download'),click('.row .iconBtn')]);
   const project=JSON.parse(fs.readFileSync(await download.path()));
   assert.equal(project.format,'felucca-project');
-  assert.equal(project.firmware,'SiZhu SZ45');
+  assert.equal(project.firmware,'SiZhu SZ46');
   const raw=Buffer.from(project.object.data,'base64');
   assert.equal(raw.toString('ascii',0,4),'SZP1');
   assert.equal(raw.readUInt16LE(3760),2);
@@ -251,11 +251,11 @@ function simulate(){
   await click('[data-group="Winds"]');await click('.install');await click('#accept');
   await check(/Verified.*slot B/);assert.equal(await p.evaluate(()=>fake.slots[32].length),0);
   await disconnectFM1();await p.evaluate(()=>fake.tag='sz999');await click('#connect');await check(/Connected/);
-  await click('.install');await check(/require SiZhu SZ45/);
+  await click('.install');await check(/require SiZhu SZ46/);
   assert.equal(await p.evaluate(()=>fake.writeCount),2);
-  await disconnectFM1();await p.evaluate(()=>{fake.tag='sz45';fake.product='FM-1_89640999';});
+  await disconnectFM1();await p.evaluate(()=>{fake.tag='sz46';fake.product='FM-1_89640999';});
   await click('#connect');await check(/Connected/);
-  await click('.install');await check(/require SiZhu SZ45/);
+  await click('.install');await check(/require SiZhu SZ46/);
   assert.equal(await p.evaluate(()=>fake.writeCount),2);
   await disconnectFM1();await p.evaluate(()=>delete fake.product);await click('#connect');await check(/Connected/);
   await click('[data-group="Strings"]');await p.locator('.install').nth(1).click();await click('#accept');await check(/Verified.*slot C/);
@@ -280,16 +280,20 @@ function simulate(){
     return fake.beginCount;
   });
   await disconnectFM1();
+  await p.evaluate(()=>{fake.tag='sz45';fake.product='FM-1_89640045';});
+  await click('#connect');await check(/Connected/);
+  assert.ok(await p.evaluate(()=>device.format==='direct'&&device.canReplace));
+  await disconnectFM1();
   await p.evaluate(()=>{fake.tag='sz44';fake.product='FM-1_89640044';});
   await click('#connect');await check(/Connected/);
   assert.ok(await p.evaluate(()=>device.format==='direct'&&!device.canReplace));
   await click('.install');await p.waitForSelector('dialog[open]');
   assert.equal(await p.innerText('#question'),'All four slots are protected');
-  assert.match(await p.innerText('#body'),/Install SiZhu SZ45/);
+  assert.match(await p.innerText('#body'),/Install SiZhu SZ45 or later/);
   await click('#cancel');await wait();
   assert.equal(await p.locator('[data-load]').count(),0);
   assert.equal(await p.locator('[data-export]').count(),4);
-  await disconnectFM1();await p.evaluate(()=>{fake.tag='sz45';delete fake.product;});
+  await disconnectFM1();await p.evaluate(()=>{fake.tag='sz46';delete fake.product;});
   await click('#connect');await check(/Connected/);
   const reviewOverwrite=async()=>{
     await click('.install');await p.waitForSelector('dialog[open]');
@@ -363,8 +367,8 @@ function simulate(){
   const warning=await p.innerText('#updateWarning');
   assert.match(warning,/USB.*hardware recovery/);
   assert.doesNotMatch(warning,/saved sounds|project compatibility/i);
-  assert.equal(await p.inputValue('#versions'),'sz45');
-  await zh();assert.equal(await p.inputValue('#versions'),'sz45');
+  assert.equal(await p.inputValue('#versions'),'sz46');
+  await zh();assert.equal(await p.inputValue('#versions'),'sz46');
   await p.selectOption('#firmwareSource','github');
   await p.setInputFiles('#firmwareFile',releaseFile);await wait();
   await click('#flash');await p.waitForSelector('dialog[open]');
@@ -397,7 +401,7 @@ function simulate(){
       }
     }
   }
-  assert.deepEqual(errors,[]);console.log('PASS: project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ45, SZP1, update, viewport widths.');
+  assert.deepEqual(errors,[]);console.log('PASS: project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ46, SZP1, update, viewport widths.');
  }catch(e){console.log(errors,await p.locator('body').innerText().then(t=>t.slice(-1100)));throw e;}
  finally{await browser.close();}
 })()

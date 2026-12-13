@@ -45,8 +45,8 @@ _Static_assert(NELEM(sz_index)==NELEM(sz_bodies)+3,"cycle map");
 
 typedef struct {
     uint32_t phase[8], lfo, slow, age, rng, clock;
-    int32_t level[8], burst, bright, drift, lp, bp, hiss, smooth;
-    uint8_t id, zone, technique, strike;
+    int32_t level[8], burst, bright, drift, lp, bp, hiss, smooth, last;
+    uint8_t id, zone, technique, strike, fade;
 } sz_voice;
 ENG_MEM_FITS("SIZHU",sizeof(sz_voice)*NVOICE);
 static sz_voice *sz_slot(track_t *t, voice_t *v)
@@ -1739,10 +1739,39 @@ static inline const sz_pad *sz_kit_pad(unsigned note)
     return &sz_kit[note%12u];
 }
 
+static __attribute__((noinline)) void sz_restart(sz_voice *s, voice_t *v, int32_t *out,
+    uint32_t n, const vmod_t *m, unsigned id, int gesture)
+{
+    s->id=id;
+    s->technique=gesture;
+    s->age=s->clock=s->lfo=s->slow=0;
+    s->lp=s->bp=s->hiss=s->drift=s->smooth=0;
+    s->rng=v->age*2654435761u+v->note*97u+1u;
+    s->burst=s->bright=32767;
+    s->fade=0;
+    if (m->amp0) {
+        /* The envelope survived a retrigger, but the oscillators and
+         * filters restart. Taper only this voice's last sample over
+         * one block while the new attack rises from zero. */
+        int32_t last=s->last, tail=last*CTL;
+        for (uint32_t i=0;i<n;i++,tail-=last)
+            out[i]+=tail>>CTL_LOG2;
+        s->fade=8;
+        /* A moving string needs less bow noise than a cold attack. */
+        if (sz_bodies[id].kind==SZ_BOW) s->burst=14336;
+    }
+    int key=m->pitch16>>4;
+    s->zone=(key>=60)+(key>=71)+(key>=82)+(key>=93);
+    for (unsigned j=0;j<8;j++) {
+        s->phase[j]=0;
+        s->level[j]=32767;
+    }
+}
+
 static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p=t->p+P_E0;
-    uint32_t id=(uint32_t)p[0]%NELEM(sz_bodies), inc=m->inc, j;
+    uint32_t id=(uint32_t)p[0]%NELEM(sz_bodies), inc=m->inc;
     sz_voice *s=sz_slot(t,v);
     int tone=clamp(p[2]+(m->cutoff>>8),0,127);
     int morph=p[7];
@@ -1753,38 +1782,31 @@ static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
         id=pad->model;
         inc=pitch_inc(pad->pitch*16);
     }
-    if (s->id!=id) {
-        s->id=id;
-        s->technique=gesture;
-        s->age=s->clock=s->lfo=s->slow=0;
-        s->lp=s->bp=s->hiss=s->drift=s->smooth=0;
-        s->rng=v->age*2654435761u+v->note*97u+1u;
-        s->burst=s->bright=32767;
-        int key=m->pitch16>>4;
-        s->zone=(key>=60)+(key>=71)+(key>=82)+(key>=93);
-        for (j=0;j<8;j++) {
-            s->phase[j]=0;
-            s->level[j]=32767;
-        }
-    }
+    int32_t mixed=out[n-1];
+    if (s->id!=id) sz_restart(s,v,out,n,m,id,gesture);
     s->technique+=clamp(gesture-s->technique,-6,6);
-    if (sz_family_index[id]) {
-        sz_family(s,v,out,n,m,p,tone);
-        return;
+    vmod_t attack;
+    if (s->fade) {
+        /* Keep the leading edge of plucks and strikes (one block).
+         * Bows and winds take eight blocks, about 6 ms, to re-engage. */
+        int kind=sz_bodies[id].kind;
+        attack=*m;
+        attack.amp0=(m->amp0*(8-s->fade))>>3;
+        s->fade-=(kind==SZ_PICK || kind==SZ_HIT)?8:1;
+        attack.amp1=(m->amp1*(8-s->fade))>>3;
+        m=&attack;
     }
-    if (id==2 || id==22 || id==26) {
-        sz_wind(s,v,out,n,m,p,tone);
-        return;
-    }
-    if (id==1) {
+    if (id==1)
         sz_erhu(s,v,out,n,m,p,tone);
-        return;
-    }
-    if (id==0 || id==5) {
+    else if (sz_family_index[id])
+        sz_family(s,v,out,n,m,p,tone);
+    else if (id==2 || id==22 || id==26)
+        sz_wind(s,v,out,n,m,p,tone);
+    else if (id==0 || id==5)
         sz_pluck(s,v,out,n,m,p,tone);
-        return;
-    }
-    sz_cycles(s,v,out,n,m,p,tone,inc,kit);
+    else
+        sz_cycles(s,v,out,n,m,p,tone,inc,kit);
+    s->last=out[n-1]-mixed;
 }
 /* Instrument, position, brilliance, ring, tremolo, vibrato, excitation,
  * technique depth, attack, release. ASCII names for editor MIDI. */

@@ -393,7 +393,7 @@ def main():
     global PRODUCT, VERSION
     ap = argparse.ArgumentParser()
     ap.add_argument("--headers-only", action="store_true", help="Generate simulator headers without the hardware SDK")
-    ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sz0045 (FM-1_89640045)")
+    ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sz0046 (FM-1_89640046)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     legacy = False

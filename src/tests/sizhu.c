@@ -12,6 +12,52 @@ static unsigned gates(unsigned p)
     for(int i=0;i<8;i++) count+=trk[p].v[i].active && trk[p].v[i].gate;
     return count;
 }
+static void retriggers(void)
+{
+    int32_t out[CTL];
+    int worst=0, affected=0;
+    for (unsigned id=0;id<NELEM(sz_bank);id++) {
+        host_preset(trk,ENGI_SIZHU,id);
+        voice_t *v=trk->v;
+        v->gate=1;
+        v->vel=105;
+        vmod_t m={.amp1=24000,.envq15=32767};
+        int last=0, peak=0, sound=0;
+        for (int k=0;k<24;k++) {
+            /* Repeat, then jump in pitch. Interrupt every third attack early. */
+            v->note=60+((k/2)*7)%12;
+            v->age=k+1;
+            m.pitch16=v->note*16;
+            m.inc=pitch_inc(m.pitch16);
+            sz_start(trk,v);
+            for (int b=0;b<(k%3==1?2:43);b++) {
+                /* A different background on each block catches leakage from other voices. */
+                int background=b%2?1300:-900;
+                for (int i=0;i<CTL;i++) out[i]=background;
+                sz_render(trk,v,out,CTL,&m);
+                if (!b) {
+                    int jump=abs(out[0]-background-last);
+                    if (jump>peak) peak=jump;
+                }
+                last=out[CTL-1]-background;
+                if (k && b>=8) sound |= last!=0;
+                m.amp0=m.amp1;
+            }
+        }
+        assert(sound);
+        /* A silent envelope must discard the last voice, regardless of its last sample. */
+        m.amp0=0;
+        sz_start(trk,v);
+        memset(out,0,sizeof(out));
+        sz_render(trk,v,out,CTL,&m);
+        assert(out[0]==0 && !sz_slot(trk,v)->fade);
+        affected+=peak!=0;
+        if (peak>worst) worst=peak;
+    }
+    printf("Retrigger discontinuities in %d presets, largest jump %d\n",affected,worst);
+    assert(!worst);
+}
+
 static void checks(void)
 {
     assert(sz_parts==1);
@@ -102,6 +148,7 @@ static void checks(void)
     for(int i=0;i<10000;i++) tick();
     assert(!busy_now());
     puts("30 s eight-voice sustain and release passed");
+    retriggers();
 }
 static void demo(int beat)
 {

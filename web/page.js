@@ -229,8 +229,8 @@ async function installSong(s) {
   if(!allowed.some(Boolean)){
     const help=d.canReplace?
       local('Slot checksums failed. Back up your device and refresh the slots.','槽位校验失败。请备份设备并刷新槽位。'):
-      local('Install SiZhu SZ45 to overwrite an unknown project after backup and confirmation.',
-        '请安装丝竹 SZ45，即可在备份并确认后覆盖未知格式的工程。');
+      local('Install SiZhu SZ45 or later to overwrite an unknown project after backup and confirmation.',
+        '请安装丝竹 SZ45 或更高版本，即可在备份并确认后覆盖未知格式的工程。');
     if(await ask('All four slots are protected','<p>'+help+'</p>','Save backup')){
       requireOK(device===d,'Device disconnected.');
       await backup(d);
@@ -242,7 +242,7 @@ async function installSong(s) {
   const k0=preferred>=0?preferred:first>=0?first:issues[s.slot]===''?s.slot:issues.indexOf('');
   const buttons=d.slots.map((x,k)=>{
     if(issues[k]){
-      const reason=!d.canReplace?local('Requires SZ45 to overwrite','需要 SZ45 才能覆盖'):tr(issues[k]);
+      const reason=!d.canReplace?local('Requires SZ45 or later to overwrite','需要 SZ45 或更高版本才能覆盖'):tr(issues[k]);
       return '<label><input type="radio" name="slot" value="'+k+'" '+(allowed[k]?'':'disabled')+'><b class="letter">'+slotName(k)+'</b><span>'+esc(projectName(x))+' · '+esc(reason)+'</span></label>';
     }
     const label=x.length?esc(projectName(x))+' · '+(equal(x,b)?local('Already installed','已安装'):local('Replace','替换')):tr('Empty');
