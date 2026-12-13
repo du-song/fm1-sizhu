@@ -81,7 +81,7 @@ for i,s in enumerate(songs):
     assert s['engine']==target, 'Recompile and render the library for '+target
     stem=s['stem']
     assert s['ref'].startswith('https://')
-    # Stable download paths for the repertoire index, cache-busted in the player.
+    # Stable download paths for the project index, cache-busted in the player.
     preview=f'music/{stem}.mp3'
     audio=(library/(stem+'.mp3')).read_bytes()
     if not audio:
@@ -134,7 +134,6 @@ for song,entry in zip(songs,published):
     assert all(song[k]==entry[k] for k in ('stem','title','num','ref','en'))
     if entry['file'].endswith('.szp1.fun'):
         assert digest((src/'music'/entry['file']).read_bytes())==song['szp1Sha'], 'Rebuild the reviewed project'
-    song.update(zhNote=entry['zhNote'],enNote=entry['enNote'])
 
 def lib(name, symbols):
     code=(web/(name+'.js')).read_text().replace('export ','')
@@ -152,8 +151,8 @@ for illustration in (src/'media').glob('*.svg'):
 site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
-for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text()+(src/'overview.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
+        data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'

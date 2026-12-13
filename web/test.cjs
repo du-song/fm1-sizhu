@@ -228,6 +228,89 @@ function simulate(){
   await p.setViewportSize({width:1320,height:900});
   await click('[data-view="projects"]');await zh();
   assert.equal(await p.locator('#versions option').count(),tags.length);
+  assert.equal(await p.innerText('#heading'),'编曲室');
+  assert.equal(await p.locator('#draftSong option').count(),published.length);
+  assert.equal(await p.locator('#libraryTabs,#repertoire,a[href="#repertoire"]').count(),0);
+  assert.equal(await p.locator('.row .track a').count(),published.length);
+  assert.equal(await p.isChecked('#draftLoop'),false);
+  assert.equal(await p.innerText('#draftPlay'),'试听');
+  // The last two steps of Yimeng provide a short pass for both modes.
+  await p.selectOption('#draftSong',String(published.findIndex(s=>s.stem==='151')));
+  await click('#draftPageOnly');
+  await click('#draftPages [data-start="32"]');
+  await click('#draftPlay');
+  await p.waitForSelector('#draftGrid [data-step="33"].sounding');
+  await p.waitForFunction(()=>$('draftPlay').textContent==='试听');
+  assert.equal(await p.locator('#draftGrid .sounding').count(),0);
+  await click('#draftPlay');
+  await p.waitForSelector('#draftGrid [data-step="33"].sounding');
+  await click('#draftLoop');
+  await p.waitForSelector('#draftGrid [data-step="32"].sounding');
+  await click('#draftLoop');
+  await p.waitForFunction(()=>$('draftPlay').textContent==='试听');
+  await p.selectOption('#draftSong','0');
+  await p.screenshot({path:resolve(tmpdir(),'sizhu-studio.png')});
+  await click('#draftGrid [data-track="2"][data-step="0"]');
+  await click('#draftPageOnly');
+  await click('#draftLoop');
+  await click('#draftPlay');
+  await p.waitForSelector('#draftGrid .sounding');
+  await click('#pitchUp');
+  assert.equal(await p.inputValue('#draftPitch'),'65');
+  await p.selectOption('#draftPitch','72');
+  await p.fill('#draftVelocity','81');
+  await p.selectOption('#draftInstrument','33');
+  await p.fill('#draftBpm','117');await p.press('#draftBpm','Tab');
+  await click('#draftMute');
+  await click('#draftUndo');
+  assert.equal(await p.getAttribute('#draftMute','aria-pressed'),'false');
+  await click('#draftCompare');
+  assert.equal(await p.getAttribute('#draftCompare','aria-pressed'),'true');
+  await click('#draftCompare');
+  await click('#draftPages [data-start="8"]');
+  await p.waitForSelector('#draftGrid [data-step="9"].sounding');
+  await click('#draftPlay');
+  assert.equal(await p.locator('#draftGrid .sounding').count(),0);
+  await click('#draftPages [data-start="0"]');
+  await p.selectOption('#draftPitch','tie');
+  await click('#draftUndo');
+  await en();
+  assert.equal(await p.inputValue('#draftPitch'),'72');
+  await p.selectOption('#draftSong','1');
+  await click('.row .edit');
+  assert.equal(await p.inputValue('#draftBpm'),'117');
+  const [draftDownload]=await Promise.all([p.waitForEvent('download'),click('#draftSave')]);
+  const savedDraft=JSON.parse(fs.readFileSync(await draftDownload.path()));
+  assert.ok(await p.evaluate(file=>{
+    const edited=parseProject(file),source=songBytes(songs[0]);
+    const pos=184+2*692;
+    source[pos]=(source[pos]&128)|72;
+    source[pos+5]=(source[pos+5]&128)|81;
+    source[8]=117;
+    source[3768]=source[3770]=33;
+    return equal(edited.slice(0,3836),source.slice(0,3836));
+  },savedDraft));
+  assert.ok(await p.evaluate(()=>!access&&!fake.writeCount));
+  await click('#draftInstall');
+  await p.waitForSelector('#dialog[open]');
+  assert.match(await p.innerText('#body'),/draft/);
+  await click('#accept');await check(/Verified.*slot A/);
+  assert.equal(await p.evaluate(()=>to64(fake.slots[2])),savedDraft.object.data);
+  await click('#draftReset');
+  assert.equal(await p.inputValue('#draftBpm'),'84');
+  assert.ok(await p.isDisabled('#draftReset'));
+  await p.setInputFiles('#files',[{name:'draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(savedDraft))}]);
+  await check(/Imported 1/);
+  await click('#draftGrid [data-track="2"][data-step="0"]');
+  assert.equal(await p.inputValue('#draftInstrument'),'33');
+  assert.equal(await p.inputValue('#draftVelocity'),'81');
+  await click('#draftPlay');await p.waitForSelector('#draftGrid .sounding');
+  await click('#draftGrid [data-track="1"][data-step="0"]');
+  await p.selectOption('#draftPitch','60');
+  await click('[data-view="guide"]');await p.waitForSelector('#guide');
+  assert.equal(await p.locator('#draftGrid .sounding').count(),0);
+  await p.reload();
+  await click('[data-view="projects"]');await zh();
   await p.fill('#filter','ID 1');assert.equal(await p.locator('.row').count(),1);
   await p.fill('#filter','ID 33');
   assert.ok(await p.locator('.row').count());
@@ -399,9 +482,11 @@ function simulate(){
   assert.equal(await p.innerText('#transport'),'Stop');
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!session);
   assert.equal(await p.evaluate(()=>fake.writeCount),5);
-  await click('[data-view="repertoire"]');await p.fill('#lookup','二胡');assert.ok(await p.locator('.piece').count());
+  await p.evaluate(()=>location.hash='repertoire');
+  await p.waitForFunction(()=>location.hash==='#projects' && !$('projects').hidden);
+  await click('[data-view="instruments"]');
   const [catalog]=await Promise.all([
-    p.waitForEvent('popup'),click('#repertoire a[href="/catalog/"]')
+    p.waitForEvent('popup'),click('#instruments a[href="/catalog/"]')
   ]);
   catalog.on('pageerror',e=>errors.push(e.message));
   await catalog.waitForLoadState();
@@ -433,8 +518,6 @@ function simulate(){
   assert.ok(await catalog.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await catalog.click('#language');
   await catalog.close();
-  await p.fill('#lookup','');assert.equal(await p.locator('.piece a').count(),published.length);
-  await p.fill('#lookup','guqin');await zh();assert.equal(await p.locator('.piece').count(),1);
   await click('[data-view="firmware"]');await en();
   const warning=await p.innerText('#updateWarning');
   assert.match(warning,/USB.*hardware recovery/);
@@ -458,7 +541,7 @@ function simulate(){
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     await p.screenshot({path:resolve(tmpdir(),'sizhu-test-'+lang+width+'.png')});
   }
-  for(const view of ['home','instruments','guide','firmware','repertoire']){
+  for(const view of ['home','instruments','guide','firmware']){
     await p.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/#'+view);
     await p.reload();
     await p.waitForSelector('#'+view);
@@ -473,7 +556,7 @@ function simulate(){
       }
     }
   }
-  assert.deepEqual(errors,[]);console.log('PASS: project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZP1, update, viewport widths.');
+  assert.deepEqual(errors,[]);console.log('PASS: Studio playback, editing and draft transfer, project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZP1, update, viewport widths.');
  }catch(e){console.log(errors,await p.locator('body').innerText().then(t=>t.slice(-1100)));throw e;}
  finally{await browser.close();}
 })()

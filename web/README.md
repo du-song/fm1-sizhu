@@ -7,16 +7,22 @@
 | [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, launch the simulator, find releases or visit the source repository. |
 | [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
 | [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 45 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
-| [Library](https://sizhu.rollingcode.org/#projects) | Play, download and transfer projects. Open [Repertoire](https://sizhu.rollingcode.org/#repertoire) for listening notes and reference scores. |
+| [Studio](https://sizhu.rollingcode.org/#projects) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
 | [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
 
-The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments** or **Repertoire**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/).
+The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/).
 
-## Listen and play
+## Edit and listen
 
-The [project list](music/SiZhu-Projects.md) includes the reviewed arrangements in [published.json](music/published.json). Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `摇指`.
+The [project list](music/SiZhu-Projects.md) contains the starting sketches listed in [published.json](music/published.json). Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `摇指`.
 
-The triangle plays the synthesized preview. **Play in simulator** loads the same project bytes into a virtual FM-1. Adjust tempo and volume, play along, stop or restart. Closing the simulator discards adjustments. Imported files are available for transfer only.
+Choose a sketch or import an SZP1 file. Select a cell to change its pitch or velocity, add a note, or choose a rest or tie. For a chord, choose the voice first. Change the selected track’s instrument, mute it or adjust the project tempo. Switching instruments keeps the existing automation, so a gesture may sound different on the new instrument.
+
+**Play** runs the virtual FM-1 once. Turn **Loop** on or off during playback without restarting. Edits take effect as the sequencer reaches each step. **This page only** limits playback to the visible steps when the four SiZhu tracks have matching lengths and divisions. It works with or without **Loop**. An opening tie can be silent when the preceding note falls outside the page. **Hear original** switches to the source at the current position. Undo and reset apply to the draft.
+
+Each source has a separate draft in memory until you reload or close the page. **Save JSON** downloads the whole draft, including steps outside the loop. Reimport it to continue editing. **Install on FM-1** sends the draft through the usual slot selection and backup process. In the list below the editor, preview, download, simulator and installation actions use the original files.
+
+Note and instrument editing requires a regular SiZhu track. The studio uses its internal clock for preview and preserves the saved clock source. External user samples are unavailable in the browser.
 
 ## Performance data
 

@@ -7,11 +7,13 @@ const bytesText = b => String.fromCharCode(...b).split('\0')[0].trim();
 const slotName = k => 'ABCD'[k];
 const projectName = b => b.length ? bytesText(b.slice(-16,-4)) || 'Untitled' : 'Empty';
 const requireOK = (ok,msg) => { if(!ok) throw Error(msg); };
-function projectChecksumOK(b) {
-  if(b.length!==3840)return false;
+function projectHash(b) {
   let hash=2166136261;
   for(const x of b.subarray(0,-4))hash=Math.imul(hash^x,16777619);
-  return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(3836,true)===(hash>>>0);
+  return hash>>>0;
+}
+function projectChecksumOK(b) {
+  return b.length===3840 && new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(3836,true)===projectHash(b);
 }
 function projectFormat(b) {
   const code=bytesText(b.slice(0,4));

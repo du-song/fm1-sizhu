@@ -1,6 +1,6 @@
 # 丝竹 · FM-1 名曲选段
 
-[曲库与网页模拟器](https://sizhu.rollingcode.org/#projects) · [名曲选听](https://sizhu.rollingcode.org/#repertoire) · [制作说明](../README.md)
+[编曲室与网页模拟器](https://sizhu.rollingcode.org/#projects) · [制作说明](../README.md)
 
 共 9 个选段，每段占用一个工程槽位。《鸭子拌嘴》的慢板和快板可分别安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出乐器 ID。
 

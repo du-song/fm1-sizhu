@@ -54,7 +54,7 @@ function renderModels(){
     const name=local(m.en,m.zh);
     const knobs=m.knobs.map((k,i)=>'<span><small>K'+(i+1)+'</small>'+esc(local(englishTechnique(k),k))+'</span>').join('');
     const listen=works.length?'<button class="audition" data-sample="'+works[0].id+'" aria-label="'+esc(local('Preview ','试听')+name)+'"></button>':'';
-    const action=works.length?'<a href="#projects/'+m.id+'">'+works.length+local(works.length===1?' piece':' pieces',' 首')+' →</a>':'';
+    const action=works.length?'<a href="#projects/'+m.id+'">'+works.length+local(works.length===1?' sketch':' sketches',' 份草稿')+' →</a>':'';
     return '<article class="model"><div class="modelTitle">'+listen+'<div><b>'+esc(name)+'</b> '+esc(local(m.zh,m.en))+
       '<small>INST '+slot+' · ID '+m.id+'</small>'+(alt?'<small>'+local(...alt)+'</small>':'')+'</div></div><div class="knobs">'+knobs+'</div>'+action+'</article>';
   }).join('')||'<p class="pad">'+local('No matches. Try another name or technique.','未找到匹配的乐器，请尝试其他名称或技法。')+'</p>';

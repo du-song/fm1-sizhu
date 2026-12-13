@@ -100,7 +100,6 @@
   #instruments .tools a{font-size:12px}
   .modelTitle b{font-size:17px}
   #splits{gap:5px}#splits button{font-size:12px;padding:5px 8px}
-  #libraryTabs{margin-top:0}
   .banner:not(.front){margin-top:22px}
 }
 @media(max-width:430px){

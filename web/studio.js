@@ -1,0 +1,236 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// SZP1 offsets follow project.c. A draft always owns its bytes, including on import.
+function createStudio(){
+  const drafts=new Map();
+  const tracks=[0,1,2,3];
+  const base=t=>68+692*t;
+  const offset=(t,i)=>base(t)+116+9*i;
+  const pitch=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
+  const notes=Array.from({length:128},(_,i)=>'<option value="'+i+'">'+pitch(i)+'</option>').join('');
+  const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const songMenu=$('draftSong'),grid=$('draftGrid'),pages=$('draftPages');
+  const loop=$('draftLoop'),pageOnly=$('draftPageOnly');
+  const instrument=$('draftInstrument'),mute=$('draftMute'),bpm=$('draftBpm');
+  const down=$('pitchDown'),up=$('pitchUp');
+  const note=$('draftPitch'),velocity=$('draftVelocity'),voice=$('draftVoice');
+  let song,draft,track,step,part,engine,original=false,heads=[];
+  const bytes=()=>draft.bytes;
+  const length=t=>Math.max(1,Math.min(64,bytes()[base(t)+29]-64));
+  const editable=t=>bytes()[base(t)+114]===catalogData.engine.engine_id && !bytes()[base(t)+115];
+  const muted=t=>bytes()[base(t)+40]===65;
+  const model=t=>models.find(m=>m.id===view(bytes()).getUint16(3760+t*4,true));
+  const start=()=>step-step%8;
+  const count=pos=>Math.min(4,bytes()[pos+4]&7);
+  const kind=pos=>(bytes()[pos+4]>>3)&3;
+  const hearing=()=>original?draft.source:bytes();
+
+  function select(s,focus=false){
+    stop();
+    player.pause();
+    song=s;
+    if(!drafts.has(s)){
+      const source=songBytes(s);
+      drafts.set(s,{source,bytes:source.slice(),history:[]});
+    }
+    draft=drafts.get(s);
+    pageOnly.checked=false;
+    pageOnly.parentElement.hidden=!tracks.every(t=>editable(t) && length(t)===length(0) && bytes()[base(t)+30]===bytes()[base(0)+30]);
+    track=tracks.find(editable)??0;
+    step=part=0;
+    for(let i=0;i<Math.min(8,length(track));i++){
+      if(count(offset(track,i))){step=i;break;}
+    }
+    render();
+    if(focus){
+      songMenu.focus({preventScroll:true});
+      $('studio').scrollIntoView({block:'start'});
+    }
+  }
+  function markPlayback(steps,force=false){
+    if(!force && steps.length && steps.every((i,t)=>i===heads[t]))return;
+    heads=steps;
+    for(const cell of grid.querySelectorAll('[data-step]')){
+      cell.classList.toggle('sounding',heads[cell.dataset.track]===Number(cell.dataset.step));
+    }
+    for(const page of pages.children)page.classList.toggle('sounding',Number(page.dataset.start)===Math.floor(heads[track]/8)*8);
+    $('draftPosition').textContent=heads.length?'T'+(track+1)+' · '+(heads[track]+1)+' / '+length(track):local('Steps','步进');
+  }
+  function sequence(){
+    const total=Math.max(...tracks.map(length));
+    pages.innerHTML=Array.from({length:Math.ceil(total/8)},(_,i)=>{
+      const n=i*8;
+      return '<button data-start="'+n+'" aria-pressed="'+(n===start())+'">'+(n+1)+'–'+Math.min(n+8,total)+'</button>';
+    }).join('');
+    let html='<span></span>';
+    for(let i=start();i<start()+8;i++)html+='<small>'+(i<total?i+1:'')+'</small>';
+    for(const t of tracks){
+      const name=model(t),label=name?local(name.en,name.zh):'SZP1';
+      html+='<button class="lane part'+t+'" data-track="'+t+'" aria-pressed="'+(track===t)+'" title="'+esc(label)+'">T'+(t+1)+'<span>'+esc(label)+'</span>'+(muted(t)?' ×':'')+'</button>';
+      for(let i=start();i<start()+8;i++){
+        const pos=offset(t,i),tie=kind(pos)===1,hit=kind(pos)===0&&count(pos)>0;
+        const off=i>=length(t),active=t===track&&i===step;
+        const text=off?'':hit?pitch(bytes()[pos]&127)+(count(pos)>1?'+':''):tie?'—':'·';
+        const desc=hit?text:tie?local('Tie','延音'):local('Rest','休止');
+        html+='<button class="cell part'+t+(hit?' hit':'')+(muted(t)?' silent':'')+'" data-track="'+t+'" data-step="'+i+
+          '" aria-label="T'+(t+1)+' · '+(i+1)+' · '+desc+'" aria-pressed="'+active+'" '+(off?'disabled':'')+'>'+text+'</button>';
+      }
+    }
+    grid.innerHTML=html;
+    markPlayback(heads,true);
+  }
+  function inspector(){
+    const pos=offset(track,step),canEdit=editable(track),hit=!kind(pos)&&count(pos)>0;
+    $('draftTrack').textContent='T'+(track+1)+' · '+local('Instrument','乐器');
+    $('draftStep').textContent=local('Step '+(step+1)+' · Pitch','第 '+(step+1)+' 步 · 音高');
+    instrument.disabled=note.disabled=!canEdit;
+    instrument.innerHTML=canEdit?models.map(m=>'<option value="'+m.id+'">'+esc(local(m.en,m.zh))+'</option>').join(''):'<option>SZP1</option>';
+    if(canEdit)instrument.value=model(track).id;
+    mute.setAttribute('aria-pressed',muted(track));
+    if(!hit||part>=count(pos))part=0;
+    $('chord').hidden=!canEdit||!hit||count(pos)<2;
+    voice.innerHTML=Array.from({length:count(pos)},(_,i)=>'<option value="'+i+'">'+pitch(bytes()[pos+i]&127)+'</option>').join('');
+    voice.value=part;
+    note.innerHTML='<option value="rest">'+local('Rest','休止')+'</option><option value="tie">'+local('Tie','延音')+'</option>'+notes;
+    note.value=hit?bytes()[pos+part]&127:kind(pos)===1?'tie':'rest';
+    down.disabled=!canEdit||note.value==='0';
+    up.disabled=!canEdit||note.value==='127';
+    down.title=hit?local('Down a semitone','降低半音'):local('Add C4','添加 C4');
+    up.title=hit?local('Up a semitone','升高半音'):local('Add C4','添加 C4');
+    velocity.disabled=!canEdit||!hit;
+    velocity.value=(bytes()[pos+4]&32)?127:(bytes()[pos+5]&127)||96;
+    $('draftValue').value=velocity.disabled?'–':velocity.value;
+    $('draftHint').textContent=!canEdit?local('Only regular SiZhu tracks support note and instrument edits.','仅普通丝竹音轨支持修改音符和乐器。'):
+      original?local('Playing the original. Edit a step to return to your draft.','正在播放原稿。编辑任意一步即可切回草稿。'):
+      local('Select a cell to edit it. Save a copy before reloading this page.','点格子改音符。草稿仅在当前页面保留，刷新前请下载。');
+  }
+  function transport(){
+    $('draftPlay').innerHTML=icon(engine?'stop':'play')+(engine?local('Stop','停止'):local('Play','试听'));
+    $('draftCompare').textContent=original?local('Hear draft','听草稿'):local('Hear original','听原稿');
+    $('draftCompare').setAttribute('aria-pressed',original);
+  }
+  function render(){
+    if(!song)return select(songs[0]);
+    songMenu.innerHTML=library.map(s=>{
+      const d=drafts.get(s);
+      const mark=d&&!equal(d.bytes,d.source)?local(' · Edited',' · 已修改'):'';
+      return '<option value="'+s.id+'">'+esc(s.bytes?s.en:local(s.en,s.title))+mark+'</option>';
+    }).join('');
+    songMenu.value=song.id;
+    bpm.value=view(bytes()).getUint16(8,true);
+    $('draftUndo').disabled=!draft.history.length;
+    $('draftCompare').disabled=$('draftReset').disabled=equal(bytes(),draft.source);
+    sequence();inspector();transport();
+  }
+  function update(next){
+    draft.bytes=next;
+    original=false;
+    engine?.node?.port.postMessage({project:next});
+    render();
+  }
+  function edit(change){
+    const next=bytes().slice();
+    change(next,offset(track,step));
+    view(next).setUint32(3836,projectHash(next),true);
+    if(equal(next,bytes()))return;
+    projectFormat(next);
+    draft.history.push(bytes());
+    if(draft.history.length>64)draft.history.shift();
+    update(next);
+  }
+  function stop(){
+    if(!engine)return;
+    closeEngine(engine);
+    engine=null;original=false;
+    markPlayback([]);transport();inspector();
+  }
+  function play(){
+    player.pause();
+    engine={options:{page:pageOnly.checked?start():-1,loop:loop.checked}};
+    transport();
+    startEngine(engine,hearing,engine.options,.8,({steps,ended})=>{
+      if(ended)stop();
+      else markPlayback(steps);
+    },()=>{
+      stop();
+      $('draftHint').textContent=local('Could not play this project. Check the file or try Chrome or Edge.','无法试听。请检查工程文件，或使用 Chrome 或 Edge。');
+    });
+  }
+  loop.onchange=()=>{
+    if(!engine)return;
+    engine.options.loop=loop.checked;
+    engine.node?.port.postMessage({loop:loop.checked});
+  };
+  pageOnly.onchange=()=>{
+    if(!engine)return;
+    closeEngine(engine);
+    markPlayback([]);
+    play();
+  };
+  songMenu.onchange=()=>select(library[Number(songMenu.value)]);
+  grid.onclick=e=>{
+    const cell=e.target.closest('button');
+    if(!cell)return;
+    track=Number(cell.dataset.track);
+    step=Math.min(length(track)-1,Number(cell.dataset.step??step));
+    part=0;
+    sequence();inspector();
+    grid.querySelector('button[data-track="'+track+'"]'+(cell.classList.contains('lane')?'.lane':'[data-step="'+step+'"]')).focus({preventScroll:true});
+  };
+  pages.onclick=e=>{
+    const page=e.target.closest('button');
+    if(!page)return;
+    step=Number(page.dataset.start);part=0;
+    if(step>=length(track))track=tracks.find(t=>length(t)>step);
+    sequence();inspector();
+    if(pageOnly.checked)pageOnly.onchange();
+    pages.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  };
+  bpm.onchange=()=>{
+    if(!bpm.validity.valid){bpm.value=view(bytes()).getUint16(8,true);return;}
+    edit(b=>view(b).setUint16(8,bpm.valueAsNumber,true));
+  };
+  instrument.onchange=()=>edit(b=>{
+    const id=Number(instrument.value);
+    for(const pos of [3760,3762])view(b).setUint16(pos+4*track,id,true);
+  });
+  mute.onclick=()=>edit(b=>b[base(track)+40]=muted(track)?64:65);
+  voice.onchange=()=>{part=Number(voice.value);inspector();};
+  note.onchange=()=>edit((b,pos)=>{
+    // Keep nudge bits in the pitches, ratchets in velocity/chance and all motion records.
+    const flags=b[pos+4]&96;
+    if(note.value==='rest'||note.value==='tie'){
+      b[pos+4]=flags|(note.value==='tie'?8:16);
+    }else{
+      b[pos+part]=(b[pos+part]&128)|Number(note.value);
+      b[pos+4]=flags|(kind(pos)?1:count(pos)||1);
+    }
+  });
+  function adjustPitch(delta){
+    note.value=Number.isFinite(Number(note.value))?Number(note.value)+delta:60;
+    note.onchange();
+  }
+  down.onclick=()=>adjustPitch(-1);
+  up.onclick=()=>adjustPitch(1);
+  velocity.oninput=()=>$('draftValue').value=velocity.value;
+  velocity.onchange=()=>edit((b,pos)=>{
+    b[pos+4]&=~32; // An accent overrides the stored velocity.
+    b[pos+5]=(b[pos+5]&128)|Number(velocity.value);
+  });
+  $('draftUndo').onclick=()=>update(draft.history.pop());
+  $('draftReset').onclick=()=>edit(b=>b.set(draft.source));
+  $('draftPlay').onclick=()=>engine?stop():play();
+  $('draftCompare').onclick=()=>{
+    if(busy)return;
+    original=!original;
+    if(engine)engine.node?.port.postMessage({project:hearing()});
+    else play();
+    transport();inspector();
+  };
+  function copy(){
+    const lead=model(0);
+    return {...song,title:song.title+local(' (draft)','（草稿）'),zhInst:lead?.zh,bytes:bytes()};
+  }
+  $('draftSave').onclick=()=>downloadSong(copy());
+  $('draftInstall').onclick=()=>task(()=>installSong(copy()));
+  return {select,render,stop};
+}

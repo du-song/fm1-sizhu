@@ -28,7 +28,7 @@ const zhText={
   'Disconnected.':'已断开连接。','Slots refreshed.':'已刷新槽位。','Complete backup verified. Check your browser downloads.':'完整备份已通过校验。请查看浏览器下载记录。',
   'Checking saved projects…':'正在检查已保存的项目…',
   'FM-1 in update mode. Resume with the same firmware package.':'FM-1 处于更新模式，请选择上次使用的固件包继续安装。',
-  'FM-1 connected. Install SiZhu firmware to use the project library.':'已连接 FM-1。请安装丝竹固件后再使用项目库。',
+  'FM-1 connected. Install SiZhu firmware to transfer projects.':'已连接 FM-1。请安装丝竹固件后再传输工程。',
   'USB disconnected. Reconnect and check your slots.':'USB 已断开。请重新连接并检查槽位。','Device disconnected.':'设备已断开。',
   'MIDI permission denied. Allow MIDI and SysEx in your browser settings.':'未获得 MIDI 权限。请在浏览器设置中允许 MIDI 和 SysEx 访问。',
   'Previews and downloads are available here. Use desktop Chrome or Edge for USB MIDI.':'当前可以试听和下载。连接 USB MIDI 请使用桌面版 Chrome 或 Edge。',
@@ -80,8 +80,6 @@ function translateHeader(){
   document.querySelector('nav').setAttribute('aria-label',local('Sections','页面导航'));
   $('filter').placeholder=local('Search by title, instrument, ID or technique','搜索曲名、乐器、ID 或技法');
   $('filter').setAttribute('aria-label',$('filter').placeholder);
-  $('lookup').placeholder=local('Search by instrument, number or piece','搜索乐器、编号或曲名');
-  $('lookup').setAttribute('aria-label',local('Search repertoire','搜索名曲'));
   $('refresh').title=local('Refresh slots','刷新槽位');
   $('refresh').setAttribute('aria-label',$('refresh').title);
 }

@@ -13,6 +13,7 @@ const paths={
 const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" fill="'+(['pause','play'].includes(k)?'currentColor':'none')+'"><path d="'+paths[k]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const player=$('player'),dialog=$('dialog'),library=songs.slice();
+const studio=createStudio();
 let group='All',playing=null,access=null,device=null,busy=false;
 const songBytes=s=>s.bytes || from64(s.direct);
 const songLabel=s=>[s.title,s.zhInst||s.en].filter(Boolean).join(' · ');
@@ -43,7 +44,7 @@ function ask(title,html,yes='Confirm',setup=()=>{}) {
 }
 async function task(fn) {
   if(busy)return;
-  busy=true;paintDevice();
+  studio.stop();busy=true;paintDevice();
   try {await fn();}
   catch(e) {notice(errorText(e),true);}
   finally {busy=false;paintDevice();}
@@ -69,7 +70,7 @@ function paintDevice() {
       (b?.length?'<button data-export="'+k+'" class="iconBtn" title="'+save+'" aria-label="'+save+'">'+icon('download')+'</button>':'')+'</div>';
   }).join('');
   $('flash').textContent=tr(d?.loader?'Review recovery':'Install');
-  document.querySelectorAll('#connect,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#downloadFirmware,#chooseFirmware,#clearFirmware,#languages button').forEach(b=>b.disabled=busy);
+  document.querySelectorAll('#connect,#draftInstall,#draftPlay,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#downloadFirmware,#chooseFirmware,#clearFirmware,#languages button').forEach(b=>b.disabled=busy);
   $('flash').disabled=busy||(selectedFile!==null&&!selectedFile.raw);
 }
 function disconnect() {
@@ -91,7 +92,7 @@ async function connect() {
     await readSlots(d);
     requireOK(device===d,'Device disconnected.');
     notice(()=>local('Connected to '+d.version+'. Slots A–D refreshed.','已连接 '+d.version+'，槽位 A–D 已刷新。'));
-  } else notice(d.loader?'FM-1 in update mode. Resume with the same firmware package.':'FM-1 connected. Install SiZhu firmware to use the project library.');
+  } else notice(d.loader?'FM-1 in update mode. Resume with the same firmware package.':'FM-1 connected. Install SiZhu firmware to transfer projects.');
   paintDevice();
   return d;
 }
@@ -167,9 +168,10 @@ function draw() {
     const source=s.bytes?'':' · <a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+local('Source','参考')+' ↗</a>';
     const id=s.trackIds?' · ID '+s.trackIds[0]:'';
     const gestures=s.techniques?'<small class="gestures" title="'+local(s.locks+' step locks · '+(s.motion-s.locks)+' automation events',s.locks+' 个参数锁 · '+(s.motion-s.locks)+' 个自动化事件')+'">'+esc(s.techniques.map(k=>local(englishTechnique(k),k)).join(' · '))+'</small>':'';
+    const edit=button(local('Edit','编辑'),'edit',local('Edit','编辑'));
     const sim=s.bytes?'':'<button class="simulate" '+(busy?'disabled':'')+' aria-label="'+local('Play in simulator','在模拟器中播放')+' '+label+'">'+local('Play in simulator','在模拟器中播放')+'</button>';
     return '<article class="row'+(active?' playing':'')+'" data-id="'+s.id+'">'+play+
-      '<div class="track"><b>'+esc(s.title)+'</b><span>'+esc(s.en)+'</span><small>'+esc(chinese&&s.zhInst?s.zhInst:s.inst)+id+' · '+s.bpm+' BPM'+source+'</small>'+gestures+sim+'</div>'+wave+
+      '<div class="track"><b>'+esc(s.title)+'</b><span>'+esc(s.en)+'</span><small>'+esc(chinese&&s.zhInst?s.zhInst:s.inst)+id+' · '+s.bpm+' BPM'+source+'</small>'+gestures+sim+'</div>'+wave+edit+
       '<button class="iconBtn" aria-label="'+local('Download ','下载 ')+label+'" title="'+local('Download project JSON','下载项目 JSON')+'">'+icon('download')+'</button><button class="install" '+(busy?'disabled':'')+'>'+tr('Install')+'</button></article>';
   }).join('')||'<p class="pad">'+local('No matching projects. Try another title or instrument.','未找到匹配的项目。请尝试其他曲名或乐器。')+'</p>';
   updateTime();
@@ -183,6 +185,7 @@ function updateTime() {
   row.querySelector('time').textContent=time(player.paused?playing.seconds:player.currentTime);
 }
 async function preview(s,seek=null) {
+  studio.stop();
   if(playing!==s) {
     playing=s;player.src=catalogData.urls['audio'+s.id];
   } else if(!player.paused && seek===null){player.pause();return;}
@@ -206,17 +209,18 @@ $('songs').onclick=e=>{
   const s=library.find(x=>x.id===Number(b.closest('.row').dataset.id));
   if(b.matches('.play'))preview(s);
   if(b.matches('.wave'))preview(s,e.detail?(e.clientX-b.getBoundingClientRect().left)/b.offsetWidth:0);
-  if(b.matches('.iconBtn')){
-    const bytes=songBytes(s);
-    projectFormat(bytes);
-    const version=device?.format?device.version:catalogData.simulator;
-    download('SiZhu-'+songLabel(s),exportFile(bytes,s.slot,s.firmware||version));
-    const name='SZP1';
-    notice(()=>local('Downloaded '+songLabel(s)+' as '+name+' project JSON.','已下载 '+songLabel(s)+' 的 '+name+' 项目 JSON。'));
-  }
+  if(b.matches('.edit'))studio.select(s,true);
+  if(b.matches('.iconBtn'))downloadSong(s);
   if(b.matches('.simulate')&&!busy)openSimulator(s);
   if(b.matches('.install'))task(()=>installSong(s));
 };
+function downloadSong(s){
+  const bytes=songBytes(s);
+  projectFormat(bytes);
+  const version=device?.format?device.version:catalogData.simulator;
+  download('SiZhu-'+songLabel(s),exportFile(bytes,s.slot,s.firmware||version));
+  notice(()=>local('Downloaded '+songLabel(s)+' as SZP1 project JSON.','已下载 '+songLabel(s)+' 的 SZP1 项目 JSON。'));
+}
 $('import').onclick=()=>$('files').click();
 $('files').onchange=()=>task(async()=>{
   const files=Array.from($('files').files);$('files').value='';
@@ -230,7 +234,7 @@ $('files').onchange=()=>task(async()=>{
       id:library.length+added.length,bytes,slot:[0,1,2,3].includes(json?.slot)?json.slot:0,firmware:json?.firmware});
   }
   if(!added.length)return;
-  library.push(...added);group='Imported';$('filter').value='';draw();
+  library.push(...added);group='Imported';$('filter').value='';draw();studio.select(added[0],true);
   notice(()=>local('Imported '+added.length+' project(s) for this session. Nothing was written to the device.','本次已导入 '+added.length+' 个项目，尚未写入设备。'));
 });
 async function installSong(s) {
@@ -265,7 +269,7 @@ async function installSong(s) {
     const label=x.length?esc(projectName(x))+' · '+(equal(x,b)?local('Already installed','已安装'):local('Replace','替换')):tr('Empty');
     return '<label><input type="radio" name="slot" value="'+k+'" '+(k===k0?'checked':'')+'><b class="letter">'+slotName(k)+'</b>'+label+'</label>';
   }).join('');
-  const custom=s.bytes?'<p>'+local('Imported project. Check the original instrument mapping and user samples.','导入的项目。请核对原乐器映射和用户采样。')+'</p>':'';
+  const custom=s.group==='Imported'?'<p>'+local('Imported project. Check the original instrument mapping and user samples.','导入的项目。请核对原乐器映射和用户采样。')+'</p>':'';
   const selected=()=>Number(document.querySelector('[name=slot]:checked')?.value??-1);
   if(!await ask('Choose a project slot','<p>'+esc(songLabel(s))+' · '+'SZP1'+'</p>'+custom+buttons+'<p id="effect"></p>','Install',()=>{
     const choice=()=>{
@@ -388,17 +392,7 @@ $('flash').onclick=()=>task(async()=>{
   requireOK(next.version===f.editor && next.identity===f.product,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。'));
   notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。'));
 });
-function repertoire(){
-  const q=$('lookup').value.toLowerCase().trim();
-  $('pieces').innerHTML=songs.map(s=>{
-    const id=s.trackIds[0];
-    if(!matches(q,id,[s.zhInst,s.inst,s.group,tr(s.group),s.title,s.en,s.code]))return '';
-    return '<article class="piece"><b>ID '+id+'　'+esc(local(s.inst+' · '+s.zhInst,s.zhInst))+'</b><span>'+esc(tr(s.group))+'</span><div>'+
-      '<a rel="noopener noreferrer" target="_blank" href="'+esc(s.ref)+'">'+esc(local(s.en,'《'+s.title+'》'))+' ↗</a></div><p>'+esc(local(s.enNote,s.zhNote))+'</p></article>';
-  }).join('')||'<p class="pad">'+local('No matches. Try another instrument or title.','没有匹配项，请尝试其他乐器或曲名。')+'</p>';
-}
-$('lookup').oninput=repertoire;
-const routes=['home','instruments','projects','repertoire','guide','firmware'];
+const routes=['home','instruments','projects','guide','firmware'];
 let activeView='home',linkedModel=null;
 function renderView(){
   const views={
@@ -406,26 +400,22 @@ function renderView(){
       local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。')],
     instruments:[local('45 instruments · 8 soundscapes','45 种乐器 · 8 种环境音'),local('Instruments','乐器'),
       local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。')],
-    projects:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Project library','项目库'),local('Play in your browser or transfer a project to your FM-1.','在线演奏，或将工程安装到 FM-1。')],
+    projects:[local('SiZhu · '+songs.length+' sketches','丝竹 · '+songs.length+' 份草稿'),local('Studio','编曲室'),local('Start with a sketch or import your own. Play it back as you change notes, instruments and tempo.','从示例或自己的工程开始，边听边改音符、乐器和速度。')],
     firmware:['M-VAVE FM-1',local('Firmware','固件'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。')],
-    repertoire:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Repertoire','名曲选听'),local('Open a score and follow the listening notes.','点击曲名查看参考乐谱。')],
     guide:['M-VAVE FM-1',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
   };
-  const home=activeView==='home',libraryView=['projects','repertoire'].includes(activeView);
+  const home=activeView==='home';
   const hardware=['projects','firmware'].includes(activeView);
   for(const id of routes)$(id).hidden=id!==activeView;
-  $('workspace').hidden=!libraryView&&!hardware;
-  $('workspace').classList.toggle('wide',!hardware);
+  $('workspace').hidden=!hardware;
   document.querySelector('aside').hidden=!hardware;
   $('connect').hidden=!hardware;
-  $('libraryTabs').hidden=!libraryView;
   $('banner').classList.toggle('front',home);
   $('heroActions').hidden=!home;
   ['kicker','heading','subtitle'].forEach((id,i)=>$(id).textContent=views[activeView][i]);
   document.title=home?local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件'):views[activeView][1]+' · SiZhu';
-  for(const a of document.querySelectorAll('nav a,#libraryTabs a')){
-    const section=a.closest('nav')&&libraryView?'projects':activeView;
-    if(a.hash==='#'+section)a.setAttribute('aria-current','page');
+  for(const a of document.querySelectorAll('nav a')){
+    if(a.hash==='#'+activeView)a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
   if(home)renderHome();
@@ -436,16 +426,16 @@ function renderView(){
     renderModels();
   }
   if(activeView==='guide')renderSplit();
-  if(activeView==='repertoire')repertoire();
-  if(activeView==='projects')draw();
+  if(activeView==='projects'){studio.render();draw();}
 }
 $('showDevice').onclick=()=>{
   const panel=document.querySelector('aside');
   panel.focus();panel.scrollIntoView({block:'start'});
 };
 function route(){
+  if(location.hash==='#repertoire')history.replaceState(null,'','#projects');
   const [page,param]=location.hash.slice(1).split('/');
-  player.pause();playing=null;
+  studio.stop();player.pause();playing=null;
   const previous=activeView;
   activeView=routes.includes(page)?page:'home';
   if(activeView==='instruments'){
@@ -455,7 +445,11 @@ function route(){
   if(activeView==='projects'){
     if(linkedModel&&$('filter').value==='ID '+linkedModel)$('filter').value='';
     linkedModel=models.find(m=>String(m.id)===param)?.id;
-    if(linkedModel){group='All';$('filter').value='ID '+linkedModel;}
+    if(linkedModel){
+      group='All';$('filter').value='ID '+linkedModel;
+      const match=songs.find(s=>s.trackIds[0]===linkedModel);
+      if(match)studio.select(match);
+    }
   }
   if(!busy)notice();
   if(!busy&&!navigator.requestMIDIAccess&&['projects','firmware'].includes(activeView))
@@ -483,8 +477,8 @@ $('languages').onclick=e=>{
   renderLanguage();
 };
 $('credits').onclick=()=>ask('Sources & credits','<p>'+local(
-  'Each arrangement follows the linked score and fits one project slot. Previews and the simulator use '+catalogData.simulator+'.',
-  '每首选段按所附参考谱编配，占用一个工程槽位。试听和模拟器均采用 '+catalogData.simulator+' 合成引擎。')+
+  'The sketches use the linked scores as starting points. Each fits one project slot. Previews and the simulator use '+catalogData.simulator+'.',
+  '示例草稿参考所附乐谱编配，每份占用一个工程槽位。试听和模拟器均采用 '+catalogData.simulator+' 合成引擎。')+
   '</p><p>Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
   local('Check rights separately before reusing the example pieces or arrangements.','示例曲目和编曲的使用权需另行确认。')+'</p><p>'+
   local('Independent SiZhu code','丝竹独立开发的代码')+' · <a href="agpl.txt">AGPLv3</a><br>'+

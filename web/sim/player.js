@@ -2,7 +2,7 @@
 // Isolated virtual hardware. Each dialog gets a new RAM and flash image.
 function registerSimulator(){
   class SiZhu extends AudioWorkletProcessor {
-    constructor({processorOptions:{module,project,seed}}){
+    constructor({processorOptions:{module,project,studio,seed}}){
       super();
       const ex=new WebAssembly.Instance(module,{wasi_snapshot_preview1:{
         random_get(ptr,n){
@@ -14,7 +14,8 @@ function registerSimulator(){
       ex._initialize();
       const mem=ex.memory.buffer;
       new Uint8Array(mem,ex.sim_bytes(),3840).set(project);
-      if(ex.sim_init()!==sampleRate)throw Error('FM-1 initialization failed');
+      if((studio?ex.sim_studio(studio.page):ex.sim_init())!==sampleRate)throw Error('FM-1 initialization failed');
+      this.studio=studio;
       this.ex=ex;
       this.lcd=new Uint16Array(mem,ex.sim_screen(),240*240);
       this.left=new Float32Array(mem,ex.web_out_l(),1024);
@@ -23,6 +24,11 @@ function registerSimulator(){
       this.keys=[];
       this.keyTime=0;
       this.port.onmessage=({data})=>{
+        if(studio && 'loop' in data)studio.loop=data.loop;
+        if(studio && data.project){
+          new Uint8Array(mem,ex.sim_bytes(),3840).set(data.project);
+          if(!ex.sim_edit())this.port.postMessage({failed:true});
+        }
         if('keys' in data)this.keys.push(data.keys);
         if('start' in data)ex.sim_transport(data.start);
         if(data.tempo)ex.sim_tempo(data.tempo);
@@ -36,11 +42,26 @@ function registerSimulator(){
         this.keyTime=currentTime+.024;
       }
       const [l,r]=outputs[0];
-      this.ex.web_render(l.length);
+      if(this.studio){
+        if(this.ex.sim_studio_render(l.length,this.studio.loop)){
+          // Fade to silence at the boundary before a new attack can sound.
+          for(let i=0;i<l.length;i++){
+            const gain=1-i/l.length;
+            l[i]=this.left[i]*gain;
+            r[i]=this.right[i]*gain;
+          }
+          this.port.postMessage({ended:true});
+          return false;
+        }
+      }else this.ex.web_render(l.length);
       l.set(this.left.subarray(0,l.length));r.set(this.right.subarray(0,r.length));
       if(currentTime>=this.next){
-        const fb=this.lcd.slice();
-        this.port.postMessage({fb,step:this.ex.sim_step(),tempo:this.ex.sim_tempo(0)},[fb.buffer]);
+        if(this.studio){
+          this.port.postMessage({steps:[0,1,2,3].map(t=>this.ex.sim_track_step(t))});
+        }else{
+          const fb=this.lcd.slice();
+          this.port.postMessage({fb,step:this.ex.sim_step(),tempo:this.ex.sim_tempo(0)},[fb.buffer]);
+        }
         this.next=currentTime+1/24;
       }
       return true;
@@ -53,9 +74,7 @@ const frame=lcd.createImageData(240,240);
 let session=null,simModule;
 function releaseSimulator(){
   if(!session)return;
-  session.node?.port.postMessage({exit:true});
-  session.node?.disconnect();
-  session.audio?.close();
+  closeEngine(session);
   session=null;
   document.querySelectorAll('.key.active').forEach(k=>k.classList.remove('active'));
 }
@@ -97,7 +116,8 @@ function simFrame({fb,step}){
   meter.value=session.running?step+1:0;
   $('stepCount').textContent=meter.value+' / '+meter.max;
 }
-async function openSimulator(song){
+function openSimulator(song){
+  studio.stop();
   player.pause();
   releaseSimulator();
   const sim=session={keys:0};
@@ -114,31 +134,44 @@ async function openSimulator(song){
     console.error(err);
     $('simState').textContent=local('Simulator unavailable. Try desktop Chrome or Edge, or use Preview.','模拟器无法启动。请使用桌面版 Chrome 或 Edge，或点击试听。');
     $('transport').disabled=$('restart').disabled=$('tempo').disabled=true;
-    sim.audio?.close();sim.audio=null;sim.gain=null;sim.node=null;
+    closeEngine(sim);
   }
+  startEngine(sim,()=>songBytes(song),false,Number($('volume').value)/100,data=>{
+    if(sim.running===undefined){
+      transport(true);
+      $('restart').disabled=$('transport').disabled=$('tempo').disabled=false;
+    }
+    simFrame(data);
+  },fail);
+}
+function closeEngine(sim){
+  sim.closed=true;
+  sim.node?.port.postMessage({exit:true});
+  sim.node?.disconnect();
+  sim.audio?.close();
+  sim.audio=sim.node=sim.gain=null;
+}
+async function startEngine(sim,project,studio,volume,onFrame,fail){
   try{
     const audio=sim.audio=new AudioContext({sampleRate:44100});
     const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+registerSimulator.toString()+')()');
     simModule??=assetBytes('simWasm').then(bytes=>WebAssembly.compile(bytes))
       .catch(err=>{simModule=null;throw err;});
     await Promise.all([audio.resume(),audio.audioWorklet.addModule(url),simModule]);
-    if(sim!==session)return;
+    if(sim.closed)return;
     const node=sim.node=new AudioWorkletNode(audio,'sizhu-fm1',{
       numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],
-      processorOptions:{project:from64(song.direct),module:await simModule,seed:crypto.getRandomValues(new Uint8Array(64))}
+      processorOptions:{project:project(),studio,module:await simModule,seed:crypto.getRandomValues(new Uint8Array(64))}
     });
     node.onprocessorerror=fail;
     node.port.onmessage=({data})=>{
-      if(sim!==session||!sim.node)return;
-      if(sim.running===undefined){
-        transport(true);
-        $('restart').disabled=$('transport').disabled=$('tempo').disabled=false;
-      }
-      simFrame(data);
+      if(sim.closed)return;
+      if(data.failed)fail(Error('Invalid project'));
+      else onFrame(data);
     };
-    sim.gain=audio.createGain();sim.gain.gain.value=Number($('volume').value)/100;
+    sim.gain=audio.createGain();sim.gain.gain.value=volume;
     node.connect(sim.gain).connect(audio.destination);
-  }catch(e){fail(e);}
+  }catch(e){if(!sim.closed)fail(e);}
 }
 function createKeys(){
   const names=['F','F♯','G','G♯','A','A♯','B','C','C♯','D','D♯','E'];
