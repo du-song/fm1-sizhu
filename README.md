@@ -2,9 +2,7 @@
 
 [简体中文](#简体中文) · [English](#english) · [在线安装 / Web installer](https://sizhu.rollingcode.org)
 
-<p align="center">
-  <img src="doc/media/sz41.gif" width="1020" alt="SZ41 模拟器实录，古筝、二胡、曲笛的演奏动画与中文技法，以及细雨落在水面的环境音动画。SZ41 simulator showing guzheng, erhu and qudi with Chinese technique labels, followed by the Rain scene.">
-</p>
+![SZ41 模拟器实录，古筝、二胡、曲笛的演奏动画与中文技法，以及细雨落在水面的环境音动画。SZ41 simulator showing guzheng, erhu and qudi with Chinese technique labels, followed by the Rain scene.](doc/media/sz41.gif)
 
 *模拟器实录。从左至右为古筝《出水莲》、二胡《良宵》、曲笛《梅花三弄》和环境音「细雨」。*
 
