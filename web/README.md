@@ -32,7 +32,7 @@ These are automatic transcriptions and rhythmic reductions. The techniques are i
 
 Connect one FM-1 with a USB data cable. Close other editors and stop playback. Click **Connect** and grant MIDI and SysEx permission. Choose **Install** and select one of four slots. Before replacing a saved project, check that the backup downloaded. The installer reads back the written data. **Load** replaces the current music, including unsaved edits. Press PLAY on the device.
 
-- Transfers support SZ41 and SZ40. The installer checks the connected firmware before writing a project. Back up before switching firmware. Keep USB and power connected until the update completes. Resume an interrupted update only with the same package.
+- SZP1 transfers check the MIDI editor name and FM-1 product ID against the supported project targets in [target.py](target.py), independently of the download list. Back up before switching firmware. Keep USB and power connected until the update completes. Resume an interrupted update only with the same package.
 - The arrow downloads a Felucca project JSON. **Import file** accepts an individual project JSON or raw 3,840-byte SZP1 file for this session. User samples are separate.
 - **Back up device** downloads a complete archive. Restore in the [Felucca editor](https://hugelton.github.io/Felucca/webapp/editor/) with compatible firmware.
 
@@ -60,7 +60,7 @@ Git tracks the scores and manifest. The generated `.szp1.fun` and `.mp3` files i
 
 ## GitHub Releases
 
-The site bundles the published [SZ41](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz41) and [SZ40](https://github.com/du-song/fm1-sizhu/releases/tag/v1.8.5-sz40) binaries. The build verifies the SHA-256 digests in [target.py](target.py). The browser checks the selected firmware again before installation. To test [locally built firmware](../src/BUILDING.md#build), run `make simulator music` followed by `python3 web/build.py --local-firmware`.
+The site bundles the published [SZ44 firmware](https://github.com/du-song/fm1-sizhu/releases/tag/sz0044). The build verifies the SHA-256 digests in [target.py](target.py). The browser checks the selected firmware again before installation. To test [locally built firmware](../src/BUILDING.md#build), run `make simulator music` followed by `python3 web/build.py --local-firmware`.
 
 To use a fresh download, choose **Firmware → Firmware source → Download from GitHub Releases**. Follow the file link, then choose the downloaded `.fwsc`. GitHub's asset server blocked direct JavaScript access in Chromium during testing. The installer reads the chosen file locally and checks its size, pinned SHA-256 and FM-1 model before enabling installation. Switching versions clears the selection. No GitHub token is needed.
 
@@ -92,7 +92,7 @@ The generated files and Wrangler state are ignored by Git. See the [Direct Uploa
 
 ## Browser tests
 
-Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test reads the SZ40 and SZ41 packages from [local firmware builds](../src/BUILDING.md#build). Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published packages instead.
+Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test reads the SZ44 package from [local firmware builds](../src/BUILDING.md#build). Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published package instead.
 
 After [building the site](#build-the-site), run these commands in separate terminals from the repository root.
 

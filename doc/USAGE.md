@@ -1,18 +1,20 @@
-# 丝竹 SiZhu • FM-1 • 1.8.5-sz41
+# 丝竹 SiZhu SZ44 for the M-VAVE FM-1
 
-Independent Felucca fork for the M-VAVE FM-1. Experimental hardware build. The SiZhu instrument and playing technique labels use Simplified Chinese. The .fwsc carries the Felucca 1.8 identity FM-1_918. Check the file hash to distinguish it from another 1.8 image.
+[Install firmware](https://sizhu.rollingcode.org/#firmware) · [Project library](https://sizhu.rollingcode.org/#projects) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
-[Project validation](INSTRUMENTS.md) · [SZP1 layout](SZP1.md) · [Searchable instrument table](https://fm1-sizhu.pages.dev/catalog/)
+## Install and transfer projects
 
-SZ40 and SZ41 store permanent IDs in each project. The INST knob and live MIDI still use local positions. The ID column below identifies a saved instrument across different builds.
+1. Connect one FM-1 by USB data cable. Stop playback and close other MIDI editors. Open the installer in desktop Chrome or Edge and allow MIDI and SysEx access. **Save a complete backup before updating.** Single-project exports omit user samples.
+2. Select **SiZhu SZ44**. Use the bundled firmware or choose [`sizhu-sz0044.fwsc`](https://github.com/du-song/fm1-sizhu/releases/tag/sz0044) from GitHub. The installer checks the file’s SHA-256 and product ID (`FM-1_89640044`). Keep USB and power connected until verification finishes.
+3. Check that the device reports **SiZhu SZ44**. In the library, choose **Install** and a slot (A–D). After verification, click **Load** and press PLAY on the FM-1. Save any edits first because loading replaces the current project.
+
+[SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. The INST knob and live MIDI use local positions. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
 
 ## Play from HOME
 
-**One instrument across the keyboard** — Hold GLO and tap G4, the ninth white key from the left (15th key counting black keys). Check that SOLO appears, then release GLO. Turn ALGORITHM to select a part. To change its instrument, hold EDIT and turn K2. GLO + C5 restores the four-way split.
+**SOLO is the default.** All 27 keys play one part. Turn ALGORITHM to select T1–T4. Hold EDIT and turn K2 to change its instrument.
 
-The fresh bank is a four-way split. Try a low F3 arpeggio, sustain C4 with a second finger, answer on G4, and tap the five highest keys. A restored project can replace the startup sounds. Back up your music and settings before changing firmware. Felucca’s RESTORE LAST setting still applies.
-
-Hold GLO and tap a white key in the range G4 through C5. Release GLO to play. The chosen layout key lights steadily. The split count is live and starts at four each boot. Positions below count all keys, including black keys, from the far left. The pitches shown assume normal octave and no transpose.
+Hold GLO and tap one of the four keys below. G4 is the ninth white key from the left. The selected key stays lit. Release GLO to save the layout. Positions count all keys, including black keys, from the left. Pitches assume the normal octave and no transposition.
 
 | GLO + | Parts | Key positions and destinations |
 |---|---|---|
@@ -21,9 +23,24 @@ Hold GLO and tap a white key in the range G4 through C5. Release GLO to play. Th
 | B4 | 3 | 1–9 T1, 10–18 T2, 19–27 T3 |
 | C5 | 4 | 1–7 T1 古筝, 8–14 T2 二胡, 15–22 T3 竹笛, 23–27 T4 打击乐 |
 
-In the quartet, T4 starts at D♯5. D♯5, E5, F5, F♯5 and G5 play 大鼓, 板鼓, 木鱼, 大锣 and 钹. MIN KIT repeats this cycle by incoming MIDI note modulo five, with C4 (60) first. Transposition or scale snapping can change the pad order. Use a dedicated drum profile for pitched drum lines.
+The FM-1 recalls the layout at startup even with RESTORE LAST off. Entering SOLO selects the current part. At the next SOLO startup, the last part you selected manually takes precedence over the restored project’s selection. MIDI AUTO SELECT and track changes in split layouts leave that choice alone. Before powering off, stop playback, release the keys and let the sound fade. The device saves the selection once quiet and at least half a second after the last turn of ALGORITHM.
 
 A layout change affects new presses. Key-up uses the original part and chord. Each part keeps its own transpose, scale and voice mode. The normal sequencer page routes to the selected part for editing. Drum grid, name entry, song controls and held layers keep Felucca’s special mappings. All parts share eight sounding voices. When full, released voices are preferred for stealing.
+
+## Play the percussion kit
+
+With the factory sounds, select T4 in SOLO to play all 12 sounds. On another part, choose 打击乐组 (MIN KIT, INST 03, ID 248). Each octave repeats the same fixed-pitch sounds.
+
+| Key | Sound | Key | Sound |
+|---|---|---|---|
+| C | 大鼓 Large drum | F♯ | 南梆子 Nanbangzi |
+| C♯ | 板鼓 Bangu | G | 排鼓 Paigu |
+| D | 木鱼 Wooden fish | G♯ | 小锣 Small gong |
+| D♯ | 大锣 Large gong | A | 手鼓 Hand drum |
+| E | 钹 Cymbals | A♯ | 碰铃 Paired bells |
+| F | 堂鼓 Tanggu | B | 编钟 Bronze bells |
+
+In the four-part layout, the last five keys (D♯5–G5) play 大锣, 钹, 堂鼓, 南梆子 and 排鼓 on T4. Transpose and scale snapping can change which sound a key triggers. For a pitched drum line, select an individual drum.
 
 ## Shape a sound
 
@@ -31,6 +48,8 @@ A layout change affects new presses. Key-up uses the original part and chord. Ea
 2. Tap EDIT to reach BODY and PLAY. BODY knobs select INST, POS, TONE, RING. POS shifts the noise band and harmonic balance or the relative strike weights. TONE sets harmonic brightness. RING lengthens resonances or raises the sustained portion of a wind or bow. ENV release separately controls damping at key-up.
 3. See the technique table below for the instrument-specific PLAY controls.
 4. GLO + knobs 1–4 set part levels. The first four black keys with GLO toggle mutes. Use the existing FX, sequencer, motion and modulation pages. Default MIDI IN CH1–4 addresses T1–T4 independently of splits. CC74 moves TONE, CC64 sustains, and pitch bend, CC1 and pressure use Felucca’s expression and modulation paths. Use the matrix to assign expression. MIN KIT has fixed base pitches. The existing DRUM engine retains its own grid and GM kit. ADPCM is enabled and can be costly at high polyphony. DIGITAL remains available via upstream FM6 conversion.
+
+For background sound, select a scene in MENU → AUDIO → AMBIENCE. Set AMBIENT LVL to low, medium or high.
 
 ## Playing techniques
 
@@ -47,7 +66,7 @@ From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below 
 | 2 | 00 | 古筝 Guzheng | 摇指 | 揉弦 | 刮奏 | 泛音 | Compare the pick’s first click, the ringing strings and the pitch bend after a pluck. |
 | 33 | 01 | 二胡 Erhu | 颤弓 | 揉弦 | 弓压 | 滑音 | Use the same melody to compare bow pressure, the start of vibrato and slides. |
 | 97 | 02 | 竹笛 Dizi | 吐音 | 气震音 | 花舌 | 笛型 | Turn 笛型 from 梆笛 at 0% to 曲笛 at 100%. These links feature dizi playing. Open the 曲笛 control below for more. |
-| 248 | 03 | 打击乐组 Percussion kit | 滚奏 | 击点 | 击力 | 止音 | Use these ensembles for balance. Compare individual hits in slots 27–31. |
+| 248 | 03 | 打击乐组 Percussion kit | 滚奏 | 击点 | 击力 | 止音 | Play C through B in SOLO for all 12 sounds. The same sounds repeat each octave. |
 | 1 | 04 | 古琴 Guqin | 滑音 | 吟猱 | 按弦 | 泛音 | Compare a low open string with a stopped note as the finger moves on the string. |
 | 12 | 05 | 琵琶 Pipa | 轮指 | 揉弦 | 绞弦 | 扫弦 | Listen for the dry nail attack and how quickly the string quiets between strokes. |
 | 16 | 06 | 阮 Ruan | 轮指 | 揉弦 | 闷音 | 琴型 | Turn 琴型 from 中阮 at 0% to 大阮 at 100%. These links feature 中阮. Open 大阮 below for its references. |
@@ -93,19 +112,15 @@ From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below 
 
 ## Build from the included source
 
-Run the commands below from `src/`. See the [release guide](../README.md) to build the web installer.
-
-The Chinese glyph tables are checked in. Regenerate them with python3 tools/gen_sizhu_labels.py /path/to/NotoSansSC.ttf using the font revision identified by the SHA-256 in that script. The source URL is in the script. The Latin UI generator needs Pillow with libraqm.
-
-The engine and board sources are included. See [build prerequisites](../src/BUILDING.md) and [pinned revisions](../src/UPSTREAM.lock). Build from the source directory after setting up the toolchain and SDK.
+Follow the [build instructions](../src/BUILDING.md) to set up the SDK and toolchain. From `src/`, run the following commands.
 
 ```sh
-./build.sh --release 1.8.5-sz41
+./build.sh --release sz0044
 sh tests/sizhu.sh
 ```
 
-To regenerate the checked-in harmonic tables after changing their profiles, run `python3 tools/gen_sizhu.py`. The package is written to `build/release-1.8.5-sz41/`. Building and testing do not install firmware.
+The package is written to `build/release-sz0044/sizhu-sz0044.fwsc`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
 
 ## Hardware checks
 
-SZ41 was tested with an offline emulator, host storage simulations and simulated MIDI. The connected FM-1 was left unchanged. Physical USB timing, audio output and power-cycle behavior on SZ41 remain unverified.
+Simulator, host storage and simulated MIDI tests do not verify physical USB timing, audio output or power-cycle behavior on a real FM-1.

@@ -25,7 +25,7 @@ button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4
 @media(max-width:680px){nav label,select{max-width:100%}h1{font-size:25px}td,th{padding:8px}tbody th{position:sticky;left:0;background:white}thead th{z-index:1}section{max-height:60vh}}
 </style>
 <main>
-<header><b>丝<br>竹</b><div><h1 data-en="Instrument catalog">乐器索引</h1><p>FM-1 · SZ40 / SZ41</p></div><a href="/#instruments" data-en="SiZhu instruments">返回丝竹乐器</a><button id="language" type="button">EN</button></header>
+<header><b>丝<br>竹</b><div><h1 data-en="Instrument catalog">乐器索引</h1><p>FM-1 · @@target@@</p></div><a href="/#instruments" data-en="SiZhu instruments">返回丝竹乐器</a><button id="language" type="button">EN</button></header>
 <nav>
 <input id="q" type="search" placeholder="查名称、技法、ID 或 CTIS" aria-label="查找乐器">
 <label>INST <input id="slot" type="number" min="0" max="<!--max-slot-->" placeholder="如 19"></label>

@@ -12,7 +12,7 @@ function simulate(){
   }
   const pack7=b=>convert(b,8,7),unpack7=b=>convert(b,7,8);
   const ids=[0,1,2,3,4,5,6,7,8,9,32,33,34];
-  const state=window.fake={tag:'sz40',writeCount:0,beginCount:0,abortCount:0,boot:false};
+  const state=window.fake={tag:'sz44',writeCount:0,beginCount:0,abortCount:0,boot:false};
   const slots=state.slots=Object.fromEntries(ids.map(id=>[id,new Uint8Array()]));
   slots[0]=slots[1]=new Uint8Array([22]);
   let pending;
@@ -22,7 +22,7 @@ function simulate(){
     if(data[1]===0 && (data.length===10 || data.length===12)) {
       const full=data.length===12;
       if(full && (state.boot || unpack7(data.slice(1,-1)).join()!=='0,89,17,1,0,0,1,254'))return;
-      const id=state.product||'FM-1_918';
+      const id=state.product||'FM-1_89640044';
       const m=new Uint8Array(34); m.set([0,89,17]);
       m.set(new TextEncoder().encode(state.boot?'ota-FM-1_900':full?id:id.slice(0,8)),6);
       m.set([0xef,0x40,0x14],30); // flash ID after the NUL-terminated identity
@@ -39,13 +39,13 @@ function simulate(){
     if(data[1]!==125){
       const r=unpack7(data.slice(1,-1));
       console.log('OTA reply address high byte '+r[10]);if(r[10]===224)state.boot=true;
-      else if(r[10]===240){state.boot=false;state.tag='sz41';state.installed=true;}
+      else if(r[10]===240){state.boot=false;state.tag='sz44';state.installed=true;}
       else if(r[11]===64)state.served=(state.served||0)+1;
       return;
     }
     const cmd=data[4], a=data.slice(5,-1);
     const reply=r=>respond([240,125,70,76,cmd,...r,247]);
-    if(cmd===1)return reply([...new TextEncoder().encode(state.version||'FELUCCA v1.8.5-'+state.tag),0]);
+    if(cmd===1)return reply([...new TextEncoder().encode(state.version||'SiZhu '+state.tag.toUpperCase()),0]);
     if(cmd===65)return reply([1,0,ids.length,...ids.flatMap(id=>[id,...bkU32(slots[id].length),...bkU32(bkCrc(slots[id]))])]);
     if(cmd===66){
       const off=bkR32(a,1),n=a[6]+128*a[7];
@@ -84,14 +84,13 @@ function simulate(){
   assert.ok(await p.evaluate(()=>window.isSecureContext && catalogData.urls.simWasm));
   assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/')).length),0);
   assert.deepEqual(await p.evaluate(async()=>{
-    fake.version='SiZhu SZ42';
-    fake.product='FM-1_89640042';
+    const downloads=catalogData.firmware;
+    catalogData.firmware=[];
     const d=await findDevice(await navigator.requestMIDIAccess());
     d.port.close();
-    delete fake.product;
-    delete fake.version;
-    return [d.identity,d.version,d.tag];
-  }),['FM-1_89640042','SiZhu SZ42','sz42']);
+    catalogData.firmware=downloads;
+    return [d.identity,d.version,d.format];
+  }),['FM-1_89640044','SiZhu SZ44','direct']);
   const wait=()=>p.waitForFunction(()=>!busy);
   const click=selector=>p.locator(selector).first().click();
   const check=async text=>{await wait();assert.match(await p.innerText('#notice'),text);};
@@ -141,27 +140,25 @@ function simulate(){
   assert.equal(await p.innerText('#body a[href="agpl.txt"]'),'AGPLv3');
   assert.equal(await p.innerText('#body a[href="license.txt"]'),'GPLv3');
   await click('#cancel');
-  assert.equal(await p.inputValue('#versions'),'sz41');
+  assert.equal(await p.inputValue('#versions'),'sz44');
   await click('[data-view="firmware"]');await en();
   await p.selectOption('#firmwareSource','github');
   assert.ok(await p.isDisabled('#flash'));
-  const releases={};
-  for(const tag of ['sz40','sz41']){
-    await p.selectOption('#versions',tag);
-    const file='felucca-1.8.5-'+tag+'.fwsc';
-    assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/v1.8.5-'+tag+'/'+file);
-    if(process.env.TEST_GITHUB_DOWNLOADS==='1'){
-      const [dl]=await Promise.all([p.waitForEvent('download'),click('#releaseLink')]);
-      assert.equal(dl.suggestedFilename(),file);
-      releases[tag]=await dl.path();
-    }else{
-      releases[tag]=resolve(__dirname,'../src/build/release-1.8.5-'+tag,file);
-    }
-    await p.setInputFiles('#firmwareFile',releases[tag]);await wait();
-    assert.match(await p.innerText('#releaseStatus'),/Verified/);
-    assert.ok(await p.isEnabled('#flash'));
+  const file='sizhu-sz0044.fwsc';
+  assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/sz0044/'+file);
+  let releaseFile=resolve(__dirname,'../src/build/release-sz0044',file);
+  if(process.env.TEST_GITHUB_DOWNLOADS==='1'){
+    const [dl]=await Promise.all([p.waitForEvent('download'),click('#releaseLink')]);
+    assert.equal(dl.suggestedFilename(),file);
+    releaseFile=await dl.path();
   }
-  await p.setInputFiles('#firmwareFile',releases.sz40);await check(/SHA-256 mismatch/);
+  await p.setInputFiles('#firmwareFile',releaseFile);await wait();
+  assert.match(await p.innerText('#releaseStatus'),/Verified/);
+  assert.ok(await p.isEnabled('#flash'));
+  const corrupt=fs.readFileSync(releaseFile);
+  corrupt[0]^=1;
+  await p.setInputFiles('#firmwareFile',{name:file,mimeType:'application/octet-stream',buffer:corrupt});
+  await check(/SHA-256 mismatch/);
   assert.ok(await p.isDisabled('#flash'));
   await p.setInputFiles('#firmwareFile',{name:'tiny.fwsc',mimeType:'application/octet-stream',buffer:Buffer.alloc(1)});
   await check(/Incorrect firmware file size/);
@@ -169,19 +166,19 @@ function simulate(){
   await p.selectOption('#firmwareSource','bundled');
   assert.ok(await p.isEnabled('#flash'));
   await p.selectOption('#firmwareSource','github');
-  await p.setInputFiles('#firmwareFile',releases.sz41);await wait();
+  await p.setInputFiles('#firmwareFile',releaseFile);await wait();
   await zh();assert.match(await p.innerText('#releaseStatus'),/已校验/);await en();
-  await p.selectOption('#versions','sz40');
+  await p.selectOption('#firmwareSource','bundled');
+  await p.selectOption('#firmwareSource','github');
   assert.ok(await p.isDisabled('#flash'));
-  await p.selectOption('#versions','sz41');
-  await p.setInputFiles('#firmwareFile',releases.sz41);await wait();
+  await p.setInputFiles('#firmwareFile',releaseFile);await wait();
   await p.screenshot({path:resolve(tmpdir(),'sizhu-release.png')});
   await p.setViewportSize({width:390,height:940});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
   await p.setViewportSize({width:1320,height:900});
   await p.selectOption('#firmwareSource','bundled');
   await click('[data-view="projects"]');await zh();
-  assert.equal(await p.locator('#versions option').count(),2);
+  assert.equal(await p.locator('#versions option').count(),1);
   await p.fill('#filter','ID 1');assert.equal(await p.locator('.row').count(),6);
   await p.fill('#filter','ID 33');
   assert.ok(await p.locator('.row').count());
@@ -206,7 +203,7 @@ function simulate(){
   const [download]=await Promise.all([p.waitForEvent('download'),click('.row .iconBtn')]);
   const project=JSON.parse(fs.readFileSync(await download.path()));
   assert.equal(project.format,'felucca-project');
-  assert.match(project.firmware,/sz41$/);
+  assert.equal(project.firmware,'SiZhu SZ44');
   const raw=Buffer.from(project.object.data,'base64');
   assert.equal(raw.toString('ascii',0,4),'SZP1');
   assert.equal(raw.readUInt16LE(3760),2);
@@ -234,11 +231,14 @@ function simulate(){
   assert.equal(await p.evaluate(()=>fake.abortCount),1);await p.evaluate(()=>fake.fail=false);
   await click('[data-group="Winds"]');await click('.install');await click('#accept');
   await check(/Verified.*slot B/);assert.equal(await p.evaluate(()=>fake.slots[32].length),0);
-  await click('#connect');await p.evaluate(()=>fake.tag='sz39');await click('#connect');await check(/Connected/);
-  await click('.install');await check(/require SZ40/);
+  await click('#connect');await p.evaluate(()=>fake.tag='sz999');await click('#connect');await check(/Connected/);
+  await click('.install');await check(/require SiZhu SZ44/);
   assert.equal(await p.evaluate(()=>fake.writeCount),2);
-  assert.deepEqual(await p.evaluate(()=>['sz39','sz40','sz41','sz999'].map(firmwareFormat)),[null,'direct','direct',null]);
-  await click('#connect');await p.evaluate(()=>fake.tag='sz41');await click('#connect');await check(/Connected/);
+  await click('#connect');await p.evaluate(()=>{fake.tag='sz44';fake.product='FM-1_89640999';});
+  await click('#connect');await check(/Connected/);
+  await click('.install');await check(/require SiZhu SZ44/);
+  assert.equal(await p.evaluate(()=>fake.writeCount),2);
+  await click('#connect');await p.evaluate(()=>delete fake.product);await click('#connect');await check(/Connected/);
   await click('[data-group="Strings"]');await p.locator('.install').nth(1).click();await click('#accept');await check(/Verified.*slot C/);
   await p.evaluate(()=>{fake.slots[4][65]=1;});
   await p.locator('.install').nth(2).click();
@@ -292,10 +292,10 @@ function simulate(){
   const warning=await p.innerText('#updateWarning');
   assert.match(warning,/USB.*hardware recovery/);
   assert.doesNotMatch(warning,/saved sounds|project compatibility/i);
-  assert.equal(await p.inputValue('#versions'),'sz41');
-  await p.selectOption('#versions','sz40');await zh();assert.equal(await p.inputValue('#versions'),'sz40');await p.selectOption('#versions','sz41');
+  assert.equal(await p.inputValue('#versions'),'sz44');
+  await zh();assert.equal(await p.inputValue('#versions'),'sz44');
   await p.selectOption('#firmwareSource','github');
-  await p.setInputFiles('#firmwareFile',releases.sz41);await wait();
+  await p.setInputFiles('#firmwareFile',releaseFile);await wait();
   await click('#flash');await p.waitForSelector('dialog[open]');
   assert.match(await p.innerText('#updateWarning'),/USB.*硬件工具恢复/);
   assert.doesNotMatch(await p.innerText('#updateWarning'),/音色|项目兼容性/);
@@ -326,7 +326,7 @@ function simulate(){
       }
     }
   }
-  assert.deepEqual(errors,[]);console.log('PASS: project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ40, SZ41, SZP1, update, viewport widths.');
+  assert.deepEqual(errors,[]);console.log('PASS: project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZ44, SZP1, update, viewport widths.');
  }catch(e){console.log(errors,await p.locator('body').innerText().then(t=>t.slice(-1100)));throw e;}
  finally{await browser.close();}
 })()

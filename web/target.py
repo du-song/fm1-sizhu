@@ -1,4 +1,4 @@
-"""Installer targets, newest first. Both variants share the same SZP1 codec."""
+"""SiZhu simulator, project codec and installer targets."""
 from pathlib import Path
 import sys
 
@@ -7,12 +7,12 @@ source = root / 'src'
 sys.path.insert(0, str(source / 'tools'))
 from sizhu_identity import release_for_tag
 
+target = 'sz44'
+project_targets = {target}
 release_sha = {
-    'sz41': '76ac83bdc643ec277ac7aaa967167ead3bed160c057b8ac19e4d9b70a38862aa',
-    'sz40': '585b3bd67dde8538a1e84eed3d5023a5c77f78752618327576281ec68476cc16',
+    'sz44': 'b2e110c57f13233cec0efb783da1a341969bcf6b0c45f318f9f5f5756c80101a',
 }
 builds = list(release_sha)
-target = builds[0]
 repository = 'du-song/fm1-sizhu'
 
 def release_tag(tag):

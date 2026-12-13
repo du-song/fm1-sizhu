@@ -12,10 +12,7 @@ const techniqueNames={
 };
 const englishTechnique=k=>techniqueNames[k]||k;
 const zhText={
-  'SZP1 · Guzheng tremolo timing':'SZP1 · 古筝摇指节奏',
-  'Project transfers require SZ40 or SZ41.':'传输项目需要 SZ40 或 SZ41 固件。',
   'This project uses a different SiZhu format.':'项目格式与当前丝竹固件不兼容。',
-  'SZP1 · High erhu C6 and C♯6':'SZP1 · 二胡高音 C6 和 C♯6',
   'Unsupported SZP1 instrument or control layout.':'此版本不支持工程中的乐器或控制布局。',
   'No compatible project slot.':'没有可用的兼容槽位。',
   'Connect':'连接','Disconnect':'断开连接','Disconnected':'未连接','Offline':'离线','Refresh to read':'请刷新','Unavailable':'不可用',

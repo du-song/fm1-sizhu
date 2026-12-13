@@ -207,7 +207,9 @@ $('files').onchange=()=>task(async()=>{
 async function installSong(s) {
   player.pause();
   const d=device||await connect();
-  requireOK(d.editor && d.format,'Project transfers require SZ40 or SZ41.');
+  const supported=Object.keys(catalogData.projectIds).join(' / ');
+  requireOK(d.editor && d.format,local('Project transfers require '+supported+'. Check the firmware and reconnect.',
+    '传输工程需要 '+supported+'。请检查固件版本并重新连接。'));
   const b=songBytes(s);
   requireOK(d.format && projectFormat(b)===d.format,'This project uses a different SiZhu format.');
   notice('Checking saved projects…');await readSlots(d);
@@ -254,10 +256,9 @@ const preferredBuild=firmware[0].tag;
 let selectedFile=null;
 const useDownload=()=>$('firmwareSource').value==='github';
 const releaseReady=()=>selectedFile?.build===chosenBuild();
-const buildNames={sz41:'SZP1 · Guzheng tremolo timing',sz40:'SZP1 · High erhu C6 and C♯6'};
 function renderVersions(){
   const current=$('versions').value||preferredBuild;
-  $('versions').innerHTML=firmware.map(f=>'<option value="'+f.tag+'">'+f.label+(buildNames[f.tag]?' · '+tr(buildNames[f.tag]):'')+'</option>').join('');
+  $('versions').innerHTML=firmware.map(f=>'<option value="'+f.tag+'">'+f.label+'</option>').join('');
   $('versions').value=current;
   renderSource();
 }
@@ -271,7 +272,7 @@ function renderSource(){
   $('releaseLink').textContent=f.filename+' ↗';
   $('releaseStatus').textContent=releaseReady()?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号'):'';
   $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节')+' · SHA-256 '+(useDownload()?f.releaseSha:f.sha);
-  $('buildNote').textContent=local('SZP1 · 16-bit instrument IDs · 45 instruments','SZP1 · 16 位永久乐器编号 · 45 种乐器');
+  $('buildNote').textContent=local('SZP1 · 16-bit instrument IDs','SZP1 · 16 位永久乐器编号');
 }
 $('versions').onchange=$('firmwareSource').onchange=()=>{
   selectedFile=null;
@@ -321,7 +322,7 @@ $('flash').onclick=()=>task(async()=>{
   if(d.loader)requireOK(await d.updater.resume(image,step,f.product),'Recovery interrupted. Reconnect and resume with the same build.');
   else await d.updater.install(image,f.product,step);
   const next=await connect();
-  requireOK(next.tag===f.tag,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。'));
+  requireOK(next.version===f.editor && next.identity===f.product,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。'));
   notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。'));
 });
 const byPreset=catalog.map(([n,name,f,links,note])=>{
@@ -350,7 +351,7 @@ function renderView(){
     projects:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Project library','项目库'),local('Play in your browser or transfer a project to your FM-1.','在线演奏，或将工程安装到 FM-1。')],
     firmware:['SiZhu · '+preferredBuild.toUpperCase(),local('Firmware','固件'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。')],
     repertoire:[local('SiZhu · '+byPreset.length+' instruments','丝竹 · '+byPreset.length+' 种乐器'),local('Repertoire','名曲选听'),local('Listen to the original performances on external sites.','点击曲名，前往原网站欣赏演奏视频。')],
-    guide:['M-VAVE FM-1 · SZ40 / SZ41',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
+    guide:['M-VAVE FM-1 · '+preferredBuild.toUpperCase(),local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
   };
   const home=activeView==='home',libraryView=['projects','repertoire'].includes(activeView);
   const hardware=['projects','firmware'].includes(activeView);

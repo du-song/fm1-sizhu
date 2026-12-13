@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 root = src.parent
-from target import source,builds,image,target,release_tag,repository,release_sha
+from target import source,builds,image,target,project_targets,release_tag,repository,release_sha
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--local-firmware', action='store_true', help='Use local firmware builds for development')
 args=parser.parse_args()
@@ -101,6 +101,7 @@ for i,s in enumerate(songs):
         assert (1<<(place>>6)) & direct[2921] and place%64<s['steps']
         assert 107<=param%128<=113 and value<=127
     s.update(id=i,direct=b64(direct),slot=0)
+project_ids = {r.editor: r.product for r in map(release_for_tag, sorted(project_targets))}
 firmware=[]
 for tag in builds:
     p=image(tag)
@@ -151,12 +152,12 @@ site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),landscape=landscape(),css=(src/'page.css').read_text()+(src/'overview.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+        data=jsonstr(dict(songs=songs,models=models,projectIds=project_ids,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,catalog=catalog,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
 site['index.html']=html.encode()
-site['catalog/index.html']=render_catalog().encode()
+site['catalog/index.html']=render_catalog().replace('@@target@@',target.upper()).encode()
 site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu for FM-1</a>'
 site['_headers']=b"""/*
   X-Content-Type-Options: nosniff

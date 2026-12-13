@@ -29,41 +29,28 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 
 ## Build
 
-Run `make firmware` from the repository root to build SZ40, SZ41 and the SZ42
-candidate in order. Each `src/build/release-*/` directory contains the firmware
-package, application binary, checksums, licenses and sample credits.
-
-To build only SZ42, run this from `src/`.
+Run `make firmware` from the repository root or use the following command from `src/`.
 
 ```sh
-./build.sh --release sz0042
+./build.sh --release sz0044
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-Starting with SZ42, the app and package use `FM-1_8964` followed by the SZ number
-padded to four digits. The command above builds `SiZhu SZ42` with identity
-`FM-1_89640042`. Use the GitHub release tag `sz0042` and attach `sizhu-sz0042.fwsc`.
-The screen and the 24-byte MIDI editor info field both show `SiZhu SZ42`.
-The installer uses the unpadded key `sz42` in `web/target.py` to look up the
-release tag, asset filename and product ID.
+The display and MIDI editor report `SiZhu SZ44`. The app and package use
+`FM-1_89640044`. Publish `sizhu-sz0044.fwsc` under the GitHub tag `sz0044`.
+The installer, simulator and music compiler use the unpadded key `sz44` in
+[web/target.py](../web/target.py). Update the release checksum and regenerate
+the music library when changing the target.
 
-SZ100 uses `FM-1_89640100`. Increment the SZ number for each
-release, even when the upstream version changes. The maximum is SZ9999.
-SZ40 and SZ41 retain their published identity `FM-1_918`. The legacy builds
-select the frozen engine and waves in `firmware/src/sz41/`. The simulator
-and music compiler follow the target in `web/target.py`. Keep that target
-on the published version until the new package and library are ready.
-
-For SZ42 and later, edit `firmware/src/eng_sizhu.c` and `tools/gen_sizhu.py`.
 Run `python3 tools/gen_sizhu.py` after changing the generator and include
 the updated `firmware/src/sizhu_waves.h` with the source changes.
 
 Run `python3 tests/sizhu_package.py` after compiling to check the package against
-the linked app and loader. The example writes `build/sizhu-sz0042.fwsc`.
-`build/release-sz0042/` contains the package, the app
-(`sizhu-sz0042-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
+the linked app and loader. The example writes `build/sizhu-sz0044.fwsc`.
+`build/release-sz0044/` contains the package, the app
+(`sizhu-sz0044-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
 `LICENSES/` (the package contains Apache-2.0 SDK files, so the licence texts travel with it).
 
 ## Tests and documentation
@@ -71,7 +58,7 @@ the linked app and loader. The example writes `build/sizhu-sz0042.fwsc`.
 For the full test suite, install Node.js and the [web build dependencies](../web/README.md#build-the-site).
 The host tests use a C compiler with AddressSanitizer and UndefinedBehaviorSanitizer.
 From the repository root, build the simulator and music library first, then build
-the firmware so the SZ42 candidate is the last linked image.
+the firmware so the SZ44 firmware is the last linked image.
 
 ```sh
 make simulator music

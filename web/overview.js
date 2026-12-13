@@ -47,7 +47,7 @@ function renderModels(){
   if(scenes)return;
   $('models').innerHTML=models.map(m=>{
     if(modelGroup!=='all'&&familyOf(m).key!==modelGroup)return '';
-    const alt={16:['Zhongruan / Daruan','中阮 / 大阮'],97:['Bangdi / Qudi','梆笛 / 曲笛'],248:['Large drum, Bangu, Wooden fish, Large gong, Cymbals','大鼓、板鼓、木鱼、大锣、钹']}[m.id];
+    const alt={16:['Zhongruan / Daruan','中阮 / 大阮'],97:['Bangdi / Qudi','梆笛 / 曲笛'],248:['Large drum, Bangu, Wooden fish, Large gong, Cymbals, Tanggu, Nanbangzi, Paigu, Small gong, Hand drum, Paired bells, Bronze bells','大鼓、板鼓、木鱼、大锣、钹、堂鼓、南梆子、排鼓、小锣、手鼓、碰铃、编钟']}[m.id];
     const slot=String(m.slot).padStart(2,'0');
     if(!matches(q,m.id,[m.zh,m.en,slot,...(alt||[]),...m.knobs,...m.knobs.map(englishTechnique)]))return '';
     const works=songs.filter(s=>s.trackIds[0]===m.id);
@@ -67,7 +67,7 @@ $('modelFilters').onclick=e=>{
   if(b)location.hash='instruments'+(b.dataset.family==='all'?'':'/'+b.dataset.family);
 };
 
-let split=3;
+let split=0;
 function renderSplit(){
   const ranges=[[27],[14,27],[9,18,27],[7,14,22,27]][split];
   const layouts=['G4','A4','B4','C5'];

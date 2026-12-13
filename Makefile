@@ -2,11 +2,8 @@
 .PHONY: all firmware docs headers simulator music installer pages test browser verify-music test-simulator
 all: installer
 
-# The web installer pins the published builds. Leave the candidate linked for tests.
 firmware:
-	cd src && ./build.sh --release 1.8.5-sz40
-	cd src && ./build.sh --release 1.8.5-sz41
-	cd src && ./build.sh --release sz0042
+	cd src && ./build.sh --release sz0044
 
 docs:
 	python3 src/tools/sizhu_catalog.py

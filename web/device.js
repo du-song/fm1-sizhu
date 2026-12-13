@@ -35,8 +35,8 @@ function projectFormat(b) {
   }
   return 'direct';
 }
-function firmwareFormat(tag){
-  return catalogData.firmware.some(f=>f.tag===tag)?'direct':null;
+function firmwareFormat(version,identity){
+  return catalogData.projectIds[version]===identity?'direct':null;
 }
 function compatibleSlot(d,b){
   if(!b.length)return true;
@@ -72,10 +72,8 @@ async function findDevice(access) {
     if(!loader && (/felucca/i.test(dev.name)||dev.id.version>=900)) {
       const info=await request(1);
       device.version=bytesText(info.slice(0,24));
-      const sizhu=device.version.match(/^SiZhu (SZ[1-9][0-9]{1,3})$/);
-      requireOK(sizhu || /^FELUCCA /.test(device.version),'Unknown editor protocol.');
-      device.tag=(sizhu || device.version.match(/-(sz[a-z0-9]*)$/i))?.[1].toLowerCase();
-      device.format=firmwareFormat(device.tag);
+      requireOK(/^SiZhu SZ[1-9][0-9]{1,3}$/.test(device.version) || /^FELUCCA /.test(device.version),'Unknown editor protocol.');
+      device.format=firmwareFormat(device.version,device.identity);
       device.editor=true;
     }
     return device;
