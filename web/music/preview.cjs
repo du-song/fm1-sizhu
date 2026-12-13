@@ -13,7 +13,7 @@ const mem = ex.memory.buffer;
 new Uint8Array(mem,ex.sim_bytes(),3840).set(project);
 assert.equal(ex.sim_init(),44100);
 const steps = project[97]-64, division = project[98]-64;
-assert.ok(division===0 || division===1);
+assert.ok([0,1,2].includes(division));
 const frames = (Math.floor(60*44100/ex.sim_tempo(0))>>division)*steps;
 const left = new Float32Array(mem,ex.web_out_l(),1024);
 const right = new Float32Array(mem,ex.web_out_r(),1024);

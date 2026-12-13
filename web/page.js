@@ -408,7 +408,7 @@ function renderView(){
       local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。')],
     projects:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Project library','项目库'),local('Play in your browser or transfer a project to your FM-1.','在线演奏，或将工程安装到 FM-1。')],
     firmware:['M-VAVE FM-1',local('Firmware','固件'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。')],
-    repertoire:[local('SiZhu · '+songs.length+' pieces','丝竹 · '+songs.length+' 首曲目'),local('Repertoire','名曲选听'),local('Open a score and follow the listening notes.','点击曲名查看参考乐谱。')],
+    repertoire:[local('SiZhu · '+songs.length+' excerpts','丝竹 · '+songs.length+' 个选段'),local('Repertoire','名曲选听'),local('Open a score and follow the listening notes.','点击曲名查看参考乐谱。')],
     guide:['M-VAVE FM-1',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
   };
   const home=activeView==='home',libraryView=['projects','repertoire'].includes(activeView);

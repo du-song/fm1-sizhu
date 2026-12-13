@@ -20,7 +20,9 @@ The triangle plays the synthesized preview. **Play in simulator** loads the same
 
 ## Performance data
 
-The [solo projects](music/editions/) contain the reviewed notes, timing, dynamics and technique changes. The site renders one pass through the WebAssembly simulator for each preview, matches loudness to −20 LUFS with peak headroom and fades the last fraction of a second. Jasmine Flower uses the left channel and a 120 ms fade to match its approved audition. Other solos use the stereo average and a 60 ms fade.
+The [project files](music/editions/) contain the reviewed notes, timing, dynamics and technique changes. The site renders one pass through the WebAssembly simulator for each preview, matches loudness to −20 LUFS with peak headroom and fades the last fraction of a second. Jasmine Flower uses the left channel and a 120 ms fade to match its approved audition. The other files in this directory use the stereo average and a 60 ms fade.
+
+*Squabbling Ducks* has two independent four-track projects. The slow theme uses eighth-note steps at 64 BPM with repeated hits inside steps. The fast quarrel uses sixteenth-note steps at 116 BPM. Each occupies one slot. A small gong covers the yunluo part in both.
 
 [Bengawan Solo](music/bengawan.json) uses the first eight bars of [Gesang Martohartono’s melody](https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf), transposed to C. The dongxiao leads with daruan, zhongruan and konghou. Each note gives its step, length in steps, velocity, nudge and one or two pitches.
 
@@ -113,7 +115,7 @@ To check production, set `INSTALLER_URL` to the deployed HTTPS URL. Simulated MI
 
 ## Format and verification
 
-The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../doc/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The simulator imports the solo projects directly. The score compiler verifies a byte-for-byte import and repack of the ensemble project.
+The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../doc/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The simulator imports the reviewed project files directly. The score compiler verifies a byte-for-byte import and repack of *Bengawan Solo*.
 
 After editing the scores, run the following commands from the repository root to update the manifest and project index. Review both changes before committing.
 

@@ -50,5 +50,45 @@
     "ref": "https://mail.vfmc.org.au/FiresideFiddlers/BengawanSolo.pdf",
     "zhNote": "听箜篌怎样在洞箫换气时接句。",
     "enNote": "Listen for the konghou picking up the melody as the dongxiao takes a breath."
+  },
+  {
+    "stem": "001",
+    "num": 1,
+    "title": "渔舟唱晚",
+    "en": "Fishing Boats at Dusk",
+    "file": "editions/fishing.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20190927/e275eaaa37ebdc9f57bcc6af94882962.pdf#page=43",
+    "zhNote": "取慢板前十三小节。听开头八度双音后的上滑，再听第四、八小节附点后紧跟的短音。",
+    "enNote": "The first thirteen bars of the slow section. Listen for the slide after the opening octave and the short notes following the dotted rhythms in bars four and eight."
+  },
+  {
+    "stem": "014",
+    "num": 6,
+    "title": "十面埋伏",
+    "en": "Ambush from Ten Sides",
+    "file": "editions/ambush.szp1.fun",
+    "ref": "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/arts-edu/resources/mus-pdp-materials/cdi020251545b.pdf#page=7",
+    "zhNote": "取李廷松演奏谱《列营》开头。听低弦和弦上方的轮指。工程用 92 BPM 的步格，前两小节的渐快写在音符的起拍位置里。",
+    "enNote": "The opening of “Setting Up Camp” in Li Tingsong’s edition. Listen for the tremolo above the low chords. The notes accelerate across the first two bars on a fixed 92 BPM grid."
+  },
+  {
+    "stem": "125",
+    "num": 4,
+    "title": "鸭子拌嘴 · 慢板主题",
+    "en": "Squabbling Ducks · Slow Theme",
+    "file": "editions/ducks.szp1.fun",
+    "ref": "https://organic.cpu.edu.cn/~partridge/ChiInstrumentalMusic/Slides/L5/L05-Percussion.html",
+    "zhNote": "安志顺《鸭子拌嘴》慢板。前后两句各反复一次，听小钹与大钹怎样交替。云锣声部由小锣代奏。",
+    "enNote": "In the slow section of An Zhishun’s piece, each phrase repeats once. Listen for the small and large cymbals taking turns. A small gong plays the yunluo part."
+  },
+  {
+    "stem": "152",
+    "num": 4,
+    "title": "鸭子拌嘴 · 快板争吵",
+    "en": "Squabbling Ducks · Quarrel",
+    "file": "editions/ducks-fast.szp1.fun",
+    "ref": "https://organic.cpu.edu.cn/~partridge/ChiInstrumentalMusic/Slides/L5/L05-Percussion.html",
+    "zhNote": "取快板「争吵」八小节。听小钹和水钹一问一答，忽然收住余音。云锣声部由小锣代奏。",
+    "enNote": "Eight bars from the fast quarrel. Listen for the small cymbals and water cymbals answering each other with abruptly muted strokes. A small gong plays the yunluo part."
   }
 ]

@@ -238,6 +238,10 @@ function simulate(){
   assert.equal(await p.locator('.row').count(),1);
   assert.match(await p.innerText('.row'),/美丽的梭罗河[\s\S]*洞箫 · ID 109/);
   await click('.play');await p.waitForFunction(()=>!player.paused&&player.duration>22&&player.duration<24);
+  await p.fill('#filter','鸭子拌嘴');
+  assert.equal(await p.locator('.row').count(),2);
+  assert.match(await p.locator('.row').first().innerText(),/慢板主题[\s\S]*64 BPM/);
+  assert.match(await p.locator('.row').last().innerText(),/快板争吵[\s\S]*116 BPM/);
   await p.fill('#filter','茉莉花');assert.equal(await p.locator('.row').count(),1);
   await p.fill('#filter','');
   await click('.simulate');
