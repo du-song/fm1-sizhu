@@ -29,11 +29,11 @@ python3 tools/sizhu_index.py ../web/music/library/001.szp1.fun
 
 | 文件 | 维护内容 |
 |---|---|
-| [instruments.csv](registry/instruments.csv) | 永久 ID 和稳定 key。名称、民乐分类、八音、合成参考、排序、出处、CTIS、工厂名可独立修订 |
-| [initial-ids.csv](registry/initial-ids.csv) | 首批 248 项的草案号与永久编号对照。只用于核对，不从草案号选音色 |
-| [engine.json](registry/engine.json) | 本机 slots 的顺序、K4 端点、LCD 简称、引擎号和控制版本 |
-| [play.csv](registry/play.csv) | 按永久编号关联英文名、简体中文技法和试听提示。测试逐项比对固件实际 PLAY 标签 |
-| [ctis.csv](registry/ctis.csv) | 219 个 CTIS 标签对照。一个条目可对应多个标签 |
+| [instruments.csv](../src/registry/instruments.csv) | 永久 ID 和稳定 key。名称、民乐分类、八音、合成参考、排序、出处、CTIS、工厂名可独立修订 |
+| [initial-ids.csv](../src/registry/initial-ids.csv) | 首批 248 项的草案号与永久编号对照。只用于核对，不从草案号选音色 |
+| [engine.json](../src/registry/engine.json) | 本机 slots 的顺序、K4 端点、LCD 简称、引擎号和控制版本 |
+| [play.csv](../src/registry/play.csv) | 按永久编号关联英文名、简体中文技法和试听提示。测试逐项比对固件实际 PLAY 标签 |
+| [ctis.csv](../src/registry/ctis.csv) | 219 个 CTIS 标签对照。一个条目可对应多个标签 |
 | [sizhu_registry.py](../src/tools/sizhu_registry.py) | 校验身份、工厂音色与 LCD 顺序，生成固件映射 |
 | [szp1.py](../src/tools/szp1.py) | 校验 SZP1 工程、自动化与参数锁，压缩与还原 FM6 |
 | [sizhu_index.py](../src/tools/sizhu_index.py) | 单工程检查和生成头文件的命令行入口 |
@@ -55,6 +55,6 @@ python3 tools/sizhu_catalog.py
 
 ## 参考范围
 
-[CCMusic 的 CTIS 原库](https://ccmusic-database.github.io/database/ctis.html)记录 287 种，官网展示部分名称。[公开整理版](https://huggingface.co/datasets/ccmusic-database/CTIS/blob/main/README.md)报告清理后 209 种，区分部分变体后有 219 个标签。[标签对照](registry/ctis.csv)来自 [ModelScope 数据定义](https://www.modelscope.cn/datasets/ccmusic-database/CTIS/resolve/master/data/CTIS.py) 的代码和名称字段，已核对 Hugging Face 标签顺序。保留原始拼写，多个标签可关联一个条目。分类为本项目的检索分组。参考库标明 CC BY-NC-ND 4.0，发布或商用前请单独核对原库授权。无 CTIS 音频、频谱或模型权重进入固件。
+[CCMusic 的 CTIS 原库](https://ccmusic-database.github.io/database/ctis.html)记录 287 种，官网展示部分名称。[公开整理版](https://huggingface.co/datasets/ccmusic-database/CTIS/blob/main/README.md)报告清理后 209 种，区分部分变体后有 219 个标签。[标签对照](../src/registry/ctis.csv)来自 [ModelScope 数据定义](https://www.modelscope.cn/datasets/ccmusic-database/CTIS/resolve/master/data/CTIS.py) 的代码和名称字段，已核对 Hugging Face 标签顺序。保留原始拼写，多个标签可关联一个条目。分类为本项目的检索分组。参考库标明 CC BY-NC-ND 4.0，发布或商用前请单独核对原库授权。无 CTIS 音频、频谱或模型权重进入固件。
 
 古乐器增补的依据包括[故宫中和韶乐器](https://www.dpm.org.cn/collection/music/231878.html)、[河南博物院华夏古乐团](https://www.chnmus.net/ch/orchestra/about/index.html)与[乐器复原记录](https://www.chnmus.net/ch/information/dynamic/details.html?id=510176832842520773)、[洛庄汉墓](https://www.nopss.gov.cn/n1/2021/1103/c373410-32272177.html)、[国家民委的龟兹乐器介绍](https://www.neac.gov.cn/seac/c103391/202305/1164005.shtml)和[凉州乐舞编制](https://www.gswbj.gov.cn/a/2026/01/19/27278.html)。同名异器、地方异名和不同复原形制仍需逐项核实。此表为可扩展的工程目录，未穷尽历代乐器。

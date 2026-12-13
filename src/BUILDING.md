@@ -74,7 +74,7 @@ then runs firmware identity, audio, UI, packaging, SZP1 storage and instruction
 budget tests. Run the [browser tests](../web/README.md#browser-tests) separately.
 
 `make docs` regenerates the [playing guide](../doc/USAGE.md) control table from
-the instrument registry and the [project index](../web/music/SiZhu-Projects.md)
+the [instrument registry](registry/) and the [project index](../web/music/SiZhu-Projects.md)
 from the music manifest.
 
 ## Build options

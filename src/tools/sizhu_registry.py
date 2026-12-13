@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT.parent / "doc"
-REG = DOC / "registry"
+REG = ROOT / "registry"
 
 
 def check(condition, message):

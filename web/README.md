@@ -10,7 +10,7 @@
 | [Studio](https://sizhu.rollingcode.org/#projects) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
 | [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
 
-The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../doc/registry/).
+The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
 
 ## Edit and listen
 
@@ -150,7 +150,7 @@ To check production, set `INSTALLER_URL` to the deployed HTTPS URL. Simulated MI
 
 ## Format and verification
 
-The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../doc/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The simulator imports the reviewed project files directly. The score compiler verifies a byte-for-byte import and repack of *Bengawan Solo*.
+The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../src/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The simulator imports the reviewed project files directly. The score compiler verifies a byte-for-byte import and repack of *Bengawan Solo*.
 
 After editing the scores, run the following commands from the repository root to update the manifest and project index. Review both changes before committing.
 
