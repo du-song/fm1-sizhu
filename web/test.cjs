@@ -161,6 +161,7 @@ function simulate(){
   assert.equal(await p.inputValue('#versions'),latest.tag);
   assert.equal(await p.locator('nav [data-view="firmware"] + [data-view="instruments"]').count(),1);
   await click('[data-view="firmware"]');
+  await p.waitForSelector('#firmware');
   assert.equal(await p.innerText('#kicker'),'M-VAVE FM-1');
   assert.equal(await p.locator('#firmware select').count(),1);
   assert.equal(await p.innerText('#downloadFirmware'),'下载固件');
