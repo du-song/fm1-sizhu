@@ -1,9 +1,12 @@
 {
-  "what": "Play 45 Chinese instruments and eight ambient soundscapes on the FM-1. Shape guzheng tremolo, erhu bow pressure and dizi vibrato with four knobs. The screen shows instrument names and playing techniques in Simplified Chinese.",
-  "author": "du-song",
-  "kinds": ["synth"],
+  "what": "Play traditional Chinese instruments and ambient soundscapes on the FM-1. Shape guzheng tremolo, erhu bow pressure and dizi vibrato with knobs. The screen shows traditional instrument names and playing techniques in Simplified Chinese.",
+  "author": "Song Du",
+  "kinds": [
+    "synth"
+  ],
   "play": "https://sizhu.rollingcode.org/",
   "cheat": "https://sizhu.rollingcode.org/catalog/",
   "image": "doc/media/fmhub.png",
-  "color": "#609FFF"
+  "color": "#59ECAC",
+  "sounds": "licensed: Felucca presets and FM6 patches, GPL-3.0-only. Felucca Engines presets, MIT. Versilian Studios VSCO-2 Community Edition and VCSL samples and the Hügelton Sample Pack, CC0 1.0. SiZhu instruments and soundscapes are synthesized in code."
 }
