@@ -43,6 +43,13 @@ For a multipart performance, the first entry can list the project stems in playi
 | 大鱼 · Big Fish | Xun and guzheng | 1–8, 9–16, 17–24 |
 | 世上哪有树缠藤 · The Tree and the Vine | Solo duxianqin | 1–15 |
 | 急急风 · Rapid Wind | Bangu, large gong, small gong and cymbals | 1–15, 16–45 (repeats counted) |
+| 菊花台 · Chrysanthemum Terrace | Paixiao with guzheng and liuqin sharing the left-hand piano part | 1–4, 5–7, 8–10 |
+| 雨夜花 · Rainy Night Flower | Bass sheng and konghou | 1–8, 9–18, 19–24 |
+| 月牙五更 · Crescent Moon Before Dawn | Banhu with tanggu on the slow theme, taking the second ending | 1–6, 7–12, 13–20, 21–26 |
+| 大浪淘沙 · Waves Washing the Sand | Sanxian playing both voices of the pipa transcription | 1–5, 6–13, 14–20, 21–27 |
+| 渔歌 · Fishing Song | Solo bawu from the first entrance in the moderato section | 1–8, 9–24 |
+
+*Chrysanthemum Terrace* opens with three beats of rest. *Waves Washing the Sand* switches to 3/4 in bars 15 and 19. *Fishing Song* uses sixteenth-note steps for the first eight bars to fit the two grace notes, then eighth-note steps at the same tempo.
 
 *Lift Your Veil* plays at 100 BPM. The sequencer uses five steps per 2/4 bar on a 125 BPM grid to keep the hand drum pickups in time. *Rapid Wind* uses note offsets on a 160 BPM grid for the opening acceleration, then settles at 156 BPM in the second project.
 

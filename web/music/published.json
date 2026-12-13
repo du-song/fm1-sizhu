@@ -392,5 +392,191 @@
     "ref": "https://rb009.tcpa.edu.tw/var/file/12/1012/img/603/719862144.pdf#page=8",
     "zhNote": "展开后第 16–45 小节。归板后保持每分钟 156 拍。听长调后的整拍休止和末尾合击。",
     "enNote": "Bars 16–45. The pulse settles at 156 BPM. Listen for the full beat of silence before the final run of unison strikes."
+  },
+  {
+    "stem": "095",
+    "num": 22,
+    "title": "菊花台 · 一　初奏",
+    "en": "Chrysanthemum Terrace · 1 Opening",
+    "file": "editions/chrys.szp1.fun",
+    "ref": "https://www.jianpujia.com/gangqinpu/27810.html",
+    "zhNote": "第 1–4 小节。排箫在三拍休止后进入，古筝和柳琴分奏钢琴谱的左手声部。",
+    "enNote": "Bars 1–4. The panpipes enter after three silent beats. Guzheng and liuqin share the piano’s left-hand part.",
+    "parts": [
+      "095",
+      "166",
+      "167"
+    ]
+  },
+  {
+    "stem": "166",
+    "num": 22,
+    "title": "菊花台 · 二　再奏",
+    "en": "Chrysanthemum Terrace · 2 Return",
+    "file": "editions/chrys2.szp1.fun",
+    "ref": "https://www.jianpujia.com/gangqinpu/27810.html",
+    "zhNote": "第 5–7 小节。第七小节的旋律再次向上，听排箫在高音上的气震音。",
+    "enNote": "Bars 5–7. The melody rises again in bar seven. Listen for the breath vibrato on the high note."
+  },
+  {
+    "stem": "167",
+    "num": 22,
+    "title": "菊花台 · 三　落音",
+    "en": "Chrysanthemum Terrace · 3 Cadence",
+    "file": "editions/chrys3.szp1.fun",
+    "ref": "https://www.jianpujia.com/gangqinpu/27810.html",
+    "zhNote": "第 8–10 小节。排箫从高音 1 跳回中音 1，最后两小节可听到同音再次起奏。",
+    "enNote": "Bars 8–10. The panpipes drop an octave. Listen for the last note sounding again across the bar line."
+  },
+  {
+    "stem": "120",
+    "num": 36,
+    "title": "雨夜花 · 一　前奏",
+    "en": "Rainy Night Flower · 1 Prelude",
+    "file": "editions/rainflower.szp1.fun",
+    "ref": "https://club.adm.ncu.edu.tw/files/news/0617%E6%96%B0%E7%AB%B9%E7%B8%A3%E5%AE%A2%E8%AA%9E%E6%B0%91%E8%AC%A0%E6%AD%8C%E8%A9%9E%E7%8D%8E%E5%A0%B1%E5%90%8D%E7%B0%A1%E7%AB%A0%E6%96%B0.pdf#page=9",
+    "zhNote": "第 1–8 小节。低音笙吹奏邓雨贤的旋律，箜篌在三拍子的第一拍落下低音。",
+    "enNote": "Bars 1–8. Bass sheng plays Teng Yu-hsien’s melody over a low konghou note on each downbeat.",
+    "parts": [
+      "120",
+      "168",
+      "169"
+    ]
+  },
+  {
+    "stem": "168",
+    "num": 36,
+    "title": "雨夜花 · 二　歌调",
+    "en": "Rainy Night Flower · 2 Song",
+    "file": "editions/rainflower2.szp1.fun",
+    "ref": "https://club.adm.ncu.edu.tw/files/news/0617%E6%96%B0%E7%AB%B9%E7%B8%A3%E5%AE%A2%E8%AA%9E%E6%B0%91%E8%AC%A0%E6%AD%8C%E8%A9%9E%E7%8D%8E%E5%A0%B1%E5%90%8D%E7%B0%A1%E7%AB%A0%E6%96%B0.pdf#page=9",
+    "zhNote": "第 9–18 小节。听第十二、十七小节的延音，低音笙换气时由箜篌接句。",
+    "enNote": "Bars 9–18. Listen for the ties in bars twelve and seventeen. Konghou answers as the bass sheng pauses for breath."
+  },
+  {
+    "stem": "169",
+    "num": 36,
+    "title": "雨夜花 · 三　尾奏",
+    "en": "Rainy Night Flower · 3 Postlude",
+    "file": "editions/rainflower3.szp1.fun",
+    "ref": "https://club.adm.ncu.edu.tw/files/news/0617%E6%96%B0%E7%AB%B9%E7%B8%A3%E5%AE%A2%E8%AA%9E%E6%B0%91%E8%AC%A0%E6%AD%8C%E8%A9%9E%E7%8D%8E%E5%A0%B1%E5%90%8D%E7%B0%A1%E7%AB%A0%E6%96%B0.pdf#page=9",
+    "zhNote": "第 19–24 小节。附点节奏引入尾奏，第二十二小节一串十六分音符回到低音 5。",
+    "enNote": "Bars 19–24. Dotted rhythms lead into the postlude. A run of sixteenth notes in bar twenty-two returns to the low dominant."
+  },
+  {
+    "stem": "065",
+    "num": 17,
+    "title": "月牙五更 · 一　起句",
+    "en": "Crescent Moon Before Dawn · 1 Opening",
+    "file": "editions/crescent.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/6217.html",
+    "zhNote": "第 1–6 小节。刘明源改编的高音板胡主奏，取每分钟 64 拍的主题，另配堂鼓。",
+    "enNote": "Bars 1–6. The soprano banhu takes the 64 BPM theme from Liu Mingyuan’s arrangement with a new tanggu part.",
+    "parts": [
+      "065",
+      "170",
+      "171",
+      "172"
+    ]
+  },
+  {
+    "stem": "170",
+    "num": 17,
+    "title": "月牙五更 · 二　应句",
+    "en": "Crescent Moon Before Dawn · 2 Reply",
+    "file": "editions/crescent2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/6217.html",
+    "zhNote": "第 7–12 小节。听第十小节开头的四个短音，与第四小节的附点节奏对照。",
+    "enNote": "Bars 7–12. Compare the four short notes in bar ten with the dotted rhythm in bar four."
+  },
+  {
+    "stem": "171",
+    "num": 17,
+    "title": "月牙五更 · 三　转折",
+    "en": "Crescent Moon Before Dawn · 3 Contrast",
+    "file": "editions/crescent3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/6217.html",
+    "zhNote": "第 13–20 小节。第十三小节先空半拍，听第十八小节板胡跳到高音 1。",
+    "enNote": "Bars 13–20. After a half-beat rest in bar thirteen, listen for the leap to the upper tonic in bar eighteen."
+  },
+  {
+    "stem": "172",
+    "num": 17,
+    "title": "月牙五更 · 四　收句",
+    "en": "Crescent Moon Before Dawn · 4 Closing",
+    "file": "editions/crescent4.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/6217.html",
+    "zhNote": "第 21–26 小节。板胡带倚音进入第二房，在加速段之前收住。",
+    "enNote": "Bars 21–26. A grace note leads into the second ending. The excerpt closes before the faster section."
+  },
+  {
+    "stem": "028",
+    "num": 9,
+    "title": "大浪淘沙 · 一　开篇",
+    "en": "Waves Washing the Sand · 1 Opening",
+    "file": "editions/waves.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/pipa/2783.html",
+    "zhNote": "第 1–5 小节。据华彦钧演奏、曹安和记谱的琵琶谱移植。三弦同时拨响上下两声部。",
+    "enNote": "Bars 1–5. Adapted from Hua Yanjun’s pipa performance as transcribed by Cao Anhe. The sanxian opens with both parts sounding together.",
+    "parts": [
+      "028",
+      "173",
+      "174",
+      "175"
+    ]
+  },
+  {
+    "stem": "173",
+    "num": 9,
+    "title": "大浪淘沙 · 二　弹挑",
+    "en": "Waves Washing the Sand · 2 Plucked Figures",
+    "file": "editions/waves2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/pipa/2783.html",
+    "zhNote": "第 6–13 小节。第十二小节连续弹挑的短音紧接着第十三小节的长滚奏。",
+    "enNote": "Bars 6–13. Rapid alternating strokes in bar twelve lead to a sustained tremolo in bar thirteen."
+  },
+  {
+    "stem": "174",
+    "num": 9,
+    "title": "大浪淘沙 · 三　变拍",
+    "en": "Waves Washing the Sand · 3 Changing Meter",
+    "file": "editions/waves3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/pipa/2783.html",
+    "zhNote": "第 14–20 小节。第十五和第十九小节从二拍子转入三拍子，各多出一拍。",
+    "enNote": "Bars 14–20. Bars fifteen and nineteen each add a beat, shifting from duple to triple meter."
+  },
+  {
+    "stem": "175",
+    "num": 9,
+    "title": "大浪淘沙 · 四　滚奏",
+    "en": "Waves Washing the Sand · 4 Tremolo",
+    "file": "editions/waves4.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/pipa/2783.html",
+    "zhNote": "第 21–27 小节。第二十五小节的长滚奏后有一个短音，第二十七小节以滚奏收尾。",
+    "enNote": "Bars 21–27. A short note follows the long tremolo in bar twenty-five. The excerpt ends with another tremolo in bar twenty-seven."
+  },
+  {
+    "stem": "113",
+    "num": 27,
+    "title": "渔歌 · 一　中速主题",
+    "en": "Fishing Song · 1 Moderato Theme",
+    "file": "editions/boat.szp1.fun",
+    "ref": "https://www.cnjpw.net/hulusi/169729.html",
+    "zhNote": "第 1–8 小节。取严铁明巴乌独奏谱中速段，按巴乌进入处起算。听第八小节长音前的两个小倚音。",
+    "enNote": "Bars 1–8. From the moderato section of Yan Tieming’s bawu solo, counting from the first entrance. Two grace notes lead to the long note in bar eight.",
+    "parts": [
+      "113",
+      "176"
+    ]
+  },
+  {
+    "stem": "176",
+    "num": 27,
+    "title": "渔歌 · 二　长音与再现",
+    "en": "Fishing Song · 2 Held Notes and Return",
+    "file": "editions/boat2.szp1.fun",
+    "ref": "https://www.cnjpw.net/hulusi/169729.html",
+    "zhNote": "第 9–24 小节。第十七至二十小节的两组长音各占四拍。再现时，原先的短休止换成了附点。",
+    "enNote": "Bars 9–24. Two four-beat notes span bars seventeen to twenty. When the tune returns, a dotted rhythm replaces a short rest."
   }
 ]
