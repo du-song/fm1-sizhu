@@ -168,6 +168,10 @@ function simulate(){
   for(const [id,entry] of published.entries()){
     if(!entry.parts)continue;
     const button='#models [data-sample="'+id+'"]';
+    if(entry.previewFor){
+      const model=p.locator('.model').filter({hasText:'ID '+entry.previewFor});
+      assert.equal(await model.locator('[data-sample="'+id+'"]').count(),1,entry.title);
+    }
     await click(button);
     await p.waitForFunction(stem=>!player.paused&&player.currentTime>0&&
       player.currentSrc.includes('/music/'+stem+'-full.mp3'),entry.stem);

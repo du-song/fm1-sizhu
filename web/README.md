@@ -28,7 +28,7 @@ Note and instrument editing requires a regular SiZhu track. The studio uses its 
 
 The [project files](music/editions/) contain the reviewed notes, timing, dynamics and technique changes. The site renders one pass through the WebAssembly simulator for each preview, matches loudness to −20 LUFS with peak headroom and fades the last fraction of a second. Jasmine Flower uses the left channel and a 120 ms fade to match its approved audition. The other files in this directory use the stereo average and a 60 ms fade.
 
-The first entry for each instrument in [published.json](music/published.json) supplies its default preview. *High Mountains, Flowing Water* opens the guzheng selection. *Jasmine Flower* remains available in Studio.
+The first entry for each instrument in [published.json](music/published.json) supplies its default preview. For an instrument without a lead project, `previewFor` can point its play button to an ensemble that uses it on a supporting track. *High Mountains, Flowing Water* opens the guzheng selection. *Jasmine Flower* remains available in Studio.
 
 For a multipart performance, the first entry can list the project stems in playing order under `parts`. Instruments plays the joined excerpt with one loudness adjustment. Studio previews and installs each part separately. Each part uses one FM-1 slot.
 
@@ -57,6 +57,13 @@ For a multipart performance, the first entry can list the project stems in playi
 | 送别 · Farewell | Zhongruan with daruan and dizi | 1–8, 9–16 |
 | 凤凰展翅 · Phoenix Spreads Its Wings | Two sheng voices with yangqin and zhongruan | 22–28, 29–35, 36–41, 42–47 |
 | 龙腾虎跃 · Dragon and Tiger | Paigu, large gong and cymbals with an added bass drum | 1–8, 9–15, 16–22 |
+| 赛马 · Horse Racing | Erhu, yangqin and woodblock | 1–7, 8–14, 15–16 and 3–7 repeated, 8–14 repeated, 15–16 repeated and 17–20, 21–24, 25–28 |
+| 沧海一声笑 · A Laugh at the Vast Sea | Solo stone chimes | 1–4, 5–8, 9–12, 13–16 |
+| 喜洋洋 · Joyous Celebration | Banhu, dizi, yangqin and nanbangzi | 1–4, 5–8, 9–12, 13–16, 35–42, then the first four projects' bars again |
+| 男儿当自强 · A Man Should Stand Strong | Suona, bass drum, large gong and cymbals | 1–8, 9–14, 15–20, 21–26, 27–33, 34–39, 40–46, 47–53, 54–58 |
+| 青春舞曲 · Dance of Youth | Bass rawap, hand drum and liuqin | 1–5, 6–13, 14–17, 18–21 twice |
+
+*Horse Racing* uses two erhu tracks for fast bow strokes and grace notes. The suona in *A Man Should Stand Strong* plays an octave below the flute score. The third part of *Dance of Youth* uses note offsets for the change of tempo. The woodblock, nanbangzi, bass drum and hand drum buttons play these ensembles. The default erhu preview remains *Moon Reflected in the Second Spring*.
 
 *The Butterfly Lovers* spreads one konghou line over four tracks to keep its grace notes and dotted rhythms. *Phoenix Spreads Its Wings* follows the printed bar numbers, including the 3/4 bar at 35. In *Dragon and Tiger*, gong and cymbals carry bars 14–17 while both drums rest.
 

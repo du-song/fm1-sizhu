@@ -102,6 +102,9 @@ for song,entry in zip(songs,published):
     assert all(song[k]==entry[k] for k in ('stem','title','num','ref','en'))
     if entry['file'].endswith('.szp1.fun'):
         assert digest((src/'music'/entry['file']).read_bytes())==song['szp1Sha'], 'Rebuild the reviewed project'
+    if 'previewFor' in entry:
+        assert entry['previewFor'] in song['trackIds'][1:], 'Preview instrument missing from ensemble'
+        song['previewFor']=entry['previewFor']
     if 'parts' in entry:
         filename=song['stem']+'-full.mp3'
         audio=(library/filename).read_bytes()

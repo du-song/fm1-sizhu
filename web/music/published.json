@@ -893,5 +893,382 @@
     "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=33",
     "zhNote": "第 16–22 小节。锣钹继续应答。第十八小节排鼓以滚奏回归，最后一拍全体休止。",
     "enNote": "Bars 16–22. The exchange continues until paigu returns with rolls in bar eighteen. All parts rest on the last beat."
+  },
+  {
+    "stem": "201",
+    "num": 2,
+    "title": "赛马 · 一　木鱼引子",
+    "en": "Horse Racing · 1 Woodblock Introduction",
+    "file": "editions/race.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/5454.html",
+    "zhNote": "第 1–7 小节。黄海怀曲，周维编曲。木鱼渐强后，二胡起奏。",
+    "enNote": "Bars 1–7. Music by Huang Haihuai, arranged by Zhou Wei. A rising woodblock rhythm cues the erhu.",
+    "parts": [
+      "201",
+      "202",
+      "203",
+      "204",
+      "205",
+      "206",
+      "207"
+    ],
+    "previewFor": 225
+  },
+  {
+    "stem": "202",
+    "num": 2,
+    "title": "赛马 · 二　快弓",
+    "en": "Horse Racing · 2 Fast Bowing",
+    "file": "editions/race2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/5454.html",
+    "zhNote": "第 8–14 小节。短弓反复，穿插两小节附点节奏。",
+    "enNote": "Bars 8–14. Dotted rhythms interrupt the repeated short bows."
+  },
+  {
+    "stem": "203",
+    "num": 2,
+    "title": "赛马 · 三　扬琴应答",
+    "en": "Horse Racing · 3 Yangqin Answer",
+    "file": "editions/race3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/5454.html",
+    "zhNote": "第 15–16、3′–7′ 小节。反复时省去木鱼引子，扬琴加密。",
+    "enNote": "Bars 15–16, 3′–7′. The opening returns without the woodblock introduction, over a busier yangqin part."
+  },
+  {
+    "stem": "204",
+    "num": 2,
+    "title": "赛马 · 四　快弓再现",
+    "en": "Horse Racing · 4 Return of the Fast Bows",
+    "file": "editions/race4.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/5454.html",
+    "zhNote": "第 8′–14′ 小节。听扬琴怎样衬托第二遍的二胡快弓。",
+    "enNote": "Bars 8′–14′. Listen for the yangqin beneath the second pass of the fast bows."
+  },
+  {
+    "stem": "205",
+    "num": 2,
+    "title": "赛马 · 五　转入歌调",
+    "en": "Horse Racing · 5 Into the Song",
+    "file": "editions/race5.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/5454.html",
+    "zhNote": "第 15′–16′、17–20 小节。二胡转入低音区，最后停在内弦的空弦音。",
+    "enNote": "Bars 15′–16′, 17–20. The erhu descends to the open inner string."
+  },
+  {
+    "stem": "206",
+    "num": 2,
+    "title": "赛马 · 六　长弓",
+    "en": "Horse Racing · 6 Long Bows",
+    "file": "editions/race6.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/5454.html",
+    "zhNote": "第 21–24 小节。附点和长弓带出歌唱性的旋律。",
+    "enNote": "Bars 21–24. Dotted rhythms and longer bows bring out the lyrical theme."
+  },
+  {
+    "stem": "207",
+    "num": 2,
+    "title": "赛马 · 七　收句",
+    "en": "Horse Racing · 7 Cadence",
+    "file": "editions/race7.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/huqin/5454.html",
+    "zhNote": "第 25–28 小节。扬琴分解和弦衬托二胡的收句。",
+    "enNote": "Bars 25–28. Yangqin arpeggios support the closing erhu phrase."
+  },
+  {
+    "stem": "208",
+    "num": 14,
+    "title": "沧海一声笑 · 一　主题",
+    "en": "A Laugh at the Vast Sea · 1 Theme",
+    "file": "editions/ocean.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/2310.html",
+    "zhNote": "第 1–4 小节。黄霑曲，刘群强编配。编磬独奏，保留笛谱的加花。",
+    "enNote": "Bars 1–4. James Wong’s melody in Liu Qunqiang’s flute arrangement, played on solo stone chimes with the written ornaments.",
+    "parts": [
+      "208",
+      "209",
+      "210",
+      "211"
+    ]
+  },
+  {
+    "stem": "209",
+    "num": 14,
+    "title": "沧海一声笑 · 二　倚音",
+    "en": "A Laugh at the Vast Sea · 2 Grace Notes",
+    "file": "editions/ocean2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/2310.html",
+    "zhNote": "第 5–8 小节。末小节的短倚音从 3 落到 2。",
+    "enNote": "Bars 5–8. A short grace note leads down from the third degree to the second."
+  },
+  {
+    "stem": "210",
+    "num": 14,
+    "title": "沧海一声笑 · 三　滚奏",
+    "en": "A Laugh at the Vast Sea · 3 Tremolo",
+    "file": "editions/ocean3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/2310.html",
+    "zhNote": "第 9–12 小节。第九、十小节长音用滚奏。",
+    "enNote": "Bars 9–12. Listen for the rolls on the long notes in bars nine and ten."
+  },
+  {
+    "stem": "211",
+    "num": 14,
+    "title": "沧海一声笑 · 四　加花",
+    "en": "A Laugh at the Vast Sea · 4 Ornamented Return",
+    "file": "editions/ocean4.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/2310.html",
+    "zhNote": "第 13–16 小节。十六分音符逐渐加密，末句回到主音。",
+    "enNote": "Bars 13–16. Runs of sixteenth notes lead back to the tonic."
+  },
+  {
+    "stem": "212",
+    "num": 17,
+    "title": "喜洋洋 · 一　起句",
+    "en": "Joyous Celebration · 1 Opening",
+    "file": "editions/joy.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 1–4 小节。刘明源曲。板胡与竹笛呼应，扬琴和南梆子伴奏。",
+    "enNote": "Bars 1–4. Liu Mingyuan’s banhu and dizi lines with yangqin and nanbangzi accompaniment.",
+    "parts": [
+      "212",
+      "213",
+      "214",
+      "215",
+      "216",
+      "217",
+      "218",
+      "219",
+      "220"
+    ],
+    "previewFor": 226
+  },
+  {
+    "stem": "213",
+    "num": 17,
+    "title": "喜洋洋 · 二　应句",
+    "en": "Joyous Celebration · 2 Reply",
+    "file": "editions/joy2.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 5–8 小节。第八小节的附点后紧接三十二分音符。",
+    "enNote": "Bars 5–8. A thirty-second note follows the dotted sixteenth in bar eight."
+  },
+  {
+    "stem": "214",
+    "num": 17,
+    "title": "喜洋洋 · 三　倚音",
+    "en": "Joyous Celebration · 3 Grace Notes",
+    "file": "editions/joy3.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 9–12 小节。板胡先以倚音起句，再逐步加重弓压。",
+    "enNote": "Bars 9–12. The banhu begins with grace notes and builds bow pressure."
+  },
+  {
+    "stem": "215",
+    "num": 17,
+    "title": "喜洋洋 · 四　渐强",
+    "en": "Joyous Celebration · 4 Crescendo",
+    "file": "editions/joy4.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 13–16 小节。先轻奏，再渐强到第十六小节的高音。",
+    "enNote": "Bars 13–16. A quiet start builds toward the high note in bar sixteen."
+  },
+  {
+    "stem": "216",
+    "num": 17,
+    "title": "喜洋洋 · 五　长弓",
+    "en": "Joyous Celebration · 5 Long Bows",
+    "file": "editions/joy5.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 35–42 小节。竹笛休止，由板胡长弓唱出第二主题。",
+    "enNote": "Bars 35–42. The dizi rests while the banhu carries the second theme in long bows."
+  },
+  {
+    "stem": "217",
+    "num": 17,
+    "title": "喜洋洋 · 六　主题再现",
+    "en": "Joyous Celebration · 6 Theme Returns",
+    "file": "editions/joy6.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 1′–4′ 小节。第二主题后竹笛重新加入。",
+    "enNote": "Bars 1′–4′. The dizi rejoins after the second theme."
+  },
+  {
+    "stem": "218",
+    "num": 17,
+    "title": "喜洋洋 · 七　梆子应答",
+    "en": "Joyous Celebration · 7 Clapper Response",
+    "file": "editions/joy7.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 5′–8′ 小节。南梆子在句尾加密。",
+    "enNote": "Bars 5′–8′. The nanbangzi adds extra strokes at the ends of phrases."
+  },
+  {
+    "stem": "219",
+    "num": 17,
+    "title": "喜洋洋 · 八　短弓",
+    "en": "Joyous Celebration · 8 Short Bows",
+    "file": "editions/joy8.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 9′–12′ 小节。竹笛随板胡的短弓奏出十六分音符。",
+    "enNote": "Bars 9′–12′. Dizi sixteenths double the short banhu strokes."
+  },
+  {
+    "stem": "220",
+    "num": 17,
+    "title": "喜洋洋 · 九　收句",
+    "en": "Joyous Celebration · 9 Cadence",
+    "file": "editions/joy9.szp1.fun",
+    "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
+    "zhNote": "第 13′–16′ 小节。南梆子与扬琴一起收束。",
+    "enNote": "Bars 13′–16′. The clapper and yangqin close the reprise."
+  },
+  {
+    "stem": "221",
+    "num": 24,
+    "title": "男儿当自强 · 一　引子",
+    "en": "A Man Should Stand Strong · 1 Introduction",
+    "file": "editions/hero.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 1–8 小节。古月曲，刘群强编配。唢呐比笛谱低八度，大鼓、大锣和钹另配。",
+    "enNote": "Bars 1–8. Gu Yue’s theme, arranged by Liu Qunqiang. Suona plays an octave below the flute score with new drum, gong and cymbal parts.",
+    "parts": [
+      "221",
+      "222",
+      "223",
+      "224",
+      "225",
+      "226",
+      "227",
+      "228",
+      "229"
+    ],
+    "previewFor": 162
+  },
+  {
+    "stem": "222",
+    "num": 24,
+    "title": "男儿当自强 · 二　高音应答",
+    "en": "A Man Should Stand Strong · 2 High Calls",
+    "file": "editions/hero2.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 9–14 小节。唢呐连奏高音，随后下行。",
+    "enNote": "Bars 9–14. A string of high suona calls leads into a descending phrase."
+  },
+  {
+    "stem": "223",
+    "num": 24,
+    "title": "男儿当自强 · 三　主题",
+    "en": "A Man Should Stand Strong · 3 Theme",
+    "file": "editions/hero3.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 15–20 小节。第十八小节唢呐休止，大鼓接奏。",
+    "enNote": "Bars 15–20. The bass drum takes over in bar eighteen while the suona rests."
+  },
+  {
+    "stem": "224",
+    "num": 24,
+    "title": "男儿当自强 · 四　上行",
+    "en": "A Man Should Stand Strong · 4 Ascent",
+    "file": "editions/hero4.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 21–26 小节。唢呐最后跳到高音，过渡到中段。",
+    "enNote": "Bars 21–26. An upward leap leads into the middle section."
+  },
+  {
+    "stem": "225",
+    "num": 24,
+    "title": "男儿当自强 · 五　鼓点",
+    "en": "A Man Should Stand Strong · 5 Drum Accents",
+    "file": "editions/hero5.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 27–33 小节。中段只奏一遍，听大鼓的重拍。",
+    "enNote": "Bars 27–33. The middle section is played once. Listen for the drum accents."
+  },
+  {
+    "stem": "226",
+    "num": 24,
+    "title": "男儿当自强 · 六　长音",
+    "en": "A Man Should Stand Strong · 6 Held Notes",
+    "file": "editions/hero6.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 34–39 小节。第三十九小节以长音收束。",
+    "enNote": "Bars 34–39. A sustained note closes the phrase in bar thirty-nine."
+  },
+  {
+    "stem": "227",
+    "num": 24,
+    "title": "男儿当自强 · 七　十六分音符",
+    "en": "A Man Should Stand Strong · 7 Sixteenth Notes",
+    "file": "editions/hero7.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 40–46 小节。唢呐由同音反复转为短促的上下行。",
+    "enNote": "Bars 40–46. Repeated suona notes give way to quick rising and falling figures."
+  },
+  {
+    "stem": "228",
+    "num": 24,
+    "title": "男儿当自强 · 八　颤音",
+    "en": "A Man Should Stand Strong · 8 Trills",
+    "file": "editions/hero8.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 47–53 小节。颤音长音与十六分音符交替。",
+    "enNote": "Bars 47–53. Long trills alternate with runs of sixteenths."
+  },
+  {
+    "stem": "229",
+    "num": 24,
+    "title": "男儿当自强 · 九　尾声",
+    "en": "A Man Should Stand Strong · 9 Coda",
+    "file": "editions/hero9.szp1.fun",
+    "ref": "https://www.quputu.com/qiyuequpu/dixiao/3795.html",
+    "zhNote": "第 54–58 小节。四个重音后，唢呐的长音跨越小节线。",
+    "enNote": "Bars 54–58. Four accents lead to a sustained suona note across the bar lines."
+  },
+  {
+    "stem": "230",
+    "num": 34,
+    "title": "青春舞曲 · 一　前奏",
+    "en": "Dance of Youth · 1 Prelude",
+    "file": "editions/youth.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20200204/415bc5a92b037c50d6d02942b14ce87a.pdf#page=85",
+    "zhNote": "第 1–5 小节。新疆维吾尔族民歌，王洛宾收集整理，王世光编合唱。低音热瓦普领奏，手鼓、柳琴伴奏。",
+    "enNote": "Bars 1–5. Uyghur folk song collected by Wang Luobin, drawn from Wang Shiguang’s choral arrangement. Bass rawap leads with hand drum and liuqin.",
+    "parts": [
+      "230",
+      "231",
+      "232",
+      "233"
+    ],
+    "previewFor": 169
+  },
+  {
+    "stem": "231",
+    "num": 34,
+    "title": "青春舞曲 · 二　歌调",
+    "en": "Dance of Youth · 2 Song",
+    "file": "editions/youth2.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20200204/415bc5a92b037c50d6d02942b14ce87a.pdf#page=85",
+    "zhNote": "第 6–13 小节。低音热瓦普依次接过女高、男高声部的主题。",
+    "enNote": "Bars 6–13. Bass rawap follows the theme from soprano to tenor."
+  },
+  {
+    "stem": "232",
+    "num": 34,
+    "title": "青春舞曲 · 三　突慢与渐快",
+    "en": "Dance of Youth · 3 Slowing and Accelerating",
+    "file": "editions/youth3.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20200204/415bc5a92b037c50d6d02942b14ce87a.pdf#page=85",
+    "zhNote": "第 14–17 小节。先突慢，随后渐快。工程用音符偏移保留速度变化。",
+    "enNote": "Bars 14–17. A sudden slowdown gives way to an acceleration, timed with individual note offsets."
+  },
+  {
+    "stem": "233",
+    "num": 34,
+    "title": "青春舞曲 · 四　尾句反复",
+    "en": "Dance of Youth · 4 Repeated Refrain",
+    "file": "editions/youth4.szp1.fun",
+    "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20200204/415bc5a92b037c50d6d02942b14ce87a.pdf#page=85",
+    "zhNote": "第 18–21、18′–21′ 小节。回到原速，柳琴和低音热瓦普对答两遍。",
+    "enNote": "Bars 18–21, 18′–21′. The liuqin and rawap trade phrases twice at the original tempo."
   }
 ]
