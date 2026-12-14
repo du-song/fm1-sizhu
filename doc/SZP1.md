@@ -1,6 +1,6 @@
 # SZP1 工程格式
 
-[乐器与工程检查](INSTRUMENTS.md) · [乐器表](https://fm1-sizhu.pages.dev/catalog/) · [固件编解码](../src/firmware/src/sizhu_project.h) · [主机编解码](../src/tools/szp1.py) · [测试向量](../web/music/library/manifest.json)
+[编曲室文本 JSON](PROJECT-JSON.md) · [乐器与工程检查](INSTRUMENTS.md) · [乐器表](https://fm1-sizhu.pages.dev/catalog/) · [固件编解码](../src/firmware/src/sizhu_project.h) · [主机编解码](../src/tools/szp1.py) · [测试向量](../web/music/library/manifest.json)
 
 每个工程 3,840 字节，四轨。多字节整数采用小端序。乐器永久编号取值 1–65535，0 保留。引擎号占 8 位，在 SZP1 内保持稳定。每轨另存一个控制布局版本。工程不依赖本地音色排列。USB MIDI、SysEx 传输和 Felucca 外层备份继续沿用现有协议。
 

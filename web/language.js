@@ -37,7 +37,7 @@ const zhText={
   'Unknown editor protocol.':'无法识别编辑器协议。','Unknown slot.':'无法识别槽位。','Slot is empty.':'此槽位为空。','Could not load this slot.':'无法载入此槽位。',
   'Could not play the preview.':'无法播放试听音频。','Select individual .fun or project JSON files.':'请选择单个 .fun 文件或项目 JSON 文件。',
   'Choose a 3,840-byte SZP1 project.':'请选择 3,840 字节的 SZP1 项目。','Project checksum mismatch.':'项目校验失败。',
-  'Unknown SiZhu index table.':'无法识别丝竹乐器索引表。','Choose a single Felucca project JSON file.':'请选择单个 Felucca 项目的 JSON 文件。',
+  'Unknown SiZhu index table.':'无法识别丝竹乐器索引表。',
   'Project file checksum mismatch.':'项目文件校验失败。','Invalid JSON file.':'JSON 文件无效。',
   'Unexpected read offset. Retry.':'读取位置异常，请重试。','Device contents changed. Refresh the slots.':'设备内容已改变，请刷新槽位。',
   'Unexpected write reply.':'设备写入响应异常。','Contents changed. Check the device again.':'内容已改变，请重新检查设备。',

@@ -23,6 +23,43 @@ function simulate(){
   let pending;
   const input={id:'input',name:'Felucca',state:'connected',async open(){}};
   const respond=data=>queueMicrotask(()=>input.onmidimessage?.({data:Uint8Array.from(data)}));
+  // A separate, mutable device project. The normal slot tests emulate older
+  // firmware without the tagged WATCH extension.
+  state.enableStudio=()=>{
+    state.current=firmware.find(f=>f.editor===catalogData.simulator);
+    state.tag=state.current.tag;
+    const b=slots[0]=from64(songs[0].direct),{base,view}=Project;
+    b[62]=0;b[2921]=0;Project.writeEvents(b,[]);
+    view(b).setUint32(3836,projectHash(b),true);
+    const ids=catalogData.engine.slots;
+    const values=[0,1,2,3].map(t=>Array.from({length:114},(_,i)=>i===106?
+      ids.indexOf(Project.instrument(b,t)):b[base(t)+i]-64));
+    const globals=Array.from({length:27},(_,i)=>view(b).getInt16(8+2*i,true));
+    const push=(cmd,args)=>respond([240,125,70,76,cmd,...args,247]);
+    state.moves=[];
+    state.turn=(k,baseValue,playing)=>{
+      values[0][k]=baseValue;
+      push(23,[0,k,...v14(playing)]);
+    };
+    state.editor=(cmd,a,reply)=>{
+      const t=a[0],k=a[1];
+      if(cmd===10)return reply([15,ids.length,...catalogData.panel.names.flatMap(x=>[...new TextEncoder().encode(x),0])]);
+      if(cmd===22){state.watch=t;return reply([t]);}
+      if(cmd===29)return reply([t,15,values[t][106],...values[t].flatMap(v14)]);
+      if(cmd===4)return reply([15,0,...values[0].flatMap(v14),...globals.flatMap(v14)]);
+      if(cmd===72)return reply([t,t,1,...v14(t-26),0,64,17,64]);
+      if(cmd===33)return reply([4,0,0,0,0,0]);
+      if(cmd===64)return reply([t,0,0,0,0,0,1]);
+      if(cmd===31||cmd===3){
+        const v=read14(a,2);
+        state.moves.push([cmd,t,k,v]);
+        if(state.reject)return reply([t,k,...v14(0)]);
+        (cmd===3?globals:values[t])[k]=v;
+        return reply(a);
+      }
+      throw Error('unexpected live editor command '+cmd);
+    };
+  };
   const output={...input,id:'output',send(data){
     if(data[1]===0 && (data.length===10 || data.length===12)) {
       const full=data.length===12;
@@ -51,7 +88,7 @@ function simulate(){
     const cmd=data[4], a=data.slice(5,-1);
     const reply=r=>respond([240,125,70,76,cmd,...r,247]);
     if(cmd===1)return reply([...new TextEncoder().encode(state.version||'SiZhu '+state.tag.toUpperCase()),0,
-      ...(state.canPlay?[0x58,1,82]:[])]);
+      ...(state.editor?[16,114,27,64,106,83,1,3]:[]),...(state.canPlay?[0x58,1,82]:[])]);
     if(cmd===82){
       if(!state.canPlay||a.length!==1||![1,2].includes(a[0]))throw Error('bad playback command');
       state.transport.push(a[0]);
@@ -82,6 +119,7 @@ function simulate(){
       return reply([op,id,0]);
     }
     if(cmd===9){state.loads++;state.load=a[1];return reply([...a,1]);}
+    if(state.editor)return state.editor(cmd,a,reply);
     throw Error('unexpected command '+cmd);
   }};
   const access={inputs:new Map([[0,input]]),outputs:new Map([[0,output]])};
@@ -117,10 +155,42 @@ function simulate(){
     }
     for(const s of songs){
       const b=from64(s.direct);
-      if(projectFormat(b)!=='direct'||s.techniques.some(t=>!techniqueNames[t])||s.trackIds.some((id,i)=>id!==b[3760+4*i]+256*b[3761+4*i]) || !equal(parseProject(exportFile(b,0,'test')),b))throw Error('bad project');
+      if(projectFormat(b)!=='direct'||s.techniques.some(t=>!techniqueNames[t])||s.trackIds.some((id,i)=>id!==b[3760+4*i]+256*b[3761+4*i]) || !equal(parseProject(JSON.parse(JSON.stringify(exportFile(b,0,'test')))),b))throw Error('bad project');
     }
     return [songs.length,firmware.length];
   }));
+  // Every instrument maps four distinct public IDs. Event order must not affect
+  // the technique used during a one-step instrument change.
+  assert.ok(await p.evaluate(()=>models.every(m=>{
+    const keys=controls.forModel(m.id).slice(110).map(d=>d.key);
+    return keys.every(Boolean)&&new Set(keys).size===4;
+  })));
+  assert.ok(await p.evaluate(()=>{
+    const f=exportFile(songBytes(songs[0]),0,'test');
+    f.motion=[
+      {track:1,step:4,mode:'lock',techniqueId:'bowPressure',value:127},
+      {track:1,step:5,mode:'automation',techniqueId:'flutterTongue',value:9},
+      {track:1,step:4,mode:'lock',instrumentId:33},
+      {track:1,step:2,mode:'automation',instrumentId:97},
+      {track:1,step:1,mode:'lock',parameter:'pan',value:-64}
+    ];
+    const bytes=parseProject(f);
+    const out=exportFile(bytes,0,'test');
+    return equal(bytes,parseProject(out))&&JSON.stringify(out.motion)===JSON.stringify(f.motion);
+  }));
+  for(const test of ['duplicate','route','technique','value','version','full','unknown']){
+    await assert.rejects(p.evaluate(test=>{
+      const f=exportFile(songBytes(songs[0]),0,'test');
+      if(test==='duplicate')f.motion.push(f.motion[0]);
+      if(test==='route')Object.assign(f.tracks[0].parameters,{mod1Source:1,mod1Target:12,mod1Amount:-1});
+      if(test==='technique')f.motion=[{track:1,step:1,mode:'lock',techniqueId:'bowPressure',value:127}];
+      if(test==='value')f.tracks[0].steps[0].nudge=8;
+      if(test==='version')f.version=2;
+      if(test==='full')f.motion=Array(129).fill(f.motion[0]);
+      if(test==='unknown')f.tracks[0].instrumentId=65535;
+      parseProject(f);
+    },test),/Invalid project field|modulation|Unknown instrument/);
+  }
   assert.deepEqual(await p.evaluate(()=>songs.map(s=>s.title)),published.map(s=>s.title));
   assert.equal(await p.locator('.family .audition').count(),await p.evaluate(()=>new Set(songs.map(s=>s.group)).size));
   const zh=()=>click('[data-lang="zh-Hans"]'),en=()=>click('[data-lang="en"]');
@@ -284,6 +354,72 @@ function simulate(){
   assert.equal(await p.locator('.row .track a').count(),published.length);
   assert.equal(await p.isChecked('#draftLoop'),false);
   assert.equal(await p.innerText('#draftPlay'),'试听');
+  assert.equal(await p.isVisible('#advancedPanel'),false);
+  await click('#advanced summary');
+  const setNumber=async(selector,n)=>{
+    await p.fill(selector,String(n));await p.press(selector,'Tab');
+    assert.equal(await p.inputValue(selector),String(n));
+  };
+  await p.selectOption('#adv-value106','33');
+  assert.match(await p.innerText('#advancedPanel'),/弓压/);
+  await setNumber('#adv-value112',91);
+  assert.equal(await p.inputValue('#adv-mode112'),'lock');
+  await p.selectOption('#adv-mode112','automation');
+  await click('#adv-trackScope');
+  await setNumber('#adv-value110',33);
+  await click('#adv-stepScope');
+  await click('#adv-step');
+  await click('#adv-addNote');
+  await setNumber('#adv-nudge',-5);
+  await setNumber('#adv-ratchet',4);
+  await p.selectOption('#adv-chance','1/3');
+  await p.selectOption('#adv-slide','1');
+  await click('#adv-track');
+  await setNumber('#adv-param39',-17);
+  await p.selectOption('#adv-group','1');
+  await setNumber('#adv-param29',16);
+  assert.ok(await p.isHidden('#draftPageOnly'));
+  await click('#adv-project');
+  await setNumber('#adv-global3',-12);
+  await setNumber('#adv-sections',1);
+  await p.selectOption('#adv-slot0-1','C');
+  await p.selectOption('#adv-global14','5');
+  await p.selectOption('#adv-midi2','off');
+  await p.setViewportSize({width:360,height:820});
+  for(const tab of ['project','track','step','play']){
+    await click('#adv-'+tab);
+    assert.ok(await p.evaluate(()=>$('advanced').scrollWidth<=$('advanced').clientWidth));
+  }
+  await p.setViewportSize({width:1320,height:900});
+  const [advancedDownload]=await Promise.all([p.waitForEvent('download'),click('#draftSave')]);
+  const edited=JSON.parse(fs.readFileSync(await advancedDownload.path()));
+  const lane=edited.tracks[0],first=lane.steps[0];
+  assert.equal(lane.parameters.pan,-17);
+  assert.equal(lane.parameters.length,16);
+  assert.equal(lane.techniques.fingerTremolo,33);
+  assert.equal(first.notes.length,2);
+  assert.equal(first.nudge,-5);
+  assert.equal(first.ratchet,4);
+  assert.equal(first.chance,'1/3');
+  assert.equal(first.slide,true);
+  assert.equal(edited.globals.tune,-12);
+  assert.equal(edited.chain.rows[0].slots[1],'C');
+  assert.equal(edited.midiChannels[2],'off');
+  assert.ok(edited.motion.some(e=>e.instrumentId===33&&e.mode==='lock'));
+  assert.ok(edited.motion.some(e=>e.techniqueId==='bowPressure'&&e.mode==='automation'&&e.value===91));
+  assert.ok(await p.evaluate(file=>projectFormat(parseProject(file))==='direct',edited));
+  await p.selectOption('#adv-mode112','inherit');
+  await click('#draftUndo');
+  assert.equal(await p.inputValue('#adv-value112'),'91');
+  await click('#draftReset');
+  assert.ok(await p.isVisible('#draftPageOnly'));
+  await p.selectOption('#draftSong',String(await p.evaluate(()=>songs.find(s=>s.motion===128).id)));
+  const availableMode=await p.evaluate(()=>[110,111,112,113,107,108,109,106].find(i=>$('adv-mode'+i).value==='inherit'));
+  await p.selectOption('#adv-mode'+availableMode,'lock');
+  assert.match(await p.innerText('#editStatus'),/128/);
+  assert.equal(await p.inputValue('#adv-mode'+availableMode),'inherit');
+  assert.ok(await p.isDisabled('#draftUndo'));
+  await click('#advanced summary');
   // The last two steps of Yimeng provide a short pass for both modes.
   await p.selectOption('#draftSong',String(published.findIndex(s=>s.stem==='151')));
   await click('#draftPageOnly');
@@ -345,7 +481,12 @@ function simulate(){
   await p.waitForSelector('#dialog[open]');
   assert.match(await p.innerText('#body'),/draft/);
   await click('#accept');await check(/Verified.*slot A/);
-  assert.equal(await p.evaluate(()=>to64(fake.slots[2])),savedDraft.object.data);
+  assert.ok(await p.evaluate(f=>equal(fake.slots[2],parseProject(f)),savedDraft));
+  const [slotDownload]=await Promise.all([p.waitForEvent('download'),click('[data-export="0"]')]);
+  const slotProject=JSON.parse(fs.readFileSync(await slotDownload.path()));
+  assert.equal(slotProject.format,'sizhu-project');
+  assert.deepEqual(slotProject.tracks,savedDraft.tracks);
+  await wait();
   await click('#draftReset');
   assert.equal(await p.inputValue('#draftBpm'),'44');
   assert.ok(await p.isDisabled('#draftReset'));
@@ -400,15 +541,21 @@ function simulate(){
   await p.fill('#filter','');
   const [download]=await Promise.all([p.waitForEvent('download'),click('.row .iconBtn')]);
   const project=JSON.parse(fs.readFileSync(await download.path()));
-  assert.equal(project.format,'felucca-project');
+  assert.equal(project.format,'sizhu-project');
+  assert.equal(project.version,1);
+  assert.ok(!project.object);
+  assert.equal(project.tracks[0].instrumentId,2);
+  assert.ok(Object.hasOwn(project.tracks[0].techniques,'fingerTremolo'));
   assert.equal(project.firmware,await p.evaluate(()=>catalogData.simulator));
-  const raw=Buffer.from(project.object.data,'base64');
+  const raw=Buffer.from(await p.evaluate(file=>Array.from(parseProject(file)),project));
   assert.equal(raw.toString('ascii',0,4),'SZP1');
   assert.equal(raw.readUInt16LE(3760),2);
   await p.setInputFiles('#files',[{name:'example.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))}]);
   await check(/Imported 1/);
-  project.object.crc=0;
-  await p.setInputFiles('#files',[{name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))}]);
+  const legacy=await p.evaluate(()=>legacyFile(songBytes(songs[0]),0,catalogData.simulator));
+  assert.ok(await p.evaluate(file=>equal(parseProject(file),songBytes(songs[0])),legacy));
+  legacy.object.crc=0;
+  await p.setInputFiles('#files',[{name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))}]);
   await check(/checksum mismatch/);
   await p.setInputFiles('#files',resolve(__dirname,'music/library/047.szp1.fun'));await check(/Imported 1/);
   await click('[data-group="All"]');await click('#connect');await check(/Connected/);
@@ -496,6 +643,11 @@ function simulate(){
   assert.equal(await p.evaluate(()=>fake.beginCount),attempts);
   assert.equal(await p.locator('[data-load]').count(),0);
   assert.equal(await p.locator('[data-export]').count(),4);
+  const [oldSlot]=await Promise.all([p.waitForEvent('download'),click('[data-export="0"]')]);
+  const archive=JSON.parse(fs.readFileSync(await oldSlot.path()));
+  assert.equal(archive.format,'felucca-project');
+  assert.equal(archive.object.data,await p.evaluate(()=>to64(fake.slots[2])));
+  await wait();
   const [oldBackup]=await Promise.all([p.waitForEvent('download'),click('#backup')]);
   assert.equal(JSON.parse(fs.readFileSync(await oldBackup.path())).firmware,'SiZhu SZ44');
   await wait();
@@ -614,7 +766,53 @@ function simulate(){
       }
     }
   }
-  assert.deepEqual(errors,[]);console.log('PASS: Studio playback, editing and draft transfer, project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZP1, update, viewport widths.');
+  // Factory, browser bank and live edits are independent of offline drafts.
+  await p.setViewportSize({width:360,height:820});
+  await click('[data-view="projects"]');
+  await click('#advanced summary');await click('#adv-sounds');
+  assert.equal(await p.locator('#adv-factorySound option').count(),45);
+  assert.ok(await p.evaluate(()=>$('advanced').scrollWidth<=$('advanced').clientWidth));
+  await p.evaluate(()=>window.initialSketch=studio.bytes().slice());
+  await p.selectOption('#adv-factorySound','33');await click('#adv-useFactory');
+  assert.ok(await p.evaluate(()=>{
+    const b=studio.bytes(),t=0,p=Project.base(t),defs=catalogData.panel.factory[33];
+    return Project.instrument(b,t)===33&&defs.every((v,i)=>i===106||b[p+i]===(v===null?initialSketch[p+i]:64+v))&&
+      equal(b.slice(p+116,3760),initialSketch.slice(p+116,3760));
+  }));
+  await click('#adv-bank-local');await click('#adv-saveLocal');
+  await p.fill('#soundName','二胡测试');await click('#accept');await wait();
+  await click('#adv-starLocal');
+  assert.match(await p.innerText('#adv-localSound'),/★ 二胡测试/);
+  await p.selectOption('#draftInstrument','2');await click('#adv-useLocal');
+  assert.equal(await p.inputValue('#draftInstrument'),'33');
+  await click('#adv-deleteLocal');await click('#accept');await wait();
+  assert.equal(await p.locator('#adv-localSound').count(),0);
+  await p.evaluate(()=>fake.enableStudio());
+  await click('#connect');await wait();await click('#liveSync');await click('#cancel');await wait();
+  assert.equal(await p.evaluate(()=>fake.watch),undefined);
+  await click('#liveSync');await click('#accept');await wait();
+  assert.ok(await p.evaluate(()=>live.active&&fake.watch===3&&!fake.writeCount));
+  await click('#adv-play');await click('#adv-trackScope');
+  await p.evaluate(()=>{
+    const slider=$('adv-range110');
+    for(const v of [34,71,83]){slider.value=v;slider.dispatchEvent(new Event('input',{bubbles:true}));}
+  });
+  await p.waitForFunction(()=>fake.moves.some(m=>m.join()==='31,0,110,83'));
+  await p.dispatchEvent('#adv-range110','change');
+  await p.evaluate(()=>fake.turn(110,19,123));
+  await p.waitForFunction(()=>$('adv-value110').value==='19');
+  assert.ok(await p.isDisabled('#draftUndo'));
+  await setNumber('#draftBpm',177);
+  await click('#liveSync');await wait();
+  assert.ok(await p.evaluate(()=>!live.active&&!fake.watch&&!fake.writeCount&&fake.moves.some(m=>m.join()==='3,1,0,177')));
+  await p.selectOption('#draftSong','0');
+  assert.equal(await p.inputValue('#draftInstrument'),'33');
+  await click('#liveSync');await click('#accept');await wait();
+  await p.evaluate(()=>fake.reject=true);
+  await setNumber('#draftBpm',163);
+  await p.waitForFunction(()=>!live.active&&!fake.watch);
+  assert.ok(await p.evaluate(()=>$('notice').classList.contains('error')&&!fake.writeCount));
+  assert.deepEqual(errors,[]);console.log('PASS: Presets, live sync, Studio playback, editing and draft transfer, project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZP1, update, viewport widths.');
  }catch(e){console.log(errors,await p.locator('body').innerText().then(t=>t.slice(-1100)));throw e;}
  finally{await browser.close();}
 })()

@@ -40,6 +40,7 @@
 <div class="content">
 <section id="projects" hidden>
 <div id="studio" class="panel" role="region" aria-labelledby="draftLabel">
+  <div id="liveBar" hidden><button id="liveSync"></button><span id="liveHelp" role="status"></span></div>
   <div class="draftTop">
     <label id="draftLabel" for="draftSong" data-zh="选一份草稿">Choose a sketch</label>
     <select id="draftSong"></select>
@@ -62,6 +63,11 @@
     <label id="chord"><span data-zh="和弦音">Voice</span><select id="draftVoice"></select></label>
     <label class="velocity"><span><span data-zh="力度">Velocity</span> <output for="draftVelocity" id="draftValue"></output></span><input type="range" id="draftVelocity" min="1" max="127"></label>
   </div>
+  <details id="advanced">
+    <summary><span data-zh="技法与更多参数">Techniques &amp; more</span><span id="eventSummary"></span></summary>
+    <div id="advancedPanel"></div>
+    <p role="status" id="editStatus"></p>
+  </details>
   <div class="draftActions">
     <button id="draftUndo" data-zh="撤销">Undo</button>
     <button id="draftReset" data-zh="恢复原稿">Reset</button>
@@ -114,9 +120,13 @@
 <details class="guide" open><summary data-zh="快速上手">Quick start</summary>
 <ol><li data-zh="用 USB 数据线连接 FM-1，停止播放。">Connect your FM-1 by USB and stop playback.</li><li data-zh="在 Chrome 或 Edge 中点击&lt;strong&gt;连接&lt;/strong&gt;，允许访问 MIDI 设备。">In Chrome or Edge, click <strong>Connect</strong> and allow MIDI access.</li><li data-zh="点击&lt;strong&gt;安装&lt;/strong&gt;并选择槽位，再点击&lt;strong&gt;载入&lt;/strong&gt;。">Choose <strong>Install</strong> and a slot, then click <strong>Load</strong>.</li><li data-zh="点击“我的 FM-1”中的&lt;strong&gt;播放&lt;/strong&gt;。若没有此按钮，请按机身 PLAY 键。">Click <strong>Play</strong> under Your FM-1. If the button is unavailable, press PLAY on the device.</li></ol>
 </details>
+<details class="guide"><summary data-zh="音色与双向同步">Sounds and live editing</summary>
+<p data-zh="展开“技法与更多参数”，在“预设”中恢复出厂音色、保存浏览器音色或管理真机用户预设。载入音色会保留原有音符和自动化。">Under Techniques &amp; more, open Presets to restore a factory sound, save a browser sound or manage FM-1 user presets. Loading a sound keeps notes and automation.</p>
+<p data-zh="连接兼容的 FM-1，点击“与真机同步”。真机会停止播放并将当前工程读到新草稿。用真机播放键听调整效果。切换真机工程前请结束同步。">Connect a compatible FM-1 and choose Sync with FM-1. Playback stops while Studio reads the current project into a new draft. Press PLAY on the FM-1 to hear edits. End sync before changing projects on the device.</p>
+</details>
 <details class="guide"><summary data-zh="文件与兼容性">Files and compatibility</summary>
-<p data-zh="可导入 3,840 字节的 .fun 文件或单个 Felucca 项目 .json 文件。关闭页面后导入列表会清空。点击下载按钮保存项目 JSON，点击槽位旁的导出按钮从 FM-1 复制项目。">Import a 3,840-byte .fun or a single Felucca project .json. Imports last until you close the page. The download button saves a project JSON. Choose Export on a slot to copy it from the FM-1.</p>
-<p data-zh="编曲室、模拟器和项目传输均使用 SZP1 格式。ID 是主奏乐器的永久编号。">The studio, simulator and transfers use the SZP1 format. ID identifies the lead instrument.</p>
+<p data-zh="下载草稿、原稿或可识别的槽位，得到按永久乐器 ID 和技法 ID 保存的丝竹文本 JSON。也能导入旧 Felucca 项目 JSON 和 3,840 字节的 SZP1 .fun。关闭页面前请下载草稿。">Drafts, sketches and recognized slots download as SiZhu text JSON with instrument and technique IDs. Older Felucca project JSON and 3,840-byte SZP1 .fun files also import. Save drafts before closing the page.</p>
+<p data-zh="模拟器和设备传输仍用 SZP1。无法识别的槽位会按原始 Felucca 格式归档。">The simulator and device transfers use SZP1. Unrecognized slots keep their original data in a Felucca archive.</p>
 <p data-zh="完整备份包含用户采样，可在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://hugelton.github.io/Felucca/webapp/editor/&quot;&gt;Felucca 编辑器&lt;/a&gt;中恢复。连接前请关闭其他 MIDI 编辑器。">Complete backups include user samples. Restore them in the <a target="_blank" rel="noopener noreferrer" href="https://hugelton.github.io/Felucca/webapp/editor/">Felucca editor</a>. Close other MIDI editors before connecting here.</p>
 </details>
 </aside></div>

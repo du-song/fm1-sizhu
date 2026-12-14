@@ -1,6 +1,6 @@
 # SiZhu project website
 
-[SiZhu](https://sizhu.rollingcode.org/) is a bilingual site for the M-VAVE FM-1. Switch between **EN** and **中文** in the header. Only the language preference is stored. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
+[SiZhu](https://sizhu.rollingcode.org/) is a bilingual site for the M-VAVE FM-1. Switch between **EN** and **中文** in the header. The browser stores your language preference and any sounds you explicitly save in its preset library. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
 
 | Section | What you can do |
 |---|---|
@@ -17,6 +17,14 @@ The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes histori
 The [project list](music/SiZhu-Projects.md) contains the starting sketches listed in [published.json](music/published.json). Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `摇指`.
 
 Choose a sketch or import an SZP1 file. Select a cell to change its pitch or velocity, add a note, or choose a rest or tie. For a chord, choose the voice first. Change the selected track’s instrument, mute it or adjust the project tempo. Switching instruments keeps the existing automation, so a gesture may sound different on the new instrument.
+
+Expand **Techniques & more** for detailed editing. Dots mark steps with programmed events. On **Techniques**, adjust the four instrument-specific controls and three body controls. Choose **Track defaults** for the starting sound. On a step, changing a slider creates a lock. **From here** carries a value through subsequent steps until the next change or loop. **Inherit** removes that event. Instrument changes update the technique names for that step. All tracks share 128 events.
+
+**Step** edits chord membership, nudge, ratchets, chance, loop conditions, accents, slides and drum lanes. **Track** groups timing, pitch, mix, envelopes, effects and modulation. **Project** includes the device name, tuning, effects, MIDI routing and song sections. MIDI routing and chains take effect on the FM-1. Changes to length or division restart preview. Shortening a track keeps the hidden steps.
+
+**Presets** offers three banks. **Factory** restores the recommended sound for the selected instrument or applies any of the 45 factory sounds. **Browser** saves named sounds on this site, with favorites, overwrite and delete. **FM-1** reads 32 user slots on a compatible device. You can apply, save, favorite or erase SiZhu sounds. Other engines are read-only. Saving to the FM-1 includes a simplified 16-step phrase and stops playback. Erasing also stops playback. The editor checks the slot again before writing and reads it back afterward.
+
+Applying a sound keeps your notes, timing, arpeggiator, scale, slicer, chord settings, level, pan, mute and recorded events. Parameter locks can still override the new defaults. Factory values, retained parameters, event choices and displayed units come from the same firmware build as the simulator. The number next to a slider is the stored value. The adjacent label shows its panel value, including tempo divisions and effect-specific units.
 
 **Play** runs the virtual FM-1 once. Turn **Loop** on or off during playback without restarting. Edits take effect as the sequencer reaches each step. **This page only** limits playback to the visible steps when the four SiZhu tracks have matching lengths and divisions. It works with or without **Loop**. An opening tie can be silent when the preceding note falls outside the page. **Hear original** switches to the source at the current position. Undo and reset apply to the draft.
 
@@ -83,6 +91,14 @@ In *Clouds Chasing the Moon* and *Birds Paying Homage to the Phoenix*, some acco
 
 The earlier [transcriptions](music/phrases.json) and [reference list](music/SiZhu-repertoire-zh.md) remain available for reworking pieces. The site never discovers new releases by scanning these files. After comparing a new arrangement with its score and approving the audition, add its source file and an entry in [published.json](music/published.json) with a stable three-digit stem, source link and bilingual listening notes. Keep the stem when revising a piece. Regenerate the manifest and index as described below.
 
+## Live editing
+
+Connect the FM-1 in desktop Chrome or Edge and choose **Sync with FM-1**. The editor checks the firmware identity, parameter layout, WATCH capability and instrument order against the simulator. Starting sync stops playback and creates a separate draft from the device’s current project. Other drafts stay in memory. Use **Play** under **Your FM-1** to hear changes on the hardware.
+
+Edits affect the current project immediately and may autosave. Live sync leaves slots A–D alone. Avoid recording on the device unless you intend to capture parameter movements. WATCH notifications cover panel controls, selected track, steps and mixer changes. The editor reads the base sound to exclude temporary playback values. It also checks automation, MIDI channels and song sections once per second. A panel edit clears the draft’s undo history.
+
+Choose **End sync** before switching projects on the device. Changing drafts or leaving Studio also ends sync. The draft remains available for JSON export. Project names and the panel’s preset browsing position have no live write command. Edit names offline. Stop Song playback before syncing. On connection loss or rejected edits, check the device before starting a fresh session. Previously accepted changes can remain on the FM-1.
+
 ## Transfer
 
 Connect one FM-1 with a USB data cable. Close other editors and stop playback. Click **Connect** and grant MIDI and SysEx permission. The button changes to **Connected**. Click it again to confirm disconnection. Choose **Install** and select one of four slots. Before replacing a saved project, check that the backup downloaded. The installer reads back the written data. **Load** replaces the current music, including unsaved edits, and leaves playback stopped.
@@ -93,7 +109,7 @@ The installer shows these controls when a recognized firmware reports the INFO t
 
 - Select an unknown project manually and choose **Back up & review**. Check the downloaded backup, then confirm **Overwrite** for that slot. Restoring the original may require its original firmware. A failed checksum blocks the write.
 - SZP1 transfers require a matching MIDI editor name and FM-1 product ID from the installer list. An FM-1 running earlier SiZhu firmware can still connect for backup and firmware updates. Back up before switching firmware. Keep USB and power connected until the update completes. Resume an interrupted update only with the same package.
-- The arrow downloads a Felucca project JSON. **Import file** accepts an individual project JSON or raw 3,840-byte SZP1 file for this session. User samples are separate.
+- The arrow downloads [SiZhu text JSON v1](../doc/PROJECT-JSON.md), with permanent instrument IDs and named technique IDs. **Import file** accepts this format, legacy Felucca project JSON and raw 3,840-byte SZP1 files. Re-export imported music to migrate it. Unrecognized slots retain the exact Felucca archive format. User samples are separate.
 - **Back up device** downloads a complete archive. Restore in the [Felucca editor](https://hugelton.github.io/Felucca/webapp/editor/) with compatible firmware.
 
 ## Build the site

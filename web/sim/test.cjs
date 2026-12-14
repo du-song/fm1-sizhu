@@ -54,3 +54,48 @@ for(const song of manifest){
   assert.equal(ex.sim_tempo(0),140);
 }
 console.log('Simulator instruments, techniques, playback, screen, restart and tempo passed for '+manifest.length+' projects');
+
+// Exercise live edits with real WASM, including the first eight-step page.
+// A held automation event overrides a default until the event is removed.
+{
+  const ex=new WebAssembly.Instance(wasm,{wasi_snapshot_preview1:{
+    random_get(ptr,n){require('node:crypto').randomFillSync(new Uint8Array(ex.memory.buffer,ptr,n));return 0;}
+  }}).exports;
+  ex._initialize();
+  const b=Buffer.from(ex.memory.buffer,ex.sim_bytes(),3840);
+  b.set(fs.readFileSync(folder+manifest[0].stem+'.szp1.fun'));
+  function seal(){
+    let hash=2166136261;
+    for(const x of b.subarray(0,3836))hash=Math.imul(hash^x,16777619);
+    b.writeUInt32LE(hash>>>0,3836);
+  }
+  b.fill(0,2920,3308);
+  b.fill(0,3776,3808);
+  b[68+110]=64+11;
+  seal();
+  assert.equal(ex.sim_studio(0),44100);
+  ex.sim_studio_render(1024,1);
+  assert.equal(ex.sim_param(0,4),11);
+  const update=expected=>{
+    seal();
+    assert.equal(ex.sim_edit(),1);
+    assert.equal(ex.sim_param(0,4),expected);
+  };
+  b[68+110]=64+34;
+  update(34);
+  b.set([2,1,0,0,0,110,78,8,110,55],2920);
+  update(78);
+  assert.equal(ex.sim_motion(),1);
+  b[68+110]=64+19;
+  update(78);
+  b[2926]=96;
+  update(96);
+  b[2921]=0;
+  update(19);
+  b[2921]=1;
+  update(96);
+  b[2920]=0;
+  update(19);
+  assert.equal(ex.sim_motion(),0);
+  console.log('Studio live defaults, page limits, automation edits and removal passed');
+}

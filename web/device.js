@@ -25,10 +25,24 @@ function projectFormat(b) {
   const valid=ok=>requireOK(ok,'Unsupported SZP1 instrument or control layout.');
   const isSz=t=>b[182+692*t]===sz;
   valid(!b.slice(3812,3824).some(Boolean) && b[2920]<=128);
+  valid(b[2921]<16 && b[2836]<=16);
+  for(let i=0;i<b[2836];i++){
+    const p=2840+5*i;
+    valid(b[p+4]>=1&&b[p+4]<=16&&b.subarray(p,p+4).every(x=>x<=4));
+  }
   for(let t=0;t<4;t++){
     const off=68+692*t, id=v.getUint16(3760+4*t,true), cursor=v.getUint16(3762+4*t,true);
     valid(revs[b[off+114]]===b[3808+t]);
+    valid(b.subarray(off,off+114).every(x=>x<=191));
+    for(let i=0;i<64;i++){
+      const p=off+116+i*9,m=b[p+4];
+      valid(m<128&&(m&7)<=4&&(m>>3&3)<=2&&(b[p+8]&127)<=112&&!(b[p+7]&~b[p+6]));
+    }
     if(isSz(t)){
+      for(const k of [50,53,56,59,104]){
+        requireOK(!(b[off+k]===76&&b[off+k+1]!==64&&(k===104||b[off+k-1]!==64)),
+          local('Continuous instrument modulation is unavailable.','无法连续调制乐器编号。'));
+      }
       valid(slots.includes(id) && b[off+106]===64);
       valid(!b[off+115] || (b[off+115]===255 && !cursor && slots[t]===id));
     } else valid(!id && !cursor);
@@ -38,6 +52,12 @@ function projectFormat(b) {
     const active=i<b[2920] && isSz(b[pos]>>6);
     if(b[3776+at]&mask) valid(active && slots.includes(v.getUint16(pos+1,true)));
     else valid(!(b[3792+at]&mask) && !(active && (b[pos+1]&127)===106));
+  }
+  const seen=new Set();
+  for(const {track,step,param,value} of Project.events(b)){
+    const key=(64*track+step)*128+param;
+    valid(!seen.has(key)&&controls.automatable(param)&&value>=-64);
+    seen.add(key);
   }
   return 'direct';
 }
@@ -52,13 +72,14 @@ function slotIssue(d,b){
   catch(e){return e.message;}
 }
 function parseProject(file) {
-  requireOK(file.format==='felucca-project' && file.version===1 && file.object?.size===3840,'Choose a single Felucca project JSON file.');
+  if(file?.format==='sizhu-project')return Project.encode(file);
+  requireOK(file?.format==='felucca-project' && file.version===1 && file.object?.size===3840,local('Choose a SiZhu or Felucca project JSON file.','请选择丝竹或 Felucca 单个工程的 JSON 文件。'));
   const b=from64(file.object.data);
   requireOK(b.length===file.object.size && bkCrc(b)===file.object.crc,'Project file checksum mismatch.');
   projectFormat(b);
   return b;
 }
-function exportFile(bytes,slot,firmware) {
+function legacyFile(bytes,slot,firmware) {
   return {format:'felucca-project',version:1,firmware,created:new Date().toISOString(),slot,
     object:{size:bytes.length,crc:bkCrc(bytes),data:to64(bytes)}};
 }
@@ -75,8 +96,22 @@ async function findDevice(access) {
   const {input,output}=dev.link;
   const loader=dev.id.model==='ota-FM-1';
   const port=new BackupConnection(input,output);
-  const request=(cmd,args=[],timeout=4000)=>port.request([cmd,args],{timeout});
+  // The shared MIDI link has a single reply slot. Serialize editor reads,
+  // writes and transport while forwarding unsolicited WATCH notifications.
+  let tail=Promise.resolve();
+  const request=(cmd,args=[],timeout=4000)=>{
+    const next=tail.then(()=>port.request([cmd,args],{timeout}));
+    tail=next.catch(()=>{});
+    return next;
+  };
   const device={input,output,port,request,loader,version:dev.id.text,updater,identity:dev.id.text};
+  const reply=input.onmidimessage;
+  input.onmidimessage=e=>{
+    reply(e);
+    const b=e.data;
+    if(device.push&&b.length>=6&&equal(b.slice(0,4),[240,125,70,76])&&b.at(-1)===247)
+      device.push(b[4],Array.from(b.slice(5,-1)));
+  };
   try {
     if(!loader && (/felucca/i.test(dev.name)||dev.id.version>=900)) {
       const info=await request(1);
@@ -85,6 +120,10 @@ async function findDevice(access) {
       device.format=firmwareFormat(device.version,device.identity);
       // SiZhu INFO trailer: current-project transport v1, command 82.
       device.canPlay=!!device.format && equal(info.slice(-3),[0x58,1,82]);
+      const off=info.indexOf(0)+1;
+      device.studio=!!device.format&&device.version===catalogData.simulator&&
+        equal(info.slice(off,off+5),[16,114,27,64,106])&&
+        info.some((x,i)=>x===0x53&&info[i+1]===1&&info[i+2]===3);
       device.editor=true;
     }
     return device;

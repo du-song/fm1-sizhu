@@ -1,6 +1,6 @@
 """Build the SiZhu project site for Cloudflare Pages."""
 from pathlib import Path
-import argparse, base64, hashlib, json, re
+import argparse, base64, hashlib, json, re, subprocess
 from urllib.request import urlopen
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -42,6 +42,7 @@ songs=json.loads((library/'manifest.json').read_text())
 wasm=(src/'sim/fm1.wasm').read_bytes()
 assert release_for_tag(target).display.encode() in wasm,'Rebuild the simulator for '+target
 asset('simWasm',wasm,'wasm')
+panel=json.loads(subprocess.check_output(['node',src/'sim/controls.cjs']))
 for i,s in enumerate(songs):
     assert s['engine']==target, 'Recompile and render the library for '+target
     stem=s['stem']
@@ -132,7 +133,7 @@ site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 shared_head=(src/'shared-head.html').read_text().strip()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+        data=jsonstr(dict(songs=songs,models=models,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'

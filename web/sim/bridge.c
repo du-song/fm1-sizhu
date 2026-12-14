@@ -14,6 +14,7 @@ EXPORT void sim_transport(int start) { transport_req=start?(song.playing?3:1):2;
 /* Limit only the virtual performance to a page. Keep automation that was
  * already in effect at its start, but never carry over single-step locks. */
 static unsigned first_step;
+static int page_mode;
 static int studio_page(project_t *p,unsigned first) {
     if(first>=NSTEP)return 0;
     for(unsigned t=0;t<NTRK;t++){
@@ -52,6 +53,7 @@ static int sim_boot(int page) {
     for(int i=0;i<21;i++)web_render(1024);
     if(!proj_import(&proj_scratch,&raw,sizeof raw))return 0;
     proj_bound(&proj_scratch);
+    page_mode=page>=0;
     first_step=0;
     if(page>=0 && !studio_page(&proj_scratch,page))return 0;
     if(project_restore_runtime(&proj_scratch))return 0;
@@ -100,18 +102,68 @@ EXPORT unsigned sim_track_step(unsigned t) { return t<NTRK ? first_step+trk[t].s
 EXPORT int sim_edit(void) {
     if(!proj_import(&proj_scratch,&raw,sizeof raw))return 0;
     proj_bound(&proj_scratch);
-    if(first_step && !studio_page(&proj_scratch,first_step))return 0;
-    sim_tempo(proj_scratch.g[G_BPM]);
+    if(page_mode && !studio_page(&proj_scratch,first_step))return 0;
+    for(unsigned k=0;k<G_COUNT;k++)
+        if(k!=G_CLOCK && k!=G_SLOT && k!=G_LOAD && k!=G_SAVE)
+            song.g[k]=clamp(proj_scratch.g[k],GP[k].min,GP[k].max);
+    /* Reconstruct held values when records change, including deleted ones.
+     * Keep active locks without rerolling the current step's chance. */
+    int changed=memcmp(&motion,&proj_scratch.motion,sizeof motion)!=0;
+    if(changed)motion=proj_scratch.motion;
     for(unsigned i=0;i<NTRK;i++){
         track_t *t=&trk[i];
         const proj_trk_t *source=&proj_scratch.t[i];
         t->p[P_MUTE]=source->p[P_MUTE];
         if(source->engine!=ENGI_SIZHU || source->preset==PROJ_DEF_SOUND)continue;
         memcpy(t->step,source->step,sizeof t->step);
-        if(motion_base_value(t,P_E0)!=source->p[P_E0]){
-            t->p[P_E0]=source->p[P_E0];
-            motion_capture(t,P_E0,t->p[P_E0]);
+        unsigned locked=0;
+        if(changed){
+            for(unsigned w=0;w<NELEM(motion_locked[i]);w++)locked|=motion_locked[i][w];
+            motion_restore(t);
         }
+        for(unsigned k=0;k<P_COUNT;k++){
+            if(motion_base_value(t,k)==source->p[k])continue;
+            /* An event that already took effect still overrides the new default. */
+            if(!(motion_active[i][k/32]&(1u<<(k%32))))t->p[k]=source->p[k];
+            motion_capture(t,k,source->p[k]);
+        }
+        if(changed && song.playing)
+            for(unsigned step=0;step<=t->seq_idx && step<NSTEP;step++)
+                motion_step(t,step,&motion,step==t->seq_idx && locked);
+    }
+    return 1;
+}
+
+/* Build-time Studio metadata. Run on a separate simulator instance so the
+ * factory sound, retained settings and display values use the panel code. */
+EXPORT unsigned sim_factory(unsigned slot){
+    if(slot>=NELEM(sz_ids))return 0;
+    track_t *t=&trk[0];
+    t->eng_req=t->engine=ENGI_SIZHU;
+    apply_preset_to(t,slot);
+    for(unsigned k=0;k<P_COUNT;k++){
+        raw.raw[k]=param_kept(k)?255:t->p[k]+64;
+        raw.raw[P_COUNT+k]=ev_id_ok(t,k);
+    }
+    str_cpy((char*)raw.raw+2*P_COUNT,sz_bank[slot].name,13);
+    return sz_ids[slot];
+}
+EXPORT int sim_display(unsigned index,int value,int insert,int sync){
+    if(index>=P_COUNT+G_COUNT)return 0;
+    track_t *t=&trk[0];
+    t->p[P_ITYPE]=insert;
+    t->p[P_ESYNC]=sync;
+    const param_desc_t *d=index<P_COUNT?track_desc(t,index):&GP[index-P_COUNT];
+    if(value<d->min || value>d->max || d->fmt==F_ENUM || d->fmt==F_NOTE)return 0;
+    const char *unit;
+    char val[16];
+    param_format(d,value,val,&unit);
+    char *out=(char*)raw.raw;
+    str_cpy(out,val,16);
+    if(unit && *unit){
+        unsigned n=str_len(out);
+        out[n]=' ';
+        str_cpy(out+n+1,unit,12);
     }
     return 1;
 }

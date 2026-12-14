@@ -20,7 +20,7 @@ const songLabel=s=>[s.title,s.zhInst||s.en].filter(Boolean).join(' · ');
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
 function download(name,obj) {
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,obj.format==='sizhu-project'?2:0)],{type:'application/json'}));
   a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 let lastNotice=[];
@@ -42,16 +42,17 @@ function ask(title,html,yes='Confirm',setup=()=>{}) {
     dialog.showModal();
   });
 }
-async function task(fn) {
+async function task(fn,keepLive=false) {
   if(busy)return;
   studio.stop();busy=true;paintDevice();
-  try {await fn();}
+  try {if(!keepLive)await live.stop(true);await fn();}
   catch(e) {notice(errorText(e),true);}
   finally {busy=false;paintDevice();}
 }
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue='';}});
 function paintDevice() {
   const d=device;
+  $('studio').inert=busy;live.paint();
   $('connect').innerHTML=icon('usb')+tr(d?'Connected':'Connect');
   $('connect').title=tr(d?'Disconnect':'Connect');
   $('connection').textContent=d?.version || tr('Disconnected');
@@ -74,7 +75,7 @@ function paintDevice() {
   $('flash').disabled=busy||(selectedFile!==null&&!selectedFile.raw);
 }
 function disconnect() {
-  device?.port.close(); device=null;paintDevice();
+  live.stop();device?.port.close(); device=null;paintDevice();studio.render();
 }
 async function connect() {
   requireOK(navigator.requestMIDIAccess,'Open this site in desktop Chrome or Edge for USB MIDI.');
@@ -93,7 +94,7 @@ async function connect() {
     requireOK(device===d,'Device disconnected.');
     notice(()=>local('Connected to '+d.version+'. Slots A–D refreshed.','已连接 '+d.version+'，槽位 A–D 已刷新。'));
   } else notice(d.loader?'FM-1 in update mode. Resume with the same firmware package.':'FM-1 connected. Install SiZhu firmware to transfer projects.');
-  paintDevice();
+  paintDevice();studio.render();
   return d;
 }
 $('connect').onclick=()=>task(async()=>{
@@ -118,8 +119,9 @@ function deviceTransport(op){
       const source=reply[1]===1?'USB':'TRS';
       notice(()=>local('Play sent. The FM-1 needs a '+source+' MIDI clock.','已发送播放指令。FM-1 需要 '+source+' MIDI 时钟。'));
     }else notice(()=>local('Play sent to the FM-1.','已向 FM-1 发送播放指令。'));
-  });
+  },true);
 }
+$('liveSync').onclick=()=>task(live.toggle,true);
 $('devicePlay').onclick=()=>deviceTransport(1);
 $('deviceStop').onclick=()=>deviceTransport(2);
 async function backup(d) {
@@ -129,7 +131,21 @@ async function backup(d) {
 }
 $('backup').onclick=()=>task(async()=>{await backup(device);notice('Complete backup verified. Check your browser downloads.');});
 function exportSlot(d,k) {
-  download('Felucca-project-'+slotName(k)+'-'+projectName(d.slots[k])+'-'+stamp(),exportFile(d.slots[k],k,d.version));
+  const b=d.slots[k];
+  let file;
+  try{
+    file=exportFile(b,k,d.version);
+    // A device export must always have an exact way back, including unknown extensions.
+    if(!equal(parseProject(file),b))throw Error('Noncanonical slot');
+  }
+  catch{
+    // Unknown or damaged slots still need an exact archival copy.
+    download('Felucca-project-'+slotName(k)+'-'+stamp(),legacyFile(b,k,d.version));
+    notice(()=>local('Unrecognized slot. Saved an exact Felucca archive.','无法解析槽位，已保存原始 Felucca 归档。'));
+    return;
+  }
+  download('SiZhu-'+slotName(k)+'-'+projectName(b)+'-'+stamp(),file);
+  notice(()=>local('Exported slot '+slotName(k)+' as text JSON.','已导出槽位 '+slotName(k)+' 的文本 JSON。'));
 }
 $('slots').onclick=e=>task(async()=>{
   const b=e.target.closest('button');if(!b)return;
@@ -137,7 +153,7 @@ $('slots').onclick=e=>task(async()=>{
   await readSlots(d);
   requireOK(d.slots[k].length,'Slot is empty.');
   const slot=slotName(k);
-  if(b.hasAttribute('data-export')){exportSlot(d,k);notice(()=>local('Exported slot '+slot+' to JSON.','已导出槽位 '+slot+' 的 JSON 文件。'));return;}
+  if(b.hasAttribute('data-export')){return exportSlot(d,k);}
   const issue=slotIssue(d,d.slots[k]);
   requireOK(!issue,issue);
   if(!await ask(local('Load slot '+slot+'?','载入槽位 '+slot+'？'), '<p>'+esc(projectName(d.slots[k]))+local(' will replace the current music, including unsaved edits. Stop playback first.',' 将替换当前乐曲，包括未保存的编辑。请先停止播放。')+'</p>','Load'))return;
@@ -220,20 +236,30 @@ function downloadSong(s){
   const bytes=songBytes(s);
   projectFormat(bytes);
   const version=device?.format?device.version:catalogData.simulator;
-  download('SiZhu-'+songLabel(s),exportFile(bytes,s.slot,s.firmware||version));
-  notice(()=>local('Downloaded '+songLabel(s)+' as SZP1 project JSON.','已下载 '+songLabel(s)+' 的 SZP1 项目 JSON。'));
+  const file=exportFile(bytes,s.slot,s.firmware||version);
+  try{parseProject(file);}
+  catch{
+    download('Felucca-project-'+songLabel(s),legacyFile(bytes,s.slot,s.firmware||version));
+    notice(()=>local('Some values are outside the text format. Saved an exact Felucca archive.',
+      '部分数值超出文本格式的范围，已保存原始 Felucca 归档。'));
+    return;
+  }
+  download('SiZhu-'+songLabel(s),file);
+  notice(()=>local('Downloaded '+songLabel(s)+' as SiZhu text JSON.','已下载 '+songLabel(s)+' 的丝竹文本 JSON。'));
 }
 $('import').onclick=()=>$('files').click();
 $('files').onchange=()=>task(async()=>{
   const files=Array.from($('files').files);$('files').value='';
   const added=[];
   for(const f of files){
-    requireOK(f.size<=65536,'Select individual .fun or project JSON files.');
-    const json=/\.json$/i.test(f.name)?JSON.parse(await f.text()):null;
-    const bytes=json?parseProject(json):new Uint8Array(await f.arrayBuffer());
+    requireOK(f.size<=1024*1024,'Select individual .fun or project JSON files.');
+    const isJSON=/\.json$/i.test(f.name);
+    const json=isJSON?JSON.parse(await f.text()):null;
+    const bytes=isJSON?parseProject(json):new Uint8Array(await f.arrayBuffer());
     projectFormat(bytes);
-    added.push({title:projectName(bytes),en:f.name,inst:'SZP1',bpm:bytes[8]|bytes[9]<<8,group:'Imported',
-      id:library.length+added.length,bytes,slot:[0,1,2,3].includes(json?.slot)?json.slot:0,firmware:json?.firmware});
+    const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
+    added.push({title:projectName(bytes),en:f.name,inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,bpm:bytes[8]|bytes[9]<<8,group:'Imported',
+      id:library.length+added.length,bytes,slot:[0,1,2,3].includes(json?.slot)?json.slot:0,firmware:typeof json?.firmware==='string'?json.firmware:undefined});
   }
   if(!added.length)return;
   library.push(...added);group='Imported';$('filter').value='';draw();studio.select(added[0],true);
@@ -439,6 +465,7 @@ function route(){
   const [page,param]=location.hash.slice(1).split('/');
   studio.stop();player.pause();playing=null;
   const previous=activeView;
+  if(previous==='projects')live.stop();
   activeView=routes.includes(page)?page:'home';
   if(activeView==='instruments'){
     if(param==='scenes'||(previous!=='instruments'&&param))$('modelFilter').value='';
