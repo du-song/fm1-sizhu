@@ -575,7 +575,17 @@ static __attribute__((noinline)) void esync_coef(track_t *t)   /* (not inlined: 
     } else {                                            /* OFF: the tables, as always */
         T_ESYNC(t)[0] = ENV_LIN[p[P_ATK] & 127];
         T_ESYNC(t)[1] = ENV_EXP[p[P_DEC] & 127];
-        T_ESYNC(t)[2] = ENV_EXP[p[P_REL] & 127];
+        int rel = p[P_REL] & 127;
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+        /* Let the dizi air column fall away before the room tail.
+         * A stronger flutter still uses its existing release curve.
+         * Keep the room send, zero release, long tails and tempo sync intact. */
+        if (t->engine == ENGI_SIZHU && p[P_E0] == 2) {
+            int width = clamp(47 - __builtin_abs(rel - 47), 0, 32);
+            rel += (width * clamp(p[P_E6], 68, 80) * 45 + 4096) >> 13;
+        }
+#endif
+        T_ESYNC(t)[2] = ENV_EXP[rel];
     }
 }
 

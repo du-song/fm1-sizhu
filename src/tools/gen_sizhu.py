@@ -132,6 +132,16 @@ def cycles(idx,note,limit):
         if peak<best:
             best=peak
             result=pair*min(69,125/peak)
+    if idx==0 and note==73:
+        # B4 to D#5 share this bridge. Keep the initial contact light
+        # and let the upper modes ring as the hard cycle fades out.
+        from numpy import fft, rint, std
+        f=fft.rfft(rint(result))
+        f[:,2:9]*=array([[102, 100, 152, 129, 154, 100, 100], [96, 100, 113, 105, 112, 106, 106]])/100
+        shaped=fft.irfft(f)
+        shaped*=std(rint(result),axis=1)[:,None]/std(shaped,axis=1)[:,None]
+        assert magnitude(shaped).max()<127
+        result=shaped
     if idx==0 and note==57:
         # Preserve the attack phases. Let upper string modes persist
         # while the third partial gives way to the second after the pluck.
@@ -284,6 +294,16 @@ def main():
             w=cycles(45,mid,top)[0]
             print('    '+','.join(map(str,w[::2] if mid>=86 else w))+',',file=f)
         print('};',file=f)
-        print('static const uint8_t sz_index[] = {',file=f)
-        print('    '+','.join(str(legacy.index(aliases.get(i,i))) if aliases.get(i,i) in legacy else '0' for i in range(48))+'};',file=f)
+        # A voice uses one of the two banks. Negative codes denote
+        # family rows (-1 is the first). Wave offsets start at zero.
+        families=list(family.anchors)
+        assert len(families)<=128 and len(legacy)<=128
+        def bank(i):
+            idx=aliases.get(i,i)
+            if i in families:
+                assert idx not in legacy
+                return -1-families.index(i)
+            return legacy.index(idx) if idx in legacy else 0
+        print('static const int8_t sz_index[] = {',file=f)
+        print('    '+','.join(str(bank(i)) for i in range(48))+'};',file=f)
 if __name__=='__main__': main()
