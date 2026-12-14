@@ -41,7 +41,7 @@ function projectFormat(b) {
     if(isSz(t)){
       for(const k of [50,53,56,59,104]){
         requireOK(!(b[off+k]===76&&b[off+k+1]!==64&&(k===104||b[off+k-1]!==64)),
-          local('Continuous instrument modulation is unavailable.','无法连续调制乐器编号。'));
+          local('Continuous instrument modulation is unavailable.','无法连续调制乐器编号。','無法連續調變樂器編號。'));
       }
       valid(slots.includes(id) && b[off+106]===64);
       valid(!b[off+115] || (b[off+115]===255 && !cursor && slots[t]===id));
@@ -73,7 +73,7 @@ function slotIssue(d,b){
 }
 function parseProject(file) {
   if(file?.format==='sizhu-project')return Project.encode(file);
-  requireOK(file?.format==='felucca-project' && file.version===1 && file.object?.size===3840,local('Choose a SiZhu or Felucca project JSON file.','请选择丝竹或 Felucca 单个工程的 JSON 文件。'));
+  requireOK(file?.format==='felucca-project' && file.version===1 && file.object?.size===3840,local('Choose a SiZhu or Felucca project JSON file.','请选择丝竹或 Felucca 单个工程的 JSON 文件。','請選擇單一絲竹或 Felucca 專案的 JSON 檔案。'));
   const b=from64(file.object.data);
   requireOK(b.length===file.object.size && bkCrc(b)===file.object.crc,'Project file checksum mismatch.');
   projectFormat(b);
@@ -169,13 +169,13 @@ async function writeProject(d,k,b,previousCRC,progress) {
     else await put(4,bkU32(previousCRC)); // Only the reviewed, backed-up slot may be replaced.
   } catch(e) { await put(3).catch(()=>{}); throw e; }
   const after=await getObject(d,(await listObjects(d))[id]);
-  requireOK(equal(after,b),local('Slot '+slotName(k)+' was written but readback differs. Refresh and check the slot before continuing.','槽位 '+slotName(k)+' 写入后回读不一致。请刷新并检查槽位。'));
+  requireOK(equal(after,b),local('Slot '+slotName(k)+' was written but readback differs. Refresh and check the slot before continuing.','槽位 '+slotName(k)+' 写入后回读不一致。请刷新并检查槽位。','槽位 '+slotName(k)+' 寫入後讀回的資料不一致。請重新讀取並檢查槽位。'));
   d.slots[k]=after;
 }
 async function assetBytes(key) {
   const url=catalogData.urls[key];
   const response=await fetch(url,{mode:'same-origin',redirect:'error'});
-  requireOK(response.ok,local('Download failed. Reload and try again.','下载失败，请刷新页面后重试。'));
+  requireOK(response.ok,local('Download failed. Reload and try again.','下载失败，请刷新页面后重试。','下載失敗，請重新整理頁面後再試一次。'));
   return new Uint8Array(await response.arrayBuffer());
 }
 async function firmwareImage(f,downloaded) {

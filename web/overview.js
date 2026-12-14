@@ -24,11 +24,11 @@ function renderHome(){
   $('families').innerHTML=families.map(f=>{
     const example=songs.find(s=>s.group.toLowerCase()===f.key);
     const title=local(f.en,f.zh);
-    const listen=example?'<button class="audition" data-sample="'+example.id+'" aria-label="'+esc(local('Preview '+example.en,'试听'+example.title))+'"></button>':'';
+    const listen=example?'<button class="audition" data-sample="'+example.id+'" aria-label="'+esc(local('Preview '+example.en,'试听'+example.title,'試聽'+term(example.title)))+'"></button>':'';
     const count=models.filter(m=>familyOf(m)===f).length;
     return '<article class="family '+f.key+'"><a href="#instruments/'+f.key+'">'+
       '<img src="/media/'+f.key+'.svg" alt=""><h3>'+esc(title)+' <span>↗</span></h3>'+
-      '<p>'+count+local(' instruments',' 种乐器')+'</p></a>'+
+      '<p>'+count+local(' instruments',' 种乐器',' 種樂器')+'</p></a>'+
       listen+'</article>';
   }).join('');
   updateAuditions();
@@ -65,11 +65,11 @@ function renderModels(){
     const sample=works[0]||songs.find(s=>s.previewFor===m.id);
     const name=local(m.en,m.zh);
     const knobs=m.knobs.map((k,i)=>'<span><small>K'+(i+1)+'</small>'+esc(local(englishTechnique(k),k))+'</span>').join('');
-    const listen=sample?'<button class="audition" data-sample="'+sample.id+'" aria-label="'+esc(local('Preview ','试听')+name)+'"></button>':'';
+    const listen=sample?'<button class="audition" data-sample="'+sample.id+'" aria-label="'+esc(local('Preview ','试听','試聽')+name)+'"></button>':'';
     const action=works.length?'<a href="#projects/'+m.id+'">'+works.length+local(works.length===1?' sketch':' sketches',' 份草稿')+' →</a>':'';
     return '<article class="model"><div class="modelTitle">'+listen+'<div><b>'+esc(name)+'</b> '+esc(local(m.zh,m.en))+
       '<small>INST '+slot+' · ID '+m.id+'</small>'+(alt?'<small>'+local(...alt)+'</small>':'')+'</div></div><div class="knobs">'+knobs+'</div>'+action+'</article>';
-  }).join('')||'<p class="pad">'+local('No matches. Try another name or technique.','未找到匹配的乐器，请尝试其他名称或技法。')+'</p>';
+  }).join('')||'<p class="pad">'+local('No matches. Try another name or technique.','未找到匹配的乐器，请尝试其他名称或技法。','找不到符合的樂器，請改用其他名稱或技法。')+'</p>';
   if(activeView==='instruments'&&playing&&!$('models').querySelector('[data-sample="'+playing.id+'"]'))player.pause();
   updateAuditions();
 }
@@ -89,7 +89,7 @@ function renderSplit(){
     const black=[1,3,6,8,10].includes((i+5)%12);
     return '<i class="part'+part+(black?' black':'')+'"></i>';
   }).join('');
-  $('splitLegend').innerHTML=split===0?local('All 27 keys play the selected part.','全部 27 键演奏当前声部。'):
+  $('splitLegend').innerHTML=split===0?local('All 27 keys play the selected part.','全部 27 键演奏当前声部。','全部 27 鍵都演奏目前選取的聲部。'):
     ranges.map((n,i)=>'<span class="part'+i+'">T'+(i+1)+' · '+((ranges[i-1]||0)+1)+'–'+n+'</span>').join('');
 }
 $('splits').onclick=e=>{

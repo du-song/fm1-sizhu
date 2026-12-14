@@ -35,6 +35,7 @@ import szp1
 import sizhu_registry
 from fm1_install import product_of
 from catalog.render import render_catalog
+import hant
 sizhu_registry.validate()
 sizhu_registry.check_models()
 library=src/'music/library'
@@ -128,6 +129,10 @@ for r in sorted(sizhu_registry.catalog,key=sizhu_registry.display_order):
     if uid in sizhu_registry.slots:
         models.append(dict(id=uid,zh=r['name'],en=controls[uid]['en'],family=r['family'],
                            slot=sizhu_registry.slots.index(uid),knobs=[controls[uid][f'K{k}'] for k in range(1,5)]))
+# Every Chinese name the page shows needs a reviewed Traditional form.
+hant_table=hant.load()
+hant.check(hant_table,[m['zh'] for m in models]+[k for m in models for k in m['knobs']]+
+           [s.get(k,'') for s in songs for k in ('title','zhInst')]+[t for s in songs for t in s.get('techniques',[])],'models and projects')
 for illustration in (src/'media').glob('*.svg'):
     site['media/'+illustration.name]=illustration.read_bytes()
 for filename in ('pipa.webp','sizhu-social.jpg','favicon.png','apple-touch-icon.png','sizhu-title.woff'):
@@ -137,12 +142,12 @@ site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 shared_head=(src/'shared-head.html').read_text().strip()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+        data=jsonstr(dict(songs=songs,models=models,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
 site['index.html']=html.encode()
-site['catalog/index.html']=render_catalog().replace('@@target@@',target.upper()).replace('@@head@@',shared_head).encode()
+site['catalog/index.html']=render_catalog(hant_table).replace('@@target@@',target.upper()).replace('@@head@@',shared_head).replace('@@language@@',(src/'browser-language.js').read_text()).encode()
 site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu for FM-1</a>'
 site['_headers']=b"""/*
   X-Content-Type-Options: nosniff

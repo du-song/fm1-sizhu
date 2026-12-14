@@ -1,6 +1,6 @@
 # SZP1 工程格式
 
-[编曲室文本 JSON](PROJECT-JSON.md) · [乐器与工程检查](INSTRUMENTS.md) · [乐器表](https://fm1-sizhu.pages.dev/catalog/) · [固件编解码](../src/firmware/src/sizhu_project.h) · [主机编解码](../src/tools/szp1.py) · [测试向量](../web/music/library/manifest.json)
+[编曲室文本 JSON](PROJECT-JSON.md) · [乐器与工程检查](INSTRUMENTS.md) · [乐器表](https://sizhu.rollingcode.org/catalog/) · [固件编解码](../src/firmware/src/sizhu_project.h) · [主机编解码](../src/tools/szp1.py) · [测试向量](../web/music/library/manifest.json)
 
 每个工程 3,840 字节，四轨。多字节整数采用小端序。乐器永久编号取值 1–65535，0 保留。引擎号占 8 位，在 SZP1 内保持稳定。每轨另存一个控制布局版本。工程不依赖本地音色排列。USB MIDI、SysEx 传输和 Felucca 外层备份继续沿用现有协议。
 
@@ -54,7 +54,7 @@
 
 ## 兼容边界
 
-SZP1 的第 65 和 67 字节都必须为零。工具只接受直接保存永久编号的 SZP1 工程。合法校验但不兼容的槽位保留原始字节，显示 CHECK SZ ID，阻止载入、普通保存和常规备份恢复。设备上的显式擦除仍然可用。校验失败的损坏文件不享有这项保护。
+SZP1 中偏移 65 和 67 的字节都必须为零。工具只接受直接保存永久编号的 SZP1 工程。合法校验但不兼容的槽位保留原始字节，显示 CHECK SZ ID，阻止载入、普通保存和常规备份恢复。设备上的显式擦除仍然可用。校验失败的损坏文件不享有这项保护。
 
 SZ45 允许用户在网页中手动选择未知格式的槽位，完整备份并确认覆盖。网页在写入前再次检查该槽位的内容。新工程仍须通过 SZP1 校验。传输沿用 BACKUP_PUT（67）的开始和分块命令，最终提交使用操作码 4、对象 ID（2–5）和原槽位的 CRC32（低位在前，分为五个 7 位字节）。固件仅在目标仍为受保护槽位且原 CRC32 一致时提交，不会先清空槽位。常规提交（操作码 2）不能覆盖受保护槽位。
 

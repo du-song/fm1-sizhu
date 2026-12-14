@@ -8,7 +8,7 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 [项目网站 Website](https://sizhu.rollingcode.org/) · [在线安装 Web install](https://sizhu.rollingcode.org/#firmware) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器索引 Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
-![模拟器实录，古筝、二胡、曲笛的演奏动画与中文技法，以及细雨落在水面的环境音动画。 simulator showing guzheng, erhu and qudi with Chinese technique labels, followed by the Rain scene.](doc/media/sizhu.gif)
+![模拟器实录，古筝、二胡、曲笛的演奏动画与中文技法，以及细雨落在水面的环境音动画。 simulator showing guzheng, erhu and qudi with Chinese technique labels, and the Rain scene.](doc/media/sizhu.gif)
 
 *模拟器画面，从左至右为古筝《出水莲》、二胡《良宵》、曲笛《梅花三弄》和环境音「细雨」。 Simulator recordings, left to right: Lotus Emerging from the Water on guzheng, A Beautiful Evening on erhu, Three Variations on Plum Blossoms on qudi, and the Rain soundscape.*
 
@@ -24,9 +24,9 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 ## 存档兼容性 Saved projects compatibility
 
-**切换固件前，请先完整备份设备。** 实机测试丝竹与原厂或其他固件互切可能重置当前项目和存档。丝竹使用 [自有项目格式](doc/SZP1.md)，无法直接载入原厂或其他固件的项目。各版本共用乐器编号，但声音引擎会随版本更新，故同一项目在不同版本上的音色可能略有差异。单个项目文件不含用户采样，需另行备份。
+**切换固件前，请先完整备份设备。** 实机测试丝竹与原厂或其他固件互切可能重置当前工程和存档。丝竹使用 [自有工程格式](doc/SZP1.md)，无法直接载入原厂或其他固件的工程。各版本共用乐器编号，但声音引擎会随版本更新，故同一工程在不同版本上的音色可能略有差异。单个工程文件不含用户采样，需另行备份。
 
-**Make a full device backup before switching firmware.** In a hardware test, switching from SIZHU to stock V15 and back reset the current project and cleared slot D. Restoring older projects may require the firmware that saved them. Individual project exports omit user samples, so back those up separately. SiZhu uses the [its own project format](doc/SZP1.md) and cannot load stock FM-1 projects or other firmware formats directly. Instrument IDs stay the same across releases, though a project may sound slightly different as the engine evolves.
+**Make a full device backup before switching firmware.** In a hardware test, switching from SiZhu to stock V15 and back reset the current project and cleared slot D. Restoring older projects may require the firmware that saved them. Individual project exports omit user samples, so back those up separately. SiZhu uses [its own project format](doc/SZP1.md) and cannot load stock FM-1 projects or other firmware formats directly. Instrument IDs stay the same across releases, though a project may sound slightly different as the engine evolves.
 
 ## 许可与披露 Licensing and disclosures
 
@@ -35,7 +35,9 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 SiZhu code defaults to [AGPLv3](LICENSE). Felucca and code derived from it remain under [GPLv3](src/LICENSE). File-specific licenses take precedence. Check rights separately before reusing the example pieces or arrangements. See the [upstream licensing notes](src/LICENSING.md), [third-party licenses](src/LICENSES/), [credits](src/CREDITS.md), and [sample sources](src/assets/samples-cc0/ATTRIBUTION.txt).
 
 丝竹声音引擎研发过程中主要参考了 [CCMusic](https://github.com/ccmusic-database) 的中国传统乐器音响数据库。
+
 The main reference for the SiZhu sound engine was [CCMusic](https://github.com/ccmusic-database)’s database of traditional Chinese instrument sounds.
 
 本项目在研发过程中使用了 AI 工具。
-AI tools are used during development.
+
+AI tools were used during development.

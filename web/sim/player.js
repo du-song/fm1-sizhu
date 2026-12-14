@@ -82,7 +82,7 @@ simulator.onclose=releaseSimulator;
 $('simClose').onclick=()=>simulator.close();
 function transport(start){
   session.running=start;
-  $('simState').textContent=start?local('Playing on loop','循环播放中'):local('Stopped','已停止');
+  $('simState').textContent=start?local('Playing on loop','循环播放中','循環播放中'):local('Stopped','已停止');
   $('transport').textContent=start?local('Stop','停止'):local('Play','播放');
 }
 $('transport').onclick=()=>{
@@ -121,8 +121,8 @@ function openSimulator(song){
   player.pause();
   releaseSimulator();
   const sim=session={keys:0};
-  $('simName').textContent=song.title+' · '+local(song.inst,song.zhInst);
-  $('simState').textContent=local('Starting simulator…','正在启动模拟器…');
+  $('simName').textContent=term(song.title)+' · '+local(song.inst,song.zhInst);
+  $('simState').textContent=local('Starting simulator…','正在启动模拟器…','正在啟動模擬器…');
   $('transport').textContent=local('Stop','停止');
   $('restart').disabled=$('transport').disabled=$('tempo').disabled=true;
   $('stepMeter').max=song.steps;$('stepMeter').value=0;$('stepCount').textContent='';
@@ -132,7 +132,7 @@ function openSimulator(song){
   function fail(err){
     if(sim!==session)return;
     console.error(err);
-    $('simState').textContent=local('Simulator unavailable. Try desktop Chrome or Edge, or use Preview.','模拟器无法启动。请使用桌面版 Chrome 或 Edge，或点击试听。');
+    $('simState').textContent=local('Simulator unavailable. Try desktop Chrome or Edge, or use Preview.','模拟器无法启动。请使用桌面版 Chrome 或 Edge，或点击试听。','模擬器無法啟動。請使用桌面版 Chrome 或 Edge，或點選試聽。');
     $('transport').disabled=$('restart').disabled=$('tempo').disabled=true;
     closeEngine(sim);
   }

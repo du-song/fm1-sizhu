@@ -7,7 +7,7 @@ function createAdvanced(state,edit,pitch){
   const actions=new Map();
   let tab='play',whole=false,group=0,extra=0;
   const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-  const offOn=()=>[local('Off','关'),local('On','开')];
+  const offOn=()=>[local('Off','关','關'),local('On','开','開')];
   const label=d=>local(techniqueNames[d.zh]||d.key.replace(/[A-Z]/g,c=>' '+c.toLowerCase()).replace(/^./,c=>c.toUpperCase()),d.zh);
   const hint=text=>'<p class="explain">'+esc(text)+'</p>';
   const fields=html=>'<div class="fields">'+html+'</div>';
@@ -63,7 +63,7 @@ function createAdvanced(state,edit,pitch){
     const id=el.dataset.action;
     if(!actions.has(id))return;
     try{
-      if(el.validity&&!el.validity.valid)throw Error(local('Enter a valid value.','请输入有效值。')+
+      if(el.validity&&!el.validity.valid)throw Error(local('Enter a valid value.','请输入有效值。','請輸入有效值。')+
         (el.type==='number'?' '+el.min+'…'+el.max:''));
       actions.get(id)(el.value,drag);
     }catch(e){
@@ -111,8 +111,8 @@ function createAdvanced(state,edit,pitch){
       const initial=k===106?id:b[base(t)+k]-64;
       const value=whole?initial:Project.effective(rows,t,s,k,initial);
       const update=(v,drag)=>change(k,v,mode==='inherit'?'lock':mode,drag);
-      const modeLabel=name+local(' · Apply to',' · 作用范围');
-      const modes=[['inherit',local('Inherit','沿用')],['lock',local('This step','仅本步')],['automation',local('From here','从此步起')]];
+      const modeLabel=name+local(' · Apply to',' · 作用范围',' · 作用範圍');
+      const modes=[['inherit',local('Inherit','沿用')],['lock',local('This step','仅本步','僅本步')],['automation',local('From here','从此步起','從此步起')]];
       const modeSelect=whole?'':select('mode'+k,mode,modes,m=>change(k,value,m),modeLabel);
       const special=d.key==='diziType'?local('Bangdi → Qudi','梆笛 → 曲笛'):d.key==='ruanType'?local('Zhongruan → Daruan','中阮 → 大阮'):'';
       const title='<label for="adv-value'+k+'">'+(k>=110?'<small>K'+(k-109)+'</small> ':'')+esc(name)+
@@ -127,17 +127,18 @@ function createAdvanced(state,edit,pitch){
     }
     const scope='<div class="scope">'+
       button('stepScope',local('Step ','第 ')+(s+1)+local('',' 步'),()=>{whole=false;render();},!whole)+
-      button('trackScope',local('Track defaults','整轨默认值'),()=>{whole=true;render();},whole)+
+      button('trackScope',local('Track defaults','整轨默认值','整軌預設值'),()=>{whole=true;render();},whole)+
       '<strong>T'+(t+1)+' · '+esc(local(model.en,model.zh))+'</strong></div>';
-    const info=whole?local('Existing step events still override these defaults.','原有的单步设置和自动化仍会覆盖这些默认值。'):
+    const info=whole?local('Existing step events still override these defaults.','原有的单步设置和自动化仍会覆盖这些默认值。','原有的單步設定和自動化仍會優先於這些預設值。'):
       local('Moving a slider locks this step. From here holds until the next change or loop. Inherit removes the event.',
-      '拖动滑块只改本步。“从此步起”持续到下次变化或循环结束。“沿用”移除本步设置。');
-    const toggle=field(local('Track events','本轨事件'),select('enabled',Number(enabled),offOn(),v=>edit(next=>{
+      '拖动滑块只改本步。“从此步起”持续到下次变化或循环结束。“沿用”移除本步设置。',
+      '拖曳滑桿只會改變本步。「從此步起」會延續到下次變化或循環結束。「沿用」會移除本步設定。');
+    const toggle=field(local('Track events','本轨事件','本軌事件'),select('enabled',Number(enabled),offOn(),v=>edit(next=>{
       if(Number(v))next[2921]|=1<<t;else next[2921]&=~(1<<t);
     })));
     let html=scope+hint(info);
     if(!whole){
-      if(!enabled&&rows.some(e=>e.track===t))html+=hint(local('Events are off. Turn them on below to hear changes.','本轨事件已关闭，在下方开启即可听到变化。'));
+      if(!enabled&&rows.some(e=>e.track===t))html+=hint(local('Events are off. Turn them on below to hear changes.','本轨事件已关闭，在下方开启即可听到变化。','本軌事件已關閉，在下方開啟即可聽到變化。'));
       html+=row(106);
     }
     html+=[110,111,112,113,107,108,109].map(row).join('');
@@ -146,13 +147,13 @@ function createAdvanced(state,edit,pitch){
       html+=other.map(row).join('');
       const available=defs.flatMap((d,k)=>k<106&&catalogData.panel.motion.includes(k)&&!other.includes(k)?[[k,label(control(d,k,b,t))]]:[]);
       if(!available.some(([k])=>k===extra))extra=available[0]?.[0];
-      const picker=available.length?field(local('Other parameter','其它参数'),select('extra',extra,available,v=>extra=Number(v)))+
-        button('addEvent',local('Add lock','添加参数锁'),()=>{
+      const picker=available.length?field(local('Other parameter','其它参数','其他參數'),select('extra',extra,available,v=>extra=Number(v)))+
+        button('addEvent',local('Add lock','添加参数锁','新增參數鎖'),()=>{
           const v=Project.effective(rows,t,s,extra,b[base(t)+extra]-64);
           change(extra,v,'lock');
         },undefined,rows.length===128):'';
       html+='<div class="eventTools">'+toggle+picker+'</div>';
-      if(rows.length===128)html+=hint(local('All 128 events are used. Set an event to Inherit to free space.','128 条事件已用满。将已有事件设为“沿用”可腾出空间。'));
+      if(rows.length===128)html+=hint(local('All 128 events are used. Set an event to Inherit to free space.','128 条事件已用满。将已有事件设为“沿用”可腾出空间。','128 個事件已全部用完。將既有事件設為「沿用」即可騰出空間。'));
     }
     return html;
   }
@@ -177,24 +178,25 @@ function createAdvanced(state,edit,pitch){
     });
     let html='<div class="scope"><strong>T'+(t+1)+' · '+local('Step ','第 ')+(s+1)+local('',' 步')+'</strong>'+
       chord.map((n,i)=>'<span class="'+(i===part?'currentNote':'')+'">'+pitch(n)+'</span>').join('')+
-      button('addNote',local('Add note','添加和弦音'),add,undefined,chord.length>=4)+
-      button('removeNote',local('Remove note','移除选中音'),remove,undefined,!chord.length)+'</div>';
+      button('addNote',local('Add note','添加和弦音','新增和弦音'),add,undefined,chord.length>=4)+
+      button('removeNote',local('Remove note','移除选中音','移除選取的音'),remove,undefined,!chord.length)+'</div>';
     const number=(k,name,min,max)=>field(name,input(k,{min,max},step[k],v=>update(a=>a[k]=v)));
     const toggle=(k,name)=>field(name,select(k,Number(step[k]),offOn(),v=>update(a=>a[k]=!!Number(v))));
     const chances=[...range(0,100).reverse().map(i=>[i,i+'%']),...Project.conditions.map(c=>[c,c])];
-    html+=fields(number('nudge',local('Nudge','微移'),-8,7)+number('ratchet',local('Hits','连击次数'),1,4)+
-      field(local('Chance / condition','概率 / 条件'),select('chance',step.chance,chances,v=>update(a=>{
+    html+=fields(number('nudge',local('Nudge','微移'),-8,7)+number('ratchet',local('Hits','连击次数','連擊次數'),1,4)+
+      field(local('Chance / condition','概率 / 条件','機率 / 條件'),select('chance',step.chance,chances,v=>update(a=>{
         a.chance=Project.conditions.includes(v)?v:Number(v);delete a.explicit100;
       })))+toggle('accent',local('Accent','重音'))+toggle('slide',local('Slide','滑音'))+
-      field(local('Track timing quantize','本轨时间量化'),select('quantize',b[base(t)+94]-64,offOn(),v=>edit(next=>next[base(t)+94]=64+Number(v)))));
+      field(local('Track timing quantize','本轨时间量化','本軌時間量化'),select('quantize',b[base(t)+94]-64,offOn(),v=>edit(next=>next[base(t)+94]=64+Number(v)))));
     html+=hint(local('Nudge applies to single hits with timing quantize off. A condition such as 1/3 plays on the first of every three loops.',
-      '关闭时间量化后，微移对非连击音生效。条件 1/3 表示每三轮循环只在第一轮演奏。'));
-    const drumLabels=local(['Kick','Snare','Clap','Closed hat','Open hat','Tom','Rim','Bell'],['底鼓','军鼓','拍手','闭镲','开镲','嗵鼓','鼓边','铃']);
-    html+=hint(local('Drum lanes add fixed MIDI notes on the current instrument.','鼓道会用当前乐器演奏对应的固定 MIDI 音。'));
+      '关闭时间量化后，微移对非连击音生效。条件 1/3 表示每三轮循环只在第一轮演奏。',
+      '關閉時間量化後，微移對非連擊音生效。條件 1/3 表示每三輪循環只在第一輪演奏。'));
+    const drumLabels=local(['Kick','Snare','Clap','Closed hat','Open hat','Tom','Rim','Bell'],['底鼓','军鼓','拍手','闭镲','开镲','嗵鼓','鼓边','铃'],['低音大鼓','小鼓','拍手','閉合腳踏鈸','開放腳踏鈸','通鼓','鼓邊','鈴']);
+    html+=hint(local('Drum lanes add fixed MIDI notes on the current instrument.','鼓道会用当前乐器演奏对应的固定 MIDI 音。','鼓道會用目前樂器演奏對應的固定 MIDI 音。'));
     html+=fields(drumLabels.map((name,i)=>{
       const bit=1<<i;
       return field(name,select('drum'+i,step.drumAccents&bit?2:step.drumHits&bit?1:0,
-        [local('Off','关'),local('Hit','击打'),local('Accent','重击')],v=>update(a=>{
+        [local('Off','关','關'),local('Hit','击打','擊打'),local('Accent','重击','重擊')],v=>update(a=>{
           a.drumHits=(a.drumHits&~bit)|(Number(v)?bit:0);
           a.drumAccents=(a.drumAccents&~bit)|(v==='2'?bit:0);
           if(Number(v))a.type='note';
@@ -205,21 +207,22 @@ function createAdvanced(state,edit,pitch){
 
   function parameters(b,t){
     const groups=[
-      [local('Mix & effects','混音与效果'),[0,39,40,95,33,34,35,36,...range(96,100)]],
-      [local('Pattern & pitch','节奏与音高'),[29,30,31,32,94,28,25,26,27,81,82]],
-      [local('Envelope & voices','包络与发声'),[1,2,3,4,102,37,38,41,42,43,44,5,6,7]],
+      [local('Mix & effects','混音与效果','混音與效果'),[0,39,40,95,33,34,35,36,...range(96,100)]],
+      [local('Pattern & pitch','节奏与音高','節奏與音高'),[29,30,31,32,94,28,25,26,27,81,82]],
+      [local('Envelope & voices','包络与发声','波封與發聲'),[1,2,3,4,102,37,38,41,42,43,44,5,6,7]],
       ['LFO',[9,10,11,12,91,92,93,13,14,15,16]],
-      [local('Arpeggiator & slicer','琶音与切片'),[...range(17,24),...range(45,48)]],
-      [local('Modulation & pressure','调制与触后'),[...range(49,60),103,104,105]],
+      [local('Arpeggiator & slicer','琶音与切片','琶音與切片'),[...range(17,24),...range(45,48)]],
+      [local('Modulation & pressure','调制与触后','調變與觸後'),[...range(49,60),103,104,105]],
     ];
     const p=base(t),defs=controls.forModel(Project.instrument(b,t));
-    let html='<div class="scope"><strong>T'+(t+1)+'</strong>'+select('group',group,groups.map(g=>g[0]),v=>{group=Number(v);render();},local('Parameter group','参数组'))+'</div>';
+    let html='<div class="scope"><strong>T'+(t+1)+'</strong>'+select('group',group,groups.map(g=>g[0]),v=>{group=Number(v);render();},local('Parameter group','参数组','參數組'))+'</div>';
     if(group===1)html+=hint(local('Shortening a pattern keeps hidden steps. Changing length or division restarts playback.',
-      '缩短步数会保留隐藏的内容。调整步数或时值时，试听会从头开始。'));
+      '缩短步数会保留隐藏的内容。调整步数或时值时，试听会从头开始。',
+      '縮短步數會保留隱藏的內容。調整步數或時值時，試聽會從頭開始。'));
     html+=fields(groups[group][1].map(i=>{
       const d=control(defs[i],i,b,t);
       if([50,53,56,59,104].includes(i)){
-        d.options=d.options.flatMap((name,k)=>k===12?[]:[[k,k===3?local('Shape (inactive)','波形（无效）'):k>=13&&k<=19?label(defs[k+94]):name]]);
+        d.options=d.options.flatMap((name,k)=>k===12?[]:[[k,k===3?local('Shape (inactive)','波形（无效）','波形（無效）'):k>=13&&k<=19?label(defs[k+94]):name]]);
       }
       return field(label(d),input('param'+i,d,b[p+i]-64,v=>edit(next=>{
         if(i===103&&v&&next[p+103]===64&&next[p+104]===64){
@@ -234,10 +237,10 @@ function createAdvanced(state,edit,pitch){
   function project(b){
     const v=view(b),route=b[3311]&128?5:v.getInt16(36,true),channels=Project.midi(b);
     const name=String.fromCharCode(...b.slice(3824,3836)).split('\0')[0];
-    const title=field(local('FM-1 name · ASCII','机身名称 · ASCII'),'<input type="text" '+(live.active?'disabled ':'')+'maxlength="12" pattern="[ -~]*" value="'+esc(name)+'"'+bind('name',value=>edit(next=>{
+    const title=field(local('FM-1 name · ASCII','机身名称 · ASCII','機身名稱 · ASCII'),'<input type="text" '+(live.active?'disabled ':'')+'maxlength="12" pattern="[ -~]*" value="'+esc(name)+'"'+bind('name',value=>edit(next=>{
       next.fill(0,3824,3836);next.set(new TextEncoder().encode(value),3824);
     })) +'>');
-    let html=(live.active?hint(local('Rename the project after ending sync.','结束同步后可修改工程名。')):'')+fields(title+field(local('Selected track','选中轨道'),select('selected',b[62],['T1','T2','T3','T4'],x=>edit(next=>next[62]=Number(x))))+
+    let html=(live.active?hint(local('Rename the project after ending sync.','结束同步后可修改工程名。','結束同步後即可修改專案名稱。')):'')+fields(title+field(local('Selected track','选中轨道','選取的音軌'),select('selected',b[62],['T1','T2','T3','T4'],x=>edit(next=>next[62]=Number(x))))+
       [1,2,3,4,5,6,7,24,8,9,10,11,14].map(i=>{
         const d=control(controls.globals[i],114+i,b,0);
         return field(label(d),input('global'+i,d,i===14?route:v.getInt16(8+2*i,true),x=>edit(next=>{
@@ -250,8 +253,9 @@ function createAdvanced(state,edit,pitch){
       })))).join(''));
     const rows=Project.readChain(b),count=b[2836];
     html+=hint(local('Studio plays this project on its own clock. MIDI routing and song sections apply on the FM-1.',
-      '试听使用内部时钟，仅播放当前工程。MIDI 路由和播放链在机身上生效。'));
-    html+=fields(field(local('Song sections','播放链段数'),input('sections',{min:0,max:16},count,n=>edit(next=>{
+      '试听使用内部时钟，仅播放当前工程。MIDI 路由和播放链在机身上生效。',
+      '試聽使用內部時鐘，僅播放目前專案。MIDI 路由和播放鏈在機身上生效。'));
+    html+=fields(field(local('Song sections','播放链段数','播放鏈段數'),input('sections',{min:0,max:16},count,n=>edit(next=>{
       for(let i=count;i<n;i++)rows[i].repeat ||=1;
       Project.writeChain(next,rows,n);
     }))));
@@ -259,7 +263,7 @@ function createAdvanced(state,edit,pitch){
       const row=rows[i];
       html+='<div class="chainRow"><strong>'+(i+1)+'</strong>'+row.slots.map((slot,t)=>field('T'+(t+1),select('slot'+i+'-'+t,slot,
         Array.from('ABCD-',c=>[c,c]),c=>edit(next=>{row.slots[t]=c;Project.writeChain(next,rows,count);})))).join('')+
-        field(local('Plays','次数'),input('repeat'+i,{min:1,max:16},row.repeat,n=>edit(next=>{
+        field(local('Plays','次数','次數'),input('repeat'+i,{min:1,max:16},row.repeat,n=>edit(next=>{
           row.repeat=n;Project.writeChain(next,rows,count);
         })))+'</div>';
     }
@@ -273,9 +277,9 @@ function createAdvanced(state,edit,pitch){
     status.textContent='';
     if(!section.open)return;
     actions.clear();scales.clear();
-    const tabs=[['play',local('Techniques','技法')],['step',local('Step','步进')],['track',local('Track','音轨')],['project',local('Project','工程')],['sounds',local('Presets','预设')]];
+    const tabs=[['play',local('Techniques','技法')],['step',local('Step','步进','單步')],['track',local('Track','音轨','音軌')],['project',local('Project','工程','專案')],['sounds',local('Presets','预设','預設音色')]];
     panel.innerHTML='<div class="advTabs">'+tabs.map(([key,text])=>button(key,text,()=>{tab=key;render();},tab===key)).join('')+'</div>'+
-      (tab==='project'?project(b):!editable?hint(local('Select a regular SiZhu track.','请选择普通丝竹音轨。')):
+      (tab==='project'?project(b):!editable?hint(local('Select a regular SiZhu track.','请选择普通丝竹音轨。','請選擇一般的絲竹音軌。')):
         tab==='sounds'?presets.html(b,t):tab==='play'?performance(b,t,s,rows):tab==='step'?stepControls(b,t,s,part):parameters(b,t));
   }
   const presets=createPresets({state,edit,render,select,button,field,hint});

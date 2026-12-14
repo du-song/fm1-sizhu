@@ -193,7 +193,7 @@ function simulate(){
   }
   assert.deepEqual(await p.evaluate(()=>songs.map(s=>s.title)),published.map(s=>s.title));
   assert.equal(await p.locator('.family .audition').count(),await p.evaluate(()=>new Set(songs.map(s=>s.group)).size));
-  const zh=()=>click('[data-lang="zh-Hans"]'),en=()=>click('[data-lang="en"]');
+  const zh=()=>click('[data-lang="zh-Hans"]'),en=()=>click('[data-lang="en"]'),hant=()=>click('[data-lang="zh-Hant"]');
   await assert.rejects(p.evaluate(()=>firmwareImage({...firmware[0],product:'FM-1_000'})),/Incorrect firmware identity/);
   assert.equal(await p.innerText('#heading'),'SiZhu');
   assert.equal(await p.locator('.family').count(),4);
@@ -725,7 +725,7 @@ function simulate(){
   await catalog.fill('#q','33');
   assert.equal(await visible.count(),1);
   assert.match(await visible.innerText(),/二胡/);
-  await catalog.click('#language');
+  await catalog.click('[data-lang="zh-Hans"]');
   assert.equal(await catalog.innerText('h1'),'乐器索引');
   assert.equal(await visible.count(),1);
   await catalog.click('#clear');
@@ -741,7 +741,7 @@ function simulate(){
   assert.match(await visible.innerText(),/侗笛/);
   await catalog.setViewportSize({width:360,height:800});
   assert.ok(await catalog.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await catalog.click('#language');
+  await catalog.click('[data-lang="en"]');
   await catalog.close();
   await click('[data-view="firmware"]');await en();
   const warning=await p.innerText('#updateWarning');
@@ -760,8 +760,9 @@ function simulate(){
   assert.deepEqual(await p.evaluate(()=>[fake.installed,fake.served]),[true,2]);
   await click('[data-view="projects"]');
   await click('[data-group="All"]');
-  for(const lang of ['en','zh'])for(const width of [1380,860,390,320]) {
+  for(const lang of ['en','zh','hant'])for(const width of [1380,860,390,320]) {
     if(lang==='zh')await zh();
+    if(lang==='hant')await hant();
     await p.setViewportSize({width,height:940});
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     await p.screenshot({path:resolve(tmpdir(),'sizhu-test-'+lang+width+'.png')});
@@ -770,17 +771,104 @@ function simulate(){
     await p.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/#'+view);
     await p.reload();
     await p.waitForSelector('#'+view);
-    for(const lang of [en,zh]){
+    for(const lang of [en,zh,hant]){
       await lang();
       if(view==='firmware'||view==='guide')assert.equal(await p.innerText('#kicker'),'M-VAVE FM-1');
       for(const width of [320,390,760,860,1280]){
         await p.setViewportSize({width,height:900});
         assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,view+' '+width);
-        if((lang===en && (width===760||width===390||width===1280))||(lang===zh && width===1280))
-          await p.screenshot({path:resolve(tmpdir(),'sizhu-'+view+(lang===zh?'-zh':'')+width+'.png')});
+        if((lang===en && (width===760||width===390||width===1280))||(lang!==en && width===1280))
+          await p.screenshot({path:resolve(tmpdir(),'sizhu-'+view+(lang===zh?'-zh':lang===hant?'-hant':'')+width+'.png')});
       }
     }
   }
+  // Traditional Chinese. None of these characters may remain in Traditional mode,
+  // except in the 丝竹 wordmark and the 简 language button. They are the characters on
+  // this site that Taiwan never writes, from OpenCC's data/dictionary/STCharacters.txt
+  // (a Simplified character whose Traditional forms exclude itself). 痴 is the Taiwan standard form.
+  const simplifiedOnly='与专丝两个为丽乌乐习争仅从优会传体储儿关内册写军况凉减凤击创删别剧动势区协单卧压参双发变叠号吕听启呐响唢唤嗳围国圆场块坠埙壮声壳处备复头学宝实宫宽对导寿将尔尝属带并庄库应开异弹强归当录态悬户扫扬护报担拟拨择换摆摇数断无旧时晋暂机权条来标树样档检横气汉没沧测浏渐渔湿滚满滤滩澜灯灵点热爱状独环现电盏盖盘码禄离称税竖筚筛筝签简箫类约级线组细绍结给络绞统继续编缠缩网罗脑脚腾节芜芦苏莱获萧萨蛮补装见览触认议记许设访证识试该语误说请读调谐谢谱败质赛赣跃轨转轮载辑输边过运还这进远连迟选遥释钟钮钵钹铁铃铓铙铛铜铰链销锁锡锣键镈镲长门闪闭问间闷阳阶际陇随隐静韵页项顺预频题颤风馈马驱验鱼鸟鸣鸭鸿齐龙';
+  const leftovers=(page,skip)=>page.evaluate(([chars,skip])=>{
+    const hidden=[...document.querySelectorAll(skip)];
+    hidden.forEach(e=>e.style.visibility='hidden');
+    let text=document.body.innerText;
+    for(const e of document.querySelectorAll('[placeholder],[aria-label],[title]'))
+      if(e.checkVisibility()&&!hidden.some(h=>h.contains(e)))text+=[e.placeholder,e.getAttribute('aria-label'),e.title].join(' ');
+    hidden.forEach(e=>e.style.visibility='');
+    return [...new Set([...text].filter(c=>chars.includes(c)))].join('');
+  },[simplifiedOnly,skip]);
+  const pageSkip='#languages,.front #heading,.logo';
+  // Data names in the JS need entries in web/hant.tsv, like the names that build.py checks.
+  assert.deepEqual(await p.evaluate(()=>{
+    const names=[...controls.track,...controls.globals,...controls.forModel(97)].map(d=>d.zh)
+      .concat(families.flatMap(f=>[f.zh,...f.types]),sceneNames,Object.keys(techniqueNames),'（无效）');
+    return names.flatMap(s=>String(s).match(/[㐀-鿿]+/g)||[]).filter(run=>!Object.hasOwn(hantNames,run));
+  }),[]);
+  for(const view of ['home','instruments','guide','firmware','projects']){
+    await p.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/#'+view);
+    await p.waitForSelector('#'+view);
+    await hant();
+    assert.equal(await p.evaluate(()=>document.documentElement.lang),'zh-Hant');
+    assert.equal(await leftovers(p,pageSkip),'',view);
+  }
+  assert.equal(await p.innerText('nav a[data-view="firmware"]'),'韌體');
+  assert.match(await p.innerText('#songs'),/古箏 · ID 2/);
+  await p.fill('#filter','古箏');
+  const traditionalMatches=await p.locator('#songs .row').count();
+  await p.fill('#filter','古筝');
+  assert.equal(await p.locator('#songs .row').count(),traditionalMatches);
+  assert.ok(traditionalMatches>0);
+  await p.fill('#filter','');
+  await click('#advanced summary');
+  for(const tab of ['play','step','track','project','sounds']){
+    await click('#adv-'+tab);
+    assert.equal(await leftovers(p,pageSkip),'','Studio '+tab);
+  }
+  await click('#advanced summary');
+  await click('#credits');await p.waitForSelector('dialog[open]');
+  assert.equal(await leftovers(p,pageSkip),'','credits');
+  await click('#cancel');
+  await p.reload();await p.waitForSelector('#projects');
+  assert.equal(await p.evaluate(()=>[document.documentElement.lang,localStorage.getItem('sizhu.installer.language')].join()),'zh-Hant,zh-Hant');
+  assert.equal(await p.innerText('#heading'),'編曲室');
+  // Without a saved choice, the first supported browser language wins.
+  assert.deepEqual(await p.evaluate(()=>[['zh-TW'],['zh-HK'],['zh-MO'],['zh-Hant-CN'],['zh'],['zh-CN'],['zh-SG'],['zh-Hans-HK'],
+    ['ja','zh-TW'],['en-GB','zh-TW'],['fr','de'],[]].map(tags=>{
+    Object.defineProperty(navigator,'languages',{value:tags,configurable:true});
+    return browserLanguage();
+  })),['zh-Hant','zh-Hant','zh-Hant','zh-Hant','zh-Hans','zh-Hans','zh-Hans','zh-Hans','zh-Hant','en','en','en']);
+  for(const [locale,expected,heading] of [['zh-TW','zh-Hant','丝竹'],['zh-HK','zh-Hant','丝竹'],['zh-CN','zh-Hans','丝竹'],['en-US','en','SiZhu']]){
+    const context=await browser.newContext({locale,viewport:{width:390,height:900}});
+    const page=await context.newPage();
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(process.env.INSTALLER_URL||'http://127.0.0.1:8796');
+    assert.deepEqual(await page.evaluate(()=>[document.documentElement.lang,localStorage.getItem('sizhu.installer.language')]),[expected,null],locale);
+    assert.equal(await page.innerText('#heading'),heading);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390,locale);
+    if(locale==='zh-TW'){
+      assert.equal(await page.innerText('#kicker'),'開源韌體 · M-VAVE FM-1');
+      assert.equal(await leftovers(page,pageSkip),'');
+      await page.screenshot({path:resolve(tmpdir(),'sizhu-home-hant390.png')});
+      await page.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/catalog/');
+      assert.equal(await page.innerText('h1'),'樂器索引');
+      assert.equal(await leftovers(page,'#languages,header b'),'','catalog');
+      const rows=page.locator('tbody tr:visible');
+      await page.fill('#q','古筝');
+      assert.match(await rows.first().innerText(),/古箏 · Guzheng/);
+      await page.fill('#q','古箏');
+      assert.match(await rows.first().innerText(),/古箏/);
+      await page.fill('#q','');
+      await page.selectOption('#family','弹拨');
+      assert.equal(await page.locator('#family option:checked').innerText(),'彈撥');
+      assert.ok(await rows.count()>10);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.click('[data-lang="en"]');
+      assert.equal(await page.innerText('h1'),'Instrument catalog');
+      await page.reload();
+      assert.equal(await page.evaluate(()=>document.documentElement.lang),'en');
+    }
+    await context.close();
+  }
+  await zh();
   // Factory, browser bank and live edits are independent of offline drafts.
   await p.setViewportSize({width:360,height:820});
   await click('[data-view="projects"]');
@@ -827,7 +915,7 @@ function simulate(){
   await setNumber('#draftBpm',163);
   await p.waitForFunction(()=>!live.active&&!fake.watch);
   assert.ok(await p.evaluate(()=>$('notice').classList.contains('error')&&!fake.writeCount));
-  assert.deepEqual(errors,[]);console.log('PASS: Presets, live sync, Studio playback, editing and draft transfer, project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching, SZP1, update, viewport widths.');
+  assert.deepEqual(errors,[]);console.log('PASS: Presets, live sync, Studio playback, editing and draft transfer, project pages, instrument catalog, previews, import/export, checksums, MIDI slots, cancellation, abort, language switching and detection, Traditional Chinese, SZP1, update, viewport widths.');
  }catch(e){console.log(errors,await p.locator('body').innerText().then(t=>t.slice(-1100)));throw e;}
  finally{await browser.close();}
 })()

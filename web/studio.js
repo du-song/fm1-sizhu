@@ -59,7 +59,7 @@ function createStudio(){
       cell.classList.toggle('sounding',heads[cell.dataset.track]===Number(cell.dataset.step));
     }
     for(const page of pages.children)page.classList.toggle('sounding',Number(page.dataset.start)===Math.floor(heads[track]/8)*8);
-    $('draftPosition').textContent=heads.length?'T'+(track+1)+' · '+(heads[track]+1)+' / '+length(track):local('Steps','步进');
+    $('draftPosition').textContent=heads.length?'T'+(track+1)+' · '+(heads[track]+1)+' / '+length(track):local('Steps','步进','步進');
   }
   function sequence(){
     const total=Math.max(...tracks.map(length));
@@ -88,7 +88,7 @@ function createStudio(){
   }
   function inspector(){
     const pos=offset(track,step),canEdit=editable(track),hit=!kind(pos)&&count(pos)>0;
-    $('draftTrack').textContent='T'+(track+1)+' · '+local('Instrument','乐器');
+    $('draftTrack').textContent='T'+(track+1)+' · '+local('Instrument','乐器','樂器');
     $('draftStep').textContent=local('Step '+(step+1)+' · Pitch','第 '+(step+1)+' 步 · 音高');
     instrument.disabled=note.disabled=!canEdit;
     instrument.innerHTML=canEdit?models.map(m=>'<option value="'+m.id+'">'+esc(local(m.en,m.zh))+'</option>').join(''):'<option>SZP1</option>';
@@ -102,19 +102,19 @@ function createStudio(){
     note.value=hit?bytes()[pos+part]&127:kind(pos)===1?'tie':'rest';
     down.disabled=!canEdit||note.value==='0';
     up.disabled=!canEdit||note.value==='127';
-    down.title=hit?local('Down a semitone','降低半音'):local('Add C4','添加 C4');
-    up.title=hit?local('Up a semitone','升高半音'):local('Add C4','添加 C4');
+    down.title=hit?local('Down a semitone','降低半音'):local('Add C4','添加 C4','新增 C4');
+    up.title=hit?local('Up a semitone','升高半音'):local('Add C4','添加 C4','新增 C4');
     velocity.disabled=!canEdit||!hit;
     velocity.value=(bytes()[pos+4]&32)?127:(bytes()[pos+5]&127)||96;
     $('draftValue').value=velocity.disabled?'–':velocity.value;
     advanced();
-    $('draftHint').textContent=!canEdit?local('Only regular SiZhu tracks support note and instrument edits.','仅普通丝竹音轨支持修改音符和乐器。'):
-      original?local('Playing the original. Edit a step to return to your draft.','正在播放原稿。编辑任意一步即可切回草稿。'):
-      local('Select a cell to edit it. Save a copy before reloading this page.','点格子改音符。草稿仅在当前页面保留，刷新前请下载。');
+    $('draftHint').textContent=!canEdit?local('Only regular SiZhu tracks support note and instrument edits.','仅普通丝竹音轨支持修改音符和乐器。','只有一般的絲竹音軌可以修改音符和樂器。'):
+      original?local('Playing the original. Edit a step to return to your draft.','正在播放原稿。编辑任意一步即可切回草稿。','正在播放原稿。編輯任意一步即可切回草稿。'):
+      local('Select a cell to edit it. Save a copy before reloading this page.','点格子改音符。草稿仅在当前页面保留，刷新前请下载。','點選格子即可修改音符。草稿只保留在目前頁面，重新整理前請先下載。');
   }
   function transport(){
-    $('draftPlay').innerHTML=icon(engine?'stop':'play')+(engine?local('Stop','停止'):local('Play','试听'));
-    $('draftCompare').textContent=original?local('Hear draft','听草稿'):local('Hear original','听原稿');
+    $('draftPlay').innerHTML=icon(engine?'stop':'play')+(engine?local('Stop','停止'):local('Play','试听','試聽'));
+    $('draftCompare').textContent=original?local('Hear draft','听草稿','聽草稿'):local('Hear original','听原稿','聽原稿');
     $('draftCompare').setAttribute('aria-pressed',original);
   }
   function render(){
@@ -192,7 +192,7 @@ function createStudio(){
       else markPlayback(steps);
     },()=>{
       stop();
-      $('draftHint').textContent=local('Could not play this project. Check the file or try Chrome or Edge.','无法试听。请检查工程文件，或使用 Chrome 或 Edge。');
+      $('draftHint').textContent=local('Could not play this project. Check the file or try Chrome or Edge.','无法试听。请检查工程文件，或使用 Chrome 或 Edge。','無法試聽。請檢查專案檔案，或使用 Chrome 或 Edge。');
     });
   }
   loop.onchange=()=>{

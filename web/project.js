@@ -6,7 +6,7 @@ const Project=(()=>{
   const offset=(t,s)=>base(t)+116+9*s;
   const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
   const instrument=(b,t)=>view(b).getUint16(3760+4*t,true);
-  const valid=(ok,key)=>requireOK(ok,local('Invalid project field · ','工程字段无效 · ')+key);
+  const valid=(ok,key)=>requireOK(ok,local('Invalid project field · ','工程字段无效 · ','專案欄位無效 · ')+key);
   function int(v,min,max,key){
     valid(Number.isInteger(v)&&v>=min&&v<=max,key+' ('+min+'…'+max+')');
     return v;
@@ -63,7 +63,7 @@ const Project=(()=>{
     });
   }
   function writeEvents(b,rows){
-    requireOK(rows.length<=128,local('All 128 events are used. Remove one first.','128 条事件已用满，请先移除一条。'));
+    requireOK(rows.length<=128,local('All 128 events are used. Remove one first.','128 条事件已用满，请先移除一条。','128 個事件已全部用完，請先移除一個。'));
     const v=view(b),seen=new Set();
     b[2920]=rows.length;
     b.fill(0,2924,3308);b.fill(0,3776,3808);

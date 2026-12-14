@@ -1,15 +1,15 @@
 # 丝竹 SiZhu for the M-VAVE FM-1
 
-[Install firmware](https://sizhu.rollingcode.org/#firmware) · [Project library](https://sizhu.rollingcode.org/#projects) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
+[Install firmware](https://sizhu.rollingcode.org/#firmware) · [Studio](https://sizhu.rollingcode.org/#projects) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
 ## Install and transfer projects
 
 1. Connect one FM-1 by USB data cable. Stop playback and close other MIDI editors. Open the installer in desktop Chrome or Edge and allow MIDI and SysEx access. **Save a complete backup before updating.** Single-project exports omit user samples.
 2. Choose a firmware version. **Download** saves the selected package. **Install** uses the website copy unless you choose a local file. The installer verifies its size, SHA-256 and product ID. Keep USB and power connected until verification finishes.
-3. Check that the device reports the selected version. In the library, choose **Install** and a slot (A–D). Save any edits before clicking **Load**. Loading replaces the current project and leaves playback stopped.
+3. Check that the device reports the selected version. In Studio, choose **Install** and a slot (A–D). Save any edits before clicking **Load**. Loading replaces the current project and leaves playback stopped.
 4. Under **Your FM-1**, click **Play** or **Stop** to control the current project. If those buttons are unavailable, use the PLAY key on the FM-1. Projects set to USB or TRS clock need an external MIDI clock.
 
-**Unknown project format or CHECK SZ ID** — With SZ45 or later, choose the slot yourself and click **Back up & review**. Check that the complete backup downloaded before confirming **Overwrite** for that slot. The original project may require its original firmware to restore. Cancel to keep it. If the checksum fails, refresh the slots before retrying.
+**Unknown project format or CHECK SZ ID:** With SZ45 or later, choose the slot yourself and click **Back up & review**. Check that the complete backup downloaded before confirming **Overwrite** for that slot. The original project may require its original firmware to restore. Cancel to keep it. If the checksum fails, refresh the slots before retrying.
 
 [SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. The INST knob and live MIDI use local positions. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
 
@@ -56,7 +56,7 @@ For background sound, select a scene in MENU → AUDIO → AMBIENCE. Set AMBIENT
 
 ## Playing techniques
 
-From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below come from the firmware’s PLAY descriptors. Operational labels stay in English. The MIDI editor uses ASCII names. Numbers here and on the WAV files start at 00. The device list starts at 1.
+From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below come from the firmware’s PLAY descriptors. Operational labels stay in English. The MIDI editor uses ASCII names. INST numbers in this table start at 00. The device list starts at 1.
 
 * For 古筝, try holding a note with K1 near 70% for 摇指. Add K4 for 泛音 or raise K3 before a new note for 刮奏.
 * On 竹笛, K4 笛型 blends 梆笛 at 0% through to 曲笛 at 100%. On 阮, K4 琴型 blends 中阮 at 0% through to 大阮 at 100%.
@@ -122,7 +122,7 @@ make firmware
 sh src/tests/sizhu.sh
 ```
 
-Look for the `.fwsc` package in the release directory under `src/build/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
+Look for the `.fwsc` package in the release directory under `src/build/`. The tests write one WAV file per INST (`00.wav` to `44.wav`) to `src/build/audio/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
 
 ## Hardware checks
 

@@ -16,7 +16,7 @@ const player=$('player'),dialog=$('dialog'),library=songs.slice();
 const studio=createStudio();
 let group='All',playing=null,access=null,device=null,busy=false;
 const songBytes=s=>s.bytes || from64(s.direct);
-const songLabel=s=>[s.title,s.zhInst||s.en].filter(Boolean).join(' · ');
+const songLabel=s=>[term(s.title),term(s.zhInst)||s.en].filter(Boolean).join(' · ');
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
 function download(name,obj) {
   const a=document.createElement('a');
@@ -65,7 +65,7 @@ function paintDevice() {
     const b=d?.slots?.[k];
     const issue=b?.length?slotIssue(d,b):'';
     const label=b?.length?projectName(b):tr(b?'Empty':!d?'Offline':d.editor?'Refresh to read':'Unavailable');
-    const load=local('Load slot ','载入槽位 ')+l,save=local('Export slot ','导出槽位 ')+l;
+    const load=local('Load slot ','载入槽位 ','載入槽位 ')+l,save=local('Export slot ','导出槽位 ','匯出槽位 ')+l;
     return '<div class="slot"><b class="letter">'+l+'</b><span class="'+(b?.length?'':'muted')+'">'+esc(label)+(issue?'<br>'+tr('Protected'):'')+'</span>'+
       (b?.length&&!issue?'<button data-load="'+k+'" aria-label="'+load+'">'+tr('Load')+'</button>':'')+
       (b?.length?'<button data-export="'+k+'" class="iconBtn" title="'+save+'" aria-label="'+save+'">'+icon('download')+'</button>':'')+'</div>';
@@ -92,7 +92,7 @@ async function connect() {
     notice('Reading the four project slots…');
     await readSlots(d);
     requireOK(device===d,'Device disconnected.');
-    notice(()=>local('Connected to '+d.version+'. Slots A–D refreshed.','已连接 '+d.version+'，槽位 A–D 已刷新。'));
+    notice(()=>local('Connected to '+d.version+'. Slots A–D refreshed.','已连接 '+d.version+'，槽位 A–D 已刷新。','已連線至 '+d.version+'，並重新讀取槽位 A–D。'));
   } else notice(d.loader?'FM-1 in update mode. Resume with the same firmware package.':'FM-1 connected. Install SiZhu firmware to transfer projects.');
   paintDevice();studio.render();
   return d;
@@ -113,12 +113,12 @@ function deviceTransport(op){
     const reply=await d.request(82,[op]);
     requireOK(device===d,'Device changed. Reconnect first.');
     requireOK(reply.length===2 && reply[0]===op && reply[1]<=2,
-      local('Unexpected playback reply from the FM-1.','FM-1 返回的播放状态异常。'));
-    if(op===2)notice(()=>local('Stop sent to the FM-1.','已向 FM-1 发送停止指令。'));
+      local('Unexpected playback reply from the FM-1.','FM-1 返回的播放状态异常。','FM-1 回傳的播放狀態異常。'));
+    if(op===2)notice(()=>local('Stop sent to the FM-1.','已向 FM-1 发送停止指令。','已向 FM-1 傳送停止指令。'));
     else if(reply[1]){
       const source=reply[1]===1?'USB':'TRS';
-      notice(()=>local('Play sent. The FM-1 needs a '+source+' MIDI clock.','已发送播放指令。FM-1 需要 '+source+' MIDI 时钟。'));
-    }else notice(()=>local('Play sent to the FM-1.','已向 FM-1 发送播放指令。'));
+      notice(()=>local('Play sent. The FM-1 needs a '+source+' MIDI clock.','已发送播放指令。FM-1 需要 '+source+' MIDI 时钟。','已傳送播放指令。FM-1 需要 '+source+' MIDI 時鐘。'));
+    }else notice(()=>local('Play sent to the FM-1.','已向 FM-1 发送播放指令。','已向 FM-1 傳送播放指令。'));
   },true);
 }
 $('liveSync').onclick=()=>task(live.toggle,true);
@@ -141,11 +141,11 @@ function exportSlot(d,k) {
   catch{
     // Unknown or damaged slots still need an exact archival copy.
     download('Felucca-project-'+slotName(k)+'-'+stamp(),legacyFile(b,k,d.version));
-    notice(()=>local('Unrecognized slot. Saved an exact Felucca archive.','无法解析槽位，已保存原始 Felucca 归档。'));
+    notice(()=>local('Unrecognized slot. Saved an exact Felucca archive.','无法解析槽位，已保存原始 Felucca 归档。','無法解析此槽位，已儲存原始 Felucca 封存檔。'));
     return;
   }
   download('SiZhu-'+slotName(k)+'-'+projectName(b)+'-'+stamp(),file);
-  notice(()=>local('Exported slot '+slotName(k)+' as text JSON.','已导出槽位 '+slotName(k)+' 的文本 JSON。'));
+  notice(()=>local('Exported slot '+slotName(k)+' as text JSON.','已导出槽位 '+slotName(k)+' 的文本 JSON。','已匯出槽位 '+slotName(k)+' 的文字格式 JSON。'));
 }
 $('slots').onclick=e=>task(async()=>{
   const b=e.target.closest('button');if(!b)return;
@@ -156,15 +156,18 @@ $('slots').onclick=e=>task(async()=>{
   if(b.hasAttribute('data-export')){return exportSlot(d,k);}
   const issue=slotIssue(d,d.slots[k]);
   requireOK(!issue,issue);
-  if(!await ask(local('Load slot '+slot+'?','载入槽位 '+slot+'？'), '<p>'+esc(projectName(d.slots[k]))+local(' will replace the current music, including unsaved edits. Stop playback first.',' 将替换当前乐曲，包括未保存的编辑。请先停止播放。')+'</p>','Load'))return;
+  if(!await ask(local('Load slot '+slot+'?','载入槽位 '+slot+'？','載入槽位 '+slot+'？'), '<p>'+esc(projectName(d.slots[k]))+local(' will replace the current music, including unsaved edits. Stop playback first.',' 将替换当前乐曲，包括未保存的编辑。请先停止播放。',' 將取代目前的樂曲，包括尚未儲存的編輯。請先停止播放。')+'</p>','Load'))return;
   const r=await d.request(9,[0,k]);
   requireOK(equal(r,[0,k,1]),'Could not load this slot.');
-  notice(()=>d.canPlay?local('Slot '+slot+' loaded. Click Play under Your FM-1.','已载入槽位 '+slot+'。点击“我的 FM-1”中的“播放”。'):
-    local('Slot '+slot+' loaded. Press PLAY on the FM-1.','已载入槽位 '+slot+'。请按 FM-1 上的 PLAY 键。'));
+  notice(()=>d.canPlay?local('Slot '+slot+' loaded. Click Play under Your FM-1.','已载入槽位 '+slot+'。点击“我的 FM-1”中的“播放”。','已載入槽位 '+slot+'。點選「我的 FM-1」中的「播放」。'):
+    local('Slot '+slot+' loaded. Press PLAY on the FM-1.','已载入槽位 '+slot+'。请按 FM-1 上的 PLAY 键。','已載入槽位 '+slot+'。請按 FM-1 上的 PLAY 鍵。'));
 });
 function matches(q,id,fields){
   const number=q.match(/^id\s*(\d+)$/);
-  return number?Number(number[1])===id:fields.concat(id).join(' ').toLowerCase().includes(q);
+  if(number)return Number(number[1])===id;
+  // Match Simplified and Traditional input in every language.
+  const text=fields.concat(id).join(' ');
+  return (text+' '+toHant(text)).toLowerCase().includes(q);
 }
 function draw() {
   const q=$('filter').value.toLowerCase().trim();
@@ -180,20 +183,20 @@ function draw() {
     const active=s===playing&&!player.paused&&!fullActive;
     const label=esc(songLabel(s));
     const button=(desc,cls,content)=>'<button class="'+cls+'" aria-label="'+desc+' '+label+'">'+content+'</button>';
-    const play=s.bytes?'':button(active?local('Pause','暂停'):local('Preview','试听'),'play',icon(active?'pause':'play'));
-    const fullLabel=fullActive?local('Pause full preview','暂停连听'):local('Play all parts','连听各段');
+    const play=s.bytes?'':button(active?local('Pause','暂停','暫停'):local('Preview','试听','試聽'),'play',icon(active?'pause':'play'));
+    const fullLabel=fullActive?local('Pause full preview','暂停连听','暫停連續播放'):local('Play all parts','连听各段','連續播放各段');
     const listenAll=full?button(fullLabel,'fullPreview',icon(fullActive?'pause':'play')+fullLabel):'';
-    const wave=s.bytes?'':'<div class="listen">'+button(local('Seek in','跳转播放位置'),'wave',s.bars.map(h=>'<i style="height:'+h+'px"></i>').join(''))+'<time>'+time(s.seconds)+'</time></div>';
+    const wave=s.bytes?'':'<div class="listen">'+button(local('Seek in','跳转播放位置','調整播放位置'),'wave',s.bars.map(h=>'<i style="height:'+h+'px"></i>').join(''))+'<time>'+time(s.seconds)+'</time></div>';
     const url=s.ref?.includes('www.youtube.com/')?s.ref+'&t='+Math.floor(s.start)+'s':s.ref;
-    const source=s.bytes?'':' · <a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+local('Source','参考')+' ↗</a>';
+    const source=s.bytes?'':' · <a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+local('Source','参考','參考')+' ↗</a>';
     const id=s.trackIds?' · ID '+s.trackIds[0]:'';
-    const gestures=s.techniques?'<small class="gestures" title="'+local(s.locks+' step locks · '+(s.motion-s.locks)+' automation events',s.locks+' 个参数锁 · '+(s.motion-s.locks)+' 个自动化事件')+'">'+esc(s.techniques.map(k=>local(englishTechnique(k),k)).join(' · '))+'</small>':'';
-    const edit=button(local('Edit','编辑'),'edit',local('Edit','编辑'));
-    const sim=s.bytes?'':'<button class="simulate" '+(busy?'disabled':'')+' aria-label="'+local('Play in simulator','在模拟器中播放')+' '+label+'">'+local('Play in simulator','在模拟器中播放')+'</button>';
+    const gestures=s.techniques?'<small class="gestures" title="'+local(s.locks+' step locks · '+(s.motion-s.locks)+' automation events',s.locks+' 个参数锁 · '+(s.motion-s.locks)+' 个自动化事件',s.locks+' 個參數鎖 · '+(s.motion-s.locks)+' 個自動化事件')+'">'+esc(s.techniques.map(k=>local(englishTechnique(k),k)).join(' · '))+'</small>':'';
+    const edit=button(local('Edit','编辑','編輯'),'edit',local('Edit','编辑','編輯'));
+    const sim=s.bytes?'':'<button class="simulate" '+(busy?'disabled':'')+' aria-label="'+local('Play in simulator','在模拟器中播放','在模擬器中播放')+' '+label+'">'+local('Play in simulator','在模拟器中播放','在模擬器中播放')+'</button>';
     return '<article class="row'+(active?' playing':'')+'" data-id="'+s.id+'">'+play+
-      '<div class="track"><b>'+esc(s.title)+'</b><span>'+esc(s.en)+'</span><small>'+esc(chinese&&s.zhInst?s.zhInst:s.inst)+id+' · '+s.bpm+' BPM'+source+'</small>'+gestures+listenAll+sim+'</div>'+wave+edit+
-      '<button class="iconBtn" aria-label="'+local('Download ','下载 ')+label+'" title="'+local('Download project JSON','下载项目 JSON')+'">'+icon('download')+'</button><button class="install" '+(busy?'disabled':'')+'>'+tr('Install')+'</button></article>';
-  }).join('')||'<p class="pad">'+local('No matching projects. Try another title or instrument.','未找到匹配的项目。请尝试其他曲名或乐器。')+'</p>';
+      '<div class="track"><b>'+esc(term(s.title))+'</b><span>'+esc(s.en)+'</span><small>'+esc(chinese&&s.zhInst?term(s.zhInst):s.inst)+id+' · '+s.bpm+' BPM'+source+'</small>'+gestures+listenAll+sim+'</div>'+wave+edit+
+      '<button class="iconBtn" aria-label="'+local('Download ','下载 ','下載 ')+label+'" title="'+local('Download project JSON','下载项目 JSON','下載專案 JSON')+'">'+icon('download')+'</button><button class="install" '+(busy?'disabled':'')+'>'+tr('Install')+'</button></article>';
+  }).join('')||'<p class="pad">'+local('No matching projects. Try another title or instrument.','未找到匹配的项目。请尝试其他曲名或乐器。','找不到符合的專案。請改用其他曲名或樂器。')+'</p>';
   updateTime();
 }
 function time(t) {return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
@@ -247,11 +250,12 @@ function downloadSong(s){
   catch{
     download('Felucca-project-'+songLabel(s),legacyFile(bytes,s.slot,s.firmware||version));
     notice(()=>local('Some values are outside the text format. Saved an exact Felucca archive.',
-      '部分数值超出文本格式的范围，已保存原始 Felucca 归档。'));
+      '部分数值超出文本格式的范围，已保存原始 Felucca 归档。',
+      '部分數值超出文字格式的範圍，已儲存原始 Felucca 封存檔。'));
     return;
   }
   download('SiZhu-'+songLabel(s),file);
-  notice(()=>local('Downloaded '+songLabel(s)+' as SiZhu text JSON.','已下载 '+songLabel(s)+' 的丝竹文本 JSON。'));
+  notice(()=>local('Downloaded '+songLabel(s)+' as SiZhu text JSON.','已下载 '+songLabel(s)+' 的丝竹文本 JSON。','已下載 '+songLabel(s)+' 的絲竹文字格式 JSON。'));
 }
 $('import').onclick=()=>$('files').click();
 $('files').onchange=()=>task(async()=>{
@@ -269,14 +273,15 @@ $('files').onchange=()=>task(async()=>{
   }
   if(!added.length)return;
   library.push(...added);group='Imported';$('filter').value='';draw();studio.select(added[0],true);
-  notice(()=>local('Imported '+added.length+' project(s) for this session. Nothing was written to the device.','本次已导入 '+added.length+' 个项目，尚未写入设备。'));
+  notice(()=>local('Imported '+added.length+' project(s) for this session. Nothing was written to the device.','本次已导入 '+added.length+' 个项目，尚未写入设备。','本次已匯入 '+added.length+' 個專案，尚未寫入裝置。'));
 });
 async function installSong(s) {
   player.pause();
   const d=device||await connect();
   const supported=firmware.map(f=>f.editor).join(' / ');
   requireOK(d.editor && d.format,local('Project transfers require '+supported+'. Check the firmware and reconnect.',
-    '传输工程需要 '+supported+'。请检查固件版本并重新连接。'));
+    '传输工程需要 '+supported+'。请检查固件版本并重新连接。',
+    '傳輸專案需要 '+supported+'。請檢查韌體版本並重新連接。'));
   const b=songBytes(s);
   requireOK(d.format && projectFormat(b)===d.format,'This project uses a different SiZhu format.');
   notice('Checking saved projects…');await readSlots(d);
@@ -286,7 +291,7 @@ async function installSong(s) {
   const allowed=d.slots.map((x,k)=>!issues[k] || projectChecksumOK(x));
   notice();
   if(!allowed.some(Boolean)){
-    const help=local('Slot checksums failed. Back up your device and refresh the slots.','槽位校验失败。请备份设备并刷新槽位。');
+    const help=local('Slot checksums failed. Back up your device and refresh the slots.','槽位校验失败。请备份设备并刷新槽位。','槽位驗證失敗。請備份裝置並重新讀取槽位。');
     if(await ask('All four slots are protected','<p>'+help+'</p>','Save backup')){
       requireOK(device===d,'Device disconnected.');
       await backup(d);
@@ -300,27 +305,28 @@ async function installSong(s) {
     if(issues[k]){
       return '<label><input type="radio" name="slot" value="'+k+'" '+(allowed[k]?'':'disabled')+'><b class="letter">'+slotName(k)+'</b><span>'+esc(projectName(x))+' · '+esc(tr(issues[k]))+'</span></label>';
     }
-    const label=x.length?esc(projectName(x))+' · '+(equal(x,b)?local('Already installed','已安装'):local('Replace','替换')):tr('Empty');
+    const label=x.length?esc(projectName(x))+' · '+(equal(x,b)?local('Already installed','已安装','已安裝'):local('Replace','替换','取代')):tr('Empty');
     return '<label><input type="radio" name="slot" value="'+k+'" '+(k===k0?'checked':'')+'><b class="letter">'+slotName(k)+'</b>'+label+'</label>';
   }).join('');
-  const custom=s.group==='Imported'?'<p>'+local('Imported project. Check the original instrument mapping and user samples.','导入的项目。请核对原乐器映射和用户采样。')+'</p>':'';
+  const custom=s.group==='Imported'?'<p>'+local('Imported project. Check the original instrument mapping and user samples.','导入的项目。请核对原乐器映射和用户采样。','這是匯入的專案。請核對原本的樂器對應和使用者取樣。')+'</p>':'';
   const selected=()=>Number(document.querySelector('[name=slot]:checked')?.value??-1);
   if(!await ask('Choose a project slot','<p>'+esc(songLabel(s))+' · '+'SZP1'+'</p>'+custom+buttons+'<p id="effect"></p>','Install',()=>{
     const choice=()=>{
       const k=selected();
       if(k<0){
-        $('effect').textContent=local('Select a slot to back up and overwrite.','请选择要备份并覆盖的槽位。');
+        $('effect').textContent=local('Select a slot to back up and overwrite.','请选择要备份并覆盖的槽位。','請選擇要備份並覆寫的槽位。');
         $('accept').disabled=true;
         return;
       }
       const slot=slotName(k),same=equal(d.slots[k],b);
-      $('effect').textContent=same?local('This slot already has this project.','此槽位已有相同项目。'):
+      $('effect').textContent=same?local('This slot already has this project.','此槽位已有相同项目。','此槽位已有相同專案。'):
         issues[k]?local('This project cannot be loaded. Save a full backup before confirming the overwrite.',
-          '此工程无法载入。确认覆盖前，请先保存完整备份。'):
-        d.slots[k].length?local('A backup will download before replacement. Your current music stays loaded.','替换前会下载备份，当前乐曲保持载入。'):
-        local('Only slot '+slot+' will be written. Your current music stays loaded.','仅写入槽位 '+slot+'，当前乐曲保持载入。');
+          '此工程无法载入。确认覆盖前，请先保存完整备份。',
+          '此專案無法載入。確認覆寫前，請先儲存完整備份。'):
+        d.slots[k].length?local('A backup will download before replacement. Your current music stays loaded.','替换前会下载备份，当前乐曲保持载入。','取代前會先下載備份，目前的樂曲仍保持載入。'):
+        local('Only slot '+slot+' will be written. Your current music stays loaded.','仅写入槽位 '+slot+'，当前乐曲保持载入。','只會寫入槽位 '+slot+'，目前的樂曲仍保持載入。');
       $('accept').disabled=same;
-      $('accept').textContent=d.slots[k].length?local('Back up & review','备份并检查'):local('Install to ','安装至 ')+slot;
+      $('accept').textContent=d.slots[k].length?local('Back up & review','备份并检查','備份並檢查'):local('Install to ','安装至 ','安裝至 ')+slot;
     };
     document.querySelectorAll('[name=slot]').forEach(e=>e.onchange=choice);choice();
   }))return;
@@ -335,19 +341,21 @@ async function installSong(s) {
     const label=esc(songLabel(s)),old=esc(projectName(before));
     if(issues[k]){
       const warning=local('Check that your backup downloaded. Replacing '+old+' with '+label+' will remove the original from slot '+slot+'. Restoring it may require its original firmware.',
-        '请确认备份文件已下载。槽位 '+slot+' 中的 '+old+' 将被 '+label+' 覆盖。恢复原工程可能需要原固件。');
-      if(!await ask(local('Overwrite slot '+slot+'?','覆盖槽位 '+slot+'？'),'<p class="warning">'+warning+'</p>',
-        local('Overwrite '+slot,'覆盖 '+slot)))return;
+        '请确认备份文件已下载。槽位 '+slot+' 中的 '+old+' 将被 '+label+' 覆盖。恢复原工程可能需要原固件。',
+        '請確認備份檔案已下載。槽位 '+slot+' 中的 '+old+' 將被 '+label+' 覆寫。還原原專案可能需要原本的韌體。');
+      if(!await ask(local('Overwrite slot '+slot+'?','覆盖槽位 '+slot+'？','覆寫槽位 '+slot+'？'),'<p class="warning">'+warning+'</p>',
+        local('Overwrite '+slot,'覆盖 '+slot,'覆寫 '+slot)))return;
       previousCRC=saved.crc;
     }else if(!await ask('Confirm installation','<p>'+local('Check that the complete backup was saved to your computer. Install '+label+' in slot '+slot+' ('+old+')?',
-      '请确认完整备份已保存到电脑。是否用 '+label+' 替换槽位 '+slot+' 中的 '+old+'？')+'</p>',local('Install to ','安装至 ')+slot))return;
+      '请确认完整备份已保存到电脑。是否用 '+label+' 替换槽位 '+slot+' 中的 '+old+'？',
+      '請確認完整備份已儲存到電腦。是否以 '+label+' 取代槽位 '+slot+' 中的 '+old+'？')+'</p>',local('Install to ','安装至 ','安裝至 ')+slot))return;
   }
   requireOK(device===d,'Device changed. Reconnect first.');
   checkPorts(access);
   const now=await listObjects(d);
   requireOK(equal(await getObject(d,now[k+2]),before),'Device contents changed. Review the slot again.');
-  await writeProject(d,k,b,previousCRC,f=>notice(()=>local('Writing slot '+slot+' and checking the result…','正在写入并校验槽位 '+slot+'…'),false,f));
-  notice(()=>local('Verified '+s.title+' in slot '+slot+'. Click Load to open it on the FM-1.','槽位 '+slot+' 中的 '+s.title+' 已通过校验。点击“载入”在 FM-1 上打开。'));
+  await writeProject(d,k,b,previousCRC,f=>notice(()=>local('Writing slot '+slot+' and checking the result…','正在写入并校验槽位 '+slot+'…','正在寫入並驗證槽位 '+slot+'…'),false,f));
+  notice(()=>local('Verified '+s.title+' in slot '+slot+'. Click Load to open it on the FM-1.','槽位 '+slot+' 中的 '+s.title+' 已通过校验。点击“载入”在 FM-1 上打开。','槽位 '+slot+' 中的 '+term(s.title)+' 已通過驗證。點選「載入」即可在 FM-1 上開啟。'));
 }
 const preferredBuild=firmware[0].tag;
 let selectedFile=null;
@@ -366,8 +374,8 @@ function renderSource(){
   $('releaseLink').textContent='GitHub Releases · '+f.filename+' ↗';
   $('clearFirmware').hidden=!selectedFile;
   $('releaseStatus').textContent=selectedFile?
-    selectedFile.name+' · '+(selectedFile.raw?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号'):local('Unverified','未校验')):'';
-  $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节')+' · SHA-256 '+f.sha;
+    selectedFile.name+' · '+(selectedFile.raw?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号','已驗證 · SHA-256 和 FM-1 型號'):local('Unverified','未校验','未驗證')):'';
+  $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节','位元組')+' · SHA-256 '+f.sha;
 }
 $('downloadFirmware').onclick=()=>{
   const f=chosenBuild(),a=document.createElement('a');
@@ -395,7 +403,7 @@ $('firmwareFile').onchange=()=>task(async()=>{
 $('flash').onclick=()=>task(async()=>{
   player.pause();
   const f=chosenBuild();
-  if(selectedFile)requireOK(selectedFile.raw,local('Choose the matching release file.','请选择对应的发布文件。'));
+  if(selectedFile)requireOK(selectedFile.raw,local('Choose the matching release file.','请选择对应的发布文件。','請選擇對應的發行版檔案。'));
   const image=await firmwareImage(f,selectedFile?.raw);
   const d=device||await connect();
   const version=f.label;
@@ -403,13 +411,13 @@ $('flash').onclick=()=>task(async()=>{
   const change='<p>'+esc(d.version)+' → '+version+'</p>';
   notice();
   if(d.editor){
-    if(!await ask('Back up before updating',change+'<p>'+local('Stop playback. Save a complete backup before proceeding.','请停止播放，保存完整备份后继续。')+'</p>','Save backup'))return;
+    if(!await ask('Back up before updating',change+'<p>'+local('Stop playback. Save a complete backup before proceeding.','请停止播放，保存完整备份后继续。','請停止播放，並先儲存完整備份再繼續。')+'</p>','Save backup'))return;
     await backup(d);
   }
-  const note=d.loader?local('Resume only if this is the same package that was interrupted.','请确认所选固件包与上次中断时相同。'):
-    d.editor?local('Check that the backup downloaded successfully.','请确认备份已下载成功。'):local('Save your original data first. This device has no Felucca backup interface.','请先保存原始数据。此设备没有 Felucca 备份接口。');
+  const note=d.loader?local('Resume only if this is the same package that was interrupted.','请确认所选固件包与上次中断时相同。','請確認所選韌體檔與上次中斷時相同。'):
+    d.editor?local('Check that the backup downloaded successfully.','请确认备份已下载成功。','請確認備份已下載成功。'):local('Save your original data first. This device has no Felucca backup interface.','请先保存原始数据。此设备没有 Felucca 备份接口。','請先儲存原始資料。此裝置沒有 Felucca 備份介面。');
   const verb=tr(d.loader?'Resume':'Install');
-  if(!await ask(verb+' '+version+local('?','？'),change+warn+'<p>'+note+'</p>',verb+local(' firmware','固件')))return;
+  if(!await ask(verb+' '+version+local('?','？'),change+warn+'<p>'+note+'</p>',verb+local(' firmware','固件','韌體')))return;
   requireOK(device===d,'Device changed. Reconnect first.');
   checkPorts(access);
   const current=await d.updater.find(id=>id.text===d.identity);
@@ -418,25 +426,26 @@ $('flash').onclick=()=>task(async()=>{
   const step=(key,n)=>{
     const labels={start:'Starting update',verify:'Verifying firmware',loader:'Waiting for the update loader',write:'Writing firmware',reboot:'Waiting for reboot',done:'Checking installed version'};
     const pct=key==='verify'?Math.min(.1,n/800):key==='write'?.1+.85*Math.min(1,n/1200):key==='loader'?.1:key==='start'?0:.98;
-    notice(()=>tr(labels[key])+local('… Keep USB connected.','… 请保持 USB 连接。'),false,pct);
+    notice(()=>tr(labels[key])+local('… Keep USB connected.','… 请保持 USB 连接。','… 請保持 USB 連接。'),false,pct);
   };
   if(d.loader)requireOK(await d.updater.resume(image,step,f.product),'Recovery interrupted. Reconnect and resume with the same build.');
   else await d.updater.install(image,f.product,step);
   const next=await connect();
-  requireOK(next.version===f.editor && next.identity===f.product,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。'));
-  notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。'));
+  requireOK(next.version===f.editor && next.identity===f.product,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。','裝置回報的版本為 '+next.version+'。請在裝置上核對韌體。'));
+  notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。','已安裝並驗證 '+next.version+'。'));
 });
 const routes=['home','instruments','projects','guide','firmware'];
 let activeView='home',linkedModel=null;
 function renderView(){
   const views={
-    home:[local('Open-source firmware','开源固件')+' · M-VAVE FM-1',local('SiZhu','丝竹'),
-      local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。')],
-    instruments:[local('45 instruments · 8 soundscapes','45 种乐器 · 8 种环境音'),local('Instruments','乐器'),
-      local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。')],
-    projects:[local('SiZhu · '+songs.length+' sketches','丝竹 · '+songs.length+' 份草稿'),local('Studio','编曲室'),local('Start with a sketch or import your own. Play it back as you change notes, instruments and tempo.','从示例或自己的工程开始，边听边改音符、乐器和速度。')],
-    firmware:['M-VAVE FM-1',local('Firmware','固件'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。')],
-    guide:['M-VAVE FM-1',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。')]
+    // The brush-style wordmark keeps 丝竹 in every language, like the logo.
+    home:[local('Open-source firmware','开源固件','開源韌體')+' · M-VAVE FM-1',local('SiZhu','丝竹','丝竹'),
+      local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。','為 FM-1 帶來數十種中國樂器與多種環境音。也可直接在瀏覽器中演奏。')],
+    instruments:[local('45 instruments · 8 soundscapes','45 种乐器 · 8 种环境音','45 種樂器 · 8 種環境音'),local('Instruments','乐器','樂器'),
+      local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。','查看每件樂器的四個 PLAY 旋鈕技法，試聽對應選段。')],
+    projects:[local('SiZhu · '+songs.length+' sketches','丝竹 · '+songs.length+' 份草稿','絲竹 · '+songs.length+' 份草稿'),local('Studio','编曲室','編曲室'),local('Start with a sketch or import your own. Play it back as you change notes, instruments and tempo.','从示例或自己的工程开始，边听边改音符、乐器和速度。','從範例或自己的專案開始，邊聽邊改音符、樂器和速度。')],
+    firmware:['M-VAVE FM-1',local('Firmware','固件','韌體'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。','透過 USB MIDI 備份專案並更新 FM-1 韌體。')],
+    guide:['M-VAVE FM-1',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。','從線上試奏到鍵盤分區與演奏技法。')]
   };
   const home=activeView==='home';
   const hardware=['projects','firmware'].includes(activeView);
@@ -447,14 +456,14 @@ function renderView(){
   $('banner').classList.toggle('front',home);
   $('heroActions').hidden=!home;
   ['kicker','heading','subtitle'].forEach((id,i)=>$(id).textContent=views[activeView][i]);
-  document.title=home?local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件'):views[activeView][1]+' · SiZhu';
+  document.title=home?local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件','絲竹 · FM-1 中國樂器韌體'):views[activeView][1]+' · SiZhu';
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+activeView)a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
   if(home)renderHome();
   if(activeView==='instruments'){
-    const text=local('Search by instrument, ID or technique','搜索乐器、编号或技法');
+    const text=local('Search by instrument, ID or technique','搜索乐器、编号或技法','搜尋樂器、編號或技法');
     $('modelFilter').placeholder=text;
     $('modelFilter').setAttribute('aria-label',text);
     renderModels();
@@ -505,23 +514,25 @@ function renderLanguage(){
   translateHeader();renderVersions();renderView();paintDevice();notice(...lastNotice);
 }
 $('languages').onclick=e=>{
-  const lang=e.target.closest('button')?.dataset.lang;
-  if(!lang||busy)return;
-  chinese=lang==='zh-Hans';
-  try{localStorage.setItem(languageKey,lang);}catch{}
+  const next=e.target.closest('button')?.dataset.lang;
+  if(!next||busy)return;
+  setLanguage(next);
+  try{localStorage.setItem(languageKey,next);}catch{}
   renderLanguage();
 };
 const ccmusicLink='<a href="https://github.com/ccmusic-database" target="_blank" rel="noopener noreferrer">CCMusic</a>';
 $('credits').onclick=()=>ask('Sources & credits','<p>'+local(
   'The sketches use the linked scores as starting points. Each fits one project slot. Previews and the simulator use the SiZhu synthesis engine.',
-  '示例草稿参考所附乐谱编配，每份占用一个工程槽位。试听和模拟器均采用丝竹合成引擎。')+
+  '示例草稿参考所附乐谱编配，每份占用一个工程槽位。试听和模拟器均采用丝竹合成引擎。',
+  '範例草稿參考所附樂譜編配，每份佔用一個專案槽位。試聽和模擬器均採用絲竹合成引擎。')+
   '</p><p>Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
   local('The main reference for the SiZhu sound engine was '+ccmusicLink+'’s database of traditional Chinese instrument sounds.',
-    '丝竹声音引擎研发过程中主要参考了 '+ccmusicLink+' 的中国传统乐器音响数据库。')+'</p><p>'+
-  local('Independent SiZhu code','丝竹独立开发的代码')+' · <a href="agpl.txt">AGPLv3</a><br>'+
-  '<a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener noreferrer">Felucca</a>'+local(' and derived code',' 及其衍生代码')+' · <a href="license.txt">GPLv3</a><br>'+
+    '丝竹声音引擎研发过程中主要参考了 '+ccmusicLink+' 的中国传统乐器音响数据库。',
+    '絲竹聲音引擎研發過程中主要參考了 '+ccmusicLink+' 的中國傳統樂器音響資料庫。')+'</p><p>'+
+  local('Independent SiZhu code','丝竹独立开发的代码','絲竹獨立開發的程式碼')+' · <a href="agpl.txt">AGPLv3</a><br>'+
+  '<a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener noreferrer">Felucca</a>'+local(' and derived code',' 及其衍生代码',' 及其衍生程式碼')+' · <a href="license.txt">GPLv3</a><br>'+
   'Felucca © 2026 Leo Kuroshita, Hügelton Instruments</p><p>'+
-  local('File-specific licenses take precedence.','各文件另有许可声明的，以该声明为准。')+' <a href="licensing.txt">'+local('Licensing','许可说明')+'</a> · <a href="attribution.txt">'+local('Attribution','署名')+'</a></p>','');
+  local('File-specific licenses take precedence.','各文件另有许可声明的，以该声明为准。','各檔案另有許可聲明的，以該聲明為準。')+' <a href="licensing.txt">'+local('Licensing','许可说明','許可說明')+'</a> · <a href="attribution.txt">'+local('Attribution','署名')+'</a></p>','');
 translateHeader();
 renderVersions();
 route();

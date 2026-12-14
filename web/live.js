@@ -4,7 +4,7 @@ const v14=x=>[(x+8192)&127,(x+8192)>>7];
 const read14=(a,i)=>(a[i]|a[i+1]<<7)-8192;
 async function verifyEditor(d){
   const {names}=catalogData.panel;
-  const check=ok=>requireOK(ok,local('Incompatible FM-1 instrument table.','真机乐器表不兼容。'));
+  const check=ok=>requireOK(ok,local('Incompatible FM-1 instrument table.','真机乐器表不兼容。','實機樂器表不相容。'));
   check(d?.studio&&device===d);
   if(d.verified)return;
   const a=await d.request(10,[15]);
@@ -26,17 +26,19 @@ const live=(()=>{
   const globalValue=(b,k)=>k===14&&(b[3311]&128)?5:view(b).getInt16(8+2*k,true);
   const channel=x=>x==='omni'?16:x==='off'?17:x-1;
   const check=ok=>requireOK(ok,local('Sync interrupted. Check the FM-1 and restart sync.',
-    '同步中断，请核对真机后重新开启同步。'));
+    '同步中断，请核对真机后重新开启同步。',
+    '同步中斷，請檢查實機後重新開始同步。'));
   const stepTypes=['note','tie','rest'];
   let session=null;
   function paint(){
     $('liveBar').hidden=!device?.studio;
     $('liveSync').setAttribute('aria-pressed',!!session);
-    $('liveSync').textContent=session?local('End sync','结束同步'):local('Sync with FM-1','与真机同步');
+    $('liveSync').textContent=session?local('End sync','结束同步','結束同步'):local('Sync with FM-1','与真机同步','與實機同步');
     $('liveHelp').textContent=session?
       local('Live · Edits affect the current FM-1 project. Switching drafts ends sync.',
-        '双向同步中 · 编辑会立即改变真机当前工程。切换草稿即结束同步。'):
-      local('Start a new draft from the current FM-1 project.','从真机当前工程新建独立草稿。');
+        '双向同步中 · 编辑会立即改变真机当前工程。切换草稿即结束同步。',
+        '雙向同步中 · 編輯會立即改變實機目前的專案。切換草稿即會結束同步。'):
+      local('Start a new draft from the current FM-1 project.','从真机当前工程新建独立草稿。','以實機目前的專案建立一份獨立草稿。');
   }
   function stepData(b,t,i){
     const p=offset(t,i),s=Project.readStep(b,p);
@@ -85,7 +87,7 @@ const live=(()=>{
   const chain=b=>[b[2836],...b.slice(2840,2840+5*b[2836])];
   function readChain(b,a,op){
     check(a[0]===op&&!a[1]&&a[2]<=16&&a.length===6+5*a[2]);
-    requireOK(!a[3],local('Stop Song playback and restart sync.','请停止播放歌曲链后重新开启同步。'));
+    requireOK(!a[3],local('Stop Song playback and restart sync.','请停止播放歌曲链后重新开启同步。','請停止歌曲鏈播放後重新開始同步。'));
     b[2836]=a[2];b.set(a.slice(6),2840);
   }
   async function send(request,prev,b){
@@ -235,13 +237,14 @@ const live=(()=>{
   }
   async function toggle(){
     if(session){
-      if(await stop(true))notice(local('Sync ended. Draft retained.','已结束同步，草稿已保留。'));
+      if(await stop(true))notice(local('Sync ended. Draft retained.','已结束同步，草稿已保留。','已結束同步，草稿已保留。'));
       return;
     }
     const d=device;
-    if(!await ask(local('Start two-way sync?','开启双向同步？'),'<p>'+local(
+    if(!await ask(local('Start two-way sync?','开启双向同步？','開啟雙向同步？'),'<p>'+local(
       'Playback stops. A new draft opens from the FM-1. Edits change the current project immediately and may autosave. Slots A–D stay untouched.',
-      '将停止播放，从真机新建一份草稿。编辑会立即改变真机当前工程，真机可能自动保存。不会覆盖 A–D 槽位。')+'</p>',local('Start sync','开启同步')))return;
+      '将停止播放，从真机新建一份草稿。编辑会立即改变真机当前工程，真机可能自动保存。不会覆盖 A–D 槽位。',
+      '將停止播放，並從實機建立一份新草稿。編輯會立即改變實機目前的專案，實機可能自動儲存。A–D 槽位不受影響。')+'</p>',local('Start sync','开启同步','開啟同步')))return;
     await verifyEditor(d);
     const s={d,dirty:new Set()};
     const push=(cmd,a)=>{

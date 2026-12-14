@@ -1,6 +1,6 @@
 # SiZhu project website
 
-[SiZhu](https://sizhu.rollingcode.org/) is a bilingual site for the M-VAVE FM-1. Switch between **EN** and **中文** in the header. The browser stores your language preference and any sounds you explicitly save in its preset library. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
+[SiZhu](https://sizhu.rollingcode.org/) is a site for the M-VAVE FM-1 in English, Simplified Chinese and Traditional Chinese. Switch between **EN**, **简** and **繁** in the header. Until you choose, the site uses the first of your browser languages that it supports. Taiwan, Hong Kong and Macau locales get Traditional Chinese with Taiwan wording. The browser stores your language choice and any sounds you explicitly save in its preset library. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
 
 | Section | What you can do |
 |---|---|
@@ -11,6 +11,10 @@
 | [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
 
 The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
+
+## Traditional Chinese
+
+Traditional Chinese text uses Taiwan characters and wording, for example 韌體, 專案, 取樣, 儲存 and 「」 quotation marks. Page text carries its own Traditional version: `local(en, zh, hant)` in scripts and `data-zh-hant` in HTML. Names from site data stay Simplified in the source. [hant.tsv](hant.tsv) maps each run of Han characters in instrument names, techniques, controls, catalog labels and project titles to its reviewed Traditional form. The build stops when a name has no entry. The FM-1 display and the simulator screen show Simplified Chinese, as does the brush-style 丝竹 wordmark.
 
 ## Edit and listen
 

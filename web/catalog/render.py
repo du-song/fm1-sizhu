@@ -3,11 +3,13 @@
 from html import escape
 from pathlib import Path
 
+import hant
 import sizhu_registry as reg
 
 
-def render_catalog():
+def render_catalog(hant_table):
     labels = {r["code"]: r["label"] for r in reg.rows("ctis.csv")}
+    shown = []
     play = {int(r["id"]): r for r in reg.rows("play.csv")}
     slots = {uid: i for i, uid in enumerate(reg.slots)}
     reg.check(slots.keys() == play.keys(), "instrument controls differ from engine slots")
@@ -29,6 +31,8 @@ def render_catalog():
         if r["source"] in {"故宫", "河南博物院", "洛庄汉墓", "国家民委", "凉州乐舞"}:
             state += " ancient"
         refs = "<br>".join(escape(c+" "+labels[c]) for c in r["ctis"].split()) or "—"
+        shown += [r[k] for k in ("name", "family", "subfamily", "source", "bayin", "dsp")]
+        shown += [knobs] + [labels[c] for c in r["ctis"].split()]
         rows.append(f"""<tr data-tags="{state}" data-slot="{slot}"
     data-family="{escape(r['family'])}" data-bayin="{escape(r['bayin'])}" data-dsp="{escape(r['dsp'])}"
     data-key="{escape(r['key']+' '+r['factory'])}">
@@ -40,7 +44,10 @@ def render_catalog():
     template = template.replace("<!--max-slot-->", str(len(slots)-1))
     for key, values in [("family", reg.families), ("bayin", reg.bayin),
                         ("dsp", dict.fromkeys(r["dsp"] for r in reg.catalog))]:
-        options = "".join(f"<option>{escape(v)}</option>" for v in values
+        # The value stays Simplified when the label shows Traditional characters.
+        options = "".join(f'<option value="{escape(v)}">{escape(v)}</option>' for v in values
                           if any(r[key] == v for r in reg.catalog))
         template = template.replace(f"<!--{key}-->", options)
+    hant.check(hant_table, shown, "the catalog")
+    template = template.replace("<!--hant-->", hant.script(hant_table))
     return template.replace("<!--table-->", "\n".join(rows))

@@ -1,6 +1,6 @@
 # 丝竹乐器表与工程检查
 
-[查乐器、技法和 INST](https://fm1-sizhu.pages.dev/catalog/) · [45 件乐器的 K1–K4](USAGE.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
+[查乐器、技法和 INST](https://sizhu.rollingcode.org/catalog/) · [45 件乐器的 K1–K4](USAGE.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
 
 丝竹采用直接保存 16 位永久编号的 SZP1。主表收录 248 项，其中 45 个独立发声模型、4 个 K4 端点。目录还收录保留编号、候选乐器和古乐器。录入主表不会自动生成音色。
 
@@ -44,7 +44,7 @@ python3 tools/sizhu_index.py ../web/music/library/001.szp1.fun
 
 新增乐器时分配未用编号，保留停用编号和 key。使用 family、subfamily 和 sort 排序，不由编号区间推断分类。bayin 按传统器类类比标注，存疑项为待考。dsp 仅作为选择合成方法的参考。古乐器考证和分类依据见[参考范围](#参考范围)。
 
-接入独立模型时同步更新引擎清单、PLAY 表、DSP、预设、默认分轨、图示和 LCD 字库。固件的本地数组仍按槽位运行。新增符号须按[字库生成说明](USAGE.md#build-from-the-included-source)重新生成。只调整分类和检索无需改动声音引擎。技法端点在工程中保存为父模型与参数值。
+接入独立模型时同步更新引擎清单、PLAY 表、DSP、预设、默认分轨、图示和 LCD 字库。固件的本地数组仍按槽位运行。新增符号须用 [gen_sizhu_labels.py](../src/tools/gen_sizhu_labels.py) 重新生成字库。只调整分类和检索无需改动声音引擎。技法端点在工程中保存为父模型与参数值。
 
 ```sh
 python3 tools/sizhu_index.py --header firmware/src/sizhu_index.h

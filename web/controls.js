@@ -66,7 +66,7 @@ const controls=(()=>{
   function forModel(id){
     if(!id)return track;
     const m=models.find(m=>m.id===id);
-    requireOK(m,local('Unknown instrument ID ','未知乐器 ID ')+id);
+    requireOK(m,local('Unknown instrument ID ','未知乐器 ID ','未知樂器 ID ')+id);
     return [...track.slice(0,106),number('instrumentId','乐器',1,65535),...body,
       ...m.knobs.map(k=>number(techniqueIds[k],k))];
   }
