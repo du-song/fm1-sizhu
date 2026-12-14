@@ -106,10 +106,14 @@ for song,entry in zip(songs,published):
     if 'previewFor' in entry:
         assert entry['previewFor'] in song['trackIds'][1:], 'Preview instrument missing from ensemble'
         song['previewFor']=entry['previewFor']
-    if 'parts' in entry:
+    if 'parts' in entry or 'performance' in entry:
         filename=song['stem']+'-full.mp3'
         audio=(library/filename).read_bytes()
-        assert audio and entry['parts'][0]==song['stem']
+        assert audio
+        if 'performance' in entry:
+            assert entry['file'] in entry['performance'] and 'parts' not in entry
+        else:
+            assert entry['parts'][0]==song['stem']
         site['music/'+filename]=audio
         urls['full'+str(song['id'])]='music/'+filename+'?v='+digest(audio)[:16]
 

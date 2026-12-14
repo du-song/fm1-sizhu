@@ -38,7 +38,9 @@ The [project files](music/editions/) contain the reviewed notes, timing, dynamic
 
 The first entry for each instrument in [published.json](music/published.json) supplies its default preview. For an instrument without a lead project, `previewFor` can point its play button to an ensemble that uses it on a supporting track. *High Mountains, Flowing Water* opens the guzheng selection. *Jasmine Flower* remains available in Studio.
 
-For a multipart performance, the first entry can list the project stems in playing order under `parts`. Instruments plays the joined excerpt with one loudness adjustment. Studio previews and installs each part separately. Each part uses one FM-1 slot.
+In Studio, **Play all parts** plays the complete excerpt. The play button beside a project previews just that slot. Each project can be edited and installed separately.
+
+When every part is installable, the first entry lists the project stems in playing order under `parts`. For a curated selection, the first featured project lists the complete sequence of source files under `performance`. The build reuses rendered projects and renders the remaining parts as temporary audio. Only featured projects appear in Studio. Both formats join the performance before loudness adjustment.
 
 | Performance | Instruments | Bars in each project |
 |---|---|---|
@@ -70,6 +72,16 @@ For a multipart performance, the first entry can list the project stems in playi
 | 喜洋洋 · Joyous Celebration | Banhu, dizi, yangqin and nanbangzi | 1–4, 5–8, 9–12, 13–16, 35–42, then the first four projects' bars again |
 | 男儿当自强 · A Man Should Stand Strong | Suona, bass drum, large gong and cymbals | 1–8, 9–14, 15–20, 21–26, 27–33, 34–39, 40–46, 47–53, 54–58 |
 | 青春舞曲 · Dance of Youth | Bass rawap, hand drum and liuqin | 1–5, 6–13, 14–17, 18–21 twice |
+| 春节序曲 · Spring Festival Overture | Dizi, banhu, yangqin and percussion | 35–42, 43–46 |
+| 青花瓷 · Blue and White Porcelain | Guzheng, dizi and pipa | 1–3, 14–17 |
+| 女儿情 · A Maiden’s Love | Xiao, guzheng and erhu | 9–12, 17–20 |
+| 上海滩 · The Bund | Erhu, zhongruan, yangqin and drum | 8–11 |
+| 步步高 · Stepping High | Gaohu, pipa and yangqin | 1–7 |
+| 月亮代表我的心 · The Moon Represents My Heart | Guzheng, xiao and zhongruan | 5–8 |
+| 千年等一回 · A Thousand Years of Waiting | Dizi, guzheng, zhongruan and drum | 5–8, 31–34 |
+| 铁血丹心 · Iron Blood, Loyal Heart | Erhu and xiao duet with zhongruan and drum | 19–22 |
+| 在那遥远的地方 · In That Distant Place | Morin khuur, zhongruan and dizi | 17–20 |
+| 紫竹调 · Purple Bamboo Tune | Pipa, dizi and yangqin | 6–9, 13–16 |
 
 *Horse Racing* uses two erhu tracks for fast bow strokes and grace notes. The suona in *A Man Should Stand Strong* plays an octave below the flute score. The third part of *Dance of Youth* uses note offsets for the change of tempo. The woodblock, nanbangzi, bass drum and hand drum buttons play these ensembles. The default erhu preview remains *Moon Reflected in the Second Spring*.
 

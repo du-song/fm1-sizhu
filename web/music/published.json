@@ -1270,5 +1270,251 @@
     "ref": "https://hnwy-ecs-backup.oss-cn-beijing.aliyuncs.com/uploads/20200204/415bc5a92b037c50d6d02942b14ce87a.pdf#page=85",
     "zhNote": "第 18–21、18′–21′ 小节。回到原速，柳琴和低音热瓦普对答两遍。",
     "enNote": "Bars 18–21, 18′–21′. The liuqin and rawap trade phrases twice at the original tempo."
+  },
+  {
+    "stem": "240",
+    "num": 3,
+    "title": "春节序曲 · 快板主题",
+    "en": "Spring Festival Overture · Allegro",
+    "file": "editions/springfest7.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=7",
+    "zhNote": "选段第 35–42 小节。李焕之曲。竹笛领奏，板胡、扬琴与打击乐伴奏。",
+    "enNote": "Excerpt bars 35–42. Li Huanzhi’s overture for dizi with banhu, yangqin and percussion.",
+    "performance": [
+      "editions/springfest.szp1.fun",
+      "editions/springfest2.szp1.fun",
+      "editions/springfest3.szp1.fun",
+      "editions/springfest4.szp1.fun",
+      "editions/springfest5.szp1.fun",
+      "editions/springfest6.szp1.fun",
+      "editions/springfest7.szp1.fun",
+      "editions/springfest8.szp1.fun",
+      "editions/springfest9.szp1.fun"
+    ]
+  },
+  {
+    "stem": "241",
+    "num": 3,
+    "title": "春节序曲 · 慢板主题",
+    "en": "Spring Festival Overture · Lyrical Theme",
+    "file": "editions/springfest8.szp1.fun",
+    "ref": "https://dev98.oa.henanyuexue.com/static/szjc-resources/pdf/q/f/2/7.pdf#page=7",
+    "zhNote": "选段第 43–46 小节。李焕之曲。竹笛领奏，板胡、扬琴与打击乐伴奏。",
+    "enNote": "Excerpt bars 43–46. Li Huanzhi’s overture for dizi with banhu, yangqin and percussion."
+  },
+  {
+    "stem": "243",
+    "num": 1,
+    "title": "青花瓷 · 主歌",
+    "en": "Blue and White Porcelain · Verse",
+    "file": "editions/porcelain.szp1.fun",
+    "ref": "https://s3-ap-southeast-1.amazonaws.com/music.bensonby.me/%E5%91%A8%E6%9D%B0%E5%80%AB-%E9%9D%92%E8%8A%B1%E7%93%B7-c-major.pdf",
+    "zhNote": "选段第 1–3 小节。周杰伦曲，取 Benson 的 C 调独唱谱。古筝主奏，竹笛与琵琶伴奏。",
+    "enNote": "Excerpt bars 1–3. Jay Chou’s melody from Benson’s C major score, played on guzheng with dizi and pipa.",
+    "performance": [
+      "editions/porcelain.szp1.fun",
+      "editions/porcelain2.szp1.fun",
+      "editions/porcelain3.szp1.fun",
+      "editions/porcelain4.szp1.fun",
+      "editions/porcelain5.szp1.fun"
+    ]
+  },
+  {
+    "stem": "247",
+    "num": 1,
+    "title": "青花瓷 · 副歌",
+    "en": "Blue and White Porcelain · Chorus",
+    "file": "editions/porcelain5.szp1.fun",
+    "ref": "https://s3-ap-southeast-1.amazonaws.com/music.bensonby.me/%E5%91%A8%E6%9D%B0%E5%80%AB-%E9%9D%92%E8%8A%B1%E7%93%B7-c-major.pdf",
+    "zhNote": "选段第 14–17 小节。周杰伦曲，取 Benson 的 C 调独唱谱。古筝主奏，竹笛与琵琶伴奏。",
+    "enNote": "Excerpt bars 14–17. Jay Chou’s melody from Benson’s C major score, played on guzheng with dizi and pipa."
+  },
+  {
+    "stem": "250",
+    "num": 19,
+    "title": "女儿情 · 主歌",
+    "en": "A Maiden’s Love · Verse",
+    "file": "editions/daughter3.szp1.fun",
+    "ref": "https://www.2qupu.com/tongsu/20220731/24844.html",
+    "zhNote": "选段第 9–12 小节。许镜清曲。洞箫随吴静演唱版的旋律起伏，古筝与二胡伴奏。",
+    "enNote": "Excerpt bars 9–12. Xu Jingqing’s melody as sung by Wu Jing. Xiao leads with guzheng and erhu.",
+    "performance": [
+      "editions/daughter.szp1.fun",
+      "editions/daughter2.szp1.fun",
+      "editions/daughter3.szp1.fun",
+      "editions/daughter4.szp1.fun",
+      "editions/daughter5.szp1.fun",
+      "editions/daughter6.szp1.fun",
+      "editions/daughter7.szp1.fun"
+    ]
+  },
+  {
+    "stem": "252",
+    "num": 19,
+    "title": "女儿情 · 副歌",
+    "en": "A Maiden’s Love · Chorus",
+    "file": "editions/daughter5.szp1.fun",
+    "ref": "https://www.2qupu.com/tongsu/20220731/24844.html",
+    "zhNote": "选段第 17–20 小节。许镜清曲。洞箫随吴静演唱版的旋律起伏，古筝与二胡伴奏。",
+    "enNote": "Excerpt bars 17–20. Xu Jingqing’s melody as sung by Wu Jing. Xiao leads with guzheng and erhu."
+  },
+  {
+    "stem": "257",
+    "num": 2,
+    "title": "上海滩",
+    "en": "The Bund",
+    "file": "editions/bund3.szp1.fun",
+    "ref": "https://www.2qupu.com/tongsu/20220225/23734.html",
+    "zhNote": "选段第 8–11 小节。顾嘉辉曲，白键和黑键制谱。二胡主奏，中阮、扬琴与大鼓伴奏。",
+    "enNote": "Excerpt bars 8–11. Joseph Koo’s theme from the score by Bai Jian He Hei Jian, for erhu, zhongruan, yangqin and drum.",
+    "performance": [
+      "editions/bund.szp1.fun",
+      "editions/bund2.szp1.fun",
+      "editions/bund3.szp1.fun",
+      "editions/bund4.szp1.fun",
+      "editions/bund5.szp1.fun",
+      "editions/bund6.szp1.fun"
+    ]
+  },
+  {
+    "stem": "261",
+    "num": 15,
+    "title": "步步高",
+    "en": "Stepping High",
+    "file": "editions/higher.szp1.fun",
+    "ref": "https://static1.squarespace.com/static/5d91ce341ec1cf756ddc6572/t/6881bbd5dfc6462bb2e56df4/1753332694280/18%EF%BD%9C%E3%80%90%E5%BE%A9%E5%88%BB%E3%80%91%E3%80%8A%E6%AD%A5%E6%AD%A5%E9%AB%98%E3%80%8B%EF%BC%881936%E5%B9%B4%E7%99%BE%E4%BB%A3%E5%94%B1%E7%89%87%EF%BC%89%2B-%2BFull%2BScore%EF%BD%9Cv1.1.pdf#page=3",
+    "zhNote": "选段第 1–7 小节。吕文成曲，取竹韵小集复刻总谱的高胡实奏声部，琵琶和扬琴伴奏。",
+    "enNote": "Excerpt bars 1–7. Lü Wencheng’s gaohu line from the Windpipe Chinese Music Ensemble reconstruction, with pipa and yangqin.",
+    "performance": [
+      "editions/higher.szp1.fun",
+      "editions/higher2.szp1.fun",
+      "editions/higher3.szp1.fun",
+      "editions/higher4.szp1.fun",
+      "editions/higher5.szp1.fun",
+      "editions/higher6.szp1.fun",
+      "editions/higher7.szp1.fun",
+      "editions/higher8.szp1.fun",
+      "editions/higher9.szp1.fun"
+    ]
+  },
+  {
+    "stem": "271",
+    "num": 1,
+    "title": "月亮代表我的心",
+    "en": "The Moon Represents My Heart",
+    "file": "editions/moonheart2.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/18142.html",
+    "zhNote": "选段第 5–8 小节。翁清溪曲，取邓丽君演唱版。古筝主奏，洞箫与中阮伴奏。",
+    "enNote": "Excerpt bars 5–8. Weng Ching-hsi’s melody as sung by Teresa Teng, for guzheng, xiao and zhongruan.",
+    "performance": [
+      "editions/moonheart.szp1.fun",
+      "editions/moonheart2.szp1.fun",
+      "editions/moonheart3.szp1.fun",
+      "editions/moonheart4.szp1.fun",
+      "editions/moonheart5.szp1.fun",
+      "editions/moonheart6.szp1.fun",
+      "editions/moonheart7.szp1.fun",
+      "editions/moonheart8.szp1.fun",
+      "editions/moonheart9.szp1.fun"
+    ]
+  },
+  {
+    "stem": "280",
+    "num": 3,
+    "title": "千年等一回 · 主题",
+    "en": "A Thousand Years of Waiting · Theme",
+    "file": "editions/millennium2.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/15765.html",
+    "zhNote": "选段第 5–8 小节。左宏元曲，岭南印象制谱。竹笛领奏，古筝、中阮和大鼓伴奏。",
+    "enNote": "Excerpt bars 5–8. Tso Hung-yuan’s theme transcribed by Lingnan Impression, for dizi, guzheng, zhongruan and drum.",
+    "performance": [
+      "editions/millennium.szp1.fun",
+      "editions/millennium2.szp1.fun",
+      "editions/millennium3.szp1.fun",
+      "editions/millennium4.szp1.fun",
+      "editions/millennium5.szp1.fun",
+      "editions/millennium6.szp1.fun",
+      "editions/millennium7.szp1.fun",
+      "editions/millennium8.szp1.fun",
+      "editions/millennium9.szp1.fun"
+    ]
+  },
+  {
+    "stem": "286",
+    "num": 3,
+    "title": "千年等一回 · 副歌",
+    "en": "A Thousand Years of Waiting · Chorus",
+    "file": "editions/millennium8.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/15765.html",
+    "zhNote": "选段第 31–34 小节。左宏元曲，岭南印象制谱。竹笛领奏，古筝、中阮和大鼓伴奏。",
+    "enNote": "Excerpt bars 31–34. Tso Hung-yuan’s theme transcribed by Lingnan Impression, for dizi, guzheng, zhongruan and drum."
+  },
+  {
+    "stem": "293",
+    "num": 2,
+    "title": "铁血丹心",
+    "en": "Iron Blood, Loyal Heart",
+    "file": "editions/condor6.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/8693.html",
+    "zhNote": "选段第 19–22 小节。顾嘉辉曲，岭南印象记谱。二胡与洞箫分奏罗文和甄妮的唱段，中阮和大鼓伴奏。",
+    "enNote": "Excerpt bars 19–22. Joseph Koo’s theme transcribed by Lingnan Impression. Erhu and xiao take Roman Tam and Jenny Tseng’s parts with zhongruan and drum.",
+    "performance": [
+      "editions/condor.szp1.fun",
+      "editions/condor2.szp1.fun",
+      "editions/condor3.szp1.fun",
+      "editions/condor4.szp1.fun",
+      "editions/condor5.szp1.fun",
+      "editions/condor6.szp1.fun",
+      "editions/condor7.szp1.fun",
+      "editions/condor8.szp1.fun",
+      "editions/condor9.szp1.fun"
+    ]
+  },
+  {
+    "stem": "301",
+    "num": 40,
+    "title": "在那遥远的地方",
+    "en": "In That Distant Place",
+    "file": "editions/faraway5.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/18198.html",
+    "zhNote": "选段第 17–20 小节。王洛宾改编。马头琴主奏，中阮伴奏，竹笛在第二段加入。",
+    "enNote": "Excerpt bars 17–20. Wang Luobin’s arrangement for morin khuur with zhongruan. Dizi joins in the second verse.",
+    "performance": [
+      "editions/faraway.szp1.fun",
+      "editions/faraway2.szp1.fun",
+      "editions/faraway3.szp1.fun",
+      "editions/faraway4.szp1.fun",
+      "editions/faraway5.szp1.fun",
+      "editions/faraway6.szp1.fun"
+    ]
+  },
+  {
+    "stem": "304",
+    "num": 6,
+    "title": "紫竹调 · 起句",
+    "en": "Purple Bamboo Tune · Opening",
+    "file": "editions/zizhu2.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/71684.html",
+    "zhNote": "选段第 6–9 小节。苏州民歌，取沈雪芳演唱谱。琵琶主奏，竹笛和扬琴伴奏。",
+    "enNote": "Excerpt bars 6–9. Suzhou folk tune as sung by Shen Xuefang, played on pipa with dizi and yangqin.",
+    "performance": [
+      "editions/zizhu.szp1.fun",
+      "editions/zizhu2.szp1.fun",
+      "editions/zizhu3.szp1.fun",
+      "editions/zizhu4.szp1.fun",
+      "editions/zizhu5.szp1.fun",
+      "editions/zizhu6.szp1.fun",
+      "editions/zizhu7.szp1.fun"
+    ]
+  },
+  {
+    "stem": "306",
+    "num": 6,
+    "title": "紫竹调 · 加花",
+    "en": "Purple Bamboo Tune · Ornaments",
+    "file": "editions/zizhu4.szp1.fun",
+    "ref": "https://www.jianpujia.com/jianpu/71684.html",
+    "zhNote": "选段第 13–16 小节。苏州民歌，取沈雪芳演唱谱。琵琶主奏，竹笛和扬琴伴奏。",
+    "enNote": "Excerpt bars 13–16. Suzhou folk tune as sung by Shen Xuefang, played on pipa with dizi and yangqin."
   }
 ]

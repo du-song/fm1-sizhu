@@ -175,10 +175,14 @@ function draw() {
   const rows=library.filter(s=>inGroup(s,group)&&matches(q,s.trackIds?.[0],[s.title,s.en,s.inst,s.zhInst,s.bpm,s.code,s.techniques,s.techniques?.map(englishTechnique)]));
   if(activeView==='projects'&&playing && !rows.includes(playing)){playing=null;player.pause();}
   $('songs').innerHTML=rows.map(s=>{
-    const active=s===playing&&!player.paused;
+    const full=catalogData.urls['full'+s.id];
+    const fullActive=full&&s===playing&&!player.paused&&player.getAttribute('src')===full;
+    const active=s===playing&&!player.paused&&!fullActive;
     const label=esc(songLabel(s));
     const button=(desc,cls,content)=>'<button class="'+cls+'" aria-label="'+desc+' '+label+'">'+content+'</button>';
     const play=s.bytes?'':button(active?local('Pause','暂停'):local('Preview','试听'),'play',icon(active?'pause':'play'));
+    const fullLabel=fullActive?local('Pause full preview','暂停连听'):local('Play all parts','连听各段');
+    const listenAll=full?button(fullLabel,'fullPreview',icon(fullActive?'pause':'play')+fullLabel):'';
     const wave=s.bytes?'':'<div class="listen">'+button(local('Seek in','跳转播放位置'),'wave',s.bars.map(h=>'<i style="height:'+h+'px"></i>').join(''))+'<time>'+time(s.seconds)+'</time></div>';
     const url=s.ref?.includes('www.youtube.com/')?s.ref+'&t='+Math.floor(s.start)+'s':s.ref;
     const source=s.bytes?'':' · <a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+local('Source','参考')+' ↗</a>';
@@ -187,7 +191,7 @@ function draw() {
     const edit=button(local('Edit','编辑'),'edit',local('Edit','编辑'));
     const sim=s.bytes?'':'<button class="simulate" '+(busy?'disabled':'')+' aria-label="'+local('Play in simulator','在模拟器中播放')+' '+label+'">'+local('Play in simulator','在模拟器中播放')+'</button>';
     return '<article class="row'+(active?' playing':'')+'" data-id="'+s.id+'">'+play+
-      '<div class="track"><b>'+esc(s.title)+'</b><span>'+esc(s.en)+'</span><small>'+esc(chinese&&s.zhInst?s.zhInst:s.inst)+id+' · '+s.bpm+' BPM'+source+'</small>'+gestures+sim+'</div>'+wave+edit+
+      '<div class="track"><b>'+esc(s.title)+'</b><span>'+esc(s.en)+'</span><small>'+esc(chinese&&s.zhInst?s.zhInst:s.inst)+id+' · '+s.bpm+' BPM'+source+'</small>'+gestures+listenAll+sim+'</div>'+wave+edit+
       '<button class="iconBtn" aria-label="'+local('Download ','下载 ')+label+'" title="'+local('Download project JSON','下载项目 JSON')+'">'+icon('download')+'</button><button class="install" '+(busy?'disabled':'')+'>'+tr('Install')+'</button></article>';
   }).join('')||'<p class="pad">'+local('No matching projects. Try another title or instrument.','未找到匹配的项目。请尝试其他曲名或乐器。')+'</p>';
   updateTime();
@@ -195,14 +199,15 @@ function draw() {
 function time(t) {return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
 function updateTime() {
   if(!playing)return;
+  if(player.getAttribute('src')===catalogData.urls['full'+playing.id])return;
   const row=document.querySelector('.row[data-id="'+playing.id+'"]');if(!row)return;
   const fraction=player.currentTime/(player.duration||playing.seconds);
   row.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('played',i<52*fraction));
   row.querySelector('time').textContent=time(player.paused?playing.seconds:player.currentTime);
 }
-async function preview(s,seek=null) {
+async function preview(s,seek=null,allParts=activeView==='instruments') {
   studio.stop();
-  const full=activeView==='instruments'&&catalogData.urls['full'+s.id];
+  const full=allParts&&catalogData.urls['full'+s.id];
   const src=full||catalogData.urls['audio'+s.id];
   if(playing!==s||player.getAttribute('src')!==src) {
     playing=s;player.src=src;
@@ -226,6 +231,7 @@ $('songs').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const s=library.find(x=>x.id===Number(b.closest('.row').dataset.id));
   if(b.matches('.play'))preview(s);
+  if(b.matches('.fullPreview'))preview(s,null,true);
   if(b.matches('.wave'))preview(s,e.detail?(e.clientX-b.getBoundingClientRect().left)/b.offsetWidth:0);
   if(b.matches('.edit'))studio.select(s,true);
   if(b.matches('.iconBtn'))downloadSong(s);

@@ -2,6 +2,7 @@
 from pathlib import Path
 import re,json,math,sys,subprocess,hashlib,wave,array,statistics
 from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory
 from list import root,out,items
 from bowed import SOLOS,solo
 from performance import reg,track_ids,motions,controls,target,szp1
@@ -141,17 +142,45 @@ def encode_preview(stem,fade):
  ff('-i',wav,'-af',f'volume={gain:.2f}dB,afade=t=out:st={sec-fade}:d={fade}','-c:a','libmp3lame','-b:a','192k',dest/(stem+'.mp3'))
  return samples
 
+def render_audio(project,raw,channel='mono'):
+ subprocess.run(['node',here/'preview.cjs',project,raw,channel],check=True)
+
+def performance_audio(row,by_stem):
+ # Reuse the studio previews. The other parts are only inputs to the complete recording.
+ files=row['performance']
+ assert row['file'] in files and len(files)>1 and 'parts' not in row
+ published={r['file']:r for r in by_stem.values()}
+ with TemporaryDirectory(dir=out) as tmp:
+  for file in files:
+   assert re.fullmatch(r'editions/[a-z0-9]+\.szp1\.fun',file)
+   if file in published:
+    part=published[file]
+    assert part['num']==row['num'] and part['ref']==row['ref']
+    yield out/(part['stem']+'.f32')
+   else:
+    project=here/file
+    szp1.validate_project(project.read_bytes())
+    raw=Path(tmp)/'part.f32'
+    render_audio(project,raw)
+    yield raw
+
 def continuous_preview(row,by_stem):
  # Join uncompressed simulator output before matching loudness, so dynamics
  # carry across slot boundaries. De-click each splice without adding silence.
- parts=row['parts']
- assert parts[0]==row['stem'] and len(set(parts))==len(parts)>1
- name=row['stem']+'-full'
- with (out/(name+'.f32')).open('wb') as joined:
-  for i,stem in enumerate(parts):
+ if 'performance' in row:
+  parts=row['performance']
+  inputs=performance_audio(row,by_stem)
+ else:
+  parts=row['parts']
+  assert parts[0]==row['stem'] and len(set(parts))==len(parts)>1
+  for stem in parts:
    part=by_stem[stem]
    assert part['num']==row['num'] and part['ref']==row['ref'] and part['file'].endswith('.szp1.fun')
-   samples=array.array('f',(out/(stem+'.f32')).read_bytes())
+  inputs=(out/(stem+'.f32') for stem in parts)
+ name=row['stem']+'-full'
+ with (out/(name+'.f32')).open('wb') as joined:
+  for i,raw in enumerate(inputs):
+   samples=array.array('f',raw.read_bytes())
    for j in range(220):
     if i:samples[j]*=j/220
     if i+1<len(parts):samples[-j-1]*=j/220
@@ -168,7 +197,7 @@ def reviewed(row):
  ids=[szp1.U16.unpack_from(direct,szp1.IDS+4*t)[0] for t in range(4)]
  techniques,count,locks=reviewed_motion(direct,ids)
  raw=out/(stem+'.f32')
- subprocess.run(['node',here/'preview.cjs',project,raw,row.get('channel','mono')],check=True)
+ render_audio(project,raw,row.get('channel','mono'))
  samples=encode_preview(stem,row.get('fade',.06))
  bpm=szp1.U16.unpack_from(direct,8)[0]
  steps=direct[97]-64
@@ -234,7 +263,7 @@ if __name__=='__main__':
  for key in ['code','szp1Sha']:assert len(set(d[key] for d in records))==len(records),key
  by_stem={r['stem']:r for r in rows}
  for row in rows:
-  if 'parts' in row:continuous_preview(row,by_stem)
+  if 'parts' in row or 'performance' in row:continuous_preview(row,by_stem)
  manifest=dest/'manifest.json'
  if verify:
   expected=json.loads(manifest.read_text())

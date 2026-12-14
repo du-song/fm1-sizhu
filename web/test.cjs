@@ -261,6 +261,21 @@ function simulate(){
   assert.equal(await p.inputValue('#filter'),'ID 33');
   await p.fill('#filter','');
   assert.equal(await p.locator('.row').count(),published.length);
+  assert.equal(await p.locator('.fullPreview').count(),published.filter(s=>s.parts||s.performance).length);
+  for(const [id,entry] of published.entries()){
+    if(!entry.performance)continue;
+    const row='.row[data-id="'+id+'"]';
+    await click(row+' .fullPreview');
+    await p.waitForFunction(stem=>!player.paused&&player.currentTime>0&&
+      player.currentSrc.includes('/music/'+stem+'-full.mp3'),entry.stem);
+    assert.ok(await p.evaluate(id=>player.duration>songs[id].seconds,id),entry.title);
+    await click(row+' .fullPreview');
+    await p.waitForFunction(()=>player.paused);
+    await click(row+' .play');
+    await p.waitForFunction(stem=>!player.paused&&player.currentTime>0&&
+      player.currentSrc.includes('/music/'+stem+'.mp3'),entry.stem);
+    await click(row+' .play');
+  }
   await click('[data-view="guide"]');await click('[data-split="1"]');
   assert.equal(await p.locator('#splitKeys .part1').count(),13);
   await p.goBack();await p.waitForSelector('#projects');
