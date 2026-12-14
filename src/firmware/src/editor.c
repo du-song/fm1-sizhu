@@ -278,6 +278,12 @@ static void ed_sync(void)                                /* main loop */
 /* descriptor of parameter id of track t: the engine parameters of the engine it asked for
  * (t->engine follows in the audio ISR, after a short fade) */
 static const param_desc_t *ed_tdesc(const track_t *t, uint32_t id) { return param_desc_of(t->eng_req % NENGINES, id); }
+static int16_t ed_param_value(const track_t *t, const param_desc_t *d, const uint8_t *value)
+{
+    int32_t v = enum_orig(d, clamp(ed_rv(value), d->min, d->max));
+    return (int16_t)mod_destination(t->eng_req, d, v);
+}
+
 /* descriptor and value slot of (scope, id): scope 0 = the selected track, 1 = global */
 static const param_desc_t *ed_desc(uint32_t scope, uint32_t id, int16_t **vp)
 {
@@ -520,7 +526,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
                 set_engine((uint32_t)clamp(ed_rv(a + 2), 0, NENGINES - 1));
                 ed_load_after(&b);
             } else if (d->max > d->min) {
-                *vp = (int16_t)enum_orig(d, clamp(ed_rv(a + 2), d->min, d->max));
+                *vp = ed_param_value(TSEL, d, a + 2);
                 if (a[0] == 0) {
                     (void)motion_capture(TSEL, a[1], *vp);
                     load_extend(TSEL);                      /* (ui.c undo: an audition's values after G_ENGSEL) */
@@ -864,7 +870,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         d = ed_tdesc(t, a[1]);
         if (na >= 4u && !(chain_busy() && chain_owns(a[1]))) {
             if (d->max > d->min)                           /* as SET: clamped; a fixed value stays */
-                t->p[a[1]] = (int16_t)enum_orig(d, clamp(ed_rv(a + 2), d->min, d->max));
+                t->p[a[1]] = ed_param_value(t, d, a + 2);
             (void)motion_capture(t, a[1], t->p[a[1]]);
             ed_known(a[0], a[1]);
             ui.force = 1;

@@ -235,6 +235,7 @@ static void midi_cc_set(track_t *t, uint32_t id, uint32_t value)
 {
     const param_desc_t *d = param_desc_of(eng_idx(t->eng_req), id);
     int32_t v = d->min + ((int32_t)value * (d->max - d->min) + 63) / 127;
+    v = mod_destination(t->eng_req, d, v);
     if (d->max <= d->min || t->p[id] == v)
         return;
     t->p[id] = (int16_t)v;

@@ -61,6 +61,24 @@ _Static_assert(P_M2SRC == P_M1SRC + 3 && P_M4AMT == P_M1SRC + 11 && P_M4AMT + 1 
 #define MS_BIPOLAR(s) ((s) == MS_LFO || (s) == MS_KEY || (s) == MS_RAND || (s) >= MS_SH)
 #define MD_ENGINE(d) ((d) >= MD_E1 && (d) < MD_E1 + 8)           /* E1..E8: P_E0..P_E7 */
 
+/* E1 is an instrument ID on SiZhu, never a continuous modulation target.
+ * This covers both the matrix and VOICE 3 aftertouch. Keep the destination
+ * numbers stable for other engines and for the editor protocol. */
+static int32_t mod_destination(uint32_t engine, const param_desc_t *d, int32_t value)
+{
+    return engine == ENGI_SIZHU && d->names == N_MDST && value == MD_E1 ? MD_OFF : value;
+}
+
+/* Old presets can contain a sweep. A valid project can also have an
+ * inactive E1 route that would become unsavable once its amount changes. */
+static void track_fit_params(int16_t *dst, const int16_t *src, uint32_t engine)
+{
+    for (uint32_t i = 0; i < P_COUNT; i++) {
+        const param_desc_t *d = param_desc_of(engine, i);
+        dst[i] = (int16_t)mod_destination(engine, d, param_fit(d, src[i]));
+    }
+}
+
 /* slot k's source, destination, amount (k == NMSLOT: AFTERTOUCH's) */
 static inline uint32_t ms_src(const int16_t *p, uint32_t k) { return k < NMSLOT ? (uint32_t)p[P_M1SRC + 3u * k] : MS_AT; }
 static inline int32_t ms_dst(const int16_t *p, uint32_t k) { return k < NMSLOT ? p[P_M1DST + 3u * k] : p[P_ATDST]; }

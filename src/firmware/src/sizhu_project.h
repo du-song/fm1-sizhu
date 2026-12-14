@@ -10,7 +10,7 @@ _Static_assert(P_COUNT == 114 && P_E0 == 106 && NTRK == 4 && MOTION_MAX == 128 &
 
 static void szp_put(uint8_t *p, unsigned id) { p[0] = id; p[1] = id >> 8; }
 static unsigned szp_get(const uint8_t *p) { return p[0] | (p[1] << 8); }
-static int szp_local(unsigned id)
+static __attribute__((noinline)) int szp_local(unsigned id)
 {
     for (unsigned i = 0; i < NELEM(sz_ids); i++)
         if (id == sz_ids[i]) return i;

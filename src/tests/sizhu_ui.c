@@ -3,8 +3,40 @@
 #define SZ_TEST_BOOT
 #include "ui_test.c"
 #include <assert.h>
+static void test_mod_destinations(void)
+{
+    ui_power_on();
+    track_t *t = TSEL;
+    set_engine_of(t, ENGI_SIZHU);
+    for (unsigned k = 0; k < NMSLOT_ALL; k++) {
+        int at = k == NMSLOT;
+        unsigned id = at ? P_ATDST : P_M1DST + 3*k;
+        if (at) go_title("VOICE 3");
+        else { go_page(GR_MOD); mod_ui_slot = k; }
+        t->p[id] = MD_VIB;
+        turn(EN_K3, 1);
+        assert(t->p[id] == MD_E1 + 1);
+        turn(EN_K3, -1);
+        assert(t->p[id] == MD_VIB);
+        assert(mom_turn(2, 1) && t->p[id] == MD_E1 + 1);
+        mom_restore();
+        assert(t->p[id] == MD_VIB);
+    }
+    mod_ui_slot = 0;
+    go_page(GR_MOD);
+    set_engine_of(t, 0);
+    t->p[P_M1SRC] = MS_LFO;
+    t->p[P_M1AMT] = 42;
+    t->p[P_M1DST] = MD_VIB;
+    turn(EN_K3, 1);
+    assert(t->p[P_M1DST] == MD_E1);
+    set_engine_of(t, ENGI_SIZHU);
+    assert(!t->p[P_M1DST] && !t->p[P_M1SRC] && !t->p[P_M1AMT]);
+}
+
 int main(void)
 {
+    test_mod_destinations();
     ui_power_on();
     frame();
     for(int i=0;i<4;i++) assert(trk[i].engine==15 && trk[i].preset==i);

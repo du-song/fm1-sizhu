@@ -856,10 +856,7 @@ static void proj_bound(project_t *q)
             s->vel &= 127u;
             if (s->probability >= COND_FIRST + NCOND) s->probability = 0;
         }
-        for (i = 0; i < P_COUNT; i++) {
-            const param_desc_t *d = param_desc_of(q->t[t].engine % NENGINES, i);
-            q->t[t].p[i] = (int16_t)param_fit(d, q->t[t].p[i]);   /* (a retired KIT: the kit it plays) */
-        }
+        track_fit_params(q->t[t].p, q->t[t].p, q->t[t].engine % NENGINES);
     }
     q->sum = proj_sum(q);
 }
@@ -1130,10 +1127,7 @@ static int project_restore_runtime(const project_t *input)
         uint32_t e = s->engine;                         /* (< NENGINES: proj_engines_ok) */
         t->eng_req = (uint8_t)e;
         t->user = 0;                                    /* (no user preset slot is saved) */
-        for (i = 0; i < P_COUNT; i++) {                 /* every value back inside its range (param_fit) */
-            const param_desc_t *d = param_desc_of(e, i);
-            t->p[i] = (int16_t)param_fit(d, s->p[i]);
-        }
+        track_fit_params(t->p, s->p, e);
         t->preset = (uint8_t)(ENGINES[e]->npresets ? (s->preset >= PROJ_DEF_KEEP ? 0u : s->preset) % ENGINES[e]->npresets : 0u);
         memcpy(t->step, s->step, sizeof t->step);
         proj_steps(t->step);

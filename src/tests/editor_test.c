@@ -1380,12 +1380,55 @@ static int custom_palette(void)
     return bad;
 }
 
+static int sizhu_mod_routes(void)
+{
+    int bad = 0;
+    reset();
+    track_t *t = &trk[1];
+    set_engine_of(t, ENGI_SIZHU);
+    t->p[P_M1SRC] = MS_LFO;
+    t->p[P_M1AMT] = 42;
+    t->p[P_ATAMT] = -20;
+    uint8_t a[] = {1, P_M1DST, MD_E1, 64};
+    request(ED_TRACK_PARAM, a, sizeof a);
+    bad += check("SiZhu TRACK_PARAM uses addressed track, reports OFF", !t->p[P_M1DST] && !ed_rv(host_wire + 7));
+    a[0] = 0;
+    request(ED_SET, a, sizeof a);
+    bad += check("other engine retains E1", TSEL->p[P_M1DST] == MD_E1);
+    song.sel = 1;
+    a[1] = P_ATDST;
+    request(ED_SET, a, sizeof a);
+    bad += check("SiZhu pressure SET reports OFF", !t->p[P_ATDST] && !ed_rv(host_wire + 7));
+    a[2] = MD_E1 + 1;
+    request(ED_SET, a, sizeof a);
+    bad += check("SiZhu pressure E2 survives save and backup",
+                 t->p[P_ATDST] == MD_E1 + 1 && !project_save(0) && !ed_bk_capture());
+
+    /* A preset from older firmware may contain an active sweep. */
+    t->p[P_M1DST] = MD_E1;
+    bad += check("old SiZhu preset disables only INST", up_store(0, "OLD") == 3 && !up_load(0) &&
+                 !t->p[P_M1DST] && t->p[P_M1SRC] == MS_LFO && t->p[P_M1AMT] == 42 &&
+                 t->p[P_ATDST] == MD_E1 + 1 && t->p[P_ATAMT] == -20 && !ed_bk_capture());
+
+    /* A dormant destination in SZP1 was legal with source or amount zero. */
+    t->p[P_M1DST] = t->p[P_ATDST] = MD_E1;
+    t->p[P_M1SRC] = t->p[P_ATAMT] = 0;
+    bad += check("inactive INST route still imports", !project_save(1));
+    project_load(1);
+    t->p[P_M1SRC] = MS_LFO;
+    t->p[P_ATAMT] = 12;
+    bad += check("enabling source or pressure after load stays savable",
+                 !t->p[P_M1DST] && !t->p[P_ATDST] && !project_save(1) && !ed_bk_capture());
+    return bad;
+}
+
 #ifndef EDITOR_TEST_NO_MAIN                              /* (robust_test.c, fuzz_*.c: this file is their base) */
 int main(void)
 {
     int bad = preferences() + motion_locks() + framing() + uart_recovery() + steps() + samples() + song_protocol() + project_transport() + malformed_saves() +
               fm6_patches() + user_preset_roundtrip() + live_sync() + usb_burst() + menu_protocol() + drum_kit_retired() +
               learn_protocol() + custom_palette();
+    bad += sizhu_mod_routes();
     printf("%s\n", bad ? "EDITOR TEST FAILED" : "editor test passed");
     return bad != 0;
 }

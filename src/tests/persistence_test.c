@@ -259,6 +259,29 @@ static void as_edit(uint32_t i)                          /* a change a project h
     s->note[0] = (uint8_t)(20u + (s->note[0] + 1u + n++ % 50u) % 100u);
     s->vel = 100;
 }
+static int sizhu_autosave_test(void)
+{
+    reset();
+    as_power_on();
+    autosave_boot(1);
+    track_t *t = &trk[0];
+    set_engine_of(t, ENGI_SIZHU);
+    t->p[P_M4SRC] = MS_LFO;
+    t->p[P_M4AMT] = 30;
+    t->p[P_ATAMT] = 24;
+    /* CC value 69 maps to destination 12. Amount 12 is still valid. */
+    midi_cc_set(t, P_M4DST, 69);
+    midi_cc_set(t, P_ATDST, 69);
+    t->p[P_M4AMT] = 12;
+    t->p[P_LEVEL] = 75;
+    as_run(12000);
+    int ok = as.writes == 1 && !as.err;
+    as_power_on();
+    return check("SiZhu learned CC: autosave and reboot preserve subsequent edits",
+                 ok && autosave_boot(1) && !t->p[P_M4DST] && !t->p[P_ATDST] &&
+                 t->p[P_M4AMT] == 12 && t->p[P_LEVEL] == 75);
+}
+
 static int autosave_test(void)
 {
     int bad = 0, ok;
@@ -821,6 +844,7 @@ int main(void)
     bad += check("PLAY consumed before the settings snapshot defers the write",
                   irq_races == 3u && song.playing && !transport_req && persist_pending && erases == before);
     bad += mig_test();
+    bad += sizhu_autosave_test();
     bad += autosave_test();
     printf("%s\n", bad ? "PERSISTENCE TEST FAILED" : "persistence test passed");
     return bad != 0;

@@ -13,6 +13,10 @@
 
 [SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. The INST knob and live MIDI use local positions. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
 
+### If a SiZhu project fails to save on SZ48
+
+Keep the FM-1 powered on. On each SiZhu track, check all four **MOD** slots (K1 selects a slot) and **VOICE 3**. If **DST** or **ATDST** shows **INST**, turn K3 to **OFF**. Save the project and retry the backup before updating or powering off. To switch instruments on particular steps, use INST automation or parameter locks.
+
 ## Play from HOME
 
 **SOLO is the default.** All 27 keys play one part. Turn ALGORITHM to select T1–T4. Hold EDIT and turn K2 to change its instrument.

@@ -75,6 +75,16 @@ static int mom_down(void)                              /* LFO held where its tur
 {
     return ((fm1_in.buttons >> panel.btn[B_LFO]) & 1u) && !ui.menu && !ui.confirm && !name_on() && !ui.layer && !ui.uboot;
 }
+/* Both normal and momentary edits skip an unavailable destination in
+ * the direction of travel. Absolute controller writes instead select OFF. */
+static int16_t knob_value(const param_desc_t *d, int16_t from, uint32_t k, int32_t steps)
+{
+    int32_t v = param_turn(d, from, accel(EN_K1 + k, steps, d->fmt == F_ENUM ? 0 : d->max - d->min));
+    if (mod_destination(TSEL->eng_req, d, v) != v)
+        v += steps > 0 ? 1 : -1;
+    return (int16_t)v;
+}
+
 /* KNOB k turned s with LFO held: 1 = taken (a momentary value, or refused full), 0 = not a momentary value (the turn
  * goes as ever: the column picks, steps, acts) */
 static int mom_turn(uint32_t k, int32_t s)
@@ -114,7 +124,7 @@ static int mom_turn(uint32_t k, int32_t s)
         if (i == 0u)
             ui_message("MOMENTARY  [OCT+] KEEP");
     }
-    *vp = (int16_t)param_turn(d, *vp, accel(EN_K1 + k, s, d->fmt == F_ENUM ? 0 : d->max - d->min));
+    *vp = knob_value(d, *vp, k, s);
     return 1;
 }
 
@@ -1094,7 +1104,7 @@ static void edit_param(uint32_t slot, int32_t steps)
     d = page_desc(pg, slot, &vp);
     if (!d || !vp || d->max == d->min)
         return;
-    v = param_turn(d, *vp, accel(EN_K1 + slot, steps, d->fmt == F_ENUM ? 0 : d->max - d->min));
+    v = knob_value(d, *vp, slot, steps);
     if (vp == &TSEL->p[P_ATSNS] && !*vp && v)             /* AFTERTOUCH on (1.8): the engine's routing, if none */
         at_turn_on(TSEL);
     *vp = (int16_t)v;
@@ -1890,7 +1900,7 @@ static void ui_input(void)
         if (ui.home) {
             int16_t *vp;
             const param_desc_t *d = home_param(k, &vp);
-            *vp = (int16_t)param_turn(d, *vp, accel(EN_K1 + k, s, d->fmt == F_ENUM ? 0 : d->max - d->min));
+            *vp = knob_value(d, *vp, k, s);
             motion_capture(home_trk(k), (uint32_t)(vp - home_trk(k)->p), *vp);   /* (LEVELS: that track's, as MIXER) */
             ml_knob(home_trk(k), (uint32_t)(vp - home_trk(k)->p));
         } else {
