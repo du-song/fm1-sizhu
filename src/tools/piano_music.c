@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Plays a list of notes on SAMPLE's PIANO through the firmware's voices, effects and master, to a 16-bit stereo WAV:
  * what the device plays. tools/piano_music.py writes the list and builds this file once for each sample header
- * (the shipped PIANO, and PIANO with unison strings).
+ * (PIANO with one string a note, and with unison strings).
  *   piano_music EVENTS OUT.wav REVERB
  * EVENTS: a line "SAMPLE NOTE VELOCITY" for each event, in time order; VELOCITY 0 ends the note; the last line
  * gives the end of the file (NOTE 0). REVERB: the track's send to the ROOM reverb, 0 .. 127. */

@@ -120,7 +120,8 @@ Set these environment variables to `0` or `1`. Defaults are defined in
 The SLICE engine's PIANO is the PIANO set's middle C. To listen to the zones, write them as WAV files:
 `python3 tools/gen_sets.py build/sets`. Releases up to SZ48 used CC0 recordings from Versilian Studios
 (`LICENSES/ATTRIBUTION-samples-to-SZ48.txt`).
-PIANO unison strings (2 or 3 detuned strings per note) are a test option and are off in the build.
-To compare them by ear after the ADPCM encode and decode: `python3 tools/piano_ab.py build/piano-ab`.
+A PIANO note has 2 or 3 unison strings, 2.5 times the nominal detune (`PIANO_UNISON` in `tools/gen_sets.py`),
+chosen by ear against one string and the nominal detune.
+To compare the three by ear after the ADPCM encode and decode: `python3 tools/piano_ab.py build/piano-ab`.
 To compare them in music, played by the firmware's SAMPLE engine (Bach, Satie and 茉莉花, dry and with the ROOM
 reverb): `python3 tools/piano_music.py build/piano-music`.

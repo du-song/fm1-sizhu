@@ -13,12 +13,12 @@ the effects and the master, as the device plays them):
                          (its four guzheng tracks together)
 Each piece is written dry and with a send of 40 to the ROOM reverb, in three variants that sort
 next to each other:
-  "1 bach-prelude-c dry a-plain.wav"          one string per note: the shipped samples
+  "1 bach-prelude-c dry a-plain.wav"          one string per note: the PIANO before the unison
   "1 bach-prelude-c dry b-unison.wav"         unison X (default 1: the nominal spread, gen_sets.UNISON_CENTS)
-  "1 bach-prelude-c dry c-unison-wide.wav"    unison Y (default 2.5), to hear the direction of the change
+  "1 bach-prelude-c dry c-unison-wide.wav"    unison Y (default 2.5: the shipped samples, gen_sets.PIANO_UNISON)
 
 For each variant the script makes the sample header as gen_samples.py does and builds piano_music.c
-against it. It stops if the plain header is not the shipped one (build/gen/felucca_samples.h). The
+against it. It stops if the header with the shipped unison is not build/gen/felucca_samples.h. The
 three variants of a file then get the same RMS (attenuation only), and one gain for all three puts
 the highest peak at -3 dB.
 """
@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE.parent
 sys.path.insert(0, str(HERE))
 import gen_samples  # noqa: E402
+import gen_sets  # noqa: E402
 
 FS = 44100
 TAIL = 3.0                   # seconds after the last note
@@ -167,8 +168,8 @@ def main(outdir, unison, wide):
         d = work / v
         d.mkdir(exist_ok=True)
         text = gen_samples.build(x).header()
-        if not x and text != shipped.read_text():
-            sys.exit("piano_music: the plain header is not the shipped build/gen/felucca_samples.h")
+        if x == gen_sets.PIANO_UNISON and text != shipped.read_text():
+            sys.exit(f"piano_music: the header of {v} is not the shipped build/gen/felucca_samples.h")
         (d / "felucca_samples.h").write_text(text)
         player[v] = d / "piano_music"
         subprocess.run(["cc", "-O2", "-w", f"-I{d}"] + [f"-I{SRC / i}" for i in INCLUDE] +
