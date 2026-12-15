@@ -36,6 +36,22 @@ Each source has a separate draft in memory until you reload or close the page. *
 
 Note and instrument editing requires a regular SiZhu track. The studio uses its internal clock for preview and preserves the saved clock source. External user samples are unavailable in the browser.
 
+## Scores from a score sheet
+
+Studio opens a [compact score](../doc/SCORE-FORMAT.md): one phrase for one to four instruments, with one token for each step. **Import file** reads it as a `.json` file. A link that ends in `#score=` and the score opens it as a sketch in the **Imported** group. [score.js](score.js) changes the score into a normal project. It starts from the project of a new device and loads the factory sound of each instrument, so the result is the same as a project that you make on the FM-1.
+
+The format is for LLM tools that read staff notation or jianpu. The site publishes [/llms.txt](https://sizhu.rollingcode.org/llms.txt) for them. The build makes these files in [llm.py](llm.py):
+
+| Site path | Source | Contents |
+|---|---|---|
+| `/llms.txt` | [llms.txt](llms.txt), with the instrument list from the registry | The short index. It is sufficient for a simple score |
+| `/doc/SCORE-FORMAT.md` | [SCORE-FORMAT.md](../doc/SCORE-FORMAT.md) | The full score format |
+| `/doc/INSTRUMENT-IDS.md` | [INSTRUMENT-IDS.md](../doc/INSTRUMENT-IDS.md) | The 52 instruments and their technique IDs. `make docs` generates it |
+| `/doc/PROJECT-JSON.en.md` | [PROJECT-JSON.en.md](../doc/PROJECT-JSON.en.md) | The full project JSON |
+| `/llms-full.txt` | All of the above | One file for a tool that reads only one address |
+
+The published copies have full addresses in place of relative links. The build stops when a link is broken or when `INSTRUMENT-IDS.md` is not current. `node web/score.cjs` checks the score reader, each example in these documents and the playback in the simulator. It is part of `make test-simulator`.
+
 ## Performance data
 
 The [project files](music/editions/) contain the reviewed notes, timing, dynamics and technique changes. The site renders one pass through the WebAssembly simulator for each preview, matches loudness to −20 LUFS with peak headroom and fades the last fraction of a second. Jasmine Flower uses the left channel and a 120 ms fade to match its approved audition. The other files in this directory use the stereo average and a 60 ms fade.

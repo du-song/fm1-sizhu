@@ -602,6 +602,29 @@ function simulate(){
   await p.setInputFiles('#files',[{name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))}]);
   await check(/checksum mismatch/);
   await p.setInputFiles('#files',resolve(__dirname,'music/library/047.szp1.fun'));await check(/Imported 1/);
+  // A compact score becomes a project from the new-device project and the factory sounds.
+  const compact={format:'sizhu-score',version:1,name:'TEST SCORE',title:'Test score',bpm:96,division:'1/8',bar:4,
+    tracks:[{instrument:33,notes:'A4 - B4 D5 | E5v110 - 0 0',techniques:{vibrato:70}},{instrument:248,notes:'D4 0 D4+D#4 D4'}]};
+  const scoreFile=file=>p.setInputFiles('#files',[{name:'score.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))}]);
+  await scoreFile([compact,{...compact,name:'TEST 2',title:'Test score 2'}]);
+  await check(/Imported 2/);
+  assert.deepEqual(await p.evaluate(()=>{
+    const [a,b]=library.slice(-2),raw=a.bytes,base=Project.base,exported=exportFile(studio.bytes(),0,catalogData.simulator);
+    return {titles:[a.title,b.title],groups:[a.group,b.group],names:[projectName(raw),projectName(b.bytes)],bpm:a.bpm,
+      selected:equal(studio.bytes(),raw),ids:a.trackIds,lengths:[0,1,2,3].map(t=>raw[base(t)+29]-64),
+      division:raw[base(0)+30]-64,vibrato:exported.tracks[0].techniques.vibrato,
+      steps:exported.tracks[0].steps.slice(0,8).map(x=>x.type[0]+x.notes.join('+')+(x.velocity||'')),
+      kit:exported.tracks[1].steps[2].notes,
+      factory:catalogData.panel.factory[33].every((v,i)=>v===null||i===106||[29,30,32,110,111,112,113].includes(i)||raw[base(0)+i]===64+v)};
+  }),{titles:['Test score','Test score 2'],groups:['Imported','Imported'],names:['TEST SCORE','TEST 2'],bpm:96,selected:true,
+    ids:[33,248,97,248],lengths:[8,4,8,8],division:1,vibrato:70,
+    steps:['n69'+96,'t','n71'+96,'n74'+96,'n76'+110,'t','r','r'],kit:[62,63],factory:true});
+  assert.match(await p.locator('.row',{hasText:'Test score 2'}).innerText(),/Test score 2\nscore\.json\nErhu · ID 33 · 96 BPM/);
+  await click('#draftPlay');await p.waitForSelector('#draftGrid .sounding');await click('#draftPlay');
+  await scoreFile({...compact,tracks:[{instrument:33,notes:'A4 - | H4 -'}]});
+  await check(/Invalid score · track 1, step 3 \(bar 2, step 1\): "H4" is not a note/);
+  await scoreFile({...compact,tracks:[{instrument:3,notes:'A4'}]});
+  await check(/Invalid score · track 1: unknown instrument 3/);
   await click('[data-group="All"]');await click('#connect');await check(/Connected/);
   const disconnectFM1=async()=>{
     await click('#connect');
@@ -795,6 +818,41 @@ function simulate(){
     await p.setViewportSize({width,height:940});
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
     await p.screenshot({path:resolve(tmpdir(),'sizhu-test-'+lang+width+'.png')});
+  }
+  {
+    // A score link opens as a sketch in Studio. A reload opens the same sketch and adds no second row.
+    const site=process.env.INSTALLER_URL||'http://127.0.0.1:8796';
+    await en();
+    await p.goto(site+'/#score=name=LINK_TEST&title=Link_test&bpm=90&div=1/8&t=97:D5,E5,Fs5,A5,B5,-,A5,-&t=248:D4,0,D4,D4');
+    await p.reload();
+    await p.waitForSelector('#projects');
+    await check(/Opened the score from the link as a sketch\. Click Play/);
+    const opened=()=>p.evaluate(()=>{
+      const rows=library.filter(s=>s.group==='Imported'),b=studio.bytes();
+      return {rows:rows.length,title:rows[0].title,name:projectName(b),bpm:rows[0].bpm,ids:[0,1].map(t=>Project.instrument(b,t)),
+        notes:exportFile(b,0,catalogData.simulator).tracks[0].steps.slice(0,8).map(x=>x.type[0]+x.notes.join('+')),
+        hash:location.hash.slice(0,7),view:activeView,group};
+    });
+    const expected={rows:1,title:'Link test',name:'LINK TEST',bpm:90,ids:[97,248],
+      notes:['n74','n76','n78','n81','n83','t','n81','t'],hash:'#score=',view:'projects',group:'Imported'};
+    assert.deepEqual(await opened(),expected);
+    assert.equal(await p.locator('.row').count(),1);
+    await click('#draftPlay');await p.waitForSelector('#draftGrid .sounding');
+    await p.waitForFunction(()=>$('draftPlay').textContent==='Play');
+    // The same link again, as a browser does when the person opens it a second time in the tab.
+    await p.evaluate(()=>window.dispatchEvent(new HashChangeEvent('hashchange')));
+    await check(/Opened the score/);
+    assert.deepEqual(await opened(),expected);
+    await zh();await check(/已将链接中的乐谱打开为草稿/);
+    await hant();await check(/已將連結中的樂譜開啟為草稿/);await en();
+    await p.goto(site+'/#score=bpm=90&t=97:D5,H5');await p.reload();await p.waitForSelector('#projects');
+    await check(/Invalid score · track 1, step 2: "H5" is not a note/);
+    assert.equal(await p.evaluate(()=>library.filter(s=>s.group==='Imported').length),0);
+    await p.goto(site+'/#score='+encodeURIComponent(JSON.stringify({format:'sizhu-score',version:1,bpm:90,
+      tracks:[{instrument:97,notes:'D5 E5 F#5 A5 B5 - A5 -',techniques:{breathVibrato:60}}]})));
+    await p.reload();await p.waitForSelector('#projects');
+    await check(/Opened the score/);
+    assert.equal(await p.evaluate(()=>exportFile(studio.bytes(),0,catalogData.simulator).tracks[0].techniques.breathVibrato),60);
   }
   for(const view of ['home','instruments','guide','firmware']){
     await p.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/#'+view);

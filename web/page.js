@@ -257,6 +257,30 @@ function downloadSong(s){
   download('SiZhu-'+songLabel(s),file);
   notice(()=>local('Downloaded '+songLabel(s)+' as SiZhu text JSON.','已下载 '+songLabel(s)+' 的丝竹文本 JSON。','已下載 '+songLabel(s)+' 的絲竹文字格式 JSON。'));
 }
+// One row of the Imported group. The caller sets the id when the row joins the library.
+function imported({bytes,title,en,slot=0,firmware}){
+  projectFormat(bytes);
+  const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
+  return {title,en,inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,bpm:bytes[8]|bytes[9]<<8,group:'Imported',bytes,slot,firmware};
+}
+// A #score= link opens as a sketch. The same link does not add the sketch a second time.
+function openScore(text){
+  try{
+    let first;
+    for(const row of Score.entries(Score.fromLink(text),'sizhu-score').map(imported)){
+      let s=library.find(x=>x.bytes&&equal(x.bytes,row.bytes));
+      if(!s){
+        s=row;s.id=library.length;
+        library.push(s);
+      }
+      first??=s;
+    }
+    group='Imported';$('filter').value='';draw();studio.select(first,true);
+    notice(()=>local('Opened the score from the link as a sketch. Click Play to hear it. Nothing was written to the device.',
+      '已将链接中的乐谱打开为草稿。点击“试听”即可播放，尚未写入设备。',
+      '已將連結中的樂譜開啟為草稿。點選「試聽」即可播放，尚未寫入裝置。'));
+  }catch(e){notice(errorText(e),true);}
+}
 $('import').onclick=()=>$('files').click();
 $('files').onchange=()=>task(async()=>{
   const files=Array.from($('files').files);$('files').value='';
@@ -265,12 +289,15 @@ $('files').onchange=()=>task(async()=>{
     requireOK(f.size<=1024*1024,'Select individual .fun or project JSON files.');
     const isJSON=/\.json$/i.test(f.name);
     const json=isJSON?JSON.parse(await f.text()):null;
+    if(Score.is(json)){
+      added.push(...Score.entries(json,f.name).map(imported));
+      continue;
+    }
     const bytes=isJSON?parseProject(json):new Uint8Array(await f.arrayBuffer());
-    projectFormat(bytes);
-    const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
-    added.push({title:projectName(bytes),en:f.name,inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,bpm:bytes[8]|bytes[9]<<8,group:'Imported',
-      id:library.length+added.length,bytes,slot:[0,1,2,3].includes(json?.slot)?json.slot:0,firmware:typeof json?.firmware==='string'?json.firmware:undefined});
+    added.push(imported({bytes,title:projectName(bytes),en:f.name,
+      slot:[0,1,2,3].includes(json?.slot)?json.slot:0,firmware:typeof json?.firmware==='string'?json.firmware:undefined}));
   }
+  added.forEach((s,i)=>s.id=library.length+i);
   if(!added.length)return;
   library.push(...added);group='Imported';$('filter').value='';draw();studio.select(added[0],true);
   notice(()=>local('Imported '+added.length+' project(s) for this session. Nothing was written to the device.','本次已导入 '+added.length+' 个项目，尚未写入设备。','本次已匯入 '+added.length+' 個專案，尚未寫入裝置。'));
@@ -477,7 +504,8 @@ $('showDevice').onclick=()=>{
 };
 function route(){
   if(location.hash==='#repertoire')history.replaceState(null,'','#projects');
-  const [page,param]=location.hash.slice(1).split('/');
+  const score=location.hash.startsWith('#score=')?location.hash.slice(7):null;
+  const [page,param]=score===null?location.hash.slice(1).split('/'):['projects'];
   studio.stop();player.pause();playing=null;
   const previous=activeView;
   if(previous==='projects')live.stop();
@@ -503,6 +531,7 @@ function route(){
     window.scrollTo(0,0);
     $('heading').focus({preventScroll:true});
   }
+  if(score!==null&&!busy)openScore(score);
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{

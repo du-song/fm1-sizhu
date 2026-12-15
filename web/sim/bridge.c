@@ -148,6 +148,11 @@ EXPORT unsigned sim_factory(unsigned slot){
     str_cpy((char*)raw.raw+2*P_COUNT,sz_bank[slot].name,13);
     return sz_ids[slot];
 }
+/* The project of a new device, as stored bytes: the base of a compact score. */
+EXPORT int sim_blank(void){
+    project_capture(&proj_scratch);
+    return proj_pack(&raw,&proj_scratch);
+}
 EXPORT int sim_display(unsigned index,int value,int insert,int sync){
     if(index>=P_COUNT+G_COUNT)return 0;
     track_t *t=&trk[0];

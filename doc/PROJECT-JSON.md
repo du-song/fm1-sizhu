@@ -1,5 +1,7 @@
 # 丝竹工程 JSON v1
 
+[English](PROJECT-JSON.en.md) · [精简乐谱格式（英文）](SCORE-FORMAT.md)
+
 在编曲室下载草稿、曲库原稿或可识别的 FM-1 槽位，可以得到 UTF-8 文本文件。根对象的 `format` 为 `"sizhu-project"`，`version` 为整数 `1`。编辑后直接导入即可，网页会校验数值、重建 [SZP1](SZP1.md) 并计算校验和。手工改文件时无需计算 CRC。每个文件最大 1 MiB。
 
 旧版 `felucca-project` JSON 和 3,840 字节的 SZP1 `.fun` 仍可导入。要迁移旧工程，导入后下载草稿。无法无损转换的槽位会按原始 Felucca 格式归档。整机备份继续使用 Felucca 备份格式，单个工程不包含外部用户采样。
