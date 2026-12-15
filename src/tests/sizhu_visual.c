@@ -68,7 +68,7 @@ static void check_expression(void)
     uint32_t quiet=play_once(1,66,44,P_E6,190);
     assert(quiet!=play_once(1,66,116,P_E6,190));
     assert(quiet!=play_once(1,71,44,P_E6,190));
-    for (int id=0;id<45;id++) {
+    for (int id=0;id<(int)NELEM(sz_bank);id++) {
         start_plate(id);
         for (int k=P_E1;k<=P_E7;k++) trk->p[k]=127;
         for (int i=0;i<8;i++) trk_note_on(trk,50+3*i,127);
@@ -81,15 +81,15 @@ static void check_expression(void)
         }
     }
     ui_prefs=0;
-    puts("PLAY K1-K4, velocity, pitch and 450 eight-note palette/layout cases passed");
+    printf("PLAY K1-K4, velocity, pitch and %d eight-note palette/layout cases passed\n",(int)NELEM(sz_bank)*NPALETTES);
 }
 #ifndef SCENE_TEST
 int main(void)
 {
     FILE *fp=fopen("build/plates.raw","wb");
     assert(fp);
-    uint32_t idle[45];
-    for(int id=0;id<45;id++) {
+    uint32_t idle[NELEM(sz_bank)];
+    for(int id=0;id<(int)NELEM(sz_bank);id++) {
         start_plate(id);
         dump(fp);
         idle[id]=art();
@@ -142,6 +142,7 @@ int main(void)
     fclose(fp);
     check_split();
     check_expression();
-    puts("45 distinct drawings, note attacks, motion, release, reduced motion, PLAY, large UI, split routing and scope passed");
+    printf("%d",(int)NELEM(sz_bank));
+    puts(" distinct drawings, note attacks, motion, release, reduced motion, PLAY, large UI, split routing and scope passed");
 }
 #endif

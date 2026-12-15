@@ -140,7 +140,8 @@ static void graph_sizhu(const track_t *selected)
 #else
             if (id==3) note=sz_kit_pad(note)->pitch;
 #endif
-            x=plate==38?drums[note%4]:plate==31?77+86*(note%2):
+            x=plate==38?drums[note%4]:plate==31?77+86*(note%2):plate==50?87+66*(note%2):
+                plate==45?92+28*(note%3):
                 plate==36?83+74*(note%2):plate==12 || plate==13?56+32*(note%5):120;
             x+=(plate==12?s->strike:vib)>>4; y=0;
             for (int j=0;j<3;j++) {
@@ -150,7 +151,7 @@ static void graph_sizhu(const track_t *selected)
         } else {
             int pick=kind==SZ_PICK, bow=kind==SZ_BOW;
             int fan=id==0 || id==4 || id==10 || id==32 || id==39;
-            int slide=id==4 || id==32?p[4]:bow || id==8 || id==9 || id==33?depth:0;
+            int slide=id==4 || id==32?p[4]:bow || id==8 || id==9 || id==33 || id==47?depth:0;
             x-=slide*pulse>>6;
             if (id==0 || id==5 || id==7) {
                 int sweep=id?depth:tool;
@@ -161,15 +162,15 @@ static void graph_sizhu(const track_t *selected)
             if (id==6 && depth) sz_oval(65,0,39+(depth>>5),39+(depth>>5),ink);
             if (id==20) x=99+(note%4)*14;
             if (id==21) x=47+(note%13)*12;
-            if (id==22 || id==35 || id==41) {
-                int n=id==22?13:id==35?9:6, step=id==22?7:id==35?10:7;
+            if (id==22 || id==35 || id==41 || id==51) {
+                int n=id==22?13:id==35?9:id==51?11:6, step=id==22?7:id==35?10:id==51?8:7;
                 x=120-n*step/2+(note%n)*step+step/2-2;
                 for (int j=-depth/50;j<=depth/50;j++)
                     sz_line(x+j*step,20,x+j*step,-power,ink);
             }
             if (kind==SZ_AIR || kind==SZ_REED) {
                 if (id==25 || id==26) y+=sz_sin(phase*2,depth>>4);
-                else if (id!=22 && id!=35 && id!=41) x-=depth*pulse>>7;
+                else if (id!=22 && id!=35 && id!=41 && id!=51) x-=depth*pulse>>7;
             }
             x=clamp(x,32,207);
             amp=clamp(amp,2,37-(y<0?-y:y));

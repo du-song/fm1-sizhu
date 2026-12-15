@@ -441,7 +441,7 @@ function renderView(){
     // The brush-style wordmark keeps 丝竹 in every language, like the logo.
     home:[local('Open-source firmware','开源固件','開源韌體')+' · M-VAVE FM-1',local('SiZhu','丝竹','丝竹'),
       local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。','為 FM-1 帶來數十種中國樂器與多種環境音。也可直接在瀏覽器中演奏。')],
-    instruments:[local('45 instruments · 8 soundscapes','45 种乐器 · 8 种环境音','45 種樂器 · 8 種環境音'),local('Instruments','乐器','樂器'),
+    instruments:[local('52 instruments · 8 soundscapes','52 种乐器 · 8 种环境音','52 種樂器 · 8 種環境音'),local('Instruments','乐器','樂器'),
       local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。','查看每件樂器的四個 PLAY 旋鈕技法，試聽對應選段。')],
     projects:[local('SiZhu · '+songs.length+' sketches','丝竹 · '+songs.length+' 份草稿','絲竹 · '+songs.length+' 份草稿'),local('Studio','编曲室','編曲室'),local('Start with a sketch or import your own. Play it back as you change notes, instruments and tempo.','从示例或自己的工程开始，边听边改音符、乐器和速度。','從範例或自己的專案開始，邊聽邊改音符、樂器和速度。')],
     firmware:['M-VAVE FM-1',local('Firmware','固件','韌體'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。','透過 USB MIDI 備份專案並更新 FM-1 韌體。')],

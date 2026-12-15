@@ -44,8 +44,25 @@ profiles = {
  35:(55,.36,[100,32,25,6,4,3,2,1,1],.68),
  47:(51,.42,[98,96,88,14,15,21,13,8,10,13],1.4),
  45:(72,.08,[100,11,5,6,2,1,.6,.4],.75),
+ # 民间热瓦普 and 中音笙, after the shared colour so the earlier cycle
+ # rows keep their places. Their sound comes from the register rows below.
+ 50:(62,.50,[26,82,88,46,40,56,36,22,9,8,7,5,4,3,2],2.2),
+ 54:(64,.30,[100,24,10,6,4,5,2.5,1.5,1],.7),
 }
 aliases={}
+# One design row for each stored register, in place of a shifted profile.
+# CCMUSIC CTIS references: median partial levels of held notes in that
+# register, adjusted for the excitation filter. The lowest rawap row
+# continues the body resonance below the measured range.
+registers={
+ 50:{53:[10,42,82,113,115,124,131,125,115,85,63,48,37,28,22,19],
+     65:[22,94,70,60,77,71,50,46,26,23,19,17,11,8],
+     76:[95,69,37,37,12,11,12,9,8,6,3],
+     86:[100,37,8,5,5,4,2],
+     98:[100,13,5,3,2]},
+ 54:{53:[100,45,30,12,8,8,6,4,3,2,2,1],65:[100,24,10,6,4,5,2.5,1.5,1,.6],
+     76:[100,38,17,10,4,3,2,1,1],86:[100,55,12,5,2,1,.6],98:[100,28,4,1,.5]},
+}
 
 def erhu_lower(open_d):
     # Match the phase of the existing register at the upper end.
@@ -69,7 +86,7 @@ def erhu_lower(open_d):
 def cycles(idx,note,limit):
     if idx==1 and note==53:return erhu_lower(False)
     pivot,weight,h,edge=profiles[idx]
-    pick=idx in (0,32,33,45,47) or 4<=idx<=11
+    pick=idx in (0,32,33,45,47,50) or 4<=idx<=11
     # Shift the resonant envelope while retaining string nodes / reed parity.
     ratio=2**((note-pivot)/12)
     a=[]
@@ -112,6 +129,9 @@ def cycles(idx,note,limit):
         # Bring out the bridge resonance on the lower strings.
         for i in range(len(a)):
             a[i]+=65*math.exp(-((i+1)*440*2**((note-69)/12)-1380)**2/230000)
+    if idx in registers:
+        row=registers[idx][note]
+        a=[row[i] if i<len(row) else row[-1]*(len(row)/(i+1))**2 for i in range(len(a))]
     if pick:
         soft=[v/(1+(i/3.9)**1.85) for i,v in enumerate(a)]
         loud=[v*(1+edge*(i/(i+7))) for i,v in enumerate(a)]
@@ -280,7 +300,7 @@ def main():
         print('static const int8_t sz_wave[][3*258+2*130] = {',file=f)
         # Only the soft cycle of the shared touched harmonic is read.
         # Its zone offset is exactly half the paired zone offset.
-        assert list(profiles)[-1]==45
+        assert 45 in profiles and 45 not in family.anchors
         legacy=[i for i in profiles if i!=45 and i not in family.anchors]
         for idx in legacy:
             print('    { /* model',idx,'*/',file=f)
@@ -305,5 +325,9 @@ def main():
                 return -1-families.index(i)
             return legacy.index(idx) if idx in legacy else 0
         print('static const int8_t sz_index[] = {',file=f)
-        print('    '+','.join(str(bank(i)) for i in range(48))+'};',file=f)
+        # INST slots first. Models after the first 45 take keys from 48.
+        # The shared touch, a spare and the da ruan colour stay last.
+        from sizhu_registry import slots
+        keys=[i if i<45 else i+3 for i in range(len(slots))]+[45,46,47]
+        print('    '+','.join(str(bank(i)) for i in keys)+'};',file=f)
 if __name__=='__main__': main()

@@ -115,6 +115,13 @@ From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below 
 | 163 | 42 | 堂鼓 Tanggu | 滚奏 | 鼓边 | 击力 | 止音 | Compare the compact drumhead ring with the lower, longer resonance in slot 27. |
 | 191 | 43 | 小锣 Small gong | 滚奏 | 击点 | 击力 | 止音 | Listen for the pitch rising after each light tap. Compare it with the large gong in 30. |
 | 169 | 44 | 手鼓 Hand drum | 滚奏 | 鼓边 | 击力 | 止音 | A tight hand strike with a resonant skin. The videos focus on Xinjiang frame drum playing. |
+| 206 | 45 | 云锣 Yunluo | 滚奏 | 击点 | 击力 | 止音 | A clear pitch from each small gong, with a short, mellow ring. Play a melody in the upper register. |
+| 38 | 46 | 大胡 Dahu | 颤弓 | 揉弦 | 弓压 | 滑音 | Compare the broad low register with 中胡. Listen for the body resonance under long bows. |
+| 25 | 47 | 民间热瓦普 Folk rawap | 滚奏 | 揉弦 | 拨弦 | 滑音 | A bright, dry pluck on a skin soundboard. The source is 民间热瓦普. Compare it with the bass rawap in slot 33. |
+| 45 | 48 | 椰胡 Yehu | 颤弓 | 揉弦 | 弓压 | 滑音 | A soft, hollow tone from the coconut shell body. Compare the upper notes with 高胡. |
+| 91 | 49 | 二弦 Erxian | 颤弓 | 揉弦 | 弓压 | 滑音 | Listen for the bright nasal edge above a weak fundamental. Compare it with 京胡. |
+| 211 | 50 | 小钹 Small cymbals | 滚奏 | 击点 | 击力 | 止音 | Compare the higher pitch and thinner wash with the cymbals in slot 31. |
+| 120 | 51 | 中音笙 Alto sheng | 吐音 | 气震音 | 气声 | 和音 | Compare the round middle register with 笙 and 低音笙. Turn K4 to add a fifth. |
 <!-- END PLAY TABLE -->
 
 ## Build from the included source

@@ -100,7 +100,7 @@ static void checks(void)
     midi_event(0xb0,1,1,108);
     assert(midi_channel(1)->wheel==108);
     puts("432 layout transitions, quartet, stealing, MIDI bend and pedal passed");
-    assert(NELEM(sz_bank)==45 && NELEM(sz_bodies)==45);
+    assert(NELEM(sz_bank)==52 && NELEM(sz_bodies)==52);
     /* All 128 notes, including the partial top octave. The received
      * note must survive for note-off even though the pad fixes pitch. */
     static const uint8_t expected[]={27,28,29,30,31,42,37,38,43,44,36,12};
@@ -125,7 +125,7 @@ static void checks(void)
         assert(!gates(0));
     }
     puts("12 percussion pads and 128 MIDI note routes passed");
-    for(int id=0;id<45;id++) {
+    for(int id=0;id<(int)NELEM(sz_bank);id++) {
         assert(sz_bank[id].e[7]==0);
         assert((unsigned)sz_bank[id].e[0]<NELEM(sz_bodies));
         host_preset(&trk[0],15,id);
@@ -136,7 +136,7 @@ static void checks(void)
             trk_note_off(&trk[0],k);
         }
     }
-    puts("5760 extreme parameter/note combinations passed");
+    printf("%d extreme parameter/note combinations passed\n",(int)NELEM(sz_bank)*128);
     for(int p=0;p<4;p++) {
         host_preset(&trk[p],15,p);
         for(int j=0;j<2;j++) trk_note_on(&trk[p],60+p*5+j,115);
@@ -227,17 +227,20 @@ static int block_at(int ms) { return (ms*441+160)/320; }
 static void phrase(int k,int block)
 {
     static const uint8_t root[]={50,69,79,60,43,50,48,62,48,55,48,50,57,69,74,57,72,76,
-        62,79,64,72,64,70,65,62,64,35,93,76,55,72,60,45,71,45,98,89,55,46,64,65,62,77,78};
+        62,79,64,72,64,70,65,62,64,35,93,76,55,72,60,45,71,45,98,89,55,46,64,65,62,77,78,
+        72,46,62,65,72,72,60};
+    _Static_assert(NELEM(root)==NELEM(sz_bank),"one phrase root per instrument");
     const gesture *seq;
     int count;
     unsigned id=sz_bank[k].e[0];
 #define PLAY(g) do { seq=(g); count=NELEM(g); } while(0)
     if (k==3) PLAY(kit);
+    else if (id==SZ_YUNLUO) PLAY(slow);
     else if (sz_bodies[id].kind==SZ_HIT && id>=27) PLAY(percussion);
     else if (id==SZ_DUXIAN) PLAY(slide_phrase);
-    else if (id==SZ_RAWAP) PLAY(strokes);
+    else if (id==SZ_RAWAP || id==SZ_MINRAWAP) PLAY(strokes);
     else if (id==SZ_BILI) PLAY(flute_phrase);
-    else if (id==SZ_LUSHENG || id==SZ_BASS_SHENG) PLAY(pipes);
+    else if (id==SZ_LUSHENG || id==SZ_BASS_SHENG || id==SZ_ZHONGSHENG) PLAY(pipes);
     else if (id==SZ_MATOU || id==SZ_ZHUI) PLAY(bow);
     else if (k>=32 || id==12 || id==13 || id==4 || id==22) PLAY(slow);
     else if (id==0 || id==10 || id==11) PLAY(zheng);

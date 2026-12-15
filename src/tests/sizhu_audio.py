@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Run from project root, after compiling tests/sizhu.c."""
-import subprocess, wave, tempfile
+import json, subprocess, wave, tempfile
 from pathlib import Path
 import numpy as np
+
+slots = len(json.loads(Path('registry/engine.json').read_text())['slots'])
 
 def read(file):
     with wave.open(str(file),'rb') as w:
@@ -43,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert max(map(abs,errors))<10 and min(drops)>6
 out=Path('build/audio')
 out.mkdir(exist_ok=True)
-for k in range(45):
+for k in range(slots):
     render(k,out/f'{k:02}.wav')
 render(-1,out/'Moon-Gate.wav')
 
@@ -128,7 +130,7 @@ print('Technique audio checks passed')
 with tempfile.TemporaryDirectory() as tmp:
     def test_sound(i,values):
         return render(i,Path(tmp)/'case.wav',65,*values)
-    for i in range(45):
+    for i in range(slots):
         normal=test_sound(i,[0,0,0,0])
         for j in range(4):
             args=[0]*4
@@ -139,4 +141,4 @@ with tempfile.TemporaryDirectory() as tmp:
         a,b,c=[test_sound(k,[0,g,0,0]) for g in [0,64,127]]
         assert all(rms(x-y)>15 for x,y in ((a,b),(b,c),(a,c)))
         assert rms(b)>min(rms(a),rms(c))*.4
-print('180 PLAY settings and both family blends passed')
+print(slots*4,'PLAY settings and both family blends passed')

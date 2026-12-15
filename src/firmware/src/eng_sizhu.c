@@ -9,7 +9,8 @@ enum { SZ_PICK, SZ_BOW, SZ_AIR, SZ_REED, SZ_HIT, SZ_KIT };
 /* The preset, INST and model orders coincide. The first 19 sounds
  * keep their slots. Gestures are parameters, never instrument IDs. */
 enum { SZ_DUXIAN=32, SZ_RAWAP, SZ_BILI, SZ_BASS_SHENG, SZ_PENGLING, SZ_BANGZI,
-       SZ_PAIGU, SZ_MATOU, SZ_ZHUI, SZ_LUSHENG, SZ_TANGGU, SZ_XIAOLUO, SZ_SHOUGU };
+       SZ_PAIGU, SZ_MATOU, SZ_ZHUI, SZ_LUSHENG, SZ_TANGGU, SZ_XIAOLUO, SZ_SHOUGU,
+       SZ_YUNLUO, SZ_DAHU, SZ_MINRAWAP, SZ_YEHU, SZ_ERXIAN, SZ_XIAOBO, SZ_ZHONGSHENG };
 typedef struct {
     uint8_t kind, rate, edge, band, spread;
     int8_t scoop;
@@ -39,7 +40,11 @@ static const sz_body sz_bodies[] = {
     {SZ_HIT,51,90,43,0,0},
     {SZ_BOW,43,62,31,0,-18}, {SZ_BOW,62,52,48,0,-78},
     {SZ_REED,42,22,45,0,-9}, {SZ_HIT,50,142,61,0,0},
-    {SZ_HIT,50,96,160,0,0}, {SZ_HIT,51,171,95,0,0}
+    {SZ_HIT,50,96,160,0,0}, {SZ_HIT,51,171,95,0,0},
+    {SZ_HIT,50,70,128,0,0}, {SZ_BOW,44,55,28,0,-30},
+    {SZ_PICK,58,104,74,22,16}, {SZ_BOW,52,40,44,0,-40},
+    {SZ_BOW,62,66,92,0,-45}, {SZ_HIT,50,120,108,0,0},
+    {SZ_REED,45,34,38,0,-10}
 };
 _Static_assert(NELEM(sz_index)==NELEM(sz_bodies)+3,"cycle map");
 
@@ -94,7 +99,13 @@ static const sz_modes sz_struck[] = {
     {{1024,1045,2822,2852,5124,5164,3072,5097},{34,22,71,62,127,92,21,40},134,65},
     {{1024,1194,866,1002,965,908,2390,3620},{96,70,46,29,34,29,38,13},1510,118},
     {{1024,1612,712,2375,3180,3536,1154,1840},{119,37,35,36,17,14,19,10},395,93},
-    {{1024,581,1242,1448,878,1106,1072,1674},{85,75,62,45,55,29,37,25},450,58}
+    {{1024,581,1242,1448,878,1106,1072,1674},{85,75,62,45,55,29,37,25},450,58},
+    /* Yunluo. No recording was available. The modes are closer together
+     * than those of a clamped round plate, which gives a darker ring.
+     * This set was selected in a listening comparison. */
+    {{1024,1334,1720,2285,2756,3367,3968,4462},{124,26,30,34,24,22,16,12},120,42},
+    /* Small cymbals, a higher and thinner set of plate modes. */
+    {{5595,8022,6489,5748,5680,11814,1607,16130},{40,24,30,22,34,36,16,26},92,13}
 };
 static inline int sz_fall(int x, int rate)
 {
@@ -143,7 +154,7 @@ static __attribute__((noinline)) int sz_gesture_pitch(const sz_voice *s,
         /* Pluck, then move the stopped string, with a short finger scrape. */
         bend+=sz_curve(s->age>2304?s->age-2304:0,sz_qin_time(s,pos),(1802*qin_slide)>>7,qin_slide<64 ? ((qin_slide-64)*3)>>2 : 0);
     }
-    if ((sz_bodies[id].kind==SZ_BOW && id!=SZ_MATOU) || id==8 || id==9 || id==18 || id==19 || id==20 || id==23 || id==24 || id==33 || id==34) bend+=sz_slide(s->age,2880+pos*54,(2628*depth)>>7);
+    if ((sz_bodies[id].kind==SZ_BOW && id!=SZ_MATOU) || id==8 || id==9 || id==18 || id==19 || id==20 || id==23 || id==24 || id==33 || id==34 || id==SZ_MINRAWAP) bend+=sz_slide(s->age,2880+pos*54,(2628*depth)>>7);
     if (id==25 && depth) {
         /* A finger trill opens the next hole. Brief transitions avoid clicks. */
         int open=clamp((-lfo+2400)>>4,0,256);
@@ -1223,11 +1234,14 @@ static __attribute__((noinline)) void sz_strike(sz_voice *s,uint32_t *step,int *
         uint32_t inc,uint32_t unbent,int kit,int ring,int rim,int pos,int color,int damp)
 {
     unsigned id=s->id;
-    unsigned index=id==SZ_TANGGU?7:id==SZ_XIAOLUO?8:id==SZ_SHOUGU?12:id>=SZ_PENGLING?id-SZ_PENGLING+9:id<=13?id-12:id-25;
+    static const uint8_t rows[NELEM(sz_bodies)]={[13]=1,[27]=2,[28]=3,[29]=4,[30]=5,[31]=6,
+        [SZ_TANGGU]=7,[SZ_XIAOLUO]=8,[SZ_PENGLING]=9,[SZ_BANGZI]=10,[SZ_PAIGU]=11,
+        [SZ_SHOUGU]=12,[SZ_YUNLUO]=13,[SZ_XIAOBO]=14};
+    unsigned index=rows[id];
     const sz_modes *bank=&sz_struck[index];
     int rate=bank->decay*(kit?203-ring:212-ring);
     /* A glancing cymbal contact sustains the dispersed modes. */
-    if (id==31) rate-=rim*54;
+    rate-=rim*54*((id==31)|(id==SZ_XIAOBO));
     /* Dagu: extend the open head above RING 95. Fade the extra sustain
      * across the first sixteen steps of hand damping. */
     if (id==27 && damp<16) rate-=(16-damp)*(1024+(ring>95?(ring-95)*12:0));
@@ -1255,7 +1269,7 @@ static __attribute__((noinline)) void sz_strike(sz_voice *s,uint32_t *step,int *
     /* Head and wood instruments store two body resonances in Hz.
      * Keep those frequencies fixed when the main modes transpose.
      * The band limit above also tames the contact at extreme keys. */
-    if ((index>=2 && index<=4) || index==7 || index>=10) {
+    if ((index>=2 && index<=4) || index==7 || (index>=10 && index<=12)) {
         step[6]=bank->ratio[6]*97392u;
         step[7]=bank->ratio[7]*97392u;
     }
@@ -1457,7 +1471,7 @@ static __attribute__((noinline)) void sz_family(sz_voice *s,voice_t *v,int32_t *
             h=(h*speak)>>8;
         }
         if (mix) {
-            const uint8_t (*d)[10]=sz_colour[-sz_index[47]-1];
+            const uint8_t (*d)[10]=sz_colour[-sz_index[NELEM(sz_bodies)+2]-1];
             int alt=d[zone][j]*32+(d[zone+1][j]-d[zone][j])*frac;
             h+=((alt-h)*mix)>>7;
         }
@@ -1599,11 +1613,12 @@ static __attribute__((noinline)) int sz_contact(const sz_voice *s,int *amp,
         int strength,int vel,int rim,int *airMix)
 {
     unsigned id=s->id;
-    if (id==30 || id==31 || id==SZ_XIAOLUO) {
+    int bo=id==31 || id==SZ_XIAOBO;
+    if (id==30 || bo || id==SZ_XIAOLUO) {
         int spread=id==30 ? 177-(s->burst>>8) :
-                   id==31 ? 145-(s->burst>>9) : 134-(s->burst>>9);
+                   bo ? 145-(s->burst>>9) : 134-(s->burst>>9);
         for (unsigned j=2;j<8;j++) amp[j]=(amp[j]*spread)>>7;
-    } else if (id!=12 && id!=13 && id!=SZ_PENGLING) {
+    } else if (id!=12 && id!=13 && id!=SZ_PENGLING && id!=SZ_YUNLUO) {
         int impact=49+vel+(rim>>1);
         amp[6]=(amp[6]*impact)>>7;
         amp[7]=(amp[7]*impact)>>7;
@@ -1612,7 +1627,7 @@ static __attribute__((noinline)) int sz_contact(const sz_voice *s,int *amp,
      * contact. Keep the faster tension drop on its own envelope. */
     int contact=s->burst;
     if (id==27) contact+=((s->bright-contact)*(11+(vel>>2)))>>7;
-    if (id==SZ_BANGZI || id==12 || id==SZ_PENGLING)
+    if (id==SZ_BANGZI || id==12 || id==SZ_PENGLING || id==SZ_YUNLUO)
         contact=(contact*(contact>>7))>>8;
     if (id==SZ_SHOUGU || id==SZ_TANGGU || id==SZ_PAIGU || id==13)
         contact+=((s->bright-contact)*(vel+rim))>>9;
@@ -1643,7 +1658,7 @@ static __attribute__((noinline)) int sz_contact(const sz_voice *s,int *amp,
     }
     /* Metal contact dies quickly. Let a quieter diffuse band follow
      * the plate modes, including on muted and repeated strokes. */
-    if (id==31) {
+    if (bo) {
         /* Keep the diffuse metal sound coupled to a damped mode.
          * The faster contact widens the noise band on impact.
          * Worst product: (127*127) * (15+255) * (64+3*127). */
@@ -1658,7 +1673,7 @@ static __attribute__((noinline)) int sz_contact(const sz_voice *s,int *amp,
     }
     if (id==29 || id==SZ_BANGZI) grain+=(strength*(s->level[2]>>8))>>10;
     if (id==28) grain=(strength*(s->level[0]>>7))>>8;
-    if (id==31) grain=(grain*(128-(s->burst>>9)))>>7;
+    if (bo) grain=(grain*(128-(s->burst>>9)))>>7;
     return grain;
 }
 
@@ -1672,7 +1687,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     int tool=air;
     /* K3 on these instruments has a dedicated gesture. Retain the
      * original amount of attack noise with the gesture turned off. */
-    static const uint8_t attack[45]={[0]=91,[2]=53,[4]=58,[5]=102,[6]=68,[7]=88,
+    static const uint8_t attack[NELEM(sz_bodies)]={[0]=91,[2]=53,[4]=58,[5]=102,[6]=68,[7]=88,
         [8]=64,[11]=87,[19]=48,[23]=75,[24]=72,[25]=43,[26]=59};
     if (attack[id]) air=attack[id];
     int depth=s->technique;
@@ -1782,7 +1797,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
             }
         }
     }
-    int drone=id==35 || id==41?depth:0;
+    int drone=id==35 || id==41 || id==SZ_ZHONGSHENG?depth:0;
     uint32_t harmony=inc+(inc>>1);
     if (inc>0x48000000u) drone=0;
     if (hit) {
@@ -1807,7 +1822,8 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     if (id==21 && depth) gain-=((32767-osc_sine(s->lfo*3u))*depth)>>9;
     int level=pick?s->level[0]:(hit?32767:23200+ring*72);
     int band=b->band+(pos>>3);
-    if (id==31) band-=(rim>>3);
+    int bo=id==31 || id==SZ_XIAOBO;
+    if (bo) band-=(rim>>3);
     int dbl=24;
     /* A second, stretched string mode beats against the third partial.
      * The wooden soundboard rings at the same pitch across the keyboard. */
@@ -1816,7 +1832,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     int resonance=(s->bright*2100)>>15;
     if (hit) level=(level*(70+(tool>>1)))>>7;
     /* Longer metal and clapper tails need headroom inside the kit. */
-    if (id==31) level=(level*(148-(rim>>1)))>>8;
+    if (bo) level=(level*(148-(rim>>1)))>>8;
     if (id==28) level=(level*141)>>8;
     if (roll) {
         unsigned remain=period-s->clock;
@@ -1843,9 +1859,9 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
                 y+=(osc_sine(s->phase[j])*amp[j])>>15;
                 s->phase[j]+=step[j];
             }
-            if (id==31) texture=s->bp+(((noise-s->hiss)*airMix+s->bp*rim)>>7);
+            if (bo) texture=s->bp+(((noise-s->hiss)*airMix+s->bp*rim)>>7);
             if (id==28) texture+=((noise-s->hiss)*5)>>4;
-            if (id==30 || id==31 || id==SZ_XIAOLUO) y+=((y>>1)*(s->hiss>>2))>>15;
+            if (id==30 || bo || id==SZ_XIAOLUO) y+=((y>>1)*(s->hiss>>2))>>15;
         } else {
             int a=sz_read(soft,ph,half), c=sz_read(hard,ph,half);
             y=a+(((c-a)*mix)>>8);
@@ -1898,7 +1914,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     if (s->clock<65536) s->clock+=n;
     if (pick) s->level[0]=sz_fall(s->level[0],fall);
     s->burst=sz_fall(s->burst,pick?3600:hit?2400:b->kind==SZ_BOW?1090:1780);
-    s->bright=sz_fall(s->bright,id==30?88:id==31?1120+damp*10:id==SZ_XIAOLUO?285:310+damping*4);
+    s->bright=sz_fall(s->bright,id==30?88:bo?1120+damp*10:id==SZ_XIAOLUO?285:310+damping*4);
 }
 /* One chromatic octave, repeated from every C. Model indices are
  * local to this bank. The second field is the fixed sounding pitch.
@@ -2033,7 +2049,14 @@ static const preset_t sz_bank[] = {
     SZ("LUSHENG",SZ_LUSHENG,49,91,95,0,5,30,0,40,54),
     SZ("TANGGU",SZ_TANGGU,38,99,81,0,0,86,0,0,77),
     SZ("XIAOLUO",SZ_XIAOLUO,31,111,87,0,0,93,0,0,97),
-    SZ("SHOUGU",SZ_SHOUGU,44,86,66,0,0,92,0,0,72)
+    SZ("SHOUGU",SZ_SHOUGU,44,86,66,0,0,92,0,0,72),
+    SZ("YUNLUO",SZ_YUNLUO,46,92,94,0,0,58,0,0,98),
+    SZ("DAHU",SZ_DAHU,60,64,84,0,52,78,0,44,52),
+    SZ("RAWAP",SZ_MINRAWAP,58,112,72,0,0,96,0,0,62),
+    SZ("YEHU",SZ_YEHU,62,60,84,0,56,70,0,30,44),
+    SZ("ERXIAN",SZ_ERXIAN,84,104,88,0,48,82,0,16,34),
+    SZ("XIAOBO",SZ_XIAOBO,34,116,70,0,0,108,0,0,90),
+    SZ("ALTO SHENG",SZ_ZHONGSHENG,56,70,100,0,5,40,0,42,64)
 };
 #undef SZ
 static const char *const sz_names[] = {
@@ -2041,8 +2064,9 @@ static const char *const sz_names[] = {
     "SANX","YUEQ","KONGH","YANGQ","BZHNG","BQING","GAOHU","ZHU",
     "BANHU","JINGH","XIAO","DONGDI","XUN","PAIX","SHENG","SUONA",
     "GUAN","HULU","BAWU","DAGU","BANGU","MUYU","LUO","BO",
-    "DUXIAN","RAWAP","BILI","BSHENG","PENGLING","BANGZI","PAIGU",
-    "MATOU","ZHUI","LUSH","TANG","XLUO","SHOUGU"
+    "DUXIAN","BRAWAP","BILI","BSHENG","PENGLING","BANGZI","PAIGU",
+    "MATOU","ZHUI","LUSH","TANG","XLUO","SHOUGU",
+    "YUNLUO","DAHU","RAWAP","YEHU","ERXIAN","XBO","ASHENG"
 };
 _Static_assert(NELEM(sz_names)==NELEM(sz_bodies) && NELEM(sz_zh)==NELEM(sz_bank)
                && NELEM(sz_bank)==NELEM(sz_names),"instrument count");
@@ -2084,7 +2108,7 @@ static const param_desc_t *sz_desc(const track_t *t, uint32_t k)
         id==2 || id==19 || id==23 || id==24?SHE:AIR];
     return &controls[id==0 || id==4 || id==10 || id==32 || id==39?FAN:
         id==5 || id==7?SAO:id==6?QIN:id==2?DI:id==25 || id==26?CHAN:
-        id==22 || id==35 || id==41?HE:id==11?ZHI:id==21?TREM:HUA];
+        id==22 || id==35 || id==41 || id==SZ_ZHONGSHENG?HE:id==11?ZHI:id==21?TREM:HUA];
 }
 static const engine_t ENG_SIZHU = {
     .name="SIZHU", .page_title={"BODY","PLAY"},

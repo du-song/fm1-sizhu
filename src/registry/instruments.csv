@@ -23,7 +23,7 @@ id,key,name,family,subfamily,bayin,dsp,sort,source,ctis,factory
 22,sanxian,三弦,弹拨,三弦类,丝,拨弦,220,SiZhu,T0111 T0289,SANXIAN
 23,inst-1166,南音三弦,弹拨,三弦类,丝,拨弦,230,CTIS,T0295,
 24,inst-1167,澜沧小三弦,弹拨,三弦类,丝,拨弦,240,CTIS,T0300,
-25,inst-1171,民间热瓦普,弹拨,其他弹拨,丝,拨弦,250,CTIS,T0320,
+25,inst-1171,民间热瓦普,弹拨,其他弹拨,丝,拨弦,250,CTIS,T0320,RAWAP
 26,bass-rawap,低音热瓦普,弹拨,其他弹拨,丝,拨弦,260,SiZhu,T0319,BASS RAWAP
 27,inst-1170,弹拨尔,弹拨,其他弹拨,丝,拨弦,270,CTIS,T0318,
 28,inst-1172,都它尔,弹拨,其他弹拨,丝,拨弦,280,CTIS,T0323,
@@ -36,14 +36,14 @@ id,key,name,family,subfamily,bayin,dsp,sort,source,ctis,factory
 35,inst-1151,扁八角高胡,拉弦,胡琴类,丝,弓弦,350,CTIS,L0291,
 36,inst-1152,六角高胡,拉弦,胡琴类,丝,弓弦,360,CTIS,L0292,
 37,zhonghu,中胡,拉弦,胡琴类,丝,弓弦,370,SiZhu,L0297,ZHONGHU
-38,inst-1134,大胡,拉弦,胡琴类,丝,弓弦,380,CTIS,L0157,
+38,inst-1134,大胡,拉弦,胡琴类,丝,弓弦,380,CTIS,L0157,DAHU
 39,banhu,板胡,拉弦,胡琴类,丝,弓弦,390,SiZhu,L0148,BANHU
 40,inst-1146,高音板胡,拉弦,胡琴类,丝,弓弦,400,CTIS,L0239,
 41,inst-1147,中音板胡,拉弦,胡琴类,丝,弓弦,410,CTIS,L0240,
 42,jinghu,京胡,拉弦,胡琴类,丝,弓弦,420,SiZhu,,JINGHU
 43,zhuihu,坠胡,拉弦,胡琴类,丝,弓弦,430,SiZhu,L0139,ZHUIHU
 44,inst-1148,雷琴,拉弦,胡琴类,丝,弓弦,440,CTIS,L0256,
-45,inst-1150,椰胡,拉弦,胡琴类,丝,弓弦,450,CTIS,L0288,
+45,inst-1150,椰胡,拉弦,胡琴类,丝,弓弦,450,CTIS,L0288,YEHU
 46,inst-1153,牛角胡,拉弦,胡琴类,丝,弓弦,460,CTIS,L0312,
 47,matouqin,马头琴,拉弦,马头琴,丝,弓弦,470,SiZhu,,MATOUQIN
 48,inst-1115,奚琴(传统),拉弦,奚琴类,丝,弓弦,480,CTIS,L0084,
@@ -89,7 +89,7 @@ id,key,name,family,subfamily,bayin,dsp,sort,source,ctis,factory
 88,inst-1143,黔胡,拉弦,地方拉弦,丝,弓弦,880,CTIS,L0167,
 89,inst-1144,花胡,拉弦,地方拉弦,丝,弓弦,890,CTIS,L0168 L0169,
 90,inst-1145,二股弦,拉弦,地方拉弦,丝,弓弦,900,CTIS,L0170,
-91,inst-1149,二弦,拉弦,地方拉弦,丝,弓弦,910,CTIS,L0285,
+91,inst-1149,二弦,拉弦,地方拉弦,丝,弓弦,910,CTIS,L0285,ERXIAN
 92,inst-1154,佤族独弦琴,拉弦,地方拉弦,丝,弓弦,920,CTIS,L0313,
 93,inst-1155,葫芦琴,拉弦,地方拉弦,丝,弓弦,930,CTIS,L0314,
 94,inst-1162,雅筝,擦弦,擦弦筝,丝,擦弦,940,CTIS,T0087,
@@ -118,7 +118,7 @@ id,key,name,family,subfamily,bayin,dsp,sort,source,ctis,factory
 117,sheng,笙,吹奏,笙与竽,匏,自由簧,1170,SiZhu,,SHENG
 118,inst-1021,传统笙,吹奏,笙与竽,匏,自由簧,1180,CTIS,C0244,
 119,inst-1020,高音键笙,吹奏,笙与竽,匏,自由簧,1190,CTIS,C0243,
-120,inst-1024,中音笙,吹奏,笙与竽,匏,自由簧,1200,CTIS,C0263,
+120,inst-1024,中音笙,吹奏,笙与竽,匏,自由簧,1200,CTIS,C0263,ALTO SHENG
 121,bass-sheng,低音笙,吹奏,笙与竽,匏,自由簧,1210,SiZhu,C0264,BASS SHENG
 122,yu-reeds,竽,吹奏,笙与竽,匏,自由簧,1220,洛庄汉墓,,
 123,lusheng,芦笙,吹奏,笙与竽,匏,自由簧,1230,SiZhu,L0307,LUSHENG
@@ -204,12 +204,12 @@ id,key,name,family,subfamily,bayin,dsp,sort,source,ctis,factory
 203,inst-1088,中虎,打击,锣类,金,金属振动,2030,CTIS,D0273,
 204,inst-1089,武锣,打击,锣类,金,金属振动,2040,CTIS,D0274,
 205,inst-1090,马锣,打击,锣类,金,金属振动,2050,CTIS,D0276,
-206,inst-1091,云锣,打击,锣类,金,金属振动,2060,CTIS,D0279,
+206,inst-1091,云锣,打击,锣类,金,金属振动,2060,CTIS,D0279,YUNLUO
 207,inst-1092,斗锣,打击,锣类,金,金属振动,2070,CTIS,D0284,
 208,inst-1093,曲锣,打击,锣类,金,金属振动,2080,CTIS,D0286,
 209,inst-1096,编铓,打击,锣类,金,金属振动,2090,CTIS,D0298,
 210,bo,钹,打击,钹镲类,金,金属振动,2100,SiZhu,D0051,BO
-211,inst-1035,小钹,打击,钹镲类,金,金属振动,2110,CTIS,D0050,
+211,inst-1035,小钹,打击,钹镲类,金,金属振动,2110,CTIS,D0050,XIAOBO
 212,inst-1041,川大钵,打击,钹镲类,金,金属振动,2120,CTIS,D0064,
 213,inst-1042,苏钵,打击,钹镲类,金,金属振动,2130,CTIS,D0065,
 214,inst-1044,川铰,打击,钹镲类,金,金属振动,2140,CTIS,D0067,
