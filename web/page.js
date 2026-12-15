@@ -294,19 +294,18 @@ async function importMidi(name,raw){
     $('midiStart').max=p.bars;
     if(document.activeElement!==$('midiStart'))$('midiStart').value=p.from+1;
     const more=p.bars-(p.to-p.from),other=song.parts.length-options.parts.length;
+    const lost=Midi.lost(song,p,options.parts.map(i=>({part:i,id:ids[i]})));
     $('midiSummary').textContent=local('Bars '+(p.from+1)+'–'+p.to+' of '+p.bars+' · '+p.projects+' project(s) of '+p.length+' steps · '+divisions[p.division]+' · '+p.bpm+' BPM',
       '第 '+(p.from+1)+'–'+p.to+' 小节，共 '+p.bars+' 小节 · '+p.projects+' 个工程，各 '+p.length+' 步 · '+divisions[p.division]+' · '+p.bpm+' BPM',
       '第 '+(p.from+1)+'–'+p.to+' 小節，共 '+p.bars+' 小節 · '+p.projects+' 個專案，各 '+p.length+' 步 · '+divisions[p.division]+' · '+p.bpm+' BPM')+
-      (more||other?local(' · Not imported: '+other+' track(s), '+more+' bar(s)',' · 未导入：'+other+' 个音轨，'+more+' 小节',' · 未匯入：'+other+' 個音軌，'+more+' 小節'):'');
+      (more||other?local(' · Not imported: '+other+' track(s), '+more+' bar(s)',' · 未导入：'+other+' 个音轨，'+more+' 小节',' · 未匯入：'+other+' 個音軌，'+more+' 小節'):'')+
+      (lost?local(' · '+lost+' note(s) do not fit this step. A shorter step keeps them.',' · '+lost+' 个音符落不进这个时值，改用更短的时值可以保留。',' · '+lost+' 個音符無法對上這個時值，改用較短的時值即可保留。'):'');
   }
   const ok=await ask(local('Import MIDI','导入 MIDI','匯入 MIDI'),html,local('Import','导入','匯入'),()=>{
     $('midiCount').value=4;
-    for(const s of $('body').querySelectorAll('[data-model]')){
-      s.value=ids[s.dataset.model];
-      s.onchange=()=>ids[s.dataset.model]=Number(s.value);
-    }
+    for(const s of $('body').querySelectorAll('[data-model]'))s.value=ids[s.dataset.model];
     $('body').onchange=e=>{
-      if(!e.target.matches('[data-part],#midiCount,#midiStep'))return;
+      if(e.target.dataset.model)ids[e.target.dataset.model]=Number(e.target.value);
       options.count=Number($('midiCount').value);
       options.division=$('midiStep').value?Number($('midiStep').value):null;
       paint();

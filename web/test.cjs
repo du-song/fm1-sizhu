@@ -655,6 +655,15 @@ function simulate(){
   assert.deepEqual(built.map(x=>x.name),['Long file 1','Long file 2']);
   assert.equal(cells(built[0].tracks[0],12),'60+67+72+76 . . . 62 - - - - - - -');
   assert.equal(cells({steps:built[0].tracks[1].steps.slice(60)},4)+' | '+cells(built[1].tracks[1],5),'50 - - - | 50 - - - .');
+  // An eighth-note line with one sixteenth between two notes. At 1/8 steps the sixteenth has no step of its own: it must not make a chord.
+  assert.deepEqual(await p.evaluate(data=>{
+    const song=Midi.parse(Uint8Array.from(data)),tracks=[{part:0,id:33}];
+    return [1,2].map(division=>{
+      const plan=Midi.plan(song,{parts:[0],start:null,count:1,division});
+      return [Midi.lost(song,plan,tracks),Project.readProject(Midi.build(song,plan,tracks,'x')[0]).tracks[0].steps.slice(0,2<<division).map(x=>x.notes.join('+')).join(' ')];
+    });
+  },[...smf([[[0,192,110],...line(0,[[0,240,60],[240,120,62],[360,120,63],[480,240,64],[480,240,67],[490,240,71],[720,240,65]])]])]),
+    [[1,'60 62 64+67+71 65'],[0,'60  62 63 64+67+71  65 ']]);
   // Each GM program has a model in this bank. Spot-check the close relatives and the four families.
   const programs=await p.evaluate(data=>Midi.parse(Uint8Array.from(data)).parts.map(x=>[x.match.by,models.some(m=>m.id===x.match.id)?x.match.id:0,x.match.k4??null]),
     [...smf(Array.from({length:128},(_,i)=>[[0,192|i%9,i],...line(i%9,[[0,480,67]])]))]);
@@ -667,6 +676,10 @@ function simulate(){
     return [song.parts.map(x=>[x.channel,x.notes.length,x.match.by]),bpm,division,length,bars];
   },[...smf([[[0,255,81,3,3,13,64],[0,255,88,4,3,2,24,8],named('二胡 Song'),[0,144,60,90],[160,60,0],[0,62,90],[160,62,0],[0,145,72,90],[160,72,0]]],0)]),
     [[[0,2,'guess'],[1,1,'guess']],150,5,63,1]);
+  // A track name in Big5 or GBK, in a file without a code page.
+  assert.deepEqual(await p.evaluate(data=>Midi.parse(Uint8Array.from(data)).parts.map(x=>[x.name,x.match.by,x.match.id]),
+    [...smf([[[0,255,3,4,0xb4,0xad,0xb5,0x5e],...line(0,[[0,480,67]])],[[0,255,3,4,0xdf,0xef,0xc4,0xc5],...line(1,[[0,480,67]])]])]),
+    [['揚琴','name',95],['唢呐','name',129]]);
   await p.setInputFiles('#files',[{name:'empty.mid',mimeType:'audio/midi',buffer:smf([[named('Silence')]])}]);await check(/no notes/);
   await p.setInputFiles('#files',resolve(__dirname,'music/library/047.szp1.fun'));await check(/Imported 1/);
   await click('[data-group="All"]');await click('#connect');await check(/Connected/);

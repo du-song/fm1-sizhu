@@ -18,8 +18,9 @@ const Midi=(()=>{
     'Sitar,Banjo,Shamisen,Koto,Kalimba,Bagpipe,Fiddle,Shanai,'+
     'Tinkle Bell,Agogo,Steel Drums,Woodblock,Taiko Drum,Melodic Tom,Synth Drum,Reverse Cymbal,'+
     'Guitar Fret Noise,Breath Noise,Seashore,Bird Tweet,Telephone Ring,Helicopter,Applause,Gunshot').split(',');
-  // The sizes of one family as [median pitch below, model, K4]. The medians of the
-  // published projects set the limits: dahu 55, erhu 67, gaohu 76, ruan 59, liuqin 67.
+  // The sizes of one family as [median pitch below, model, K4]. The limits follow the medians
+  // of the published projects where these separate the sizes (dahu 55, erhu 67, gaohu 76,
+  // ruan 59, liuqin 67, sheng 81). The other limits follow the usual range of each instrument.
   const ladders={
     bowed:[[57,38],[64,37],[75,33],[128,34]],          // dahu, zhonghu, erhu, gaohu
     plucked:[[48,16,127],[60,16,0],[70,12],[128,15]],  // daruan, zhongruan, pipa, liuqin
@@ -61,11 +62,15 @@ const Midi=(()=>{
   const rest={type:'rest',notes:[],velocity:0,accent:false,slide:false,nudge:0,ratchet:1,chance:100,drumHits:0,drumAccents:0};
   const is=b=>[[77,84,104,100],[82,73,70,70]].some(tag=>tag.every((x,i)=>b[i]===x));   // MThd or RIFF
 
+  // An older file does not give its code page. Use the reading that names an instrument.
   function text(bytes){
-    for(const [label,fatal] of [['utf-8',true],['gbk',true],['latin1',false]]){
-      try{return new TextDecoder(label,{fatal}).decode(bytes).replace(/\0/g,'').trim();}catch(e){}
-    }
-    return '';
+    const read=(label,fatal=true)=>{
+      try{return new TextDecoder(label,{fatal}).decode(bytes).replace(/\0/g,'').trim();}catch(e){return null;}
+    };
+    const unicode=read('utf-8');
+    if(unicode!==null)return unicode;
+    const readings=[read('gbk'),read('big5')].filter(x=>x!==null);
+    return readings.find(named)??readings[0]??read('latin1',false)??'';
   }
   function measure(p,ppq){
     p.notes.sort((a,b)=>a.tick-b.tick||a.pitch-b.pitch);
@@ -241,15 +246,24 @@ const Midi=(()=>{
     const from=Math.max(0,Math.min(start??Math.floor(first/bar),bars-1));
     const projects=Math.max(1,Math.min(count,Math.ceil((last+1-from*bar)/(length*step))));
     const to=Math.min(bars,Math.ceil((from*bar+projects*length*step)/bar));
-    return {bpm:Math.round(bpm),division:grid[0],step,bar,length,bars,from,to,projects};
+    return {bpm:Math.round(bpm),division:grid[0],step,bar,length,bars,from,to,projects,together:song.ppq/16};
   }
   function arrange(part,id,p){
     const total=p.projects*p.length,start=p.from*p.bar,cells=new Map();
     const hits=part.drums&&id===kit;
+    let lost=0;
     for(const n of part.notes){
       const s=Math.round((n.tick-start)/p.step);
       if(s<0||s>=total)continue;
-      const cell=cells.get(s)??{notes:new Map(),end:s+1};
+      // Only notes that start together make a chord. When a step gets notes from
+      // different times, the notes nearest to the grid line stay.
+      const off=Math.abs(n.tick-start-s*p.step);
+      let cell=cells.get(s);
+      if(cell&&Math.abs(n.tick-cell.tick)>p.together){
+        if(off>=cell.off){lost++;continue;}
+        lost+=cell.notes.size;cell=null;
+      }
+      cell??={notes:new Map(),end:s+1,tick:n.tick,off};
       cells.set(s,cell);
       const pitch=hits?60+(pads[n.pitch]??2):n.pitch;
       cell.notes.set(pitch,Math.max(n.velocity,cell.notes.get(pitch)??0));
@@ -266,8 +280,10 @@ const Midi=(()=>{
       const end=Math.min(cell.end,at[i+1]??total);
       for(let k=s;k<end;k++)steps[k]=k===s||k%p.length===0?note:{...rest,type:'tie'};
     });
-    return steps;
+    return {steps,lost};
   }
+  // The number of notes that share a step with notes from a different time. A shorter step keeps them.
+  const lost=(song,p,tracks)=>tracks.reduce((sum,{part,id})=>sum+arrange(song.parts[part],id,p).lost,0);
   // Bowed and wind parts follow the note lengths. The other families ring.
   function gate(part,id,p){
     if(!['拉弦','吹奏'].includes(models.find(m=>m.id===id).family))return 127;
@@ -282,7 +298,7 @@ const Midi=(()=>{
     const lanes=tracks.map(({part,id})=>{
       const x=song.parts[part];
       const k4=x.match.id===id&&x.match.k4!=null?x.match.k4:sizes[id]?(x.median<sizes[id]?127:0):null;
-      return {id,k4,steps:arrange(x,id,p),gate:gate(x,id,p)};
+      return {id,k4,steps:arrange(x,id,p).steps,gate:gate(x,id,p)};
     });
     const ascii=stem.replace(/[^ -~]/g,'').trim();
     return Array.from({length:p.projects},(_,k)=>{
@@ -310,5 +326,5 @@ const Midi=(()=>{
       return b;
     });
   }
-  return {is,parse,plan,build,gmNames,grids};
+  return {is,parse,plan,lost,build,gmNames,grids};
 })();
