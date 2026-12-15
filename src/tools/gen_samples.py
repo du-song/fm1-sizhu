@@ -173,7 +173,8 @@ def break_loop():
 
 
 class Builder:
-    def __init__(self):
+    def __init__(self, unison=0.0):
+        self.unison = unison                    # PIANO's unison strings (gen_sets.py): 0, the shipped set
         self.zones, self.sets, self.blob, self.kinds = [], [], bytearray(), {}
         self.alias = {}                         # set index -> the set index it aliases
         self.brk = None
@@ -234,7 +235,7 @@ class Builder:
     def gen_set(self, name, kind):
         """a synthesized set (gen_sets.py): each zone at its own rate, its peak at 30000"""
         entries = []
-        for root, sr, x, loop in gen_sets.zones(name):
+        for root, sr, x, loop in gen_sets.zones(name, self.unison):
             pk = peak(x)
             s = [int(v * 30000 / pk) for v in x]
             ls, le = loop if loop else (len(s), len(s))
@@ -348,6 +349,20 @@ def input_key():
     return h.hexdigest()
 
 
+def build(unison=0.0):
+    """-> the Builder with every set. unison: PIANO's unison strings, for tools/piano_music.py (0: the shipped set)"""
+    b = Builder(unison)
+    for name, kind in SETS:
+        if kind == "alias":
+            b.alias_set(name)
+        else:
+            b.gen_set(name, kind)
+    if slice_on():                                  # SLICE's BREAK: only when that engine is built
+        b.slice_break()                             # last: the sets' offsets stay as they were
+        b.slice_piano()                             # (no data of its own: the PIANO set's)
+    return b
+
+
 def main(out):
     subprocess.run([sys.executable, str(Path(__file__).with_name("gen_waves.py")), str(GENDIR)], check=True)
     key = input_key()
@@ -359,15 +374,7 @@ def main(out):
             return
     except (OSError, ValueError):
         pass
-    b = Builder()
-    for name, kind in SETS:
-        if kind == "alias":
-            b.alias_set(name)
-        else:
-            b.gen_set(name, kind)
-    if slice_on():                                  # SLICE's BREAK: only when that engine is built
-        b.slice_break()                             # last: the sets' offsets stay as they were
-        b.slice_piano()                             # (no data of its own: the PIANO set's)
+    b = build()
     text = b.header()
     Path(out).write_text(text)
     CACHE.parent.mkdir(parents=True, exist_ok=True)
