@@ -15,6 +15,7 @@ document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.i
 const player=$('player'),dialog=$('dialog'),library=songs.slice();
 const studio=createStudio();
 let group='All',playing=null,access=null,device=null,busy=false;
+let waitingScore=null;
 const songBytes=s=>s.bytes || from64(s.direct);
 const songLabel=s=>[term(s.title),term(s.zhInst)||s.en].filter(Boolean).join(' · ');
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
@@ -47,7 +48,12 @@ async function task(fn,keepLive=false) {
   studio.stop();busy=true;paintDevice();
   try {if(!keepLive)await live.stop(true);await fn();}
   catch(e) {notice(errorText(e),true);}
-  finally {busy=false;paintDevice();}
+  finally {
+    busy=false;paintDevice();
+    // A score link that came during the task opens now, if it is still in the address.
+    const text=waitingScore;waitingScore=null;
+    if(text!==null&&location.hash==='#score='+text)openScore(text);
+  }
 }
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue='';}});
 function paintDevice() {
@@ -257,6 +263,30 @@ function downloadSong(s){
   download('SiZhu-'+songLabel(s),file);
   notice(()=>local('Downloaded '+songLabel(s)+' as SiZhu text JSON.','已下载 '+songLabel(s)+' 的丝竹文本 JSON。','已下載 '+songLabel(s)+' 的絲竹文字格式 JSON。'));
 }
+// One row of the Imported group. The caller sets the id when the row joins the library.
+function imported({bytes,title,en,slot=0,firmware}){
+  projectFormat(bytes);
+  const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
+  return {title,en,inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,bpm:bytes[8]|bytes[9]<<8,group:'Imported',bytes,slot,firmware};
+}
+// A #score= link opens as a sketch. The same link does not add the sketch a second time.
+function openScore(text){
+  try{
+    let first;
+    for(const row of Score.entries(Score.fromLink(text),'sizhu-score').map(imported)){
+      let s=library.find(x=>x.bytes&&equal(x.bytes,row.bytes));
+      if(!s){
+        s=row;s.id=library.length;
+        library.push(s);
+      }
+      first??=s;
+    }
+    group='Imported';$('filter').value='';draw();studio.select(first,true);
+    notice(()=>local('Opened the score from the link as a sketch. Click Play to hear it. Nothing was written to the device.',
+      '已将链接中的乐谱打开为草稿。点击“试听”即可播放，尚未写入设备。',
+      '已將連結中的樂譜開啟為草稿。點選「試聽」即可播放，尚未寫入裝置。'));
+  }catch(e){notice(errorText(e),true);}
+}
 $('import').onclick=()=>$('files').click();
 // The parts, the bars and the step grid cannot change after the import. The dialog sets them.
 let midiNote=null;
@@ -332,17 +362,17 @@ $('files').onchange=()=>task(async()=>{
     requireOK(f.size<=1024*1024,'Select individual .fun, project JSON or MIDI files.');
     const isJSON=/\.json$/i.test(f.name);
     const json=isJSON?JSON.parse(await f.text()):null;
+    if(Score.is(json)){
+      added.push(...Score.entries(json,f.name).map(imported));
+      continue;
+    }
     const raw=isJSON?null:new Uint8Array(await f.arrayBuffer());
     const sets=isJSON?[parseProject(json)]:Midi.is(raw)?await importMidi(f.name,raw):[raw];
-    sets.forEach((bytes,k)=>{
-      projectFormat(bytes);
-      const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
-      // The parts of one MIDI file go to slots A to D in sequence.
-      added.push({title:projectName(bytes),en:f.name+(sets.length>1?' · '+(k+1)+'/'+sets.length:''),inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,
-        bpm:bytes[8]|bytes[9]<<8,group:'Imported',id:library.length+added.length,bytes,
-        slot:[0,1,2,3].includes(json?.slot)?json.slot:sets.length>1?k:0,firmware:typeof json?.firmware==='string'?json.firmware:undefined});
-    });
+    // The parts of one MIDI file go to slots A to D in sequence.
+    sets.forEach((bytes,k)=>added.push(imported({bytes,title:projectName(bytes),en:f.name+(sets.length>1?' · '+(k+1)+'/'+sets.length:''),
+      slot:[0,1,2,3].includes(json?.slot)?json.slot:sets.length>1?k:0,firmware:typeof json?.firmware==='string'?json.firmware:undefined})));
   }
+  added.forEach((s,i)=>s.id=library.length+i);
   if(!added.length)return;
   library.push(...added);group='Imported';$('filter').value='';draw();studio.select(added[0],true);
   const note=midiNote??(()=>'');
@@ -550,7 +580,8 @@ $('showDevice').onclick=()=>{
 };
 function route(){
   if(location.hash==='#repertoire')history.replaceState(null,'','#projects');
-  const [page,param]=location.hash.slice(1).split('/');
+  const score=location.hash.startsWith('#score=')?location.hash.slice(7):null;
+  const [page,param]=score===null?location.hash.slice(1).split('/'):['projects'];
   studio.stop();player.pause();playing=null;
   const previous=activeView;
   if(previous==='projects')live.stop();
@@ -576,6 +607,7 @@ function route(){
     window.scrollTo(0,0);
     $('heading').focus({preventScroll:true});
   }
+  if(score!==null){if(busy)waitingScore=score;else openScore(score);}
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{

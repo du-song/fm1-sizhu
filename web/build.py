@@ -123,13 +123,8 @@ def lib(name, symbols):
     code=(web/(name+'.js')).read_text().replace('export ','')
     return 'const {'+symbols+'}=(()=>{\n'+code+'\nreturn {'+symbols+'};})();\n'
 js=lib('fm1backup','bkU32,bkR32,bkPack,bkUnpack,bkCrc,bkCheck,bkManifest,captureBackup,BackupConnection')+lib('fm1ota','Updater')+lib('fm1pkg','Package,logicalImage,sha256hex')
-controls={int(row['id']):row for row in sizhu_registry.rows('play.csv')}
-models=[]
-for r in sorted(sizhu_registry.catalog,key=sizhu_registry.display_order):
-    uid=int(r['id'])
-    if uid in sizhu_registry.slots:
-        models.append(dict(id=uid,key=r['key'],zh=r['name'],en=controls[uid]['en'],family=r['family'],
-                           slot=sizhu_registry.slots.index(uid),knobs=[controls[uid][f'K{k}'] for k in range(1,5)]))
+import llm
+models=llm.models()
 # MIDI import reads 曲笛 or daruan in a track name as the parent model with its K4 value.
 keys={uid:key for key,uid in sizhu_registry.by_key.items()}
 variants=[dict(id=parent,k4=k4,zh=sizhu_registry.names[uid],key=keys[uid]) for uid,(parent,k4) in sorted(sizhu_registry.endpoints.items())]
@@ -146,13 +141,15 @@ site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 shared_head=(src/'shared-head.html').read_text().strip()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,variants=variants,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+        data=jsonstr(dict(songs=songs,models=models,variants=variants,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
 site['index.html']=html.encode()
 site['catalog/index.html']=render_catalog(hant_table).replace('@@target@@',target.upper()).replace('@@head@@',shared_head).replace('@@language@@',(src/'browser-language.js').read_text()).encode()
 site['404.html']=b'<!doctype html><meta charset="utf-8"><title>Not found</title><a href="/">SiZhu for FM-1</a>'
+# /llms.txt and the documents that it links to, for LLM tools that write scores.
+site.update(llm.site_files())
 site['_headers']=b"""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -160,6 +157,15 @@ site['_headers']=b"""/*
   Permissions-Policy: midi=(self)
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+/doc/*
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
 """
 site['agpl.txt']=(root/'LICENSE').read_bytes()
 site['license.txt']=(source/'LICENSE').read_bytes()

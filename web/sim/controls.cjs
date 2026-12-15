@@ -8,6 +8,9 @@ ex._initialize();
 ex.web_nor_erase();
 ex.web_boot();
 const data=Buffer.from(ex.memory.buffer,ex.sim_bytes(),3840);
+// The project of a new device: four SiZhu parts without notes. A compact score starts from it.
+assert.equal(ex.sim_blank(),1);
+const blank=data.toString('base64');
 const factory={},names=[],motion=[],formats={},tables=[];
 for(const [slot,id] of engine.slots.entries()){
   assert.equal(ex.sim_factory(slot),id);
@@ -34,4 +37,4 @@ function scale(index,insert=0,sync=0){
 for(let k=0;k<114+27;k++)scale(k);
 for(const k of [1,2,4])scale(k,0,1);
 for(const type of [1,5,6])for(const k of [97,98,99])scale(k,type);
-console.log(JSON.stringify({factory,names,motion,formats,tables:tables.map(t=>JSON.parse(t))}));
+console.log(JSON.stringify({factory,names,motion,formats,tables:tables.map(t=>JSON.parse(t)),blank}));

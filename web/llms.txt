@@ -1,0 +1,96 @@
+# SiZhu 丝竹
+
+> SiZhu is open-source firmware that gives the M-VAVE FM-1 synthesizer 52 Chinese instruments. Its website, https://sizhu.rollingcode.org/, has a Studio page that plays short scores in the browser with the same sound engine. An LLM can read a score sheet, write it as a SiZhu score, and give the person a link that opens the music in Studio.
+
+Read this section before you write a score for a person.
+
+- You write the score. The browser of the person makes the sound. You cannot hear the result, so check your step counts before you answer.
+- Give the person one link, as a Markdown link. Tell them to open it and to click **Play** in Studio. Studio does not start to play without a click.
+- One score holds one phrase: 1 to 4 tracks, and a maximum of 64 steps for each track. Divide a longer piece into phrases and give one link for each phrase.
+- Use only the instrument IDs in this file. SiZhu has Chinese instruments only. If the sheet names an instrument that is not in the list, select the nearest one and tell the person.
+- If Studio shows `Invalid score`, the message names the track and the step. Correct that place and give a new link.
+
+## Score
+
+A score is a JSON object. This is the opening of the folk song 茉莉花 (Mo Li Hua, Jasmine Flower) for guzheng (ID 2), with a ruan (ID 16) below it.
+
+```json
+{
+  "format": "sizhu-score",
+  "version": 1,
+  "name": "MO LI HUA",
+  "title": "Mo Li Hua",
+  "bpm": 72,
+  "division": "1/8",
+  "bar": 8,
+  "tracks": [
+    { "instrument": 2, "notes": "E4 - E4 G4 A4 C5 C5 A4 | G4 - G4 A4 G4 - - - | E4 - E4 G4 A4 C5 C5 A4 | G4 - G4 A4 G4 - - -" },
+    { "instrument": 16, "notes": "C3 - G3 - C3 - G3 - | C3 - G3 - C3 - - - | C3 - G3 - C3 - G3 - | C3 - G3 - C3 - - -" }
+  ]
+}
+```
+
+- `bpm`: quarter notes for each minute, 40 to 240. Necessary.
+- `division`: the note value of one step. `"1/16"` is the default. Also `"1/4"`, `"1/8"`, `"1/32"`, `"8T"` and `"16T"` (triplets), `"1/2"`, `"1/1"`. A quarter note is 1 step in `"1/4"`, 2 steps in `"1/8"`, 4 steps in `"1/16"`, 3 steps in `"8T"`.
+- `bar`: the steps in one bar. Not necessary. Studio then checks the count between the `|` bar lines. It is the number of quarter notes in the bar, multiplied by the steps in a quarter note: 4/4 in `"1/8"` steps is 8, 4/4 in `"1/16"` steps is 16, 2/4 in `"1/16"` steps is 8, 3/4 in `"1/16"` steps is 12.
+- `name`: the project name, 1 to 12 printable ASCII characters. `title`: the title in Studio, in any language. The two are not necessary.
+- `tracks`: one to four tracks. Each has an `instrument` ID and `notes`.
+
+`notes` has one token for each step, with spaces or commas between the tokens.
+
+| Token | Meaning |
+|---|---|
+| `E4` | Start a note. C4 is middle C, MIDI note 60. Octaves are 0 to 9 |
+| `F#4` or `Fs4`, `Bb3` | Sharp and flat |
+| `C4+E4+G4` | A chord of two to four notes |
+| `-` | Hold the note of the step before for one more step |
+| `0` | Rest |
+| `E4v110` | A note with velocity 110, from 1 to 127. The default is 96 |
+| `\|` | Bar line. It is not a step |
+
+A quarter note in `"1/8"` steps is `E4 -`. A half note is `E4 - - -`. Each note token starts a new note, so to play a pitch two times, write it two times: `E4 E4`. `-` must come after a note or after another `-`. A track can be shorter than the others: it then starts again from its first step until the longest track ends.
+
+A track can also have `velocity`, `level` (0 to 127), `pan` (−64 to 63), `gate` (1 to 127, the default 127 joins the notes) and `techniques`, for example `"techniques": { "vibrato": 70 }` for an erhu. A technique value is 0 to 127. Without these fields, the track uses the factory sound of its instrument, which is a good start. Refer to the [score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md) for these fields and to the [instrument table](https://sizhu.rollingcode.org/doc/INSTRUMENT-IDS.md) for the technique IDs of each instrument.
+
+## Link
+
+Put the fields after `#score=` with `&` between them. This link holds the score above.
+
+[Open Mo Li Hua in Studio](https://sizhu.rollingcode.org/#score=name=MO_LI_HUA&title=Mo_Li_Hua&bpm=72&div=1/8&t=2:E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-,E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-&t=16:C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-,C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-)
+
+- `bpm=72` is necessary. `div=1/8` is the `division`, and `1/16` is the default. `name=` and `title=` use `_` for a space, and only letters, digits and `_`.
+- `t=2:E4,-,E4` is one track: the instrument ID, a colon, then the notes. Use one `t=` for each track.
+- Put commas between the notes, not spaces. Write a sharp as `s` (`Fs4`), because `#` ends the address. Write a rest as `0`. Leave out the bar lines and `bar`: a link has no bar check, so count the steps before you make it.
+- For `techniques`, `level`, `pan`, `gate` or a track `velocity`, put the complete JSON after `#score=`, percent-encoded.
+
+A person can also save the JSON as a `.json` file and use **Import file** in [Studio](https://sizhu.rollingcode.org/#projects). A file can hold a list of scores, one for each phrase.
+
+## Instruments
+
+The number before each name is the instrument ID.
+
+@@instruments@@
+
+- Dizi (97) is the 梆笛 with `"techniques": { "diziType": 0 }` and the 曲笛 with 127. Ruan (16) is the 中阮 with `"ruanType": 0` and the 大阮 with 127.
+- Percussion kit (248): the note name selects the sound, in each octave. C 大鼓 large drum, C# 板鼓 bangu, D 木鱼 wooden fish, D# 大锣 large gong, E 钹 cymbals, F 堂鼓 tanggu, F# 南梆子 nanbangzi, G 排鼓 paigu, G# 小锣 small gong, A 手鼓 hand drum, A# 碰铃 paired bells, B 编钟 bronze bells. Use the kit when one track must play two or more percussion sounds.
+- The other percussion instruments have one sound each, and the note sets its pitch. Usual notes: large drum (162) C3, tanggu (163) C#3, bangu (166) G#4, hand drum (169) C4, large gong (190) C3, small gong (191) A4, cymbals (210) C5, small cymbals (211) C5, wooden fish (225) G4, nanbangzi (226) C5, paired bells (156) D#5. Bronze bells (151), stone chimes (160), paigu (167) and yunluo (206) are tuned sets that play melodies.
+- A percussion sound is a hit. Write the note on the step of the hit and `0` on the steps between the hits: `G4 0 0 0 G4 0 0 0`.
+- Write each part in the range of the real instrument. If you do not know it, keep a melody between C4 and C6 and a bass line between C2 and C4.
+- The FM-1 sounds eight notes at the same time, for all tracks together.
+
+## From jianpu
+
+Most Chinese score sheets use jianpu (numbered notation). `1=D` at the top gives the pitch of `1`. The digits 1 to 7 are 0, 2, 4, 5, 7, 9 and 11 semitones above it. A dot above a digit is one octave higher, a dot below is one octave lower. A digit alone is a quarter note. One line below makes an eighth note and two lines make a sixteenth note. `-` adds a quarter note. A dot after a digit adds half of the note value. `0` is a rest. As a start, write `1` in octave 4, then move the part by an octave to fit the instrument.
+
+## Documents
+
+- [Score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md): all fields, rhythm tables, long scores, percussion, techniques, the link form, and how to read staff notation and jianpu
+- [Instrument IDs](https://sizhu.rollingcode.org/doc/INSTRUMENT-IDS.md): the 52 instruments and the technique IDs of each one
+- [Project JSON](https://sizhu.rollingcode.org/doc/PROJECT-JSON.en.md): the full project file that Studio saves, for step events and automation
+- [All documents in one file](https://sizhu.rollingcode.org/llms-full.txt): this file and the three documents
+
+## Optional
+
+- [Studio](https://sizhu.rollingcode.org/#projects): edit, play and save sketches, and send them to an FM-1
+- [Instrument catalog](https://sizhu.rollingcode.org/catalog/): each instrument with its techniques and sound examples
+- [Source code](https://github.com/du-song/fm1-sizhu): firmware, simulator and website
