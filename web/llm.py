@@ -22,9 +22,13 @@ PAGES = ('doc/SCORE-FORMAT.md', TABLE, 'doc/PROJECT-JSON.en.md')
 def models():
     """The playable models in display order, as the site lists them."""
     play = {int(r['id']): r for r in reg.rows('play.csv')}
-    return [dict(id=uid, key=r['key'], zh=r['name'], en=play[uid]['en'], family=r['family'], slot=reg.slots.index(uid),
-                 knobs=[play[uid][f'K{k}'] for k in range(1, 5)])
+    rows = [dict(id=uid, key=r['key'], slug=re.sub(r'[^a-z0-9]+', '-', play[uid]['en'].lower()).strip('-'), zh=r['name'],
+                 en=play[uid]['en'], family=r['family'], slot=reg.slots.index(uid),
+                 knobs=[play[uid][f'K{k}'] for k in range(1, 5)], cue=play[uid]['cue'])
             for r in sorted(reg.catalog, key=reg.display_order) if (uid := int(r['id'])) in reg.slots]
+    # The slug is the address of the instrument page. It is permanent, as the ID is.
+    assert len({r['slug'] for r in rows}) == len(rows) and all(r['slug'] for r in rows)
+    return rows
 
 
 def table(name, script):

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-let language=savedLanguage();
+// A page file holds its own section as live markup. The other sections wait in <template>
+// elements, so that their text is not in the page twice. Put them in place before any script reads them.
+for(const t of document.querySelectorAll('template[data-view]'))t.replaceWith(t.content);
+let language=addressLanguage()||savedLanguage();
 let chinese=language!=='en';
 function setLanguage(next){language=next;chinese=next!=='en';}
 // Names from site data are stored in Simplified Chinese. web/hant.tsv holds their
@@ -78,11 +81,16 @@ function errorText(e) {
     '更新在寫入前中斷，尚未寫入韌體。請檢查連線。':'韌體寫入中斷。請重新連接裝置，選擇相同韌體繼續安裝。');
   return e.message;
 }
-const staticLabels=[...document.querySelectorAll('[data-zh]')].map(node=>[node,node.innerHTML]);
+// A Chinese page file holds the Chinese text. Its English text is then in data-en.
+const staticLabels=[...document.querySelectorAll('[data-zh]')].map(node=>[node,node.dataset.en??node.innerHTML]);
 function translateHeader(){
   document.documentElement.lang=language;
   for(const [node,en] of staticLabels)node.innerHTML=local(en,node.dataset.zh,node.dataset.zhHant);
-  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===language));
+  // Each link to a page of the site goes to that page in the current language.
+  for(const a of document.querySelectorAll('a[href^="/"]')){
+    const to=a.target==='_blank'?null:readPath(a.pathname);
+    if(to&&!a.dataset.lang)a.href=pagePath(to.view,to.model?.slug)+a.hash;
+  }
   document.querySelector('nav').setAttribute('aria-label',local('Sections','页面导航','頁面導覽'));
   $('filter').placeholder=local('Search by title, instrument, ID or technique','搜索曲名、乐器、ID 或技法','搜尋曲名、樂器、ID 或技法');
   $('filter').setAttribute('aria-label',$('filter').placeholder);

@@ -1,16 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 function $(id){return document.getElementById(id);}
-const {songs,firmware}=catalogData;
-const esc=t=>String(t).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const paths={
- search:'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6',
- upload:'M12 16V3m-5 5 5-5 5 5M3 14v6h18v-6',
- download:'M12 3v13m-5-5 5 5 5-5M3 15v5h18v-5',
- refresh:'M21 11a9 9 0 1 0-2 7M21 4v7h-7',
- usb:'M12 21V3m-3 3 3-4 3 4M12 17l-7-5V9m7 5 7-5V6M4 9h2M18 6h2M11 21h2',
- play:'M7 4L20 12L7 20Z', pause:'M6 5h3v14H6zM15 5h3v14h-3z',stop:'M5 5h14v14H5z'
-};
-const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" fill="'+(['pause','play'].includes(k)?'currentColor':'none')+'"><path d="'+paths[k]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const player=$('player'),dialog=$('dialog'),library=songs.slice();
 const studio=createStudio();
@@ -168,13 +157,6 @@ $('slots').onclick=e=>task(async()=>{
   notice(()=>d.canPlay?local('Slot '+slot+' loaded. Click Play under Your FM-1.','已载入槽位 '+slot+'。点击“我的 FM-1”中的“播放”。','已載入槽位 '+slot+'。點選「我的 FM-1」中的「播放」。'):
     local('Slot '+slot+' loaded. Press PLAY on the FM-1.','已载入槽位 '+slot+'。请按 FM-1 上的 PLAY 键。','已載入槽位 '+slot+'。請按 FM-1 上的 PLAY 鍵。'));
 });
-function matches(q,id,fields){
-  const number=q.match(/^id\s*(\d+)$/);
-  if(number)return Number(number[1])===id;
-  // Match Simplified and Traditional input in every language.
-  const text=fields.concat(id).join(' ');
-  return (text+' '+toHant(text)).toLowerCase().includes(q);
-}
 function draw() {
   const q=$('filter').value.toLowerCase().trim();
   const inGroup=(s,g)=>g==='All'||s.group===g;
@@ -233,7 +215,7 @@ player.onended=()=>{playing=null;syncPlayer();};
 player.onplay=player.onpause=syncPlayer;
 $('groups').onclick=e=>{const b=e.target.closest('button');if(b){group=b.dataset.group;draw();}};
 $('filter').oninput=()=>{
-  if(location.hash.startsWith('#projects/'))history.replaceState(null,'','#projects');
+  if(location.hash.startsWith('#instrument='))history.replaceState(null,'',location.pathname);
   draw();
 };
 $('songs').onclick=e=>{
@@ -537,62 +519,86 @@ $('flash').onclick=()=>task(async()=>{
   requireOK(next.version===f.editor && next.identity===f.product,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。','裝置回報的版本為 '+next.version+'。請在裝置上核對韌體。'));
   notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。','已安裝並驗證 '+next.version+'。'));
 });
-const routes=['home','instruments','projects','guide','firmware'];
-let activeView='home',linkedModel=null;
-function renderView(){
-  const views={
-    // The brush-style wordmark keeps 丝竹 in every language, like the logo.
-    home:[local('Open-source firmware','开源固件','開源韌體')+' · M-VAVE FM-1',local('SiZhu','丝竹','丝竹'),
-      local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。','為 FM-1 帶來數十種中國樂器與多種環境音。也可直接在瀏覽器中演奏。')],
-    instruments:[local('52 instruments · 8 soundscapes','52 种乐器 · 8 种环境音','52 種樂器 · 8 種環境音'),local('Instruments','乐器','樂器'),
-      local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。','查看每件樂器的四個 PLAY 旋鈕技法，試聽對應選段。')],
-    projects:[local('SiZhu · '+songs.length+' sketches','丝竹 · '+songs.length+' 份草稿','絲竹 · '+songs.length+' 份草稿'),local('Studio','编曲室','編曲室'),local('Start with a sketch or import your own. Play it back as you change notes, instruments and tempo.','从示例或自己的工程开始，边听边改音符、乐器和速度。','從範例或自己的專案開始，邊聽邊改音符、樂器和速度。')],
-    firmware:['M-VAVE FM-1',local('Firmware','固件','韌體'),local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。','透過 USB MIDI 備份專案並更新 FM-1 韌體。')],
-    guide:['M-VAVE FM-1',local('Playing guide','演奏指南'),local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。','從線上試奏到鍵盤分區與演奏技法。')]
-  };
-  const home=activeView==='home';
-  const hardware=['projects','firmware'].includes(activeView);
-  for(const id of routes)$(id).hidden=id!==activeView;
-  $('workspace').hidden=!hardware;
-  document.querySelector('aside').hidden=!hardware;
-  $('connect').hidden=!hardware;
-  $('banner').classList.toggle('front',home);
-  $('heroActions').hidden=!home;
-  ['kicker','heading','subtitle'].forEach((id,i)=>$(id).textContent=views[activeView][i]);
-  document.title=home?local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件','絲竹 · FM-1 中國樂器韌體'):views[activeView][1]+' · SiZhu';
-  for(const a of document.querySelectorAll('nav a')){
-    if(a.hash==='#'+activeView)a.setAttribute('aria-current','page');
+let activeView='home',activeModel=null,linkedModel=null;
+// The title, description and addresses in the document head follow the page.
+function renderHead(text){
+  const set=(selector,name,value)=>document.querySelector(selector)?.setAttribute(name,value);
+  const here=lang=>siteOrigin+pagePath(activeView,activeModel?.slug,lang);
+  document.title=text.title;
+  set('meta[name="description"]','content',text.description);
+  set('meta[property="og:title"]','content',text.title);
+  set('meta[property="og:description"]','content',text.description);
+  set('meta[property="og:url"]','content',here(language));
+  set('link[rel="canonical"]','href',here(language));
+  for(const lang of Object.keys(languagePaths))set('link[hreflang="'+lang+'"]','href',here(lang));
+  set('link[hreflang="x-default"]','href',here('en'));
+  for(const a of document.querySelectorAll('[data-lang]')){
+    a.href=pagePath(activeView,activeModel?.slug,a.dataset.lang)+location.hash;
+    if(a.dataset.lang===language)a.setAttribute('aria-current','true');
     else a.removeAttribute('aria-current');
   }
-  if(home)renderHome();
+}
+function renderView(){
+  const text=viewText(activeView,activeModel),state=viewState(activeView,activeModel);
+  for(const [id,hidden] of Object.entries(state.hidden))$(id).hidden=hidden;
+  $('banner').classList.toggle('front',state.front);
+  for(const id of ['kicker','heading','subtitle'])$(id).textContent=text[id];
+  renderHead(text);
+  for(const a of document.querySelectorAll('nav a')){
+    if(a.dataset.view===activeView)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  if(activeView==='home')renderHome();
   if(activeView==='instruments'){
     const text=local('Search by instrument, ID or technique','搜索乐器、编号或技法','搜尋樂器、編號或技法');
     $('modelFilter').placeholder=text;
     $('modelFilter').setAttribute('aria-label',text);
-    renderModels();
+    if(activeModel){
+      $('model').innerHTML=instrumentHTML(activeModel);
+      if(playing&&!$('model').querySelector('[data-sample="'+playing.id+'"]'))player.pause();
+      updateAuditions();
+    }else renderModels();
   }
   if(activeView==='guide')renderSplit();
   if(activeView==='projects'){studio.render();draw();}
 }
 $('showDevice').onclick=()=>{
-  const panel=document.querySelector('aside');
+  const panel=$('devicePanel');
   panel.focus();panel.scrollIntoView({block:'start'});
 };
+// Addresses from before the site had one page for each section: /#projects, /#instruments/strings, /#projects/33.
+function oldAddress(){
+  const old=location.hash.match(/^#(home|firmware|instruments|projects|guide|repertoire)(?:\/(.*))?$/);
+  if(!old)return;
+  const view=old[1]==='repertoire'?'projects':old[1],param=old[2]||'';
+  history.replaceState(null,'',pagePath(view)+(!param?'':view==='projects'?'#instrument='+param:'#'+param));
+}
+let started=false;
 function route(){
-  if(location.hash==='#repertoire')history.replaceState(null,'','#projects');
+  oldAddress();
+  // The address gives the language. At the first load, an address without a language part
+  // serves the visitor's own language. After that it is English, because each link in the
+  // page carries the current language.
+  const lang=addressLanguage()||(started?'en':language);
+  if(!started&&!addressLanguage()&&lang!=='en')history.replaceState(null,'',languagePaths[lang]+location.pathname+location.search+location.hash);
+  started=true;
+  if(lang!==language){setLanguage(lang);translateHeader();renderVersions();}
   const score=location.hash.startsWith('#score=')?location.hash.slice(7):null;
-  const [page,param]=score===null?location.hash.slice(1).split('/'):['projects'];
+  // A score link opens in Studio from each page: /#score=… is the published form.
+  if(score!==null&&readPath(location.pathname)?.view!=='projects')history.replaceState(null,'',pagePath('projects')+location.hash);
+  const at=readPath(location.pathname)||{view:'home',model:null};
+  const param=score===null?decodeURIComponent(location.hash.slice(1)):'';
   studio.stop();player.pause();playing=null;
-  const previous=activeView;
+  const previous=activeView,previousModel=activeModel;
   if(previous==='projects')live.stop();
-  activeView=routes.includes(page)?page:'home';
+  activeView=at.view;activeModel=at.model;
   if(activeView==='instruments'){
     if(param==='scenes'||(previous!=='instruments'&&param))$('modelFilter').value='';
     modelGroup=param==='scenes'||families.some(f=>f.key===param)?param:'all';
   }
   if(activeView==='projects'){
     if(linkedModel&&$('filter').value==='ID '+linkedModel)$('filter').value='';
-    linkedModel=models.find(m=>String(m.id)===param)?.id;
+    linkedModel=models.find(m=>'instrument='+m.id===param)?.id;
     if(linkedModel){
       group='All';$('filter').value='ID '+linkedModel;
       const match=songs.find(s=>s.trackIds[0]===linkedModel);
@@ -603,28 +609,39 @@ function route(){
   if(!busy&&!navigator.requestMIDIAccess&&['projects','firmware'].includes(activeView))
     notice('Previews and downloads are available here. Use desktop Chrome or Edge for USB MIDI.');
   renderView();paintDevice();
-  if(previous!==activeView||!param&&activeView!=='instruments'){
+  if(previous!==activeView||previousModel!==activeModel||!param&&activeView!=='instruments'){
     window.scrollTo(0,0);
     $('heading').focus({preventScroll:true});
   }
   if(score!==null){if(busy)waitingScore=score;else openScore(score);}
 }
-window.addEventListener('hashchange',route);
+// Go to a page of the site without a new load: a connected FM-1, the drafts and the imports stay.
+function go(address){
+  history.pushState(null,'',address);
+  route();
+}
+window.addEventListener('popstate',route);
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="#"]');
-  if(a&&a.hash===location.hash){e.preventDefault();window.scrollTo(0,0);}
+  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href]');
+  if(!a||a.target==='_blank'||a.origin!==location.origin||a.hasAttribute('download')||!readPath(a.pathname))return;
+  e.preventDefault();
+  if(a.dataset.lang){
+    // The language changes in place: the notice, the playback and the draft stay.
+    if(busy)return;
+    try{localStorage.setItem(languageKey,a.dataset.lang);}catch{}
+    setLanguage(a.dataset.lang);
+    history.replaceState(null,'',pagePath(activeView,activeModel?.slug)+location.hash);
+    renderLanguage();
+    return;
+  }
+  if(a.pathname===location.pathname&&a.hash===location.hash)window.scrollTo(0,0);
+  else go(a.pathname+a.hash);
 });
 $('trySim').onclick=()=>{if(!busy)openSimulator(songs[0]);};
 function renderLanguage(){
   translateHeader();renderVersions();renderView();paintDevice();notice(...lastNotice);
 }
-$('languages').onclick=e=>{
-  const next=e.target.closest('button')?.dataset.lang;
-  if(!next||busy)return;
-  setLanguage(next);
-  try{localStorage.setItem(languageKey,next);}catch{}
-  renderLanguage();
-};
 const ccmusicLink='<a href="https://github.com/ccmusic-database" target="_blank" rel="noopener noreferrer">CCMusic</a>';
 $('credits').onclick=()=>ask('Sources & credits','<p>'+local(
   'The sketches use the linked scores as starting points. Each fits one project slot. Previews and the simulator use the SiZhu synthesis engine.',

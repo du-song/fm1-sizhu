@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The addresses of the site, and the text and markup that each page file holds.
+// The build runs this file in Node (pages.cjs) to write the page files. The browser
+// runs it to draw the same parts again when the visitor changes the page or the language.
+// It reads catalogData and the language helpers. It does not read the document.
+const siteOrigin='https://sizhu.rollingcode.org';
+const languagePaths={en:'','zh-Hans':'/zh-hans','zh-Hant':'/zh-hant'};
+// The Studio section keeps the name "projects" in the script. Its address is /studio/.
+const viewPaths={home:'/',firmware:'/firmware/',instruments:'/instruments/',projects:'/studio/',guide:'/guide/'};
+const {songs,firmware,models}=catalogData;
+const esc=t=>String(t).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const paths={
+ search:'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6',
+ upload:'M12 16V3m-5 5 5-5 5 5M3 14v6h18v-6',
+ download:'M12 3v13m-5-5 5 5 5-5M3 15v5h18v-5',
+ refresh:'M21 11a9 9 0 1 0-2 7M21 4v7h-7',
+ usb:'M12 21V3m-3 3 3-4 3 4M12 17l-7-5V9m7 5 7-5V6M4 9h2M18 6h2M11 21h2',
+ play:'M7 4L20 12L7 20Z', pause:'M6 5h3v14H6zM15 5h3v14h-3z',stop:'M5 5h14v14H5z'
+};
+const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" fill="'+(['pause','play'].includes(k)?'currentColor':'none')+'"><path d="'+paths[k]+'"/></svg>';
+const families=[
+  {key:'strings',en:'Plucked & struck',zh:'弹拨与击弦',types:['弹拨','击弦']},
+  {key:'bowed',en:'Bowed strings',zh:'拉弦',types:['拉弦','擦弦']},
+  {key:'winds',en:'Winds',zh:'吹管',types:['吹奏']},
+  {key:'percussion',en:'Percussion',zh:'打击乐',types:['打击','组合']}
+];
+const familyOf=m=>families.find(f=>f.types.includes(m.family));
+const sceneNames=['Bamboo 竹风','Rain 细雨','Shore 海岸','Steppe 草原','Desert 大漠','Spring 山泉','Courtyard 庭院','Night 月夜'];
+// One model holds two instruments, or the twelve sounds of the kit.
+const modelAlt=m=>({16:['Zhongruan / Daruan','中阮 / 大阮'],97:['Bangdi / Qudi','梆笛 / 曲笛'],248:['Large drum, Bangu, Wooden fish, Large gong, Cymbals, Tanggu, Nanbangzi, Paigu, Small gong, Hand drum, Paired bells, Bronze bells','大鼓、板鼓、木鱼、大锣、钹、堂鼓、南梆子、排鼓、小锣、手鼓、碰铃、编钟']}[m.id]);
+
+// An address without a language part is English. The instrument part is the slug of the model.
+const pagePath=(view,slug,lang=language)=>languagePaths[lang]+viewPaths[view]+(slug?slug+'/':'');
+// Returns null when the path is not a page of the site.
+function readPath(path){
+  const lang=Object.keys(languagePaths).find(l=>languagePaths[l]&&(path+'/').startsWith(languagePaths[l]+'/'))||'en';
+  let rest=path.slice(languagePaths[lang].length).replace(/index\.html$/,'')||'/';
+  if(!rest.endsWith('/'))rest+='/';
+  const view=Object.keys(viewPaths).find(v=>viewPaths[v]===rest);
+  if(view)return {lang,view,model:null};
+  const part=rest.match(/^\/instruments\/([a-z0-9-]+)\/$/);
+  const model=part&&models.find(m=>m.slug===part[1]);
+  return model?{lang,view:'instruments',model}:null;
+}
+function matches(q,id,fields){
+  const number=q.match(/^id\s*(\d+)$/);
+  if(number)return Number(number[1])===id;
+  // Match Simplified and Traditional input in every language.
+  const text=fields.concat(id).join(' ');
+  return (text+' '+toHant(text)).toLowerCase().includes(q);
+}
+const modelName=m=>local(m.en,m.zh);
+const knobNames=m=>m.knobs.map(k=>local(englishTechnique(k),k));
+const leadSketches=m=>songs.filter(s=>s.trackIds[0]===m.id);
+const sampleOf=m=>leadSketches(m)[0]||songs.find(s=>s.previewFor===m.id);
+
+// The words at the top of a page, its browser title and its description.
+function viewText(view,model){
+  const n=models.length,k=sceneNames.length,s=songs.length;
+  if(model){
+    const f=familyOf(model),knobs=knobNames(model),zh=term(model.zh);
+    const listen=sampleOf(model)?local(' Listen to it in your browser.','可在浏览器中试听。','可在瀏覽器中試聽。'):'';
+    return {
+      kicker:local(f.en,f.zh)+' · INST '+String(model.slot).padStart(2,'0')+' · ID '+model.id,
+      heading:local(model.en+' '+model.zh,model.zh+' '+model.en),
+      subtitle:local('The four PLAY knobs control '+knobs.slice(0,3).join(', ')+' and '+knobs[3]+'.','四个 PLAY 旋钮控制'+knobs.join('、')+'。','四個 PLAY 旋鈕控制'+knobs.join('、')+'。'),
+      title:local(model.en+' '+model.zh+' for the M-VAVE FM-1 · SiZhu',model.zh+' '+model.en+' · FM-1 中国乐器 · 丝竹',zh+' '+model.en+' · FM-1 中國樂器 · 絲竹'),
+      description:local('Play the '+model.en.toLowerCase()+' ('+model.zh+') on the M-VAVE FM-1 with SiZhu. Its four knobs control '+knobs.slice(0,3).join(', ')+' and '+knobs[3]+'.',
+        '用丝竹固件在 M-VAVE FM-1 上演奏'+model.zh+'（'+model.en+'）。四个旋钮控制'+knobs.join('、')+'。',
+        '用絲竹韌體在 M-VAVE FM-1 上演奏'+zh+'（'+model.en+'）。四個旋鈕控制'+knobs.join('、')+'。')+listen
+    };
+  }
+  return {
+    // The brush-style wordmark keeps 丝竹 in every language, like the logo.
+    home:{kicker:local('Open-source firmware','开源固件','開源韌體')+' · M-VAVE FM-1',heading:local('SiZhu','丝竹','丝竹'),
+      subtitle:local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。','為 FM-1 帶來數十種中國樂器與多種環境音。也可直接在瀏覽器中演奏。'),
+      title:local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件','絲竹 · FM-1 中國樂器韌體'),
+      description:local('SiZhu is open-source firmware that brings '+n+' Chinese instruments and '+k+' soundscapes to the M-VAVE FM-1 synthesizer. Play and edit them in your browser.',
+        '丝竹是 M-VAVE FM-1 合成器的开源固件，带来 '+n+' 种中国乐器和 '+k+' 种环境音，可在浏览器中试奏和编曲。',
+        '絲竹是 M-VAVE FM-1 合成器的開源韌體，帶來 '+n+' 種中國樂器和 '+k+' 種環境音，可在瀏覽器中試奏和編曲。')},
+    instruments:{kicker:local(n+' instruments · '+k+' soundscapes',n+' 种乐器 · '+k+' 种环境音',n+' 種樂器 · '+k+' 種環境音'),heading:local('Instruments','乐器','樂器'),
+      subtitle:local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。','查看每件樂器的四個 PLAY 旋鈕技法，試聽對應選段。'),
+      title:local(n+' Chinese instruments for the FM-1 · SiZhu',n+' 种中国乐器 · 丝竹',n+' 種中國樂器 · 絲竹'),
+      description:local('Guzheng, erhu, dizi, pipa and '+(n-4)+' more Chinese instruments for the M-VAVE FM-1. See the four playing techniques of each instrument and listen to its sound.',
+        '古筝、二胡、竹笛、琵琶等 '+n+' 种中国乐器，可在 M-VAVE FM-1 上演奏。查看每件乐器的四种演奏技法并试听。',
+        '古箏、二胡、竹笛、琵琶等 '+n+' 種中國樂器，可在 M-VAVE FM-1 上演奏。查看每件樂器的四種演奏技法並試聽。')},
+    projects:{kicker:local('SiZhu · '+s+' sketches','丝竹 · '+s+' 份草稿','絲竹 · '+s+' 份草稿'),heading:local('Studio','编曲室','編曲室'),
+      subtitle:local('Start with a sketch or import your own. Play it back as you change notes, instruments and tempo.','从示例或自己的工程开始，边听边改音符、乐器和速度。','從範例或自己的專案開始，邊聽邊改音符、樂器和速度。'),
+      title:local('Studio for Chinese instruments · SiZhu','编曲室 · 在线编配中国乐曲 · 丝竹','編曲室 · 線上編配中國樂曲 · 絲竹'),
+      description:local('Edit '+s+' sketches of Chinese music in your browser. Change notes, instruments and tempo, hear the result on a simulated FM-1 and install it on your own device.',
+        '在浏览器中编辑 '+s+' 份中国乐曲草稿：修改音符、乐器和速度，用 FM-1 模拟器试听，再安装到自己的设备。',
+        '在瀏覽器中編輯 '+s+' 份中國樂曲草稿：修改音符、樂器和速度，用 FM-1 模擬器試聽，再安裝到自己的裝置。')},
+    firmware:{kicker:'M-VAVE FM-1',heading:local('Firmware','固件','韌體'),
+      subtitle:local('Back up your projects and update the FM-1 over USB MIDI.','通过 USB MIDI 备份工程并更新 FM-1 固件。','透過 USB MIDI 備份專案並更新 FM-1 韌體。'),
+      title:local('Firmware for the M-VAVE FM-1 · SiZhu','M-VAVE FM-1 固件 · 丝竹','M-VAVE FM-1 韌體 · 絲竹'),
+      description:local('Back up your projects, then install the SiZhu firmware on the M-VAVE FM-1 from your browser over USB MIDI.',
+        '通过 USB MIDI 在浏览器中备份工程，并为 M-VAVE FM-1 安装丝竹固件。',
+        '透過 USB MIDI 在瀏覽器中備份專案，並為 M-VAVE FM-1 安裝絲竹韌體。')},
+    guide:{kicker:'M-VAVE FM-1',heading:local('Playing guide','演奏指南'),
+      subtitle:local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。','從線上試奏到鍵盤分區與演奏技法。'),
+      title:local('Playing guide for the FM-1 · SiZhu','FM-1 演奏指南 · 丝竹','FM-1 演奏指南 · 絲竹'),
+      description:local('Learn to play Chinese instruments on the M-VAVE FM-1: try the simulator, split the keyboard between parts and use the four knobs for playing techniques.',
+        '学习在 M-VAVE FM-1 上演奏中国乐器：在线试奏、键盘分区，以及用四个旋钮控制演奏技法。',
+        '學習在 M-VAVE FM-1 上演奏中國樂器：線上試奏、鍵盤分區，以及用四個旋鈕控制演奏技法。')}
+  }[view];
+}
+// Which parts of the page show for a section. The page file and the script use the same answer.
+function viewState(view,model){
+  const hardware=['projects','firmware'].includes(view);
+  const hidden={workspace:!hardware,devicePanel:!hardware,connect:!hardware,heroActions:view!=='home',modelList:!!model,model:!model};
+  for(const id of Object.keys(viewPaths))hidden[id]=id!==view;
+  return {hidden,front:view==='home'};
+}
+
+const auditionButton=(sample,label)=>sample?'<button class="audition" data-sample="'+sample.id+'" aria-pressed="false" aria-label="'+esc(label)+'" title="'+
+  esc(local(sample.inst+' · '+sample.en,sample.zhInst+' · '+sample.title))+'">'+icon('play')+'</button>':'';
+function familiesHTML(){
+  return families.map(f=>{
+    const example=songs.find(s=>s.group.toLowerCase()===f.key);
+    const listen=auditionButton(example,example&&local('Preview '+example.en,'试听'+example.title,'試聽'+term(example.title)));
+    const count=models.filter(m=>familyOf(m)===f).length;
+    return '<article class="family '+f.key+'"><a href="'+pagePath('instruments')+'#'+f.key+'">'+
+      '<img src="/media/'+f.key+'.svg" alt=""><h3>'+esc(local(f.en,f.zh))+' <span>↗</span></h3>'+
+      '<p>'+count+local(' instruments',' 种乐器',' 種樂器')+'</p></a>'+
+      listen+'</article>';
+  }).join('');
+}
+function modelFiltersHTML(group){
+  const groups=[{key:'all',en:'All',zh:'全部'},...families,{key:'scenes',en:'Soundscapes',zh:'环境音'}];
+  return groups.map(f=>'<button data-family="'+f.key+'" aria-pressed="'+(f.key===group)+'">'+esc(local(f.en,f.zh))+'</button>').join('');
+}
+const sceneNamesHTML=()=>sceneNames.map(s=>'<span>'+local(...s.split(' '))+'</span>').join('');
+const knobsHTML=m=>'<div class="knobs">'+knobNames(m).map((k,i)=>'<span><small>K'+(i+1)+'</small>'+esc(k)+'</span>').join('')+'</div>';
+function modelsHTML(group,q){
+  return models.map(m=>{
+    if(group!=='all'&&familyOf(m).key!==group)return '';
+    const alt=modelAlt(m),slot=String(m.slot).padStart(2,'0');
+    if(!matches(q,m.id,[m.zh,m.en,slot,...(alt||[]),...m.knobs,...m.knobs.map(englishTechnique)]))return '';
+    const works=leadSketches(m).length,name=modelName(m);
+    const action=works?'<a href="'+pagePath('projects')+'#instrument='+m.id+'">'+works+local(works===1?' sketch':' sketches',' 份草稿')+' →</a>':'';
+    return '<article class="model"><div class="modelTitle">'+auditionButton(sampleOf(m),local('Preview ','试听','試聽')+name)+
+      '<div><b><a href="'+pagePath('instruments',m.slug)+'">'+esc(name)+'</a></b> '+esc(local(m.zh,m.en))+
+      '<small>INST '+slot+' · ID '+m.id+'</small>'+(alt?'<small>'+local(...alt)+'</small>':'')+'</div></div>'+knobsHTML(m)+action+'</article>';
+  }).join('')||'<p class="pad">'+local('No matches. Try another name or technique.','未找到匹配的乐器，请尝试其他名称或技法。','找不到符合的樂器，請改用其他名稱或技法。')+'</p>';
+}
+// The page of one instrument. Each fact comes from the registry or from the published sketches.
+function instrumentHTML(m){
+  const f=familyOf(m),name=modelName(m),alt=modelAlt(m);
+  const sketch=s=>'<li><b>'+esc(term(s.title))+'</b> '+esc(s.en)+' <small>'+s.bpm+' BPM</small></li>';
+  const lead=leadSketches(m),other=songs.filter(s=>s.trackIds.slice(1).includes(m.id));
+  const related=models.filter(x=>familyOf(x)===f&&x!==m);
+  return '<a class="back" href="'+pagePath('instruments')+'#'+f.key+'">← '+esc(local('All '+f.en.toLowerCase(),'全部'+f.zh+'乐器','全部'+term(f.zh)+'樂器'))+'</a>'+
+    '<div class="modelTitle">'+auditionButton(sampleOf(m),local('Preview ','试听','試聽')+name)+
+    '<div><b>'+esc(name)+'</b> '+esc(local(m.zh,m.en))+(alt?'<small>'+local(...alt)+'</small>':'')+'</div></div>'+
+    '<h2>'+local('PLAY knobs','PLAY 旋钮','PLAY 旋鈕')+'</h2>'+knobsHTML(m)+
+    (language==='en'&&m.cue?'<h2>Listening cue</h2><p>'+esc(m.cue)+'</p>':'')+
+    (lead.length?'<h2>'+local('Sketches for '+m.en.toLowerCase(),m.zh+'草稿')+'</h2><ul class="sketches">'+lead.map(sketch).join('')+'</ul>'+
+      '<a href="'+pagePath('projects')+'#instrument='+m.id+'">'+local('Open in Studio','在编曲室中打开','在編曲室中開啟')+' →</a>':'')+
+    (other.length?'<h2>'+local('Ensembles with '+m.en.toLowerCase(),'含'+m.zh+'的合奏')+'</h2><ul class="sketches">'+other.map(sketch).join('')+'</ul>':'')+
+    '<h2>'+esc(local('More '+f.en.toLowerCase(),'更多'+f.zh+'乐器','更多'+term(f.zh)+'樂器'))+'</h2><p class="related">'+
+    related.map(x=>'<a href="'+pagePath('instruments',x.slug)+'">'+esc(modelName(x))+'</a>').join(' ')+'</p>';
+}
+// The list of sketches as text, for the Studio page file. The script draws the full rows over it.
+const sketchListHTML=()=>songs.map(s=>'<article class="row"><div class="track"><b>'+esc(term(s.title))+'</b><span>'+esc(s.en)+'</span><small>'+
+  esc(chinese&&s.zhInst?term(s.zhInst):s.inst)+' · ID '+s.trackIds[0]+' · '+s.bpm+' BPM</small></div></article>').join('');

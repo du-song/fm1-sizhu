@@ -842,7 +842,7 @@ function simulate(){
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!session);
   assert.equal(await p.evaluate(()=>fake.writeCount),5);
   await p.evaluate(()=>location.hash='repertoire');
-  await p.waitForFunction(()=>location.hash==='#projects' && !$('projects').hidden);
+  await p.waitForFunction(()=>location.pathname.endsWith('/studio/') && !location.hash && !$('projects').hidden);
   await click('[data-view="instruments"]');
   const [catalog]=await Promise.all([
     p.waitForEvent('popup'),click('#instruments a[href="/catalog/"]')
@@ -922,7 +922,7 @@ function simulate(){
     await click('#draftPlay');await p.waitForSelector('#draftGrid .sounding');
     await p.waitForFunction(()=>$('draftPlay').textContent==='Play');
     // The same link again, as a browser does when the person opens it a second time in the tab.
-    await p.evaluate(()=>window.dispatchEvent(new HashChangeEvent('hashchange')));
+    await p.evaluate(()=>window.dispatchEvent(new PopStateEvent('popstate')));
     await check(/Opened the score/);
     assert.deepEqual(await opened(),expected);
     await zh();await check(/已将链接中的乐谱打开为草稿/);
