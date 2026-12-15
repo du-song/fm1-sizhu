@@ -58,6 +58,8 @@ In the four-part layout, the last five keys (D♯5–G5) play 大锣, 钹, 堂�
 
 For background sound, select a scene in MENU → AUDIO → AMBIENCE. Set AMBIENT LVL to low, medium or high.
 
+MENU → TUNING holds the tuning of the project. TUNE moves all parts by −50 to +50 cents. TEMPERAMENT selects EQUAL, PYTHAG (五度相生律, pure 3:2 fifths) or JUST (纯律, 5-limit ratios). TONIC selects the note from which the intervals are counted. The percussion set, DRUM and SLICE keep their sounds. SIZHU, FM6, PHYS, TRIO, VOICE and PHASE follow the temperament to 0.25 cent. LOFI, SAMPLE, GRAIN, WHEEL and ADPCM move in steps of about 6 cents, as they do for TUNE, and take the nearest step. The values are saved with the project. Firmware SZ48 and earlier cannot load a project that uses PYTHAG or JUST.
+
 ## Playing techniques
 
 From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below come from the firmware’s PLAY descriptors. Operational labels stay in English. The MIDI editor uses ASCII names. INST numbers in this table start at 00. The device list starts at 1.

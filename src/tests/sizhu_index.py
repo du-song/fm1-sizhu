@@ -150,11 +150,18 @@ full[3312:3760] = codec.compress(patches)
 raw = signed(full)
 codec.validate_project(raw)
 assert codec.expand(raw[3312:3760]) == patches
-for offset,value in [(2920,129), (2928,3), (3808,2), (3812,1), (3792,255), (3760,0), (65,2)]:
+for offset,value in [(2920,129), (2928,3), (3808,2), (3812,3), (3813,1), (3813,12), (3814,1), (3823,1),
+                     (3792,255), (3760,0), (65,2)]:
     invalid = bytearray(raw)
     invalid[offset] = value
     invalid[-4:] = codec.fnv(invalid[:-4])
     reject(invalid)
+# Temperament and tonic: every valid pair passes. The equal temperament keeps no tonic.
+for temper,tonic in [(1,0), (1,11), (2,0), (2,7)]:
+    tempered = bytearray(raw)
+    tempered[3812:3814] = bytes([temper, tonic])
+    tempered[-4:] = codec.fnv(tempered[:-4])
+    codec.validate_project(bytes(tempered))
 full_path = pathlib.Path('build/full-motion.fun')
 full_path.write_bytes(raw)
 subprocess.run(['build/sizhu_index', full_path, *files],check=True)

@@ -356,7 +356,11 @@ typedef struct {
                                   * zeroed default, is T1..T4 on channels 1..4), MCH_OMNI (any channel no track has), MCH_OFF
                                   * (none); mch_get / mch_set. The project's, in FUN10's spare bytes (project.c PROJ_MIDI_OFF);
                                   * MENU > MIDI > T1..T4 CHANNEL */
+    uint8_t temper, tonic;       /* SiZhu: the project's temperament (0 EQUAL, 1 PYTHAG, 2 JUST: voice.c TEMPER_Q8) and
+                                  * the pitch class its intervals start from (0 C .. 11 B). MENU > TUNING. Saved in
+                                  * SZP1 bytes 3812 and 3813 (sizhu_project.h) */
 } song_t;
+#define TEMPER_N 3u
 #define ROUTE_SEL 1
 #define ROUTE_TRACK 5                /* G_ROUTE: TRACK, each track on its own channel (song.mch) */
 #define MCH_OMNI 16u

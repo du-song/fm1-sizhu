@@ -3,6 +3,7 @@
 #include "hostsim.c"
 #undef main
 #include <assert.h>
+#include <math.h>
 
 static int32_t audio[CTL*2];
 static void tick(void) { mix_block(audio,CTL); assert(busy_now()<=8); }
@@ -56,6 +57,183 @@ static void retriggers(void)
     }
     printf("Retrigger discontinuities in %d presets, largest jump %d\n",affected,worst);
     assert(!worst);
+}
+
+/* TEMPERAMENT (voice.c TEMPER_Q8). One note is rendered dry from a clean state, equal and tempered, and the
+ * distance between the two fundamentals is measured: only the pitch differs between the two renders. */
+#define TP_N 22050
+#if defined(__SANITIZE_ADDRESS__)
+#define TP_SANITIZED 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define TP_SANITIZED 1
+#endif
+#endif
+#ifndef TP_SANITIZED
+#define TP_SANITIZED 0
+#endif
+static float tp_a[TP_N], tp_b[TP_N];
+static double tp_acr(const float *x, int n, int lag)
+{
+    double a=0, b=0, c=0;
+    for (int i=0;i<n;i++) { a+=(double)x[i]*x[i+lag]; b+=(double)x[i]*x[i]; c+=(double)x[i+lag]*x[i+lag]; }
+    return b>0 && c>0 ? a/sqrt(b*c) : 0;
+}
+/* The period in samples: the autocorrelation peak at 1, 4 and 16 periods, each with a parabola through it. */
+static double tp_period(const float *x, int note, double *quality)
+{
+    double p0=FS/(440.0*pow(2,(note-69)/12.0)), p=p0;
+    int n=TP_N-(int)(p0*19.5);       /* (the lags stay below 18.3 periods) */
+    for (int m=1;m<=16;m*=4) {
+        int c=(int)(p*m+.5), w=(int)(p*(m==1?.06:.2))+2, best=c;
+        double top=-2;
+        for (int lag=c-w;lag<=c+w;lag++) {
+            double r=tp_acr(x,n,lag);
+            if (r>top) top=r, best=lag;
+        }
+        double ra=tp_acr(x,n,best-1), rc=tp_acr(x,n,best+1), d=ra-2*top+rc, shift=d<0?.5*(ra-rc)/d:0;
+        p=(best+(shift>1?1:shift<-1?-1:shift))/m;
+        *quality=top;
+    }
+    return p;
+}
+static int tp_settle;                    /* let the effects and the master come to rest first: equal samples */
+static void tp_render(float *x, unsigned engine, unsigned preset, int note, int temper, int tonic)
+{
+    for (int i=0;i<tp_settle;i++) mix_block(audio,CTL);
+    vage=0;
+    memset(trk,0,sizeof(trk[0]));
+    memset(ENG_MEM(0),0,sizeof(sz_voice)*NVOICE);
+    host_tracks_init();
+    song.g[G_RTYPE]=GP[G_RTYPE].def;
+    host_preset(trk,engine,preset);
+    if (engine==ENGI_SIZHU) trk->p[P_E5]=0;
+    for (int i=P_DIST;i<=P_REV;i++) trk->p[i]=0;
+    song.temper=temper;
+    song.tonic=tonic;
+    trk_note_on(trk,note,100);
+    for (int f=0,k=0;k<TP_N;f++) {
+        mix_block(audio,CTL);
+        if (f*CTL<FS/5) continue;
+        for (int i=0;i<CTL && k<TP_N;i++) x[k++]=audio[2*i];
+    }
+    trk_note_off(trk,note);
+    song.temper=song.tonic=0;
+}
+/* The distance of semitone s above the tonic from equal temperament in cents, from the definition. */
+static double tp_expected(int temper, int s)
+{
+    static const double just[]={1,16/15.,9/8.,6/5.,5/4.,4/3.,45/32.,3/2.,8/5.,5/3.,9/5.,15/8.};
+    if (temper==2) return 1200*log2(just[s])-100*s;
+    int fifths=7*s%12;                   /* five fifths below the tonic to six above */
+    if (fifths>6) fifths-=12;
+    double c=fifths*1200*log2(1.5)-100*s;
+    return c-1200*floor(c/1200+.5);
+}
+static double tp_cents(unsigned engine, unsigned preset, int note, int temper, int tonic)
+{
+    double qa, qb, pa, pb;
+    tp_render(tp_a,engine,preset,note,0,0);
+    tp_render(tp_b,engine,preset,note,temper,tonic);
+    pa=tp_period(tp_a,note,&qa);
+    pb=tp_period(tp_b,note,&qb);
+    assert(qa>.8 && qb>.8);
+    return 1200*log2(pa/pb);
+}
+static void temperaments(void)
+{
+    double worst=0;
+    int tones=0, presets=0;
+    assert(TEMPER_N==3 && fabs(tp_expected(1,5)+1.955)<.001 && fabs(tp_expected(1,6)-11.730)<.001);
+    for (int t=1;t<3;t++)
+        for (int s=0;s<12;s++) assert(fabs(TEMPER_Q8[t-1][s]*6.25/256-tp_expected(t,s))<=.0123);
+    for (int note=0;note<128;note++) assert(note-12*((note*43)>>9)==note%12);   /* (temper_voice's pitch class) */
+    /* Every pitch class and both tonic positions, on one model of each kind and on the other engines that use the
+     * fine factor: PHASE, FM6, VOICE, TRIO and PHYS. The sanitizer stops on shifts of negative samples in some of
+     * the other engines, so only the plain build renders the last three and the stepped ones below. */
+    static const uint8_t path[][2]={{ENGI_SIZHU,0},{ENGI_SIZHU,1},{ENGI_SIZHU,2},{ENGI_SIZHU,22},{ENGI_SIZHU,12},
+                                    {2,0},{ENGI_FM6,0},{5,2},{6,2},{ENGI_PHYS,4}};
+    unsigned paths=NELEM(path)-(TP_SANITIZED?3:0);
+    assert(sz_bodies[sz_bank[0].e[0]].kind==SZ_PICK && sz_bodies[sz_bank[1].e[0]].kind==SZ_BOW &&
+           sz_bodies[sz_bank[2].e[0]].kind==SZ_AIR && sz_bodies[sz_bank[22].e[0]].kind==SZ_REED &&
+           sz_bodies[sz_bank[12].e[0]].kind==SZ_HIT);
+    for (unsigned k=0;k<paths;k++)
+        for (int t=1;t<3;t++)
+            for (int note=60;note<72;note++) {
+                int tonic=k?0:7*(note&1);    /* GUZHENG: the tonic G for every second note */
+                double e=fabs(tp_cents(path[k][0],path[k][1],note,t,tonic)-tp_expected(t,(note+12-tonic)%12));
+                if (e>worst) worst=e;
+                tones++;
+            }
+    /* Every plucked, bowed and blown model: a third (E) and a minor seventh (B flat) above the tonic C. */
+    for (unsigned id=0;id<NELEM(sz_bank);id++) {
+        int kind=sz_bodies[sz_bank[id].e[0]].kind;
+        if (kind>=SZ_HIT) continue;
+        presets++;
+        for (int t=1;t<3;t++)
+            for (int note=64;note<=70;note+=6) {
+                double e=fabs(tp_cents(ENGI_SIZHU,id,note,t,0)-tp_expected(t,note%12));
+                if (e>worst) worst=e;
+                tones++;
+            }
+    }
+    assert(presets==36 && worst<.35);
+    /* LOFI, SAMPLE, WHEEL and ADPCM take the pitch in steps, as they do for TUNE: the nearest step, not the residual. */
+    static const uint8_t stepped[][2]={{3,1},{4,0},{7,0},{14,0}};
+    double coarse=0;
+    for (unsigned k=0;k<(TP_SANITIZED?0:NELEM(stepped));k++)
+        for (int note=64;note<=70;note+=6) {
+            double e=fabs(tp_cents(stepped[k][0],stepped[k][1],note,2,0)-tp_expected(2,note%12));
+            if (e>coarse) coarse=e;
+        }
+    assert(TP_SANITIZED || (coarse>.35 && coarse<4.5));
+    /* EQUAL, and an id that this release does not know, change no sample. The tonic alone changes none. */
+    tp_settle=FS*4/CTL;
+    tp_render(tp_a,ENGI_SIZHU,1,64,0,0);
+    tp_render(tp_b,ENGI_SIZHU,1,64,0,7);
+    assert(!memcmp(tp_a,tp_b,sizeof(tp_a)));
+    tp_render(tp_b,ENGI_SIZHU,1,64,TEMPER_N,0);
+    assert(!memcmp(tp_a,tp_b,sizeof(tp_a)));
+    tp_render(tp_b,ENGI_SIZHU,1,64,2,0);
+    assert(memcmp(tp_a,tp_b,sizeof(tp_a)));
+    /* A key that selects a sound keeps its sound: the percussion pads, DRUM and SLICE. The sanitizer stops on
+     * shifts of negative samples in DRUM and SLICE, so only the plain build compares the samples of those two. */
+    static const uint8_t keyed[][2]={{ENGI_SIZHU,3},{ENGI_DRUM,0},{13,0}};
+    assert(temper_keyed(&ENG_DRUM) && temper_keyed(ENGINES[13]) && !temper_keyed(&ENG_SIZHU));
+    for (unsigned k=0;k<(TP_SANITIZED?1:NELEM(keyed));k++)
+        for (int note=60;note<72;note+=5) {
+            tp_render(tp_a,keyed[k][0],keyed[k][1],note,0,0);
+            tp_render(tp_b,keyed[k][0],keyed[k][1],note,2,0);
+            assert(!memcmp(tp_a,tp_b,sizeof(tp_a)));
+        }
+    tp_settle=0;
+    /* A glide moves the distance with the pitch: 0.8 cent each control block, then the value of the new note
+     * (B flat in JUST: 721, 17.6 cents). */
+    tp_render(tp_a,ENGI_SIZHU,1,60,0,0);
+    for (int i=0;i<3000;i++) mix_block(audio,CTL);
+    trk->p[P_GLIDE]=110;
+    song.temper=2;
+    trk_note_on(trk,70,100);
+    int last=0, steps=0, moving=0;
+    for (int i=0;i<6000;i++) {
+        int now=0;
+        mix_block(audio,CTL);
+        for (int j=0;j<NVOICE;j++)
+            if (trk->v[j].active && trk->v[j].note==70) {
+                now=temper_now[0][j];
+                moving|=trk->v[j].pitch_cur!=trk->v[j].pitch16;
+            }
+        assert(now>=last && now-last<=32 && now<=721);
+        steps+=now!=last;
+        last=now;
+    }
+    assert(moving && steps==23 && last==721);
+    trk_note_off(trk,70);
+    song.temper=0;
+    for (int i=0;i<10000;i++) mix_block(audio,CTL);
+    assert(!busy_now());
+    printf("Temperaments: %d tones on %d models and %u other engines within %.2f cents, 4 stepped engines within %.1f; "
+           "EQUAL and keyed sounds unchanged\n",tones,presets,paths-5,worst,coarse);
 }
 
 static void checks(void)
@@ -149,6 +327,7 @@ static void checks(void)
     assert(!busy_now());
     puts("30 s eight-voice sustain and release passed");
     retriggers();
+    temperaments();
 }
 static void demo(int beat)
 {

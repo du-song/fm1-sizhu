@@ -40,7 +40,8 @@ static const uint8_t ED_MENU[][2] = {
     {MI_CPU2, 32},                                     /* 1.6.1, the second core (Discussion #141): 2ND CORE OFF / ON (BETA),
                                                         * SYSTEM, from the next power-on (a FELUCCA_CPU2=0 build: 0..31) */
 #endif
-};
+};                                                     /* (SiZhu's own rows have no id here: AMBIENCE, AMBIENT LVL,
+                                                        * TEMPERAMENT, TONIC. The ids are Felucca's to give) */
 #define ED_MENU_N NELEM(ED_MENU)
 
 /* rc as UI_SET: 0 applied and saved, 3 applied in RAM only (no flash, a failed write), 4 queued until STOP */

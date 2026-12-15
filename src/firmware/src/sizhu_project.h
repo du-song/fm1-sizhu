@@ -4,7 +4,8 @@
 #include "sizhu_index.h"
 #define SZP_MAGIC 0x31505A53u
 enum { SZP_IDS = PROJ_FM6_OFF + 448, SZP_DIRECT = SZP_IDS + 16,
-       SZP_LOCK = SZP_DIRECT + 16, SZP_REV = SZP_LOCK + 16 };
+       SZP_LOCK = SZP_DIRECT + 16, SZP_REV = SZP_LOCK + 16,
+       SZP_TEMPER = SZP_REV + NTRK, SZP_TONIC, SZP_SPARE };
 _Static_assert(P_COUNT == 114 && P_E0 == 106 && NTRK == 4 && MOTION_MAX == 128 &&
                FM6_PACKED == 128 && SZP_REV + 16 == PROJ_NAME_OFF, "SZP1 layout");
 
@@ -26,6 +27,10 @@ static int szp_sweep(const int16_t *p)
 
 static int szp_pack(uint8_t *b, const project_t *q, uint32_t motion_off)
 {
+    /* Equal temperament writes two zero bytes, as every release before. */
+    if (q->temper >= TEMPER_N || q->tonic >= 12u || (!q->temper && q->tonic)) return 0;
+    b[SZP_TEMPER] = q->temper;
+    b[SZP_TONIC] = q->tonic;
     /* Destination is zeroed. Eight 7-bit patch bytes occupy seven bytes. */
     const uint8_t *patch = (const uint8_t *)q->fm6;
     for (unsigned i = 0; i < sizeof q->fm6; i++) {
@@ -63,7 +68,10 @@ static int szp_pack(uint8_t *b, const project_t *q, uint32_t motion_off)
 static int szp_unpack(project_t *q, const uint8_t *b)
 {
     if (q->motion.count > MOTION_MAX) return 0;
-    for (unsigned i = SZP_REV + NTRK; i < PROJ_NAME_OFF; i++) if (b[i]) return 0;
+    for (unsigned i = SZP_SPARE; i < PROJ_NAME_OFF; i++) if (b[i]) return 0;
+    if (b[SZP_TEMPER] >= TEMPER_N || b[SZP_TONIC] >= 12u || (!b[SZP_TEMPER] && b[SZP_TONIC])) return 0;
+    q->temper = b[SZP_TEMPER];
+    q->tonic = b[SZP_TONIC];
     for (unsigned t = 0; t < NTRK; t++) {
         proj_trk_t *a = &q->t[t];
         if (b[SZP_REV+t] != sz_rev[a->engine]) return 0;

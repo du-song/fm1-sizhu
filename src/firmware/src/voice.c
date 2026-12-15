@@ -668,6 +668,45 @@ static __attribute__((noinline)) void spread_sum(int32_t *out)
 }
 #endif
 
+/* TEMPERAMENT (SiZhu): the distance of each pitch class from equal temperament, counted up from the project's
+ * TONIC, in 1/256 of a 1/16 semitone (40.96 to a cent). A voice takes the value of the note it plays. The nearest
+ * whole 1/16 semitone goes into the pitch and the rest into the fine factor, as TUNE does: an engine that reads
+ * both is within 0.25 cent, one that reads only the pitch (SAMPLE, LOFI) is at the nearest step.
+ *   PYTHAG  fifths of 3:2 (五度相生律), from five fifths below the tonic to six above: the fourth is 4:3 (498 cents)
+ *           and the augmented fourth is 612 cents. One fifth is 1.955 cents wider than the equal fifth.
+ *   JUST    5-limit ratios (纯律): 1 16/15 9/8 6/5 5/4 4/3 45/32 3/2 8/5 5/3 9/5 15/8
+ * DRUM and SLICE use the key to select a sound, not a pitch: they stay in equal temperament. */
+static const int16_t TEMPER_Q8[TEMPER_N - 1u][12] = {
+    {0, -400, 160, -240, 320, -80, 480, 80, -320, 240, -160, 400},
+    {0, 481, 160, 641, -561, -80, -400, 80, 561, -641, 721, -481},
+};
+static int16_t temper_now[NTRK][NVOICE];               /* each voice's value now: it follows a glide to the next note */
+static int temper_keyed(const engine_t *e)             /* the key is a sound, not a pitch */
+{
+#if FELUCCA_SLICE
+    if (e == &ENG_SLICE)
+        return 1;
+#endif
+    return e == &ENG_DRUM;
+}
+/* One voice's value for this block, added to *pitch (1/16 semitones); -> the rest, for the fine factor (1/4096).
+ * At once on a new note; in a glide 32 a control block (0.8 cent), ~30 ms for the widest step. Out of track_render's
+ * loop as mod_voice is, and called there only with a temperament set (or a value left from one): no divide */
+static __attribute__((noinline)) int32_t temper_voice(int16_t *now, const voice_t *v, int on, int32_t *pitch)
+{
+    int32_t c = 0, c16;
+    if (on) {
+        int32_t s = (int32_t)v->note - 12 * ((v->note * 43) >> 9) - song.tonic;   /* (note % 12: exact to 127) */
+        c = TEMPER_Q8[song.temper - 1u][s < 0 ? s + 12 : s];
+    }
+    if (v->pitch_cur != v->pitch16)
+        c = *now + clamp(c - *now, -32, 32);
+    *now = (int16_t)c;
+    c16 = (c + 128) >> 8;                              /* (to the nearest) */
+    *pitch += c16;
+    return ((c - c16 * 256) * 947 + 8192) >> 14;       /* (1/16 semitone = 14.79 / 4096) */
+}
+
 /* render one block of a part into out (cleared here); returns the voices rendered */
 /* Channel bend is live performance state, outside projects/presets. Q8 semitones. */
 static int32_t midi_bend_q8[NTRK], midi_bend_target[NTRK];
@@ -693,6 +732,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     bend16 = bend >= 0 ? bend / 16 : -((-bend + 15) / 16);
     bend_fine = (bend - bend16 * 16) * 2367 / 2560;
     uint32_t nr = 0, fade = t->xf_on && t->xf;
+    int tempered = song.temper && song.temper < TEMPER_N && song.tonic < 12u && !temper_keyed(e);
     int16_t pe_new[8];
     for (i = 0; i < n; i++)
         out[i] = 0;
@@ -716,7 +756,7 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     for (i = 0; i < NVOICE; i++) {
         voice_t *v = &t->v[i];
         vmod_t m;
-        int32_t env, pitch;
+        int32_t env, pitch, fine;
         if (!v->active)
             continue;
         {
@@ -752,17 +792,20 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
         if (!env && !m.amp0 && v->stage == 2 && !e->sampled)
             continue;                                   /* held at a silent sustain (SUS 0): nothing to render */
         pitch = v->pitch_cur + tune + bend16 + ((lfo * p[P_LD_PIT] * 3) >> 15) + ((m.envq15 * p[P_ED_PIT] * 3) >> 15);
+        fine = v->fine + tune_fine + bend_fine;
+        if (tempered | temper_now[ti][i])               /* TEMPERAMENT */
+            fine += temper_voice(&temper_now[ti][i], v, tempered, &pitch);
         m.pitch16 = clamp(pitch, 0, 2047);
         m.inc = pitch_inc(m.pitch16);
-        m.fine = v->fine + tune_fine + bend_fine;
-        if (v->fine + tune_fine + bend_fine)             /* residual below 1/16 semitone */
-            m.inc += (uint32_t)((int32_t)(m.inc >> 12) * (v->fine + tune_fine + bend_fine));
+        m.fine = fine;
+        if (fine)                                       /* residual below 1/16 semitone */
+            m.inc += (uint32_t)((int32_t)(m.inc >> 12) * fine);
         m.cutoff = ((lfo * p[P_LD_FLT]) >> 7) + ((m.envq15 * p[P_ED_FLT]) >> 7);
         if (v->vel > 110)                               /* accent opens the filter with the env */
             m.cutoff += (m.envq15 * 24) >> 7;
         m.shape = (64 << 8) + ((lfo * p[P_LD_SHP]) >> 7) + ((m.envq15 * p[P_ED_SHP]) >> 7);
         if (MOD(t).on)                                  /* the modulation matrix (mod.c) */
-            mod_voice(t, v, &m, v->fine + tune_fine + bend_fine);
+            mod_voice(t, v, &m, fine);
         e->render(t, v, T_SPREAD(t) > v->side ? SPREAD_BUF(t) : out, n, &m);   /* (SPREAD: the left ones) */
         nr++;
     }

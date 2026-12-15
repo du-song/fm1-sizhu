@@ -24,7 +24,8 @@ function projectFormat(b) {
   const {slots,control_revisions:revs,engine_id:sz}=catalogData.engine;
   const valid=ok=>requireOK(ok,'Unsupported SZP1 instrument or control layout.');
   const isSz=t=>b[182+692*t]===sz;
-  valid(!b.slice(3812,3824).some(Boolean) && b[2920]<=128);
+  // Temperament 0 equal, 1 Pythagorean, 2 just; tonic 0 (C) to 11 (B), only with a temperament.
+  valid(b[3812]<3 && b[3813]<12 && (b[3812] || !b[3813]) && !b.slice(3814,3824).some(Boolean) && b[2920]<=128);
   valid(b[2921]<16 && b[2836]<=16);
   for(let i=0;i<b[2836];i++){
     const p=2840+5*i;
@@ -150,9 +151,16 @@ async function readSlots(d) {
   for(const o of manifest.slice(2,6)) next.push(await getObject(d,o));
   d.slots=next;
 }
+// SZ48 and earlier read the temperament bytes as reserved: they refuse the project and then lock its slot.
+function temperamentOK(version,b) {
+  const release=/^SiZhu SZ(\d+)$/.exec(version||'');
+  return !b[3812] || (!!release && +release[1]>48);
+}
 async function writeProject(d,k,b,previousCRC,progress) {
   requireOK(Number.isInteger(k) && k>=0 && k<4,'Unknown slot.');
   requireOK(projectFormat(b)===d.format,'This project uses a different SiZhu format.');
+  requireOK(temperamentOK(d.version,b),local('This project uses a temperament. Update the firmware before you send it.',
+    '此工程使用了五度相生律或纯律，请先更新固件再传输。','此專案使用了五度相生律或純律，請先更新韌體再傳輸。'));
   const id=2+k;
   async function put(op,payload=[]) {
     const a=await d.request(67,[op,id,...payload]);

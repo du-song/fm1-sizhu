@@ -178,6 +178,35 @@ function simulate(){
     const out=exportFile(bytes,0,'test');
     return equal(bytes,parseProject(out))&&JSON.stringify(out.motion)===JSON.stringify(f.motion);
   }));
+  // Temperament and tonic use bytes 3812 and 3813. Equal temperament adds no JSON entry and leaves both at zero.
+  assert.deepEqual(await p.evaluate(()=>{
+    const bytes=songBytes(songs[0]),f=exportFile(bytes,0,'test'),plain=!('tuning' in f)&&equal(parseProject(f),bytes);
+    const rows=[['equal',0],['pythagorean',0],['pythagorean',11],['just',7]].map(([temperament,tonic])=>{
+      const b=parseProject({...f,tuning:{temperament,tonic}}),out=exportFile(b,0,'test');
+      return [b[3812],b[3813],out.tuning?.temperament??null,out.tuning?.tonic??null,equal(parseProject(out),b)];
+    });
+    return [plain,...rows];
+  }),[true,[0,0,null,null,true],[1,0,'pythagorean',0,true],[1,11,'pythagorean',11,true],[2,7,'just',7,true]]);
+  for(const tuning of [{temperament:'meantone',tonic:0},{temperament:'just',tonic:12},{temperament:'equal',tonic:1},
+                       {temperament:'just'},{temperament:'just',tonic:0,extra:1}]){
+    await assert.rejects(p.evaluate(tuning=>parseProject({...exportFile(songBytes(songs[0]),0,'test'),tuning}),tuning),
+      /Invalid project field/);
+  }
+  for(const [offset,value] of [[3812,3],[3813,1],[3813,12],[3814,1],[3823,1]]){
+    await assert.rejects(p.evaluate(([offset,value])=>{
+      const b=songBytes(songs[0]).slice();
+      if(offset===3813&&value===12)b[3812]=1;
+      b[offset]=value;
+      new DataView(b.buffer).setUint32(3836,projectHash(b),true);
+      projectFormat(b);
+    },[offset,value]),/Unsupported SZP1/);
+  }
+  // Only a release after SZ48 can take a project with a temperament.
+  assert.deepEqual(await p.evaluate(()=>{
+    const plain=songBytes(songs[0]).slice(),tempered=plain.slice();
+    tempered[3812]=2;
+    return ['SiZhu SZ48','SiZhu SZ49','SiZhu SZ100','FELUCCA 1.8',undefined].map(v=>[temperamentOK(v,plain),temperamentOK(v,tempered)]);
+  }),[[true,false],[true,true],[true,true],[true,false],[true,false]]);
   for(const test of ['duplicate','route','technique','value','version','full','unknown']){
     await assert.rejects(p.evaluate(test=>{
       const f=exportFile(songBytes(songs[0]),0,'test');

@@ -34,6 +34,7 @@
 |---|---|
 | `name`、`selectedTrack`、`physRevision` | 机身工程名（最多 12 个可打印 ASCII 字符）、选中轨 1–4、PHYS 布局版本 |
 | `globals` | 有符号全局参数。包括 `bpm`、`clock`、`tune`、总线效果及 `midiRoute`。保留兼容字段 |
+| `tuning` | 可选。`temperament` 为 `"pythagorean"`（五度相生律）或 `"just"`（纯律），`tonic` 为主音 0–11（C 至 B）。省略即十二平均律，导出十二平均律的工程时不写此字段。SZ48 及更早的固件不能载入带律制的工程 |
 | `midiChannels` | 四轨的实际 MIDI 通道 1–16、`omni` 或 `off`。路由 5 采用逐轨设置 |
 | `tracks` | 按 T1 至 T4 排列。每轨含 `engineId`、`controlRevision`、`preset`、发声 `instrumentId`、浏览 `browseId`、`parameters`、`motionEnabled`、`steps` 与 `fm6` |
 | `body`、`techniques` | 丝竹轨另有 3 个音色参数与 4 个技法默认值，均为 0–127。笛型 0/127 代表梆笛/曲笛，琴型 0/127 代表中阮/大阮 |
