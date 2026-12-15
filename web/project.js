@@ -152,6 +152,7 @@ const Project=(()=>{
       ...array(10,i=>f.name.charCodeAt(i)||0));
     return data;
   }
+  const temperaments=['equal','pythagorean','just'];
   function readProject(b){
     projectFormat(b);
     const v=view(b),rows=events(b);
@@ -178,8 +179,10 @@ const Project=(()=>{
       const key=controls.forModel(active)[param].key;
       return id&&param>=110?{...event,techniqueId:key,value}:{...event,parameter:key,value};
     });
+    // Equal temperament has no entry: files of earlier releases stay as they were.
+    const tuning=b[3812]?{tuning:{temperament:temperaments[b[3812]],tonic:b[3813]}}:{};
     return {format:'sizhu-project',version:1,name:String.fromCharCode(...b.slice(3824,3836)).split('\0')[0],
-      selectedTrack:b[62]+1,physRevision:b[64],globals,midiChannels:midi(b),tracks,motion,
+      selectedTrack:b[62]+1,physRevision:b[64],globals,...tuning,midiChannels:midi(b),tracks,motion,
       chain:{length:b[2836],rows:readChain(b)}};
   }
   function encode(file){
@@ -196,6 +199,13 @@ const Project=(()=>{
       v.setInt16(8+2*i,int(file.globals[key],setting?min:-32768,setting?max:32767,key),true);
     });
     setMidi(b,file.globals.midiRoute,file.midiChannels);
+    if(file.tuning!==undefined){
+      valid(file.tuning,'tuning');
+      keys(file.tuning,['temperament','tonic'],'tuning');
+      b[3812]=temperaments.indexOf(file.tuning.temperament);
+      valid(b[3812]<3,'temperament');
+      b[3813]=int(file.tuning.tonic,0,b[3812]?11:0,'tonic');
+    }
     list(file.tracks,4,'tracks').forEach((a,t)=>{
       valid(a,'track');
       const p=base(t),id=int(a.instrumentId,0,65535,'instrumentId');

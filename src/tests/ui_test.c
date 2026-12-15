@@ -1690,15 +1690,16 @@ static int test_menu_tabs(void)
             }
     }
     ui_prefs = 0;
-    bad += check("MENU tabs: DISPLAY CONTROL AUDIO MIDI SYSTEM (8 8 8 8 8 rows: 1.6.1 2ND CORE, a FELUCCA_CPU2=0 build SYSTEM 7; 1.8: CLEAR ALL; 1.5.5: SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), 1..8 each in a run, fit the page; tab gaps "
+    bad += check("MENU tabs: DISPLAY CONTROL AUDIO TUNING MIDI SYSTEM (8 8 7 3 8 8 rows: SiZhu: TUNING with TUNE, TEMPERAMENT, TONIC; 1.6.1 2ND CORE, a FELUCCA_CPU2=0 build SYSTEM 7; 1.8: CLEAR ALL; 1.5.5: SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), 1..8 each in a run, fit the page; tab gaps "
                  "constant (S, LARGE)",
-                 ok && MTAB_COUNT == 5u && str_eq(MTAB_NAME[0], "DISPLAY") && str_eq(MTAB_NAME[MTAB_MIDI], "MIDI") &&
-                 mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_SELECT] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 8u && MI_TAB[MI_SCENE] == MTAB_AUDIO && MI_TAB[MI_AMLEVEL] == MTAB_AUDIO &&
+                 ok && MTAB_COUNT == 6u && str_eq(MTAB_NAME[0], "DISPLAY") && str_eq(MTAB_NAME[MTAB_TUNING], "TUNING") && str_eq(MTAB_NAME[MTAB_MIDI], "MIDI") &&
+                 mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_SELECT] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 7u && mtab_rows(MTAB_TUNING) == 3u && MI_TAB[MI_SCENE] == MTAB_AUDIO && MI_TAB[MI_AMLEVEL] == MTAB_AUDIO &&
                  mtab_rows(MTAB_MIDI) == 8u && MI_TAB[MI_MFOLLOW] == MTAB_MIDI && MI_TAB[MI_SCRWAKE] == MTAB_MIDI && MI_SCRWAKE + 1u == MI_LCLEAR && MI_TAB[MI_LCLEAR] == MTAB_MIDI && MI_TAB[MI_TCH4] == MTAB_MIDI && mtab_rows(MTAB_SYSTEM) == 7u + FELUCCA_CPU2 && MI_TAB[MI_CLRALL] == MTAB_SYSTEM && !menu_valued(MI_CLRALL) &&
 #if FELUCCA_CPU2
                  MI_TAB[MI_CPU2] == MTAB_SYSTEM &&
 #endif
-                 MI_TAB[MI_TUNE] == MTAB_AUDIO &&   /* (1.5: LEARN CLEAR, HELP) */
+                 MI_TAB[MI_TUNE] == MTAB_TUNING && MI_TAB[MI_TEMPER] == MTAB_TUNING && MI_TAB[MI_TONIC] == MTAB_TUNING &&
+                 MI_PROJECT(MI_TUNE) && MI_PROJECT(MI_TEMPER) && MI_PROJECT(MI_TONIC) && !MI_PROJECT(MI_AMLEVEL) &&
                  MI_TAB[MI_MIDIIN] == MTAB_MIDI && MI_TAB[MI_INFO] == MTAB_SYSTEM && MI_INFO >= MI_VALUES);
 
     ui_power_on();
@@ -1713,12 +1714,13 @@ static int test_menu_tabs(void)
     turn(EN_ALGO, 1); ok = ui.menu_sel == MI_HOLD && menu_tab() == MTAB_CONTROL;
     turn(EN_PRESET, 1); turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_LATCH;
     turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_LOWCUT && menu_tab() == MTAB_AUDIO;
+    turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_TUNE && menu_tab() == MTAB_TUNING;   /* (SiZhu) */
     turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_MIDIIN && menu_tab() == MTAB_MIDI;   /* (1.2) */
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_TCH1;    /* (1.5.5: T1..T4 CHANNEL) */
     turn(EN_PRESET, -1); turn(EN_PRESET, -1); ok &= ui.menu_sel == MI_LCLEAR;   /* (1.5: LEARN CLEAR, the last: round) */
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_MIDIIN;
     turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_SERIAL && menu_tab() == MTAB_SYSTEM;
-    turn(EN_ALGO, -1); turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LOWCUT;
+    turn(EN_ALGO, -1); turn(EN_ALGO, -1); turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LOWCUT;
     turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LATCH;   /* (back at the row left there) */
     turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LEDS;
     turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_SERIAL && menu_tab() == MTAB_SYSTEM;   /* (wraps) */
@@ -1825,7 +1827,7 @@ static int test_menu_tabs(void)
     hold(B_HOME);
     bad += check("MENU: HOME pressed closes it, held too (no reopen); held opens it again at the same tab and row",
                  ok && ui.menu == 1 && ui.menu_sel == MI_USB);
-    turn(EN_ALGO, 1); turn(EN_ALGO, 1); turn(EN_PRESET, -1);   /* (MIDI,) SYSTEM: ABOUT */
+    turn(EN_ALGO, 1); turn(EN_ALGO, 1); turn(EN_ALGO, 1); turn(EN_PRESET, -1);   /* (TUNING, MIDI,) SYSTEM: ABOUT */
     ok = ui.menu_sel == MI_ABOUT;
     frame();
     ok &= oct_leds() == OCT_BREATH;                     /* (OCT+ opens, OCT- does nothing: dark) */
@@ -1914,7 +1916,7 @@ static int test_menu_project_rows(void)
     sig = autosave_sig();
     hold(B_HOME);
     ui.menu_sel = MI_TUNE;
-    ok = ui.menu == 1 && menu_tab() == MTAB_AUDIO && song.g[G_TUNE] == 0 && str_eq(menu_vname(MI_TUNE, menu_get(MI_TUNE)), "0");
+    ok = ui.menu == 1 && menu_tab() == MTAB_TUNING && song.g[G_TUNE] == 0 && str_eq(menu_vname(MI_TUNE, menu_get(MI_TUNE)), "0");
     press(B_OCTUP); ok &= song.g[G_TUNE] == 1 && str_eq(menu_vname(MI_TUNE, menu_get(MI_TUNE)), "+1");
     turn(EN_K2, 11); ok &= song.g[G_TUNE] == 12;         /* (a fast turn: as far as the knob went) */
     turn(EN_K1, -40); ok &= song.g[G_TUNE] == -28 && str_eq(menu_vname(MI_TUNE, menu_get(MI_TUNE)), "-28");
@@ -1922,7 +1924,23 @@ static int test_menu_project_rows(void)
     press(B_OCTDN); ok &= song.g[G_TUNE] == -50;
     turn(EN_K4, 200); ok &= song.g[G_TUNE] == 50 && str_eq(menu_vname(MI_TUNE, menu_get(MI_TUNE)), "+50");
     turn(EN_K4, -31); ok &= song.g[G_TUNE] == 19;
-    bad += check("MENU > AUDIO > TUNE: the project's G_TUNE, -50 .. +50 cents (OCT one, a knob as far as it turned)", ok);
+    bad += check("MENU > TUNING > TUNE: the project's G_TUNE, -50 .. +50 cents (OCT one, a knob as far as it turned)", ok);
+    turn(EN_PRESET, 1);
+    ok = ui.menu_sel == MI_TEMPER && menu_tab() == MTAB_TUNING && !song.temper && menu_n(MI_TEMPER) == TEMPER_N &&
+         str_eq(MI_NAME[MI_TEMPER], "TEMPERAMENT") && str_eq(menu_vname(MI_TEMPER, menu_get(MI_TEMPER)), "EQUAL");
+    press(B_OCTUP); ok &= song.temper == 1 && str_eq(menu_vname(MI_TEMPER, menu_get(MI_TEMPER)), "PYTHAG");
+    turn(EN_K3, 1); ok &= song.temper == 2 && str_eq(menu_vname(MI_TEMPER, menu_get(MI_TEMPER)), "JUST");
+    turn(EN_K3, 1); ok &= song.temper == 2;              /* (stops at the end) */
+    turn(EN_PRESET, 1);
+    ok &= ui.menu_sel == MI_TONIC && !song.tonic && menu_n(MI_TONIC) == 12u && str_eq(menu_vname(MI_TONIC, 0), "C");
+    press(B_OCTDN); ok &= !song.tonic;
+    turn(EN_K1, 1); turn(EN_K1, 1); ok &= song.tonic == 2 && str_eq(menu_vname(MI_TONIC, menu_get(MI_TONIC)), "D");
+    for (uint32_t k = 0; k < 12u; k++) press(B_OCTUP);
+    ok &= song.tonic == 11 && str_eq(menu_vname(MI_TONIC, menu_get(MI_TONIC)), "B");
+    for (uint32_t k = 0; k < 4u; k++) turn(EN_K2, -3);   /* (one value a turn, as every row of names) */
+    ok &= song.tonic == 7 && str_eq(menu_vname(MI_TONIC, menu_get(MI_TONIC)), "G");
+    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_TUNE;    /* (wraps within TUNING) */
+    bad += check("MENU > TUNING > TEMPERAMENT EQUAL / PYTHAG / JUST and TONIC C .. B: the project's, stepped by OCT and the knobs", ok);
     ui.menu_sel = MI_MIDIIN;
     ok = menu_tab() == MTAB_MIDI && song.g[G_ROUTE] == 0 && str_eq(menu_vname(MI_MIDIIN, menu_get(MI_MIDIIN)), "CH1-4");
     press(B_OCTUP); ok &= song.g[G_ROUTE] == 1;
@@ -1932,18 +1950,49 @@ static int test_menu_project_rows(void)
     settings_export(&p1);
     ok = !memcmp(&p0, &p1, sizeof p0) && autosave_sig() != sig;
     bad += check("TUNE / MIDI IN: nothing in the settings record; the autosave sees the change (the music's)", ok);
+    {
+        uint32_t s0 = autosave_sig(), s1;
+        song.temper = 0; s1 = autosave_sig(); song.temper = 2;
+        song.tonic = 0; ok = s1 != s0 && autosave_sig() != s0; song.tonic = 7;
+        settings_export(&p1);
+        bad += check("TEMPERAMENT / TONIC: nothing in the settings record; the autosave sees each change", ok && !memcmp(&p0, &p1, sizeof p0));
+    }
     project_save(2);                                     /* (PROJECT C) */
-    song.g[G_TUNE] = 0; song.g[G_ROUTE] = 0;
+    ok = proj_slot[2].raw[SZP_TEMPER] == 2u && proj_slot[2].raw[SZP_TONIC] == 7u;
+    song.g[G_TUNE] = 0; song.g[G_ROUTE] = 0; song.temper = 0; song.tonic = 0;
     project_load(2);
-    ok = song.g[G_TUNE] == 19 && song.g[G_ROUTE] == 3 && menu_get(MI_TUNE) == 69u && menu_get(MI_MIDIIN) == 3u;
+    ok &= song.g[G_TUNE] == 19 && song.g[G_ROUTE] == 3 && menu_get(MI_TUNE) == 69u && menu_get(MI_MIDIIN) == 3u;
+    ok &= song.temper == 2 && song.tonic == 7 && menu_get(MI_TEMPER) == 2u && menu_get(MI_TONIC) == 7u;
     song.g[G_TUNE] = -7; song.g[G_ROUTE] = 4;            /* (another project's values: the rows follow the load) */
+    song.temper = 0; song.tonic = 5;                     /* (equal temperament keeps no tonic: both bytes 0) */
     project_save(3);
+    ok &= !proj_slot[3].raw[SZP_TEMPER] && !proj_slot[3].raw[SZP_TONIC];
     project_load(2);
-    ok &= song.g[G_TUNE] == 19 && song.g[G_ROUTE] == 3;
+    ok &= song.g[G_TUNE] == 19 && song.g[G_ROUTE] == 3 && song.temper == 2 && song.tonic == 7;
     project_load(3);
     ok &= song.g[G_TUNE] == -7 && song.g[G_ROUTE] == 4 && str_eq(menu_vname(MI_TUNE, menu_get(MI_TUNE)), "-7") &&
-          str_eq(menu_vname(MI_MIDIIN, menu_get(MI_MIDIIN)), "CH13-16");
-    bad += check("TUNE / MIDI IN: saved with the project and loaded back (round trip; each project its own)", ok);
+          str_eq(menu_vname(MI_MIDIIN, menu_get(MI_MIDIIN)), "CH13-16") && !song.temper && !song.tonic &&
+          str_eq(menu_vname(MI_TEMPER, menu_get(MI_TEMPER)), "EQUAL");
+    bad += check("TUNE / TEMPERAMENT / TONIC / MIDI IN: saved with the project and loaded back (round trip; each project its own)", ok);
+    {   /* a value this release does not know, or a tonic without a temperament: refused, as every unknown byte there */
+        project_store_t w;
+        project_t q;
+        int r = 1;
+        project_load(2);
+        project_capture(&q);
+        r &= proj_pack(&w, &q) && proj_unpack(&q, w.raw, PROJ_STORE_SIZE) == 1 && q.temper == 2 && q.tonic == 7;
+        for (uint32_t k = 0; k < 4u; k++) {
+            project_store_t x = w;
+            uint32_t sum;
+            x.raw[SZP_TEMPER] = (uint8_t[]){TEMPER_N, 2, 0, 2}[k];
+            x.raw[SZP_TONIC] = (uint8_t[]){7, 12, 7, 7}[k];
+            x.raw[SZP_SPARE] = k == 3u;
+            sum = proj_hash(x.raw, PROJ_STORE_SIZE - 4u); memcpy(x.raw + PROJ_STORE_SIZE - 4u, &sum, 4);
+            r &= proj_unpack(&q, x.raw, PROJ_STORE_SIZE) != 1;
+        }
+        bad += check("SZP1 bytes 3812 / 3813: TEMPERAMENT and TONIC round trip; an unknown id, a tonic over 11, a tonic "
+                     "with EQUAL and a set spare byte are refused", r && SZP_TEMPER == 3812 && SZP_TONIC == 3813);
+    }
     ui_power_on();
     return bad;
 }
@@ -8061,7 +8110,6 @@ static int test_click_menu(void)
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_COUNTIN;
     turn(EN_K4, 1); ok &= cin_bars == 1u;
     turn(EN_K4, 1); ok &= cin_bars == 2u;
-    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_TUNE;
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_SCENE && menu_get(MI_SCENE) == AMB_OFF;
     turn(EN_K1, 1); ok &= am_scene == AMB_BAMBOO;
     press(B_OCTDN); ok &= am_scene == AMB_OFF;

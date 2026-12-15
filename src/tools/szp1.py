@@ -6,6 +6,7 @@ import sizhu_registry as reg
 from sizhu_registry import check
 
 FM6, IDS, DIRECT, LOCK, REV = 3312, 3760, 3776, 3792, 3808
+TEMPER, TONIC, SPARE = 3812, 3813, 3814  # Temperament 0 equal, 1 Pythagorean, 2 just; tonic 0 (C) to 11 (B).
 MOTION, E0 = 2920, 106
 SIZHU = reg.engine["engine_id"]
 U16 = struct.Struct("<H")
@@ -68,7 +69,8 @@ def validate_project(data):
           and data[66] == 114 and data[63] == 4, "需要 3840 字节、114 参数的四轨项目")
     check(fnv(data[:-4]) == data[-4:], "校验错误")
     check(data[:4] == b"SZP1" and not (data[65] or data[67]), "需要直接保存永久编号的 SZP1 工程")
-    check(not any(data[REV+4:3824]), "未知扩展")
+    check(not any(data[SPARE:3824]), "未知扩展")
+    check(data[TEMPER] < 3 and data[TONIC] < 12 and (data[TEMPER] or not data[TONIC]), "未知律制或主音")
     report = []
     for t, changes in enumerate(events(data)):
         pos, pair = 68+692*t, IDS+4*t

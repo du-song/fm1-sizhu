@@ -58,7 +58,8 @@ int main(int argc, char **argv)
     unsigned changes[][2] = {
         {SZP_IDS,3}, {SZP_IDS,0}, {SZP_IDS+4,1}, {65,1}, {67,1}, {66,113},
         {2925,3}, {2926,255}, {2920,129}, {SZP_DIRECT,7}, {SZP_DIRECT+15,128},
-        {SZP_LOCK,5}, {SZP_REV,2}, {SZP_REV+1,0}, {SZP_REV+4,1}, {182,16}
+        {SZP_LOCK,5}, {SZP_REV,2}, {SZP_REV+1,0}, {182,16},
+        {SZP_TEMPER,TEMPER_N}, {SZP_TONIC,1}, {SZP_SPARE,1}, {PROJ_NAME_OFF-1,1}
     };
     for (unsigned i=0; i<NELEM(changes); i++) {
         copy = store;
