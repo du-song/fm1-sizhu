@@ -163,3 +163,18 @@ function instrumentHTML(m){
 // The list of sketches as text, for the Studio page file. The script draws the full rows over it.
 const sketchListHTML=()=>songs.map(s=>'<article class="row"><div class="track"><b>'+esc(term(s.title))+'</b><span>'+esc(s.en)+'</span><small>'+
   esc(chinese&&s.zhInst?term(s.zhInst):s.inst)+' · ID '+s.trackIds[0]+' · '+s.bpm+' BPM</small></div></article>').join('');
+// The keyboard layouts of the guide: the buttons, the 27 keys and the legend for one layout.
+function splitHTML(split){
+  const ranges=[[27],[14,27],[9,18,27],[7,14,22,27]][split];
+  return {
+    splits:['G4','A4','B4','C5'].map((key,i)=>'<button aria-pressed="'+(i===split)+'" data-split="'+i+'">GLO + '+key+'</button>').join(''),
+    splitKeys:Array.from({length:27},(_,i)=>{
+      const part=ranges.findIndex(n=>i<n);
+      const black=[1,3,6,8,10].includes((i+5)%12);
+      return '<i class="part'+part+(black?' black':'')+'"></i>';
+    }).join(''),
+    splitLegend:split===0?local('All 27 keys play the selected part.','全部 27 键演奏当前声部。','全部 27 鍵都演奏目前選取的聲部。'):
+      ranges.map((n,i)=>'<span class="part'+i+'">T'+(i+1)+' · '+((ranges[i-1]||0)+1)+'–'+n+'</span>').join('')
+  };
+}
+const versionsHTML=()=>firmware.map(f=>'<option value="'+f.tag+'">'+f.label+'</option>').join('');

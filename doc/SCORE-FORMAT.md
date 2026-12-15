@@ -1,6 +1,6 @@
 # SiZhu score format v1
 
-[Studio](https://sizhu.rollingcode.org/#projects) · [Instrument IDs](INSTRUMENT-IDS.md) · [Full project JSON](PROJECT-JSON.en.md) · [Index for LLM tools](https://sizhu.rollingcode.org/llms.txt)
+[Studio](https://sizhu.rollingcode.org/studio/) · [Instrument IDs](INSTRUMENT-IDS.md) · [Full project JSON](PROJECT-JSON.en.md) · [Index for LLM tools](https://sizhu.rollingcode.org/llms.txt)
 
 A SiZhu score is a short text that holds one phrase of music for one to four Chinese instruments. Studio changes it into a full [SiZhu project](PROJECT-JSON.en.md) and plays it in the browser with the same sound engine as the FM-1. The format is for a person or an LLM tool that reads a score sheet, in staff notation or in jianpu (numbered notation), and writes the notes as text.
 
@@ -26,7 +26,7 @@ The root object has `"format": "sizhu-score"` and `"version": 1`. This is the op
 
 There are two procedures. The two give the same result.
 
-1. **File.** Save the JSON as a file with the extension `.json`. In [Studio](https://sizhu.rollingcode.org/#projects), click **Import file** and select it.
+1. **File.** Save the JSON as a file with the extension `.json`. In [Studio](https://sizhu.rollingcode.org/studio/), click **Import file** and select it.
 2. **Link.** Put the score in the address after `#score=`. Refer to [Link form](#link-form). The person opens the link.
 
 Studio adds the score to the **Imported** group as a sketch and selects it. Click **Play** to hear it. The browser makes the sound: a tool that writes the score cannot hear it. Studio does not start to play without a click, because browsers do not permit that.

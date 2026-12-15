@@ -1,6 +1,6 @@
 # 丝竹 SiZhu for the M-VAVE FM-1
 
-[Install firmware](https://sizhu.rollingcode.org/#firmware) · [Studio](https://sizhu.rollingcode.org/#projects) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
+[Install firmware](https://sizhu.rollingcode.org/firmware/) · [Studio](https://sizhu.rollingcode.org/studio/) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
 ## Install and transfer projects
 

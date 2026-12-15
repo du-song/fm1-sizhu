@@ -49,16 +49,7 @@ $('modelFilters').onclick=e=>{
 
 let split=0;
 function renderSplit(){
-  const ranges=[[27],[14,27],[9,18,27],[7,14,22,27]][split];
-  const layouts=['G4','A4','B4','C5'];
-  $('splits').innerHTML=layouts.map((key,i)=>'<button aria-pressed="'+(i===split)+'" data-split="'+i+'">GLO + '+key+'</button>').join('');
-  $('splitKeys').innerHTML=Array.from({length:27},(_,i)=>{
-    const part=ranges.findIndex(n=>i<n);
-    const black=[1,3,6,8,10].includes((i+5)%12);
-    return '<i class="part'+part+(black?' black':'')+'"></i>';
-  }).join('');
-  $('splitLegend').innerHTML=split===0?local('All 27 keys play the selected part.','全部 27 键演奏当前声部。','全部 27 鍵都演奏目前選取的聲部。'):
-    ranges.map((n,i)=>'<span class="part'+i+'">T'+(i+1)+' · '+((ranges[i-1]||0)+1)+'–'+n+'</span>').join('');
+  for(const [id,markup] of Object.entries(splitHTML(split)))$(id).innerHTML=markup;
 }
 $('splits').onclick=e=>{
   const b=e.target.closest('[data-split]');

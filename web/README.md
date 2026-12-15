@@ -5,12 +5,31 @@
 | Section | What you can do |
 |---|---|
 | [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how the first knob works, or launch the simulator. |
-| [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
-| [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 52 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
-| [Studio](https://sizhu.rollingcode.org/#projects) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
-| [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
+| [Firmware](https://sizhu.rollingcode.org/firmware/) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
+| [Instruments](https://sizhu.rollingcode.org/instruments/) | Browse the 52 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/instruments/#scenes). |
+| [Studio](https://sizhu.rollingcode.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
+| [Guide](https://sizhu.rollingcode.org/guide/) | Learn the keyboard layouts, performance controls and backup procedure. |
 
 The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
+
+## Addresses
+
+The site is one application with one file for each address.
+
+| Address | Page |
+|---|---|
+| `/` | Introduction |
+| `/firmware/` | Install firmware, back up, device slots |
+| `/instruments/` | The instrument list. `#strings`, `#bowed`, `#winds`, `#percussion` and `#scenes` select a family. |
+| `/instruments/<name>/` | One instrument, for example `/instruments/erhu/`. The name comes from the English name in the [registry](../src/registry/instruments.csv). |
+| `/studio/` | Studio. `#instrument=<ID>` shows the sketches for one instrument. `#score=…` opens a [score](../doc/SCORE-FORMAT.md). |
+| `/guide/` | Playing guide |
+
+Each address also exists below `/zh-hans/` and `/zh-hant/`. The address gives the language. The first visit to an address without a language part changes to the saved language of the visitor, or to the browser language. Links from the earlier one-page site, such as `/#projects` and `/#instruments/strings`, go to the new addresses. A score link in the form `/#score=…` continues to open in Studio.
+
+[`views.js`](views.js) holds the text and the markup of the page parts. The browser uses it, and the build runs it in Node through [`pages.cjs`](pages.cjs). [`pages.py`](pages.py) puts the result into the template [`page.html`](page.html), one file for each address and language: the title and description, the heading, the visible text, the links between the language versions, and `schema.org` data. Sections that a page does not show are in `<template>` elements, so the file of a page contains only the text of that page. When the script starts, it finds the text that it would write itself. A link to another page changes the address without a new load, so a connected FM-1, the drafts and the imports stay.
+
+The build also writes `sitemap.xml`, `robots.txt` and `404.html`. It stops when a page file does not have exactly one `<h1>`, when two pages of one language have the same title or description, when a link in a page has no file, or when the sitemap and the pages do not agree. To add a section, add it to `viewPaths` and `viewText` in `views.js`.
 
 ## Traditional Chinese
 
@@ -176,7 +195,7 @@ python3 -m pip install -r src/requirements.txt
 make simulator pages
 ```
 
-Set `ZIG` to the Zig executable if it is not on your path. The build writes the project site, instrument catalog, simulator, projects and previews to `web/build/pages/` and packages them as `web/build/fm1-sizhu-pages.zip`.
+Set `ZIG` to the Zig executable if it is not on your path. The build runs Node.js to write the text of each page. The build writes the project site, instrument catalog, simulator, projects and previews to `web/build/pages/` and packages them as `web/build/fm1-sizhu-pages.zip`.
 
 | Command | Purpose |
 |---|---|
@@ -204,6 +223,8 @@ Choose a version and click **Download** to save its `.fwsc` file without connect
 Pushing to `main` or publishing a stable release runs [the production workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
 A separate job deploys that same artifact to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/) if its commit is still at the tip of `main`. Missing Cloudflare credentials produce a warning and skip publication. The build remains downloadable even if deployment fails. Use **Run workflow** on `main` for a manual retry.
+
+Each page names its address on `sizhu.rollingcode.org` as the canonical address. The `_headers` file adds `X-Robots-Tag: noindex` to responses from the `pages.dev` addresses, so only the project domain is listed.
 
 GitHub Actions uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN`. Restrict the token to **Cloudflare Pages → Edit** for the hosting account. Only the deploy step receives the token. For rotation, replace the GitHub secret and run the workflow again.
 

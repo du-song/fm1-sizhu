@@ -33,7 +33,7 @@ button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4
 @media(max-width:680px){nav label,select{max-width:100%}h1{font-size:25px}td,th{padding:8px}tbody th{position:sticky;left:0;background:white}thead th{z-index:1}section{max-height:60vh}}
 </style>
 <main>
-<header><b>丝<br>竹</b><div><h1 data-en="Instrument catalog" data-hant="樂器索引">乐器索引</h1><p>FM-1 · @@target@@</p></div><a href="/#instruments" data-en="SiZhu instruments" data-hant="返回絲竹樂器">返回丝竹乐器</a><div id="languages" role="group" aria-label="Language / 语言 / 語言"><button type="button" lang="en" data-lang="en" title="English">EN</button><button type="button" lang="zh-Hans" data-lang="zh-Hans" title="简体中文">简</button><button type="button" lang="zh-Hant" data-lang="zh-Hant" title="繁體中文">繁</button></div></header>
+<header><b>丝<br>竹</b><div><h1 data-en="Instrument catalog" data-hant="樂器索引">乐器索引</h1><p>FM-1 · @@target@@</p></div><a href="/instruments/" data-en="SiZhu instruments" data-hant="返回絲竹樂器">返回丝竹乐器</a><div id="languages" role="group" aria-label="Language / 语言 / 語言"><button type="button" lang="en" data-lang="en" title="English">EN</button><button type="button" lang="zh-Hans" data-lang="zh-Hans" title="简体中文">简</button><button type="button" lang="zh-Hant" data-lang="zh-Hant" title="繁體中文">繁</button></div></header>
 <nav>
 <input id="q" type="search" placeholder="查名称、技法、ID 或 CTIS" aria-label="查找乐器">
 <label>INST <input id="slot" type="number" min="0" max="<!--max-slot-->" placeholder="如 19"></label>

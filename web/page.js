@@ -446,7 +446,7 @@ const preferredBuild=firmware[0].tag;
 let selectedFile=null;
 function renderVersions(){
   const current=$('versions').value||preferredBuild;
-  $('versions').innerHTML=firmware.map(f=>'<option value="'+f.tag+'">'+f.label+'</option>').join('');
+  $('versions').innerHTML=versionsHTML();
   $('versions').value=current;
   renderSource();
 }

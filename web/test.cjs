@@ -978,6 +978,117 @@ function simulate(){
       return before+' '+library.filter(s=>s.group==='Imported').length+' '+projectName(studio.bytes());
     }),'1 2 LATER');
   }
+  {
+    // Each address has its own file. Without script, the file gives the title, the heading and the
+    // text that the page shows after the script starts. Studio and its editor are the exception.
+    const site=process.env.INSTALLER_URL||'http://127.0.0.1:8796',home='https://sizhu.rollingcode.org';
+    const read=()=>({title:document.title,lang:document.documentElement.lang,
+      description:document.querySelector('meta[name=description]').content,
+      shared:['og:title','og:description','og:url'].map(k=>document.querySelector('meta[property="'+k+'"]').content).join('|'),
+      canonical:document.querySelector('link[rel=canonical]').href,
+      alternates:[...document.querySelectorAll('link[rel=alternate][hreflang]')].map(l=>l.hreflang+' '+l.href).join('|'),
+      h1:[...document.querySelectorAll('h1')].map(h=>h.innerText).join('|'),
+      current:[...document.querySelectorAll('[aria-current]')].map(a=>a.getAttribute('href')+' '+a.getAttribute('aria-current')).join('|'),
+      links:[...document.querySelectorAll('header a[href^="/"]')].map(a=>a.getAttribute('href')).join(' '),
+      parts:['header','#banner','#home','#instruments','#guide','#firmware','footer'].map(s=>{
+        const e=document.querySelector(s);return s+': '+(e&&e.checkVisibility()?e.innerText.replace(/\s+/g,' ').trim():'');})});
+    const slugs=await p.evaluate(()=>models.map(m=>m.slug));
+    assert.equal(new Set(slugs).size,52);
+    const facts={};
+    for(const [prefix,lang,sketch] of [['','en',/High Mountains, Flowing Water/],['/zh-hans','zh-Hans',/高山流水/],['/zh-hant','zh-Hant',/古箏/]]){
+      const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:1320,height:900}});
+      const full=await browser.newContext({viewport:{width:1320,height:900}});
+      const a=await plain.newPage(),b=await full.newPage(),failed=[];
+      b.on('pageerror',e=>failed.push(e.message));
+      for(const path of ['/','/firmware/','/instruments/','/studio/','/guide/','/instruments/'+slugs[0]+'/','/instruments/'+slugs[51]+'/'].map(x=>prefix+x)){
+        await a.goto(site+path);
+        const file=facts[path]=await a.evaluate(read);
+        assert.equal(file.lang,lang,path);
+        assert.equal(file.canonical,home+path);
+        assert.equal(file.shared,[file.title,file.description,home+path].join('|'));
+        assert.ok(file.h1&&!file.h1.includes('|')&&file.title&&file.description,path);
+        assert.ok(file.alternates.includes(lang+' '+home+path)&&file.alternates.split('|').length===4,path);
+        const data=JSON.parse(await a.locator('script[type="application/ld+json"]').textContent());
+        if(path===prefix+'/')assert.equal(data['@graph'][1].url,home+path);
+        else assert.equal(data.itemListElement.at(-1).item,home+path);
+        if(path.endsWith('/studio/'))assert.match(await a.innerText('#songs'),sketch);
+        // The address gives the language: the browser language of this test is English.
+        await b.goto(site+path);await b.waitForFunction(()=>typeof started!=='undefined'&&started);
+        assert.equal(new URL(b.url()).pathname,path);
+        assert.deepEqual(await b.evaluate(read),file,path);
+      }
+      assert.deepEqual(failed,[]);
+      await plain.close();await full.close();
+    }
+    for(const field of ['title','description'])
+      assert.equal(new Set(Object.values(facts).map(f=>f.lang+f[field])).size,21,field);
+
+    // A link changes the page without a new load: the draft stays, and the head follows the address.
+    await p.setViewportSize({width:1320,height:900});
+    await p.goto(site+'/studio/');await p.waitForSelector('#projects');
+    await setNumber('#draftBpm',131);
+    await p.evaluate(()=>window.sameLoad=true);
+    const at=async path=>{
+      await p.waitForFunction(path=>location.pathname===path,path);
+      assert.deepEqual(await p.evaluate(()=>[window.sameLoad,document.title,document.documentElement.lang,
+        document.querySelector('link[rel=canonical]').href,$('heading').innerText]),
+      [true,facts[path].title,facts[path].lang,home+path,facts[path].h1],path);
+    };
+    await click('nav a[data-view="instruments"]');await at('/instruments/');
+    assert.ok(await p.evaluate(()=>!$('modelList').hidden&&$('model').hidden&&$('projects').hidden));
+    await click('.modelTitle a[href="/instruments/'+slugs[0]+'/"]');await at('/instruments/'+slugs[0]+'/');
+    assert.ok(await p.evaluate(()=>$('modelList').hidden&&!$('model').hidden));
+    await p.goBack();await at('/instruments/');
+    assert.ok(await p.evaluate(()=>!$('modelList').hidden&&$('model').hidden));
+    await p.goForward();await at('/instruments/'+slugs[0]+'/');
+    await hant();await at('/zh-hant/instruments/'+slugs[0]+'/');
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('nav a[data-view]')].every(a=>a.getAttribute('href').startsWith('/zh-hant/'))));
+    await click('nav a[data-view="projects"]');await at('/zh-hant/studio/');
+    assert.equal(await p.inputValue('#draftBpm'),'131');
+    await en();await at('/studio/');
+    assert.equal(await p.inputValue('#draftBpm'),'131');
+
+    // The links of the earlier one-page site go to the new addresses.
+    for(const [old,address,check] of [['/#home','/',()=>!$('home').hidden],['/#firmware','/firmware/',()=>!$('firmware').hidden],
+      ['/#guide','/guide/',()=>!$('guide').hidden],['/#instruments','/instruments/',()=>modelGroup==='all'],
+      ['/#instruments/strings','/instruments/#strings',()=>modelGroup==='strings'],['/#instruments/scenes','/instruments/#scenes',()=>modelGroup==='scenes'],
+      ['/#projects','/studio/',()=>!$('projects').hidden&&!$('filter').value],['/#projects/33','/studio/#instrument=33',()=>$('filter').value==='ID 33'],
+      ['/#repertoire','/studio/',()=>!$('projects').hidden]]){
+      const context=await browser.newContext(),page=await context.newPage();
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.goto(site+old);
+      await page.waitForFunction(address=>location.pathname+location.hash===address,address);
+      assert.ok(await page.evaluate(check),old);
+      await context.close();
+    }
+    for(const [locale,address] of [['zh-CN','/zh-hans/guide/'],['zh-TW','/zh-hant/guide/'],['en-GB','/guide/']]){
+      const context=await browser.newContext({locale}),page=await context.newPage();
+      await page.goto(site+'/#guide');
+      await page.waitForFunction(address=>location.pathname===address,address);
+      assert.equal(await page.title(),facts[address].title);
+      await context.close();
+    }
+
+    // The sitemap lists each page once, and each listed address has a file.
+    await p.goto(site+'/');
+    const listed=await p.evaluate(async()=>[...(await (await fetch('/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]));
+    assert.equal(listed.length,3*(5+52)+1);
+    assert.equal(new Set(listed).size,listed.length);
+    assert.ok(Object.keys(facts).every(path=>listed.includes(home+path)));
+    assert.deepEqual(await p.evaluate(async listed=>{
+      const missing=[];
+      for(const address of listed)if(!(await fetch(new URL(address).pathname)).ok)missing.push(address);
+      return missing;
+    },listed),[]);
+    assert.match(await p.evaluate(async()=>(await fetch('/robots.txt')).text()),/^Sitemap: https:\/\/sizhu\.rollingcode\.org\/sitemap\.xml$/m);
+    const missing=await p.evaluate(async()=>(await fetch('/404.html')).text());
+    assert.ok(missing.includes('name="robots" content="noindex"')&&missing.includes('href="/zh-hant/studio/"')&&/<h1>[^<]+<\/h1>/.test(missing));
+    // An address that is not a page gives the 404 page, not the first page.
+    const other=await browser.newContext(),absent=await other.newPage();
+    assert.equal((await absent.goto(site+'/instruments/no-such-instrument/')).status(),404);
+    assert.equal(await absent.innerText('h1'),'Page not found');
+    await other.close();
+  }
   for(const view of ['home','instruments','guide','firmware']){
     await p.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/#'+view);
     await p.reload();

@@ -2,11 +2,11 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 固件，提供 52 种中国乐器的声音模型和 8 种环境音。乐器名称和演奏技法以简体中文显示。你可以[在线安装固件](https://sizhu.rollingcode.org/#firmware)，在[编曲室](https://sizhu.rollingcode.org/#projects)改编选段、循环试听，也可以在浏览器模拟器中演奏。
+丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 固件，提供 52 种中国乐器的声音模型和 8 种环境音。乐器名称和演奏技法以简体中文显示。你可以[在线安装固件](https://sizhu.rollingcode.org/firmware/)，在[编曲室](https://sizhu.rollingcode.org/studio/)改编选段、循环试听，也可以在浏览器模拟器中演奏。
 
-SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/hugelton/Felucca). It models 52 Chinese instruments and includes eight ambient soundscapes. The FM-1 displays instrument names and playing techniques in Simplified Chinese. Use the [web installer](https://sizhu.rollingcode.org/#firmware) to install the firmware. Open [Studio](https://sizhu.rollingcode.org/#projects) to edit and loop a sketch or play the simulator in your browser.
+SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/hugelton/Felucca). It models 52 Chinese instruments and includes eight ambient soundscapes. The FM-1 displays instrument names and playing techniques in Simplified Chinese. Use the [web installer](https://sizhu.rollingcode.org/firmware/) to install the firmware. Open [Studio](https://sizhu.rollingcode.org/studio/) to edit and loop a sketch or play the simulator in your browser.
 
-[项目网站 Website](https://sizhu.rollingcode.org/) · [在线安装 Web install](https://sizhu.rollingcode.org/#firmware) · [演奏手册 Playing guide](doc/USAGE.md) · [乐谱格式 Score format](doc/SCORE-FORMAT.md) · [乐器索引 Instrument catalog](https://sizhu.rollingcode.org/catalog/)
+[项目网站 Website](https://sizhu.rollingcode.org/) · [在线安装 Web install](https://sizhu.rollingcode.org/firmware/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐谱格式 Score format](doc/SCORE-FORMAT.md) · [乐器索引 Instrument catalog](https://sizhu.rollingcode.org/catalog/)
 
 ![模拟器实录，古筝、二胡、曲笛的演奏动画与中文技法，以及细雨落在水面的环境音动画。 simulator showing guzheng, erhu and qudi with Chinese technique labels, and the Rain scene.](doc/media/sizhu.gif)
 
