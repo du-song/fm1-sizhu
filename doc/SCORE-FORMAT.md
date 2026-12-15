@@ -81,7 +81,7 @@ The track gets the factory sound of its instrument. A track without a line in th
 | `\|` | Bar line. It is not a step. It only helps you to count |
 
 - A note that is longer than one step is the note and then one `-` for each added step. A quarter note in `"1/16"` steps is `E4 - - -`.
-- To play the same pitch two times, write the note two times: `E4 E4`.
+- Each note token starts a new note. To play the same pitch two times, write the note two times: `E4 E4`.
 - `-` must come after a note or after another `-`. At the start of a phrase, or after a rest, write the note again or write `0`.
 - Octaves go from 0 to 9. `C0` is MIDI note 12 and `G9` is MIDI note 127.
 
@@ -115,7 +115,7 @@ Select the longest step that can hold each note of the phrase. A phrase that has
 | Eighth note | 1 | 2 |
 | Sixteenth note | Not possible | 1 |
 
-- **Bars.** Set `bar` to the number of steps in one bar: 8 for 4/4 in `"1/8"` steps, 16 for 4/4 in `"1/16"` steps, 12 for 3/4 in `"1/16"` steps, 6 for 6/8 in `"1/8"` steps. Put `|` between the bars. Studio then tells you which bar has a wrong count. The first bar can be shorter, for an upbeat. The last bar can be shorter too. Notes without bar lines are not checked.
+- **Bars.** Set `bar` to the number of steps in one bar: 8 for 4/4 in `"1/8"` steps, 16 for 4/4 in `"1/16"` steps, 12 for 3/4 in `"1/16"` steps, 6 for 6/8 in `"1/8"` steps. The value is the number of quarter notes in the bar, multiplied by the steps in a quarter note. Put `|` between the bars. Studio then tells you which bar has a wrong count. The first bar can be shorter, for an upbeat. The last bar can be shorter too. Notes without bar lines are not checked.
 - **Compound time.** In 6/8 with a dotted quarter note at 60, the eighth notes go at 180 for each minute. Write `"division": "1/8"` and `"bpm": 90`.
 - **Triplets.** `"8T"` and `"16T"` make each step a triplet note. A phrase with triplets and normal eighth notes needs `"16T"`: an eighth note is then three steps and a triplet eighth note is two steps.
 - **Length.** A track is as long as its number of steps, from 1 to 64. Studio plays until the longest track ends. A shorter track starts again from its first step during that time. Thus a percussion pattern of 8 steps can go below a melody of 32 steps.
@@ -169,6 +169,8 @@ The percussion kit, ID 248, has 12 sounds. The note name selects the sound. The 
 | F | 堂鼓 Tanggu | B | 编钟 Bronze bells |
 
 The other percussion instruments have one sound each, and the note changes its pitch. The sketches in Studio use these ranges: large drum (162) F2 to C3, tanggu (163) C#3, bangu (166) G#4, hand drum (169) C3 to F4, large gong (190) G2 to G3, small gong (191) F#4 to E5, cymbals (210) C4 to B5, small cymbals (211) C5, wooden fish (225) D#4 to F5, nanbangzi (226) C5, paired bells (156) D#5. Paigu (167), yunluo (206), bronze bells (151) and stone chimes (160) are tuned sets that play melodies.
+
+A percussion sound is a hit. Write the note on the step of the hit and `0` on the steps between the hits: `G4 0 0 0 G4 0 0 0`. Use the kit when one track must play two or more percussion sounds.
 
 ## Techniques
 

@@ -158,3 +158,15 @@
 #liveBar:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#edf2eb;font-size:.86rem}
 #liveHelp{flex:1 1 200px}
 #liveSync[aria-pressed=true]{background:var(--ink);color:white}
+.midiParts{max-height:min(44vh,330px);overflow:auto;margin:12px 0;border-block:1px solid var(--line)}
+.midiParts:focus-visible{outline:3px solid #cc8057;outline-offset:2px}
+.midiPart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:10px;align-items:center}
+.midiPart+.midiPart{border-top:1px solid var(--line)}
+.midiPart label,.midiPart span{min-width:0;overflow-wrap:anywhere}
+.midiPart small{display:block;color:var(--mid);font-size:12px}
+.midiPart select,.midiRange select,.midiRange input{margin:0;padding:7px 9px;border-radius:8px}
+.midiRange{display:flex;flex-wrap:wrap;gap:0 16px}
+.midiRange label{cursor:default}
+.midiRange select{width:auto}
+.midiRange input{width:5em;background:#fff;border:1px solid #cfd8cf}
+#midiSummary{margin:8px 0 0;font-size:13px;color:var(--mid)}

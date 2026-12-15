@@ -2077,6 +2077,20 @@ static const char *sz_active_name(const track_t *t)
     if (id==6 && (value==0 || value==127)) return value?SZ_TX_DA:SZ_TX_ZHONG;
     return sz_zh[(uint32_t)id%NELEM(sz_zh)];
 }
+/* The full name of a model. The narrow places show sz_zh. */
+static const char *sz_full(uint32_t id)
+{
+    id%=NELEM(sz_zh);
+    for (uint32_t i=0;i<NELEM(sz_wide);i++)
+        if (sz_wide[i].slot==id) return sz_wide[i].name;
+    return sz_zh[id];
+}
+static const char *sz_wide_name(const track_t *t)
+{
+    uint32_t id=(uint32_t)t->p[P_E0]%NELEM(sz_zh);
+    const char *name=sz_active_name(t);
+    return name==sz_zh[id] ? sz_full(id) : name;
+}
 static const param_desc_t *sz_desc(const track_t *t, uint32_t k)
 {
     unsigned id=(uint32_t)t->p[P_E0]%NELEM(sz_bodies);

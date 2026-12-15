@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SZP1 offsets follow project.c. A draft always owns its bytes, including on import.
+const pitchName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
 function createStudio(){
   const drafts=new Map();
   const tracks=[0,1,2,3];
   const {base,offset,view}=Project;
-  const pitch=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
+  const pitch=pitchName;
   const notes=Array.from({length:128},(_,i)=>'<option value="'+i+'">'+pitch(i)+'</option>').join('');
   const songMenu=$('draftSong'),grid=$('draftGrid'),pages=$('draftPages');
   const loop=$('draftLoop'),pageOnly=$('draftPageOnly');

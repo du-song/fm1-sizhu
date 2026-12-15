@@ -7,34 +7,33 @@
 #define SZ_TX_SAO "\xd1\x95" /* 扫弦 */
 #define SZ_TX_CHAN "\xd2\xc0" /* 颤音 */
 #define SZ_TX_TREM "\xd3\xc0" /* 震音 */
-#define SZ_TX_VIB "\xd2\xd4" /* 颤动 */
-#define SZ_TX_QI "\xd5\xd3\xc0" /* 气震音 */
-#define SZ_TX_GUA "\xd7\xd8" /* 刮奏 */
-#define SZ_TX_YIN "\xd9\xda" /* 吟猱 */
-#define SZ_TX_AN "\xdb\x95" /* 按弦 */
-#define SZ_TX_JIAO "\xdd\x95" /* 绞弦 */
-#define SZ_TX_MEN "\xde\xc0" /* 闷音 */
-#define SZ_TX_QIN "\x8f\xdf" /* 琴型 */
-#define SZ_TX_GUN "\xe0\xd8" /* 滚奏 */
-#define SZ_TX_TAN "\xe1\xe2" /* 弹挑 */
+#define SZ_TX_QI "\xd4\xd3\xc0" /* 气震音 */
+#define SZ_TX_GUA "\xd5\xd7" /* 刮奏 */
+#define SZ_TX_YIN "\xd8\xd9" /* 吟猱 */
+#define SZ_TX_AN "\xda\x95" /* 按弦 */
+#define SZ_TX_JIAO "\xdb\x95" /* 绞弦 */
+#define SZ_TX_MEN "\xdd\xc0" /* 闷音 */
+#define SZ_TX_QIN "\x8f\xde" /* 琴型 */
+#define SZ_TX_GUN "\xdf\xd7" /* 滚奏 */
+#define SZ_TX_TAN "\xe0\xe1" /* 弹挑 */
 #define SZ_TX_LUNY "\xcd\xc0" /* 轮音 */
 #define SZ_TX_ZHU "\xd2\x8a" /* 颤竹 */
-#define SZ_TX_FZ "\xe3\x8a" /* 反竹 */
-#define SZ_TX_ZHI "\xe5\xc0" /* 止音 */
-#define SZ_TX_BO "\xe6\x95" /* 拨弦 */
-#define SZ_TX_GONG "\xd2\xe7" /* 颤弓 */
-#define SZ_TX_YA "\xe7\xe8" /* 弓压 */
-#define SZ_TX_TU "\xe9\xc0" /* 吐音 */
-#define SZ_TX_SHE "\xea\xeb" /* 花舌 */
-#define SZ_TX_DI "\x8b\xdf" /* 笛型 */
-#define SZ_TX_AIR "\xd5\xec" /* 气声 */
-#define SZ_TX_FU "\xed\xaa" /* 副管 */
-#define SZ_TX_HE "\xee\xc0" /* 和音 */
-#define SZ_TX_BIAN "\xb3\xef" /* 鼓边 */
-#define SZ_TX_LI "\x8d\xf0" /* 击力 */
-#define SZ_TX_DIAN "\x8d\xf1" /* 击点 */
+#define SZ_TX_FZ "\xe2\x8a" /* 反竹 */
+#define SZ_TX_ZHI "\xe3\xc0" /* 止音 */
+#define SZ_TX_BO "\xe5\x95" /* 拨弦 */
+#define SZ_TX_GONG "\xd2\xe6" /* 颤弓 */
+#define SZ_TX_YA "\xe6\xe7" /* 弓压 */
+#define SZ_TX_TU "\xe8\xc0" /* 吐音 */
+#define SZ_TX_SHE "\xe9\xea" /* 花舌 */
+#define SZ_TX_DI "\x8b\xde" /* 笛型 */
+#define SZ_TX_AIR "\xd4\xeb" /* 气声 */
+#define SZ_TX_FU "\xec\xaa" /* 副管 */
+#define SZ_TX_HE "\xed\xc0" /* 和音 */
+#define SZ_TX_BIAN "\xb3\xee" /* 鼓边 */
+#define SZ_TX_LI "\x8d\xef" /* 击力 */
+#define SZ_TX_DIAN "\x8d\xf0" /* 击点 */
 #define SZ_TX_BANG "\xc5\x8b" /* 梆笛 */
-#define SZ_TX_QU "\xf2\x8b" /* 曲笛 */
+#define SZ_TX_QU "\xf1\x8b" /* 曲笛 */
 #define SZ_TX_ZHONG "\x9e\x92" /* 中阮 */
 #define SZ_TX_DA "\xb2\x92" /* 大阮 */
 static const char *const sz_zh[] = {
@@ -84,22 +83,27 @@ static const char *const sz_zh[] = {
     "\xbd\xb6", /* 小锣 */
     "\xca\xb3", /* 手鼓 */
 #if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
-    "\x82\xb6", /* 云锣 */
+    "\x81\xb6", /* 云锣 */
     "\xb2\x89", /* 大胡 */
-    "\xbb\xbc\x83", /* 热瓦普 */
-    "\x84\x89", /* 椰胡 */
+    "\xbb\xbc\x82", /* 热瓦普 */
+    "\x83\x89", /* 椰胡 */
     "\x88\x95", /* 二弦 */
     "\xbd\xb8", /* 小钹 */
     "\x9e\xc0\xa6", /* 中音笙 */
 #endif
 };
+/* Full names, for the rows that have the room. */
+static const struct { uint8_t slot; const char *name; } sz_wide[] = {
+    {3, "\x8c\x8d\x8e\x84"}, /* 打击乐组 */
+    {33, "\xba\xc0\xbb\xbc\x82"}, /* 低音热瓦普 */
+};
 static const char *const sz_scene_zh[] = {
-    "\x8a\xf3", /* 竹风 */
-    "\xf4\xf5", /* 细雨 */
-    "\xf7\xf8", /* 海岸 */
-    "\xf9\xfa", /* 草原 */
-    "\xb2\xfb", /* 大漠 */
-    "\xfd\xfe", /* 山泉 */
-    "\xff\x80", /* 庭院 */
-    "\x96\x81", /* 月夜 */
+    "\x8a\xf2", /* 竹风 */
+    "\xf3\xf4", /* 细雨 */
+    "\xf5\xf7", /* 海岸 */
+    "\xf8\xf9", /* 草原 */
+    "\xb2\xfa", /* 大漠 */
+    "\xfb\xfd", /* 山泉 */
+    "\xfe\xff", /* 庭院 */
+    "\x96\x80", /* 月夜 */
 };

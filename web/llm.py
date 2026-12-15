@@ -22,7 +22,7 @@ PAGES = ('doc/SCORE-FORMAT.md', TABLE, 'doc/PROJECT-JSON.en.md')
 def models():
     """The playable models in display order, as the site lists them."""
     play = {int(r['id']): r for r in reg.rows('play.csv')}
-    return [dict(id=uid, zh=r['name'], en=play[uid]['en'], family=r['family'], slot=reg.slots.index(uid),
+    return [dict(id=uid, key=r['key'], zh=r['name'], en=play[uid]['en'], family=r['family'], slot=reg.slots.index(uid),
                  knobs=[play[uid][f'K{k}'] for k in range(1, 5)])
             for r in sorted(reg.catalog, key=reg.display_order) if (uid := int(r['id'])) in reg.slots]
 

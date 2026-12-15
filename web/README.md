@@ -20,7 +20,7 @@ Traditional Chinese text uses Taiwan characters and wording, for example 韌體,
 
 The [project list](music/SiZhu-Projects.md) contains the starting sketches listed in [published.json](music/published.json). Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `摇指`.
 
-Choose a sketch or import an SZP1 file. Select a cell to change its pitch or velocity, add a note, or choose a rest or tie. For a chord, choose the voice first. Change the selected track’s instrument, mute it or adjust the project tempo. Switching instruments keeps the existing automation, so a gesture may sound different on the new instrument.
+Choose a sketch, or import an SZP1 file or a [MIDI file](#midi-import). Select a cell to change its pitch or velocity, add a note, or choose a rest or tie. For a chord, choose the voice first. Change the selected track’s instrument, mute it or adjust the project tempo. Switching instruments keeps the existing automation, so a gesture may sound different on the new instrument.
 
 Expand **Techniques & more** for detailed editing. Dots mark steps with programmed events. On **Techniques**, adjust the four instrument-specific controls and three body controls. Choose **Track defaults** for the starting sound. On a step, changing a slider creates a lock. **From here** carries a value through subsequent steps until the next change or loop. **Inherit** removes that event. Instrument changes update the technique names for that step. All tracks share 128 events.
 
@@ -35,6 +35,24 @@ Applying a sound keeps your notes, timing, arpeggiator, scale, slicer, chord set
 Each source has a separate draft in memory until you reload or close the page. **Save JSON** downloads the whole draft, including steps outside the loop. Reimport it to continue editing. **Install on FM-1** sends the draft through the usual slot selection and backup process. In the list below the editor, preview, download, simulator and installation actions use the original files.
 
 Note and instrument editing requires a regular SiZhu track. The studio uses its internal clock for preview and preserves the saved clock source. External user samples are unavailable in the browser.
+
+## MIDI import
+
+**Import file** also accepts a Standard MIDI File (`.mid`, format 0 or 1). A dialog shows each track with its General MIDI program, its number of notes and its range. Select a maximum of four tracks, the start bar, the number of projects and the step length. At the start, the four tracks with the most notes are selected.
+
+A project holds 64 steps, so one file becomes a maximum of four projects in sequence, one for each FM-1 slot. A project holds complete bars when the bar fits the step grid. The importer uses the first tempo and the first time signature. It halves or doubles a tempo that is out of the range 40 to 240 BPM. **Auto** selects the longest step (1/4, 1/8, 8T, 1/16, 16T or 1/32) that fits 90% of the note starts.
+
+Each track gets one of the 52 SiZhu models and its factory sound. No track goes to a different engine. The [importer](midi.js) applies these rules in sequence.
+
+1. A Chinese instrument name in the track name selects that model. The name can be in Chinese, English or pinyin, for example `二胡`, `Erhu` or `Qu Di`. Names in UTF-8, GBK and Big5 are read. 曲笛, 梆笛, 中阮 and 大阮 also set K4.
+2. The General MIDI program selects a model or a family. Close relatives map directly: koto to guzheng, shamisen and banjo to sanxian, shanai to suona, dulcimer and piano to yangqin, harp to konghou, pan flute to paixiao, shakuhachi to dongxiao, ocarina to xun. A track without a program uses a Western name in its track name, for example `Violin` or `Bass`.
+3. The median pitch selects the size in a family: dahu, zhonghu, erhu or gaohu for bowed strings, daruan, zhongruan, pipa or liuqin for plucked strings, dongxiao, qudi or bangdi for flutes, and bass sheng, alto sheng or sheng for organs and pads. A string or flute track that plays chords goes to the sheng family.
+4. Channel 10 goes to the percussion kit. The General MIDI drum notes map to the kit pads: bass drum to large drum, snare to bangu, toms to tanggu and paigu, hi-hat to wooden fish, crash cymbal to cymbals and ride cymbal to paired bells.
+5. A track with no program and no known name gets a model from its chords and its pitch.
+
+You can change each instrument in the dialog, and again in Studio after the import.
+
+A step holds four notes, and a new note stops the notes before it on the same track. For a larger chord, the lowest note and the three highest notes stay. Only notes that start together make a chord. When notes from different times get the same step, the notes nearest to the grid line stay. The dialog shows the number of notes that do not fit, and a shorter step keeps them. A long note becomes a note and ties. A note that continues into the next project starts again there. Pitch bend, controllers, and later changes of tempo or time signature are not imported.
 
 ## Scores from a score sheet
 
@@ -146,7 +164,7 @@ The installer shows these controls when a recognized firmware reports the INFO t
 
 - Select an unknown project manually and choose **Back up & review**. Check the downloaded backup, then confirm **Overwrite** for that slot. Restoring the original may require its original firmware. A failed checksum blocks the write.
 - SZP1 transfers require a matching MIDI editor name and FM-1 product ID from the installer list. An FM-1 running earlier SiZhu firmware can still connect for backup and firmware updates. Back up before switching firmware. Keep USB and power connected until the update completes. Resume an interrupted update only with the same package.
-- The arrow downloads [SiZhu text JSON v1](../doc/PROJECT-JSON.md), with permanent instrument IDs and named technique IDs. **Import file** accepts this format, legacy Felucca project JSON and raw 3,840-byte SZP1 files. Re-export imported music to migrate it. Unrecognized slots retain the exact Felucca archive format. User samples are separate.
+- The arrow downloads [SiZhu text JSON v1](../doc/PROJECT-JSON.md), with permanent instrument IDs and named technique IDs. **Import file** accepts this format, legacy Felucca project JSON, raw 3,840-byte SZP1 files and [Standard MIDI Files](#midi-import). Re-export imported music to migrate it. Unrecognized slots retain the exact Felucca archive format. User samples are separate.
 - **Back up device** downloads a complete archive. Restore in the [Felucca editor](https://hugelton.github.io/Felucca/webapp/editor/) with compatible firmware.
 
 ## Build the site

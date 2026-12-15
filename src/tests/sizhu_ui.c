@@ -55,6 +55,11 @@ int main(void)
         assert(str_eq(selector->names[i],sz_zh[i]));
         assert(str_eq(sz_active_name(trk),i==2?SZ_TX_BANG:i==6?SZ_TX_ZHONG:sz_zh[i]));
         assert(text_w(&AF_S,sz_zh[i])<=45);
+        /* The footer has 75 pixels and the list rows hold 12 bytes. */
+        assert(str_eq(sz_wide_name(trk),i==2?SZ_TX_BANG:i==6?SZ_TX_ZHONG:sz_full(i)));
+        assert(text_w(&AF_S,sz_full(i))<=75 && str_len(sz_full(i))<13);
+        for (const char *s=sz_full(i);*s;s++) assert(sz_han((uint8_t)*s));
+        assert(str_eq(sz_full(i),sz_zh[i])==(i!=3 && i!=33));
         for (int j=0;j<i;j++) assert(!str_eq(sz_zh[i],sz_zh[j]));
         for (int k=0;k<8;k++) {
             const char *label=k?track_desc(trk,P_E0+k)->label:sz_zh[i];

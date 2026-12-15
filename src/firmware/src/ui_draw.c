@@ -835,7 +835,7 @@ static void sound_name(const track_t *t, char *b)
         }
     }
     if (e->npresets)
-        str_cpy(b, e == &ENG_SIZHU ? sz_active_name(t) : e->presets[t->preset % e->npresets].name, 16);
+        str_cpy(b, e == &ENG_SIZHU ? sz_wide_name(t) : e->presets[t->preset % e->npresets].name, 16);
 }
 
 static void draw_foot(void)
@@ -943,9 +943,10 @@ static void draw_foot(void)
          * AUTOMATION); icons: their ink on the names' capitals */
         uint32_t pi = ui.home ? ICON_NONE : page_icon(pg), ei = FELUCCA_ICONS ? engine_icon(ename) : ICON_NONE;
         int32_t r = 232, tx, ex, need = text_w(&AF_S, pn), ew = text_w(&AF_S, ename);
-        ex = 8 + (FELUCCA_ICONS ? 12 + 5 : 0) + (ew < 80 ? ew : 80);   /* (where the engine's name ends) */
+        int named = e != &ENG_SIZHU || user_of(t) < UP_SLOTS;   /* SiZhu: the icon alone, the room goes to the instrument's name */
+        ex = 8 + (FELUCCA_ICONS ? 12 + 5 : 0) + (named ? (ew < 80 ? ew : 80) + 10 : 0);   /* (where the sound's name starts) */
         tx = r - text_w(&AF_S, ti) - (pi != ICON_NONE ? 16 : 0);
-        if (!ui.home && pg->graph == GR_EVENTS && tx - 12 - (ex + 10) < need) {
+        if (!ui.home && pg->graph == GR_EVENTS && tx - 12 - ex < need) {
             str_cpy(ti + 4, ti + 10, sizeof ti - 4);    /* #93: "AUTOMATION 6/6" -> "AUTO 6/6" where the sound's name */
             tx = r - text_w(&AF_S, ti) - (pi != ICON_NONE ? 16 : 0);   /* would be cut (MENU > LARGE) */
         }
@@ -956,8 +957,9 @@ static void draw_foot(void)
                                "footer icons on the names' line");
             x += cv_icon_in(x, 19 + AF_S_CAP_Y, 0, AF_S_CAP_H, 12, ei, T_MID, T_BG) + 5;
         }
-        x = cv_text_fit(x, 19, &AF_S, ename, T_THEME, T_BG, 80);
-        cv_free_text(x + 10, 19, &AF_S, pn, T_TEXT, T_BG, tx - 12 - (x + 10));
+        if (named)
+            x = cv_text_fit(x, 19, &AF_S, ename, T_THEME, T_BG, 80) + 10;
+        cv_free_text(x, 19, &AF_S, pn, T_TEXT, T_BG, tx - 12 - x);
         if (pi != ICON_NONE) {
             GFX_HOOK_ALIGN(0, 19 + AF_S_CAP_Y, 0, 19 + AF_S_CAP_Y + AF_S_CAP_H, AL_V,
                            "footer icons on the names' line");

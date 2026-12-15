@@ -125,6 +125,9 @@ def lib(name, symbols):
 js=lib('fm1backup','bkU32,bkR32,bkPack,bkUnpack,bkCrc,bkCheck,bkManifest,captureBackup,BackupConnection')+lib('fm1ota','Updater')+lib('fm1pkg','Package,logicalImage,sha256hex')
 import llm
 models=llm.models()
+# MIDI import reads 曲笛 or daruan in a track name as the parent model with its K4 value.
+keys={uid:key for key,uid in sizhu_registry.by_key.items()}
+variants=[dict(id=parent,k4=k4,zh=sizhu_registry.names[uid],key=keys[uid]) for uid,(parent,k4) in sorted(sizhu_registry.endpoints.items())]
 # Every Chinese name the page shows needs a reviewed Traditional form.
 hant_table=hant.load()
 hant.check(hant_table,[m['zh'] for m in models]+[k for m in models for k in m['knobs']]+
@@ -138,7 +141,7 @@ site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 shared_head=(src/'shared-head.html').read_text().strip()
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+        data=jsonstr(dict(songs=songs,models=models,variants=variants,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'

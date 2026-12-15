@@ -32,7 +32,7 @@ A score is a JSON object. This is the opening of the folk song 茉莉花 (Mo Li 
 
 - `bpm`: quarter notes for each minute, 40 to 240. Necessary.
 - `division`: the note value of one step. `"1/16"` is the default. Also `"1/4"`, `"1/8"`, `"1/32"`, `"8T"` and `"16T"` (triplets), `"1/2"`, `"1/1"`. A quarter note is 1 step in `"1/4"`, 2 steps in `"1/8"`, 4 steps in `"1/16"`, 3 steps in `"8T"`.
-- `bar`: the steps in one bar. Not necessary. Studio then checks the count between the `|` bar lines. 4/4 in `"1/8"` steps is 8. 4/4 in `"1/16"` steps is 16. 3/4 in `"1/16"` steps is 12.
+- `bar`: the steps in one bar. Not necessary. Studio then checks the count between the `|` bar lines. It is the number of quarter notes in the bar, multiplied by the steps in a quarter note: 4/4 in `"1/8"` steps is 8, 4/4 in `"1/16"` steps is 16, 2/4 in `"1/16"` steps is 8, 3/4 in `"1/16"` steps is 12.
 - `name`: the project name, 1 to 12 printable ASCII characters. `title`: the title in Studio, in any language. The two are not necessary.
 - `tracks`: one to four tracks. Each has an `instrument` ID and `notes`.
 
@@ -48,9 +48,9 @@ A score is a JSON object. This is the opening of the folk song 茉莉花 (Mo Li 
 | `E4v110` | A note with velocity 110, from 1 to 127. The default is 96 |
 | `\|` | Bar line. It is not a step |
 
-A quarter note in `"1/8"` steps is `E4 -`. A half note is `E4 - - -`. To play a pitch two times, write it two times. `-` must come after a note or after another `-`. A track can be shorter than the others: it then starts again from its first step until the longest track ends.
+A quarter note in `"1/8"` steps is `E4 -`. A half note is `E4 - - -`. Each note token starts a new note, so to play a pitch two times, write it two times: `E4 E4`. `-` must come after a note or after another `-`. A track can be shorter than the others: it then starts again from its first step until the longest track ends.
 
-A track can also have `velocity`, `level` (0 to 127), `pan` (−64 to 63), `gate` (1 to 127, the default 127 joins the notes) and `techniques`, for example `"techniques": { "vibrato": 70 }` for an erhu. Refer to the [score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md) for these fields and to the [instrument table](https://sizhu.rollingcode.org/doc/INSTRUMENT-IDS.md) for the technique IDs of each instrument.
+A track can also have `velocity`, `level` (0 to 127), `pan` (−64 to 63), `gate` (1 to 127, the default 127 joins the notes) and `techniques`, for example `"techniques": { "vibrato": 70 }` for an erhu. A technique value is 0 to 127. Without these fields, the track uses the factory sound of its instrument, which is a good start. Refer to the [score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md) for these fields and to the [instrument table](https://sizhu.rollingcode.org/doc/INSTRUMENT-IDS.md) for the technique IDs of each instrument.
 
 ## Link
 
@@ -58,9 +58,9 @@ Put the fields after `#score=` with `&` between them. This link holds the score 
 
 [Open Mo Li Hua in Studio](https://sizhu.rollingcode.org/#score=name=MO_LI_HUA&title=Mo_Li_Hua&bpm=72&div=1/8&t=2:E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-,E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-&t=16:C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-,C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-)
 
-- `bpm=72` is necessary. `div=1/8` is the `division`. `name=` and `title=` use `_` for a space, and only letters, digits and `_`.
+- `bpm=72` is necessary. `div=1/8` is the `division`, and `1/16` is the default. `name=` and `title=` use `_` for a space, and only letters, digits and `_`.
 - `t=2:E4,-,E4` is one track: the instrument ID, a colon, then the notes. Use one `t=` for each track.
-- Put commas between the notes, not spaces. Write a sharp as `s` (`Fs4`), because `#` ends the address. Write a rest as `0`. Leave out the bar lines.
+- Put commas between the notes, not spaces. Write a sharp as `s` (`Fs4`), because `#` ends the address. Write a rest as `0`. Leave out the bar lines and `bar`: a link has no bar check, so count the steps before you make it.
 - For `techniques`, `level`, `pan`, `gate` or a track `velocity`, put the complete JSON after `#score=`, percent-encoded.
 
 A person can also save the JSON as a `.json` file and use **Import file** in [Studio](https://sizhu.rollingcode.org/#projects). A file can hold a list of scores, one for each phrase.
@@ -72,7 +72,9 @@ The number before each name is the instrument ID.
 @@instruments@@
 
 - Dizi (97) is the 梆笛 with `"techniques": { "diziType": 0 }` and the 曲笛 with 127. Ruan (16) is the 中阮 with `"ruanType": 0` and the 大阮 with 127.
-- Percussion kit (248): the note name selects the sound, in each octave. C 大鼓 large drum, C# 板鼓 bangu, D 木鱼 wooden fish, D# 大锣 large gong, E 钹 cymbals, F 堂鼓 tanggu, F# 南梆子 nanbangzi, G 排鼓 paigu, G# 小锣 small gong, A 手鼓 hand drum, A# 碰铃 paired bells, B 编钟 bronze bells.
+- Percussion kit (248): the note name selects the sound, in each octave. C 大鼓 large drum, C# 板鼓 bangu, D 木鱼 wooden fish, D# 大锣 large gong, E 钹 cymbals, F 堂鼓 tanggu, F# 南梆子 nanbangzi, G 排鼓 paigu, G# 小锣 small gong, A 手鼓 hand drum, A# 碰铃 paired bells, B 编钟 bronze bells. Use the kit when one track must play two or more percussion sounds.
+- The other percussion instruments have one sound each, and the note sets its pitch. Usual notes: large drum (162) C3, tanggu (163) C#3, bangu (166) G#4, hand drum (169) C4, large gong (190) C3, small gong (191) A4, cymbals (210) C5, small cymbals (211) C5, wooden fish (225) G4, nanbangzi (226) C5, paired bells (156) D#5. Bronze bells (151), stone chimes (160), paigu (167) and yunluo (206) are tuned sets that play melodies.
+- A percussion sound is a hit. Write the note on the step of the hit and `0` on the steps between the hits: `G4 0 0 0 G4 0 0 0`.
 - Write each part in the range of the real instrument. If you do not know it, keep a melody between C4 and C6 and a bass line between C2 and C4.
 - The FM-1 sounds eight notes at the same time, for all tracks together.
 
