@@ -601,6 +601,73 @@ function simulate(){
   legacy.object.crc=0;
   await p.setInputFiles('#files',[{name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))}]);
   await check(/checksum mismatch/);
+  // A MIDI file made here. Each track is a list of [delta ticks, ...bytes], 480 ticks to a quarter note.
+  const smf=(tracks,format=1)=>{
+    const number=n=>{const out=[n&127];while(n>>=7)out.unshift(n&127|128);return out;};
+    const chunk=(id,body)=>[...Buffer.from(id),0,0,body.length>>8,body.length&255,...body];
+    return Buffer.from([...chunk('MThd',[0,format,0,tracks.length,1,224]),
+      ...tracks.flatMap(t=>chunk('MTrk',[...t.flatMap(([d,...e])=>[...number(d),...e]),0,255,47,0]))]);
+  };
+  const named=text=>[0,255,3,Buffer.byteLength(text),...Buffer.from(text)];
+  // notes: [start, length, pitch]
+  const line=(channel,notes)=>{
+    let last=0;
+    return notes.flatMap(([t,n,pitch])=>[[t,144|channel,pitch,90],[t+n,128|channel,pitch,0]]).sort((x,y)=>x[0]-y[0]||x[1]-y[1])
+      .map(([t,...e])=>{const d=t-last;last=t;return [d,...e];});
+  };
+  const quarters=(n,pitch)=>Array.from({length:n},(_,i)=>[i*480,432,pitch+i%5]);
+  const midi=smf([[[0,255,81,3,9,137,104],[0,255,88,4,4,2,24,8],named('Test Song')],                 // 96 BPM in 4/4
+    [named('二胡'),...line(0,quarters(40,67))],
+    [named('Koto part'),[0,193,107],...line(1,[[0,120,60],[0,120,64],[0,120,67],[0,120,72],[0,120,76],[480,960,62],
+      ...Array.from({length:60},(_,i)=>[1920+i*120,60,60+i%12])])],
+    [[0,194,73],...line(2,Array.from({length:30},(_,i)=>[i*240,120,58+i%4]))],
+    [named('Kit'),...line(9,Array.from({length:80},(_,i)=>[i*240,60,[36,42,38,42][i%4]]))],
+    [[0,195,0],...line(3,[[0,480,48],[7200,960,50]])],
+    [named('Qu Di'),...line(4,quarters(12,74))]]);
+  await p.setInputFiles('#files',[{name:'Test Song.mid',mimeType:'audio/midi',buffer:midi}]);
+  await p.waitForSelector('#dialog[open]');
+  const matched=()=>p.evaluate(()=>[...document.querySelectorAll('[data-model]')].map(s=>[s.disabled,Number(s.value)]));
+  assert.deepEqual(await matched(),[[false,33],[false,2],[false,109],[false,248],[true,95],[true,97]]);
+  assert.match(await p.innerText('.midiPart:nth-child(2)'),/Koto part\s+GM 108 Koto · 66 notes · C4–E5/);
+  assert.equal(await p.innerText('#midiSummary'),'Bars 1–10 of 10 · 3 project(s) of 64 steps · 1/16 · 96 BPM · Not imported: 2 track(s), 0 bar(s)');
+  assert.ok(await p.isDisabled('[data-part="5"]'));
+  await p.uncheck('[data-part="2"]');await p.check('[data-part="5"]');
+  await p.selectOption('[data-model="1"]','95');
+  await p.fill('#midiStart','2');await p.selectOption('#midiCount','1');
+  assert.equal(await p.innerText('#midiSummary'),'Bars 2–5 of 10 · 1 project(s) of 64 steps · 1/16 · 96 BPM · Not imported: 2 track(s), 6 bar(s)');
+  await click('#accept');await check(/Imported 1 project.* MIDI bars 2–5 of 10\. Pitch bend/);
+  const cells=(t,n=8)=>t.steps.slice(0,n).map(x=>x.type==='note'?x.notes.join('+'):x.type==='tie'?'-':'.').join(' ');
+  const fromMidi=await p.evaluate(()=>{
+    const {title,en,trackIds}=library.at(-1);
+    return {title,en,trackIds,file:Project.readProject(studio.bytes())};
+  });
+  assert.deepEqual([fromMidi.title,fromMidi.en,fromMidi.trackIds,fromMidi.file.globals.bpm],['Test Song','Test Song.mid',[33,95,248,97],96]);
+  assert.deepEqual(fromMidi.file.tracks.map(t=>cells(t)),['71 - - - 67 - - -','60 61 62 63 64 65 66 67','60 . 62 . 61 . 62 .','78 - - - 74 - - -']);
+  assert.deepEqual(fromMidi.file.tracks.map(t=>[t.parameters.length,t.parameters.division,t.parameters.level]),Array(4).fill([64,2,88]));
+  assert.equal(fromMidi.file.tracks[3].techniques.diziType,127);
+  assert.equal(fromMidi.file.motion.length,0);
+  // Without the dialog: three projects, a chord of five notes, and a note that continues into the next project.
+  const built=await p.evaluate(data=>{
+    const song=Midi.parse(Uint8Array.from(data));
+    return Midi.build(song,Midi.plan(song,{parts:[1,4],start:null,count:4,division:null}),[{part:1,id:2},{part:4,id:95}],'曲 Long file name')
+      .map(b=>({name:projectName(b),tracks:Project.readProject(b).tracks}));
+  },[...midi]);
+  assert.deepEqual(built.map(x=>x.name),['Long file 1','Long file 2']);
+  assert.equal(cells(built[0].tracks[0],12),'60+67+72+76 . . . 62 - - - - - - -');
+  assert.equal(cells({steps:built[0].tracks[1].steps.slice(60)},4)+' | '+cells(built[1].tracks[1],5),'50 - - - | 50 - - - .');
+  // Each GM program has a model in this bank. Spot-check the close relatives and the four families.
+  const programs=await p.evaluate(data=>Midi.parse(Uint8Array.from(data)).parts.map(x=>[x.match.by,models.some(m=>m.id===x.match.id)?x.match.id:0,x.match.k4??null]),
+    [...smf(Array.from({length:128},(_,i)=>[[0,192|i%9,i],...line(i%9,[[0,480,67]])]))]);
+  assert.ok(programs.length===128 && programs.every(([by,id])=>by==='gm'&&id));
+  assert.deepEqual([107,106,105,111,46,15,75,77,79,0].map(i=>programs[i][1]),[2,22,22,129,9,95,110,109,115,95]);
+  assert.deepEqual([40,24,73,19].map(i=>programs[i].slice(1)),[[33,null],[12,null],[97,127],[120,null]]);
+  // Format 0 with running status: two channels, and the song title is not an instrument name. 300 BPM in 3/4 with triplets.
+  assert.deepEqual(await p.evaluate(data=>{
+    const song=Midi.parse(Uint8Array.from(data)),{bpm,division,length,bars}=Midi.plan(song,{parts:[0,1],start:null,count:4,division:null});
+    return [song.parts.map(x=>[x.channel,x.notes.length,x.match.by]),bpm,division,length,bars];
+  },[...smf([[[0,255,81,3,3,13,64],[0,255,88,4,3,2,24,8],named('二胡 Song'),[0,144,60,90],[160,60,0],[0,62,90],[160,62,0],[0,145,72,90],[160,72,0]]],0)]),
+    [[[0,2,'guess'],[1,1,'guess']],150,5,63,1]);
+  await p.setInputFiles('#files',[{name:'empty.mid',mimeType:'audio/midi',buffer:smf([[named('Silence')]])}]);await check(/no notes/);
   await p.setInputFiles('#files',resolve(__dirname,'music/library/047.szp1.fun'));await check(/Imported 1/);
   await click('[data-group="All"]');await click('#connect');await check(/Connected/);
   const disconnectFM1=async()=>{

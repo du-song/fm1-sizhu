@@ -42,7 +42,7 @@ const zhText={
   'Open this site in desktop Chrome or Edge for USB MIDI.':['请用桌面版 Chrome 或 Edge 打开此网站以使用 USB MIDI。','請用桌面版 Chrome 或 Edge 開啟此網站以使用 USB MIDI。'],
   'Connect only one FM-1, then retry.':['请只连接一台 FM-1 后重试。','請只連接一台 FM-1，然後再試一次。'],'FM-1 not found. Use a USB data cable, close other MIDI editors and try again.':['未找到 FM-1。请检查 USB 数据线，关闭其他 MIDI 编辑器后重试。','找不到 FM-1。請檢查 USB 傳輸線，關閉其他 MIDI 編輯器後再試一次。'],
   'Unknown editor protocol.':['无法识别编辑器协议。','無法識別編輯器協定。'],'Unknown slot.':['无法识别槽位。','無法識別槽位。'],'Slot is empty.':['此槽位为空。','此槽位為空。'],'Could not load this slot.':['无法载入此槽位。','無法載入此槽位。'],
-  'Could not play the preview.':['无法播放试听音频。','無法播放試聽音訊。'],'Select individual .fun or project JSON files.':['请选择单个 .fun 文件或项目 JSON 文件。','請選擇單一 .fun 檔案或專案 JSON 檔案。'],
+  'Could not play the preview.':['无法播放试听音频。','無法播放試聽音訊。'],'Select individual .fun, project JSON or MIDI files.':['请选择单个 .fun 文件、项目 JSON 文件或 MIDI 文件。','請選擇單一 .fun 檔案、專案 JSON 檔案或 MIDI 檔案。'],
   'Choose a 3,840-byte SZP1 project.':['请选择 3,840 字节的 SZP1 项目。','請選擇 3,840 位元組的 SZP1 專案。'],'Project checksum mismatch.':['项目校验失败。','專案檢查碼不符。'],
   'Unknown SiZhu index table.':['无法识别丝竹乐器索引表。','無法識別絲竹樂器索引表。'],
   'Project file checksum mismatch.':['项目文件校验失败。','專案檔案檢查碼不符。'],'Invalid JSON file.':['JSON 文件无效。','JSON 檔案無效。'],

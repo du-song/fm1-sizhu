@@ -258,22 +258,96 @@ function downloadSong(s){
   notice(()=>local('Downloaded '+songLabel(s)+' as SiZhu text JSON.','已下载 '+songLabel(s)+' 的丝竹文本 JSON。','已下載 '+songLabel(s)+' 的絲竹文字格式 JSON。'));
 }
 $('import').onclick=()=>$('files').click();
+// The parts, the bars and the step grid cannot change after the import. The dialog sets them.
+let midiNote=null;
+async function importMidi(name,raw){
+  const song=Midi.parse(raw);
+  requireOK(song.parts.length,local('This MIDI file has no notes.','此 MIDI 文件没有音符。','這個 MIDI 檔案沒有音符。'));
+  const busiest=song.parts.map((_,i)=>i).sort((a,b)=>song.parts[b].notes.length-song.parts[a].notes.length).slice(0,4);
+  const options={parts:busiest,start:null,count:4,division:null};
+  const ids=song.parts.map(p=>p.match.id);
+  const divisions=controls.track.find(d=>d.key==='division').options;
+  const partTitle=p=>p.name||(p.drums?local('Drums','鼓组','鼓組'):local('Track ','音轨 ','音軌 ')+(p.track+1));
+  const source=p=>p.drums?local('Channel 10','通道 10'):p.program==null?local('No program','无音色号','無音色編號'):'GM '+(p.program+1)+' '+Midi.gmNames[p.program];
+  const choices=models.map(m=>'<option value="'+m.id+'">'+esc(local(m.en,m.zh))+'</option>').join('');
+  const rows=song.parts.map((p,i)=>'<div class="midiPart"><label><input type="checkbox" data-part="'+i+'"'+(busiest.includes(i)?' checked':'')+'><span><b>'+
+    esc(partTitle(p))+'</b><small>'+esc(source(p))+' · '+p.notes.length+local(' notes',' 个音符',' 個音符')+' · '+pitchName(p.low)+'–'+pitchName(p.high)+
+    '</small></span></label><select data-model="'+i+'" aria-label="'+esc(local('Instrument for ','乐器：','樂器：')+partTitle(p))+'">'+choices+'</select></div>').join('');
+  const html='<p>'+local('Select a maximum of four tracks. Each track gets the nearest SiZhu instrument, and you can change it.',
+    '最多选择四个音轨。每个音轨已匹配最接近的丝竹乐器，可以更改。','最多選擇四個音軌。每個音軌已配對最接近的絲竹樂器，可以更改。')+'</p><div class="midiParts">'+rows+
+    '</div><div class="midiRange"><label>'+local('Start bar','起始小节','起始小節')+'<input type="number" id="midiStart" min="1"></label><label>'+
+    local('Projects','工程数','專案數')+'<select id="midiCount">'+[1,2,3,4].map(n=>'<option>'+n+'</option>').join('')+'</select></label><label>'+
+    local('Step','每步时值','每步時值')+'<select id="midiStep"><option value="">'+local('Auto','自动','自動')+'</option>'+
+    Midi.grids.map(([d])=>'<option value="'+d+'">'+divisions[d]+'</option>').join('')+'</select></label></div><p id="midiSummary" role="status"></p>';
+  let p;
+  function paint(){
+    const boxes=[...$('body').querySelectorAll('[data-part]')];
+    options.parts=boxes.filter(x=>x.checked).map(x=>Number(x.dataset.part));
+    for(const x of boxes)x.disabled=!x.checked&&options.parts.length>=4;
+    for(const s of $('body').querySelectorAll('[data-model]'))s.disabled=!options.parts.includes(Number(s.dataset.model));
+    $('accept').disabled=!options.parts.length;
+    if(!options.parts.length){
+      $('midiSummary').textContent=local('Select one to four tracks.','请选择一至四个音轨。','請選擇一至四個音軌。');
+      return;
+    }
+    p=Midi.plan(song,options);
+    $('midiStart').max=p.bars;
+    if(document.activeElement!==$('midiStart'))$('midiStart').value=p.from+1;
+    const more=p.bars-(p.to-p.from),other=song.parts.length-options.parts.length;
+    $('midiSummary').textContent=local('Bars '+(p.from+1)+'–'+p.to+' of '+p.bars+' · '+p.projects+' project(s) of '+p.length+' steps · '+divisions[p.division]+' · '+p.bpm+' BPM',
+      '第 '+(p.from+1)+'–'+p.to+' 小节，共 '+p.bars+' 小节 · '+p.projects+' 个工程，各 '+p.length+' 步 · '+divisions[p.division]+' · '+p.bpm+' BPM',
+      '第 '+(p.from+1)+'–'+p.to+' 小節，共 '+p.bars+' 小節 · '+p.projects+' 個專案，各 '+p.length+' 步 · '+divisions[p.division]+' · '+p.bpm+' BPM')+
+      (more||other?local(' · Not imported: '+other+' track(s), '+more+' bar(s)',' · 未导入：'+other+' 个音轨，'+more+' 小节',' · 未匯入：'+other+' 個音軌，'+more+' 小節'):'');
+  }
+  const ok=await ask(local('Import MIDI','导入 MIDI','匯入 MIDI'),html,local('Import','导入','匯入'),()=>{
+    $('midiCount').value=4;
+    for(const s of $('body').querySelectorAll('[data-model]')){
+      s.value=ids[s.dataset.model];
+      s.onchange=()=>ids[s.dataset.model]=Number(s.value);
+    }
+    $('body').onchange=e=>{
+      if(!e.target.matches('[data-part],#midiCount,#midiStep'))return;
+      options.count=Number($('midiCount').value);
+      options.division=$('midiStep').value?Number($('midiStep').value):null;
+      paint();
+    };
+    $('midiStart').oninput=()=>{
+      const bar=$('midiStart').valueAsNumber;
+      options.start=Number.isInteger(bar)&&bar>0?bar-1:null;
+      paint();
+    };
+    paint();
+  });
+  $('body').onchange=null;
+  if(!ok)return [];
+  const lost=song.changes?local(' The first tempo and time signature apply to all bars.',' 全曲使用开头的速度和拍号。',' 全曲使用開頭的速度和拍號。'):'';
+  midiNote=()=>local(' MIDI bars '+(p.from+1)+'–'+p.to+' of '+p.bars+'. Pitch bend and controllers are not imported.',
+    ' MIDI 第 '+(p.from+1)+'–'+p.to+' 小节，共 '+p.bars+' 小节。弯音和控制器未导入。',' MIDI 第 '+(p.from+1)+'–'+p.to+' 小節，共 '+p.bars+' 小節。彎音和控制器未匯入。')+lost;
+  return Midi.build(song,p,options.parts.map(i=>({part:i,id:ids[i]})),name.replace(/\.[^.]*$/,''));
+}
 $('files').onchange=()=>task(async()=>{
   const files=Array.from($('files').files);$('files').value='';
   const added=[];
+  midiNote=null;
   for(const f of files){
-    requireOK(f.size<=1024*1024,'Select individual .fun or project JSON files.');
+    requireOK(f.size<=1024*1024,'Select individual .fun, project JSON or MIDI files.');
     const isJSON=/\.json$/i.test(f.name);
     const json=isJSON?JSON.parse(await f.text()):null;
-    const bytes=isJSON?parseProject(json):new Uint8Array(await f.arrayBuffer());
-    projectFormat(bytes);
-    const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
-    added.push({title:projectName(bytes),en:f.name,inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,bpm:bytes[8]|bytes[9]<<8,group:'Imported',
-      id:library.length+added.length,bytes,slot:[0,1,2,3].includes(json?.slot)?json.slot:0,firmware:typeof json?.firmware==='string'?json.firmware:undefined});
+    const raw=isJSON?null:new Uint8Array(await f.arrayBuffer());
+    const sets=isJSON?[parseProject(json)]:Midi.is(raw)?await importMidi(f.name,raw):[raw];
+    sets.forEach((bytes,k)=>{
+      projectFormat(bytes);
+      const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
+      // The parts of one MIDI file go to slots A to D in sequence.
+      added.push({title:projectName(bytes),en:f.name+(sets.length>1?' · '+(k+1)+'/'+sets.length:''),inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,
+        bpm:bytes[8]|bytes[9]<<8,group:'Imported',id:library.length+added.length,bytes,
+        slot:[0,1,2,3].includes(json?.slot)?json.slot:sets.length>1?k:0,firmware:typeof json?.firmware==='string'?json.firmware:undefined});
+    });
   }
   if(!added.length)return;
   library.push(...added);group='Imported';$('filter').value='';draw();studio.select(added[0],true);
-  notice(()=>local('Imported '+added.length+' project(s) for this session. Nothing was written to the device.','本次已导入 '+added.length+' 个项目，尚未写入设备。','本次已匯入 '+added.length+' 個專案，尚未寫入裝置。'));
+  const note=midiNote??(()=>'');
+  notice(()=>local('Imported '+added.length+' project(s) for this session. Nothing was written to the device.','本次已导入 '+added.length+' 个项目，尚未写入设备。','本次已匯入 '+added.length+' 個專案，尚未寫入裝置。')+note());
 });
 async function installSong(s) {
   player.pause();
