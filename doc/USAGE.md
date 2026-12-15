@@ -51,7 +51,7 @@ In the four-part layout, the last five keys (D♯5–G5) play 大锣, 钹, 堂�
 
 ## Shape a sound
 
-1. Turn ALGORITHM to choose T1–T4. Hold EDIT and tap E5 (14th white key) for SIZHU. F5 and G5 are INIT and CLEAN dialogs. While holding EDIT, turn knob 2 to browse the engine’s sounds. The PRESETS browser also lists SIZHU. Use LIST ALL if a category or favourites filter hides it. SiZhu factory favourites have no dedicated storage. Save edited sounds as user presets or projects.
+1. Turn ALGORITHM to choose T1–T4. Hold EDIT and tap E5 (14th white key) for SIZHU. Its cell on the screen reads SZ. F5 and G5 are INIT and CLEAN dialogs. While holding EDIT, turn knob 2 to browse the engine’s sounds. The PRESETS browser also lists the SiZhu sounds, with the tag SZ. For a SiZhu factory sound, the bottom line of the screen shows the instrument name without the engine name. Use LIST ALL if a category or favourites filter hides it. SiZhu factory favourites have no dedicated storage. Save edited sounds as user presets or projects.
 2. Tap EDIT to reach BODY and PLAY. BODY knobs select INST, POS, TONE, RING. POS shifts the noise band and harmonic balance or the relative strike weights. TONE sets harmonic brightness. RING lengthens resonances or raises the sustained portion of a wind or bow. ENV release separately controls damping at key-up.
 3. See the technique table below for the instrument-specific PLAY controls.
 4. GLO + knobs 1–4 set part levels. The first four black keys with GLO toggle mutes. Use the existing FX, sequencer, motion and modulation pages. Default MIDI IN CH1–4 addresses T1–T4 independently of splits. CC74 moves TONE, CC64 sustains, and pitch bend, CC1 and pressure use Felucca’s expression and modulation paths. Use the matrix to assign expression. MIN KIT has fixed base pitches. The existing DRUM engine retains its own grid and GM kit. ADPCM is enabled and can be costly at high polyphony. DIGITAL remains available via upstream FM6 conversion.
@@ -135,7 +135,7 @@ make firmware
 sh src/tests/sizhu.sh
 ```
 
-Look for the `.fwsc` package in the release directory under `src/build/`. The tests write one WAV file per INST (`00.wav` to `44.wav`) to `src/build/audio/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
+Look for the `.fwsc` package in the release directory under `src/build/`. The tests write one WAV file per INST (`00.wav` to `51.wav`) to `src/build/audio/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
 
 ## Hardware checks
 

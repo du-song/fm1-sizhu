@@ -105,7 +105,7 @@ When every part is installable, the first entry lists the project stems in playi
 | 百鸟朝凤 · Birds Paying Homage to the Phoenix | Suona with sheng, paigu and woodblock answering in the rests | 1–12, 13–28, 29–37 |
 | 春江花月夜 · Moonlit Spring River | Bianzhong, guzheng, xiao | 1–15 |
 | 江河水 · River Waters | Solo guanzi following Huang Haihuai’s erhu transcription | 1–7, 8–15, 16–20 |
-| 掀起你的盖头来 · Lift Your Veil | Bass rawap and hand drum | 1–12, 13–24 (second pass) |
+| 掀起你的盖头来 · Lift Your Veil | Bass rawap and hand drum | 1–12, 1–12 (second pass) |
 | 敖包相会 · Meeting at the Oboo | Zhonghu and erhu | 1–6, 7–12 |
 | 大鱼 · Big Fish | Xun and guzheng | 1–8, 9–16, 17–24 |
 | 世上哪有树缠藤 · The Tree and the Vine | Solo duxianqin | 1–15 |
@@ -126,7 +126,7 @@ When every part is installable, the first entry lists the project stems in playi
 | 龙腾虎跃 · Dragon and Tiger | Paigu, large gong and cymbals with an added bass drum | 1–8, 9–15, 16–22 |
 | 赛马 · Horse Racing | Erhu, yangqin and woodblock | 1–7, 8–14, 15–16 and 3–7 repeated, 8–14 repeated, 15–16 repeated and 17–20, 21–24, 25–28 |
 | 沧海一声笑 · A Laugh at the Vast Sea | Solo stone chimes | 1–4, 5–8, 9–12, 13–16 |
-| 喜洋洋 · Joyous Celebration | Banhu, dizi, yangqin and nanbangzi | 1–4, 5–8, 9–12, 13–16, 35–42, then the first four projects' bars again |
+| 喜洋洋 · Joyous Celebration | Banhu, dizi, yangqin and nanbangzi | 1–4, 5–8, 9–12, 13–16, 35–42, 51–54, 55–58, 59–62, 63–66 |
 | 男儿当自强 · A Man Should Stand Strong | Suona, bass drum, large gong and cymbals | 1–8, 9–14, 15–20, 21–26, 27–33, 34–39, 40–46, 47–53, 54–58 |
 | 青春舞曲 · Dance of Youth | Bass rawap, hand drum and liuqin | 1–5, 6–13, 14–17, 18–21 twice |
 | 春节序曲 · Spring Festival Overture | Dizi, banhu, yangqin and percussion | 35–42, 43–46 |

@@ -95,7 +95,7 @@
     "title": "茉莉花",
     "en": "Jasmine Flower",
     "file": "editions/jasmine.szp1.fun",
-    "ref": "https://tonalics.com/play/piano?song=mo-li-hua&size=61&key=C",
+    "ref": "https://tonalics.com/songs/mo-li-hua",
     "zhNote": "听前两句的结尾。第一句轻揉弦，第二句用短摇指延长尾音。",
     "enNote": "Compare the first two phrase endings. A gentle vibrato gives way to a brief thumb tremolo in the repeat.",
     "channel": "left",
@@ -297,8 +297,8 @@
     "en": "Lift Your Veil · 2 Repeated Strokes",
     "file": "editions/veil2.szp1.fun",
     "ref": "https://mirror1.dsedj.gov.mo/tplan/2021/plan/J011.pdf#page=20",
-    "zhNote": "第 13–24 小节。第二遍，热瓦普用滚奏延长句尾，手鼓加入轻巧的鼓边音。",
-    "enNote": "Bars 13–24. The rawap sustains the phrase endings with repeated strokes. The hand drum answers with light rim taps."
+    "zhNote": "第 1–12 小节，第二遍。热瓦普用滚奏延长句尾，手鼓加入轻巧的鼓边音。",
+    "enNote": "Bars 1–12, second pass. The rawap sustains the phrase endings with repeated strokes. The hand drum answers with light rim taps."
   },
   {
     "stem": "063",
@@ -307,8 +307,8 @@
     "en": "Meeting at the Oboo · 1 Opening",
     "file": "editions/oboo.szp1.fun",
     "ref": "https://www.sakesi.club/pages/269242.html",
-    "zhNote": "第 1–6 小节。中胡开头跳进八度。听第三、第六小节的长弓和二胡应答。",
-    "enNote": "Bars 1–6. The zhonghu opens with an octave leap. The erhu answers the sustained notes in bars three and six.",
+    "zhNote": "第 1–6 小节。中胡开头跳进八度。听第三、第六小节的长弓和二胡应答。二胡声部为另配。",
+    "enNote": "Bars 1–6. The zhonghu opens with an octave leap. The erhu answers the sustained notes in bars three and six. The erhu part is new.",
     "parts": [
       "063",
       "162"
@@ -820,8 +820,8 @@
     "en": "Phoenix Spreads Its Wings · 1 Cantabile",
     "file": "editions/wings.szp1.fun",
     "ref": "https://huayunband.org/wp-content/uploads/2025/02/%E5%87%A4%E5%87%B0%E5%B1%95%E7%BF%85-%E6%80%BB%E8%B0%B1_250301_125454.pdf#page=2",
-    "zhNote": "第 22–28 小节。董洪德、胡天泉曲。从总谱「如歌地」开始，笙分两轨奏出双音，扬琴和中阮伴奏。",
-    "enNote": "Bars 22–28. From the cantabile passage of Dong Hongde and Hu Tianquan’s piece. Two sheng tracks play the written intervals over yangqin and zhongruan.",
+    "zhNote": "第 22–28 小节。董洪德、胡天泉曲。从总谱「如歌地」开始，笙分两轨奏出双音，扬琴和中阮为另配。",
+    "enNote": "Bars 22–28. From the cantabile passage of Dong Hongde and Hu Tianquan’s piece. Two sheng tracks play the written intervals over new yangqin and zhongruan parts.",
     "parts": [
       "097",
       "195",
@@ -1027,8 +1027,8 @@
     "en": "Joyous Celebration · 1 Opening",
     "file": "editions/joy.szp1.fun",
     "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
-    "zhNote": "第 1–4 小节。刘明源曲。板胡与竹笛呼应，扬琴和南梆子伴奏。",
-    "enNote": "Bars 1–4. Liu Mingyuan’s banhu and dizi lines with yangqin and nanbangzi accompaniment.",
+    "zhNote": "第 1–4 小节。刘明源曲。板胡与竹笛呼应，扬琴和南梆子为另配。",
+    "enNote": "Bars 1–4. Liu Mingyuan’s banhu and dizi lines. The yangqin and nanbangzi parts are new.",
     "parts": [
       "212",
       "213",
@@ -1089,8 +1089,8 @@
     "en": "Joyous Celebration · 6 Theme Returns",
     "file": "editions/joy6.szp1.fun",
     "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
-    "zhNote": "第 1′–4′ 小节。第二主题后竹笛重新加入。",
-    "enNote": "Bars 1′–4′. The dizi rejoins after the second theme."
+    "zhNote": "第 51–54 小节。第二主题后竹笛重新加入。",
+    "enNote": "Bars 51–54. The dizi rejoins after the second theme."
   },
   {
     "stem": "218",
@@ -1099,8 +1099,8 @@
     "en": "Joyous Celebration · 7 Clapper Response",
     "file": "editions/joy7.szp1.fun",
     "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
-    "zhNote": "第 5′–8′ 小节。南梆子在句尾加密。",
-    "enNote": "Bars 5′–8′. The nanbangzi adds extra strokes at the ends of phrases."
+    "zhNote": "第 55–58 小节。南梆子在句尾加密。",
+    "enNote": "Bars 55–58. The nanbangzi adds extra strokes at the ends of phrases."
   },
   {
     "stem": "219",
@@ -1109,8 +1109,8 @@
     "en": "Joyous Celebration · 8 Short Bows",
     "file": "editions/joy8.szp1.fun",
     "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
-    "zhNote": "第 9′–12′ 小节。竹笛随板胡的短弓奏出十六分音符。",
-    "enNote": "Bars 9′–12′. Dizi sixteenths double the short banhu strokes."
+    "zhNote": "第 59–62 小节。竹笛随板胡的短弓奏出十六分音符。",
+    "enNote": "Bars 59–62. Dizi sixteenths double the short banhu strokes."
   },
   {
     "stem": "220",
@@ -1119,8 +1119,8 @@
     "en": "Joyous Celebration · 9 Cadence",
     "file": "editions/joy9.szp1.fun",
     "ref": "https://orgs.wku.edu/cmc/music/xiyangyang/xiyangyang.pdf#page=1",
-    "zhNote": "第 13′–16′ 小节。南梆子与扬琴一起收束。",
-    "enNote": "Bars 13′–16′. The clapper and yangqin close the reprise."
+    "zhNote": "第 63–66 小节。南梆子与扬琴一起收束。",
+    "enNote": "Bars 63–66. The clapper and yangqin close the reprise."
   },
   {
     "stem": "221",
@@ -1383,8 +1383,8 @@
     "en": "Stepping High",
     "file": "editions/higher.szp1.fun",
     "ref": "https://static1.squarespace.com/static/5d91ce341ec1cf756ddc6572/t/6881bbd5dfc6462bb2e56df4/1753332694280/18%EF%BD%9C%E3%80%90%E5%BE%A9%E5%88%BB%E3%80%91%E3%80%8A%E6%AD%A5%E6%AD%A5%E9%AB%98%E3%80%8B%EF%BC%881936%E5%B9%B4%E7%99%BE%E4%BB%A3%E5%94%B1%E7%89%87%EF%BC%89%2B-%2BFull%2BScore%EF%BD%9Cv1.1.pdf#page=3",
-    "zhNote": "选段第 1–7 小节。吕文成曲，取竹韵小集复刻总谱的高胡实奏声部，琵琶和扬琴伴奏。",
-    "enNote": "Excerpt bars 1–7. Lü Wencheng’s gaohu line from the Windpipe Chinese Music Ensemble reconstruction, with pipa and yangqin.",
+    "zhNote": "选段第 1–7 小节。吕文成曲，取竹韵小集复刻总谱的高胡实奏声部，琵琶按谱，扬琴为另配。",
+    "enNote": "Excerpt bars 1–7. Lü Wencheng’s gaohu line from the Windpipe Chinese Music Ensemble reconstruction, with the written pipa part and a new yangqin part.",
     "performance": [
       "editions/higher.szp1.fun",
       "editions/higher2.szp1.fun",
