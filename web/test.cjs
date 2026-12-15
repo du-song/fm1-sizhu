@@ -139,7 +139,9 @@ function simulate(){
   assert.equal(latest.editor,'SiZhu '+latest.tag.toUpperCase());
   assert.equal(latest.product,'FM-1_8964'+githubTag.slice(2));
   assert.ok(await p.evaluate(()=>window.isSecureContext && catalogData.urls.simWasm));
-  assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/')).length),0);
+  // The page starts with its script, data and style. Audio, firmware and the simulator load when the visitor asks.
+  assert.deepEqual(await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/'))
+    .map(r=>r.name.replace(/^.*\/assets\/|-[0-9a-f]{16}/g,'')).sort()),['app.js','data.js','site.css']);
   assert.deepEqual(await p.evaluate(async()=>{
     const d=await findDevice(await navigator.requestMIDIAccess());
     d.port.close();
@@ -322,8 +324,8 @@ function simulate(){
   await click('#credits');
   assert.match(await p.innerText('#body'),/试听和模拟器均采用丝竹合成引擎。/);
   assert.match(await p.innerText('#body'),/CCMusic 的中国传统乐器音响数据库。/);
-  assert.equal(await p.innerText('#body a[href="agpl.txt"]'),'AGPLv3');
-  assert.equal(await p.innerText('#body a[href="license.txt"]'),'GPLv3');
+  assert.equal(await p.innerText('#body a[href="/agpl.txt"]'),'AGPLv3');
+  assert.equal(await p.innerText('#body a[href="/license.txt"]'),'GPLv3');
   await click('#cancel');
   assert.equal(await p.inputValue('#versions'),latest.tag);
   assert.equal(await p.locator('nav [data-view="firmware"] + [data-view="instruments"]').count(),1);

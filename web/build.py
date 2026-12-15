@@ -23,7 +23,8 @@ def digest(b):
 def asset(key, data, ext):
     path=f'assets/{key}-{digest(data)[:16]}.{ext}'
     site[path]=data
-    urls[key]=path
+    # Root-absolute: the pages are at more than one folder depth.
+    urls[key]='/'+path
 def jsonstr(data):
     return json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
 
@@ -55,7 +56,7 @@ for i,s in enumerate(songs):
     if not audio:
         raise ValueError('Empty preview for '+stem)
     site[preview]=audio
-    urls['audio'+str(i)]=preview+'?v='+digest(audio)[:16]
+    urls['audio'+str(i)]='/'+preview+'?v='+digest(audio)[:16]
     direct=(library/(stem+'.szp1.fun')).read_bytes()
     szp1.validate_project(direct)
     assert digest(direct)==s['szp1Sha']
@@ -117,7 +118,7 @@ for song,entry in zip(songs,published):
         else:
             assert entry['parts'][0]==song['stem']
         site['music/'+filename]=audio
-        urls['full'+str(song['id'])]='music/'+filename+'?v='+digest(audio)[:16]
+        urls['full'+str(song['id'])]='/music/'+filename+'?v='+digest(audio)[:16]
 
 def lib(name, symbols):
     code=(web/(name+'.js')).read_text().replace('export ','')
@@ -139,9 +140,12 @@ for filename in ('pipa.webp','sizhu-social.jpg','favicon.png','apple-touch-icon.
 site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 shared_head=(src/'shared-head.html').read_text().strip()
+# The pages share one script, one data file and one style sheet. The file names carry a hash, so browsers keep them.
+asset('data',("'use strict';\nconst catalogData="+jsonstr(dict(songs=songs,models=models,variants=variants,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine))+";\n").encode(),'js')
+asset('app',("'use strict';\n"+js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).encode(),'js')
+asset('site',((src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text()).encode(),'css')
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
-for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text(),
-        data=jsonstr(dict(songs=songs,models=models,variants=variants,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)),js=js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).items():
+for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=urls['site'],data=urls['data'],js=urls['app']).items():
     html=html.replace('@@'+name+'@@',value)
 assert '@@' not in html
 dest=src/'build/pages/index.html'
@@ -187,7 +191,7 @@ for old in dest.parent.rglob('*'):
             if cached.is_file() and old.read_bytes()==cached.read_bytes():
                 old.unlink()
                 continue
-        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-sz\d+)-[0-9a-f]{16}\.(mp3|wasm|fwsc)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
+        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-sz\d+|app|data|site)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
             old.unlink()
             continue
         raise ValueError(f'Unexpected file in generated site: {old}. Move it before deploying.')
