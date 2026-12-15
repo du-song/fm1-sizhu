@@ -6,16 +6,20 @@ gen_samples.py imports zones(). It encodes each zone as IMA ADPCM for the SAMPLE
 GRAIN and SLICE engines. Standard library only, fixed seeds: the same input gives
 the same output.
 
-  gen_sets.py OUTDIR    write each zone as a WAV file, to listen to it
+  gen_sets.py OUTDIR [--unison X]    write each zone as a WAV file, to listen to it
 
 PIANO is a one-shot. Saved PIANO sounds have LOOP on and full sustain, so a looped
 zone would not stop. FLUTE and SAX are an attack and one loop. All parts of a looped
 zone repeat exactly over the loop: harmonics, vibrato, tremolo and noise.
+
+PIANO unison strings are a test option, off by default (the shipped sound has one
+string per note). unison X gives a note 2 or 3 strings, tuned X times UNISON_CENTS
+apart. tools/piano_ab.py makes A/B files to compare the two by ear.
 """
+import argparse
 import math
 import random
 import struct
-import sys
 from pathlib import Path
 
 TAU = 2 * math.pi
@@ -26,10 +30,21 @@ PIANO_ZONES = [(36, 11025, 0.60), (48, 11025, 0.60), (60, 22050, 0.55), (72, 220
 WIND_ZONES = {"FLUTE": [(72, 22050), (84, 22050)], "SAX": [(58, 22050), (70, 22050)]}
 ATTACK, LOOP = 0.15, 0.20            # seconds before the loop, loop length (rounded to whole cycles)
 VIBRATO_HZ = 5.2
+# PIANO unison (off unless unison > 0): a note has 1 string below 62 Hz, 2 strings below 110 Hz, 3 strings above.
+# The detune of each string in cents, at unison 1. The strings beat slowly against each other.
+UNISON_HZ = (62.0, 110.0)
+UNISON_CENTS = {1: (0.0,), 2: (-0.9, 0.9), 3: (0.0, -1.2, 1.2)}
 
 
 def hz(note):
     return 440.0 * 2 ** ((note - 69) / 12)
+
+
+def piano_strings(note, unison):
+    """-> the detune of each string of the note in cents. unison 0: one string. String 0 keeps the shipped phases"""
+    f0 = hz(note)
+    m = 1 if unison <= 0 or f0 < UNISON_HZ[0] else 2 if f0 < UNISON_HZ[1] else 3
+    return [c * unison for c in UNISON_CENTS[m]]
 
 
 def smooth(x):
@@ -37,14 +52,17 @@ def smooth(x):
     return 0.0 if x <= 0 else 1.0 if x >= 1 else x * x * (3 - 2 * x)
 
 
-def piano(note, sr, secs):
-    """a struck string: stretched partials that decay faster when they are higher, and a hammer thump"""
+def piano(note, sr, secs, unison=0.0):
+    """a struck string: stretched partials that decay faster when they are higher, and a hammer thump.
+    unison > 0: 2 or 3 strings (piano_strings). unison 0 gives the shipped samples, bit for bit"""
     f0, n = hz(note), int(secs * sr)
     stretch = 1.0e-4 * 2 ** (max(0, note - 48) / 12 * 1.15)
     slope = 1.05 + 0.5 * (note - 36) / 48           # higher notes have fewer strong partials
     tone = 2400 + 40 * (note - 36)                  # hammer low-pass, Hz
     fast, slow = 0.22 * 2 ** (-(note - 60) / 24), 1.6 * 2 ** (-(note - 60) / 18)
     rng = random.Random(note)
+    ratio = [2 ** (c / 1200) for c in piano_strings(note, unison)]
+    added = [random.Random(1000 * s + note) for s in range(1, len(ratio))]   # phases of strings 1 and 2
     out = [0.0] * n
     for k in range(1, 41):
         f = k * f0 * math.sqrt(1 + stretch * k * k)
@@ -53,13 +71,15 @@ def piano(note, sr, secs):
         amp = abs(math.sin(k * math.pi / 8.2)) * k ** -slope * math.exp(-f / tone * 0.35)
         if amp < 1e-4:
             continue
-        w, ph, kd = TAU * f / sr, rng.uniform(0, 0.6), 1 + 0.12 * (k - 1)
+        kd = 1 + 0.12 * (k - 1)
         da, db = math.exp(-kd / (fast * sr)), math.exp(-kd / (slow * sr))
-        a, b = 0.65 * amp, 0.35 * amp
-        for i in range(n):
-            out[i] += (a + b) * math.sin(w * i + ph)
-            a *= da
-            b *= db
+        for s, r in enumerate(ratio):               # one hammer hits all strings: phases in the same small range
+            w, ph = TAU * f * r / sr, (added[s - 1] if s else rng).uniform(0, 0.6)
+            a, b = 0.65 * amp / len(ratio), 0.35 * amp / len(ratio)
+            for i in range(n):
+                out[i] += (a + b) * math.sin(w * i + ph)
+                a *= da
+                b *= db
     y, level = 0.0, 0.10 * max(abs(v) for v in out)
     for i in range(min(n, int(0.05 * sr))):         # the thump: low-passed noise for a few ms
         y += 0.35 * (rng.uniform(-1, 1) - y)
@@ -140,10 +160,11 @@ def sax(note, sr):
                 chiff=2.0, rough=0.25, seed=note)
 
 
-def zones(name):
-    """-> [(root MIDI note, rate, samples as floats, (loop start, loop end) or None)]"""
+def zones(name, unison=0.0):
+    """-> [(root MIDI note, rate, samples as floats, (loop start, loop end) or None)].
+    unison: PIANO's unison strings (0: off, the shipped set). The other sets ignore it"""
     if name == "PIANO":
-        return [(note, sr) + piano(note, sr, secs) for note, sr, secs in PIANO_ZONES]
+        return [(note, sr) + piano(note, sr, secs, unison) for note, sr, secs in PIANO_ZONES]
     return [(note, sr) + {"FLUTE": flute, "SAX": sax}[name](note, sr) for note, sr in WIND_ZONES[name]]
 
 
@@ -155,11 +176,11 @@ def write_wav(path, samples, sr):
     path.write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)
 
 
-def main(outdir):
+def main(outdir, unison=0.0):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     for name in ("PIANO", "FLUTE", "SAX"):
-        for note, sr, samples, loop in zones(name):
+        for note, sr, samples, loop in zones(name, unison):
             if loop:                                # three more turns of the loop, to hear the seam
                 samples = samples + samples[loop[0]:loop[1] + 1] * 3
             write_wav(out / f"{name} {note}.wav", samples, sr)
@@ -167,4 +188,8 @@ def main(outdir):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    ap =argparse.ArgumentParser(description="write each zone as a WAV file, to listen to it")
+    ap.add_argument("outdir")
+    ap.add_argument("--unison", type=float, default=0.0, help="PIANO unison strings, X times UNISON_CENTS (0: off)")
+    a = ap.parse_args()
+    main(a.outdir, a.unison)
