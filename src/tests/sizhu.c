@@ -177,7 +177,7 @@ static void temperaments(void)
                 tones++;
             }
     }
-    assert(presets==32 && worst<.35);
+    assert(presets==31 && worst<.35);
     /* LOFI, SAMPLE, WHEEL and ADPCM take the pitch in steps, as they do for TUNE: the nearest step, not the residual. */
     static const uint8_t stepped[][2]={{3,1},{4,0},{7,0},{14,0}};
     double coarse=0;
@@ -279,7 +279,7 @@ static void checks(void)
     midi_event(0xb0,1,1,108);
     assert(midi_channel(1)->wheel==108);
     puts("432 layout transitions, quartet, stealing, MIDI bend and pedal passed");
-    assert(NELEM(sz_bank)==46 && NELEM(sz_bodies)==46);
+    assert(NELEM(sz_bank)==45 && NELEM(sz_bodies)==45);
     /* All 128 notes, including the partial top octave. The received
      * note must survive for note-off even though the pad fixes pitch. */
     static const uint8_t expected[]={27,28,29,30,31,42,37,38,43,44,36,12};
@@ -304,7 +304,7 @@ static void checks(void)
         assert(!gates(0));
     }
     puts("12 percussion pads and 128 MIDI note routes passed");
-    for(int id=0;id<(int)NELEM(sz_bank);id++) {
+    for(int id=0;id<45;id++) {
         assert(sz_bank[id].e[7]==0);
         assert((unsigned)sz_bank[id].e[0]<NELEM(sz_bodies));
         host_preset(&trk[0],15,id);
@@ -315,7 +315,7 @@ static void checks(void)
             trk_note_off(&trk[0],k);
         }
     }
-    printf("%u extreme parameter/note combinations passed\n",(unsigned)NELEM(sz_bank)*128);
+    puts("5760 extreme parameter/note combinations passed");
     for(int p=0;p<4;p++) {
         host_preset(&trk[p],15,p);
         for(int j=0;j<2;j++) trk_note_on(&trk[p],60+p*5+j,115);
@@ -407,7 +407,7 @@ static int block_at(int ms) { return (ms*441+160)/320; }
 static void phrase(int k,int block)
 {
     static const uint8_t root[]={50,69,79,60,43,50,48,62,48,55,48,50,57,69,74,57,72,76,
-        62,79,64,72,64,70,65,62,64,35,93,76,55,72,60,45,71,45,98,89,55,46,64,65,62,77,78,60};
+        62,79,64,72,64,70,65,62,64,35,93,76,55,72,60,45,71,45,98,89,55,46,64,65,62,77,78};
     const gesture *seq;
     int count;
     unsigned id=sz_bank[k].e[0];

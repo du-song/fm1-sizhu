@@ -16,9 +16,7 @@ labels=dict(YAO='摇指',LUN='轮指',FAN='泛音',HUA='滑音',ROU='揉弦',SAO
 scenes='竹风 细雨 海岸 草原 大漠 山泉 庭院 月夜'.split()
 def main(path):
     assert hashlib.sha256(path.read_bytes()).hexdigest()=='a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da'
-    # SZ48 has 45 names. New names add their characters after the scenes,
-    # so the byte codes of the existing glyphs do not change.
-    chars=''.join(dict.fromkeys(''.join(names[:45]+list(labels.values())+scenes+names[45:])))
+    chars=''.join(dict.fromkeys(''.join(names+list(labels.values())+scenes)))
     cmap=TTFont(path).getBestCmap()
     assert all(ord(c) in cmap for c in chars)
     font=ImageFont.truetype(str(path),56)

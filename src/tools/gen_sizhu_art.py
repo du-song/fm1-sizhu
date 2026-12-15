@@ -5,7 +5,7 @@ the panel width change ink or draw an ellipse or a solid rectangle.
 """
 from pathlib import Path
 
-paths, plates = [], [[] for _ in range(46)]
+paths, plates = [], [[] for _ in range(45)]
 FINE, SHADE, INK, GOLD = range(240, 244)
 
 
@@ -167,11 +167,6 @@ plate(37,path(INK,(45,-27,187,19,184,29,42,-17,45,-27),(52,23,187,-32,193,-18,58
               SHADE,(45,-22,185,24),(55,30,190,-25),GOLD,oval(55,30,4,7),oval(185,24,3,5)))
 plate(42,drum(120,0,37),studs(30),path(INK,(56,37,93,26),(184,37,147,26),(56,-25,84,-4),(184,-25,156,-4)))
 plate(44,drum(120,0,36),path(GOLD,*(oval(x,y,5) for x,y in [(80,0),(160,0),(92,-28),(148,-28),(92,28),(148,28)])))
-# Lip reeds, after the other plates so the existing path numbers stay.
-# Changhao. Cup mouthpiece, two telescoping sections and a wide bell. No finger holes.
-plate(45,path(GOLD,(10,-6,20,-2,20,2,10,6,10,-6),oval(10,0,2,6)),tube(20,96,3),tube(96,156,4),
-      path(INK,(156,-5,182,-8,204,-17,222,-38,222,38,204,17,182,8,156,5),
-           GOLD,oval(222,0,6,38),SHADE,(180,-5,202,-13),(180,5,202,13)))
 assert all(plates) and len(paths)<256
 
 

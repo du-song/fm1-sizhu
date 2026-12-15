@@ -9,8 +9,7 @@ enum { SZ_PICK, SZ_BOW, SZ_AIR, SZ_REED, SZ_HIT, SZ_KIT };
 /* The preset, INST and model orders coincide. The first 19 sounds
  * keep their slots. Gestures are parameters, never instrument IDs. */
 enum { SZ_DUXIAN=32, SZ_RAWAP, SZ_BILI, SZ_BASS_SHENG, SZ_PENGLING, SZ_BANGZI,
-       SZ_PAIGU, SZ_MATOU, SZ_ZHUI, SZ_LUSHENG, SZ_TANGGU, SZ_XIAOLUO, SZ_SHOUGU,
-       SZ_CHANGHAO };
+       SZ_PAIGU, SZ_MATOU, SZ_ZHUI, SZ_LUSHENG, SZ_TANGGU, SZ_XIAOLUO, SZ_SHOUGU };
 typedef struct {
     uint8_t kind, rate, edge, band, spread;
     int8_t scoop;
@@ -40,13 +39,9 @@ static const sz_body sz_bodies[] = {
     {SZ_HIT,51,90,43,0,0},
     {SZ_BOW,43,62,31,0,-18}, {SZ_BOW,62,52,48,0,-78},
     {SZ_REED,42,22,45,0,-9}, {SZ_HIT,50,142,61,0,0},
-    {SZ_HIT,50,96,160,0,0}, {SZ_HIT,51,171,95,0,0},
-    /* Changhao. The lip buzz starts below the pitch. Breath noise near
-     * 1.5 kHz, about 65 dB below the strongest partial in a held note. */
-    {SZ_REED,50,225,48,0,-24}
+    {SZ_HIT,50,96,160,0,0}, {SZ_HIT,51,171,95,0,0}
 };
-/* Cycle codes 46 and 47 are not instruments. 47 is the da ruan colour. */
-_Static_assert(NELEM(sz_index)==NELEM(sz_bodies)+2,"cycle map");
+_Static_assert(NELEM(sz_index)==NELEM(sz_bodies)+3,"cycle map");
 
 typedef struct {
     uint32_t phase[8], lfo, slow, age, rng, clock;
@@ -148,7 +143,7 @@ static __attribute__((noinline)) int sz_gesture_pitch(const sz_voice *s,
         /* Pluck, then move the stopped string, with a short finger scrape. */
         bend+=sz_curve(s->age>2304?s->age-2304:0,sz_qin_time(s,pos),(1802*qin_slide)>>7,qin_slide<64 ? ((qin_slide-64)*3)>>2 : 0);
     }
-    if ((sz_bodies[id].kind==SZ_BOW && id!=SZ_MATOU) || id==8 || id==9 || id==18 || id==19 || id==20 || id==23 || id==24 || id==33 || id==34 || id==SZ_CHANGHAO) bend+=sz_slide(s->age,2880+pos*54,(2628*depth)>>7);
+    if ((sz_bodies[id].kind==SZ_BOW && id!=SZ_MATOU) || id==8 || id==9 || id==18 || id==19 || id==20 || id==23 || id==24 || id==33 || id==34) bend+=sz_slide(s->age,2880+pos*54,(2628*depth)>>7);
     if (id==25 && depth) {
         /* A finger trill opens the next hole. Brief transitions avoid clicks. */
         int open=clamp((-lfo+2400)>>4,0,256);
@@ -1667,38 +1662,6 @@ static __attribute__((noinline)) int sz_contact(const sz_voice *s,int *amp,
     return grain;
 }
 
-/* Changhao, a long natural trumpet. The lips take several hundred
- * milliseconds to settle on the bore: the level swells and the pitch
- * rises from below. A firm attack speaks at once, a gentle one swells in.
- * The upper partials follow the sounding level, so the tone is darker on
- * soft notes, during the swell and in the release. level[5] holds the
- * settling envelope. A tongued repeat does not restart the swell.
- * Control rate only. */
-/* -> the pitch bend. out[0] is the cycle mix and out[1] the gain (256 = 1): they stay in memory, so that
- * sz_cycles keeps its registers for the sample loop. */
-static __attribute__((noinline)) int sz_lip(sz_voice *s,const voice_t *v,const vmod_t *m,int tone,int *out)
-{
-    int vel=v->vel;
-    int settle=s->level[5];
-    s->level[5]=sz_fall(settle,150);
-    int depth=clamp(218-(vel-80)*3,90,218);
-    int gain=256-((depth*settle)>>15);
-    /* At most about 75 cents flat. The pitch settles before the level.
-     * Firm lips lock to the bore faster than the level swells. */
-    int pull=clamp(218-(vel-80)*5,0,218);
-    int bend=-((((settle*settle)>>15)*pull*13)>>17);
-    /* Sounding level in 1/256 octave below full scale. */
-    int amp=((((m->envq15*gain)>>8)*vel)>>7)|1;
-    int top=31-__builtin_clz((unsigned)amp);
-    int down=14*256+255-(top*256+(((amp<<(14-top))&16383)>>6));
-    /* The full-breath cycle at 2 dB below full scale. The swelling
-     * cycle about 16 dB lower. */
-    int mix=288-((down*96)>>8)+(tone-84)*2;
-    out[0]=mix;
-    out[1]=gain;
-    return bend;
-}
-
 static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *out,
         uint32_t n,const vmod_t *m,const int16_t *p,int tone,uint32_t inc,int kit)
 {
@@ -1709,7 +1672,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     int tool=air;
     /* K3 on these instruments has a dedicated gesture. Retain the
      * original amount of attack noise with the gesture turned off. */
-    static const uint8_t attack[NELEM(sz_bodies)]={[0]=91,[2]=53,[4]=58,[5]=102,[6]=68,[7]=88,
+    static const uint8_t attack[45]={[0]=91,[2]=53,[4]=58,[5]=102,[6]=68,[7]=88,
         [8]=64,[11]=87,[19]=48,[23]=75,[24]=72,[25]=43,[26]=59};
     if (attack[id]) air=attack[id];
     int depth=s->technique;
@@ -1758,8 +1721,6 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     }
     bend+=sz_gesture_pitch(s,id,qin_slide,depth,pos,lfo);
     bend+=sz_attack(s,id,vib);
-    int lip[2]={0,256};
-    if (id==SZ_CHANGHAO) bend+=sz_lip(s,v,m,tone,lip);
     if (id==30) bend+=sz_gong_pitch(s,v->vel,tool);
     /* Light taps settle close to the played note. Stronger strokes
      * approach it from below while the upper modes stay in place. */
@@ -1794,8 +1755,6 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     int mix=pick ? (color*(s->bright+3600))>>14 :
         color*2-((s->burst*(b->kind==SZ_BOW?120:75))>>15)+((lfo*trem)>>15);
     if (id==8) mix+=tool>>1;
-    /* The lips set the brightness from the sounding level, not the velocity alone. */
-    if (id==SZ_CHANGHAO) mix+=lip[0]-color*2;
     if (!pick && !hit) mix+=((lfo*vib)>>16)+(s->drift>>8);
     mix=clamp(mix,0,256);
     if (id==4) {
@@ -1868,7 +1827,6 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
         level=(level*(floor+(256-floor)*ramp/edge))>>8;
     }
     if (!pick && !hit) level+=((lfo*vib)>>11)+(s->drift>>3);
-    if (id==SZ_CHANGHAO) level=(level*lip[1])>>8;
     int cutoff=clamp(34+tone*2,30,255);
     for (i=0;i<n;i++) {
         uint32_t ph=s->phase[0];
@@ -2075,8 +2033,7 @@ static const preset_t sz_bank[] = {
     SZ("LUSHENG",SZ_LUSHENG,49,91,95,0,5,30,0,40,54),
     SZ("TANGGU",SZ_TANGGU,38,99,81,0,0,86,0,0,77),
     SZ("XIAOLUO",SZ_XIAOLUO,31,111,87,0,0,93,0,0,97),
-    SZ("SHOUGU",SZ_SHOUGU,44,86,66,0,0,92,0,0,72),
-    SZ("CHANGHAO",SZ_CHANGHAO,40,84,90,0,0,64,0,44,46)
+    SZ("SHOUGU",SZ_SHOUGU,44,86,66,0,0,92,0,0,72)
 };
 #undef SZ
 static const char *const sz_names[] = {
@@ -2085,7 +2042,7 @@ static const char *const sz_names[] = {
     "BANHU","JINGH","XIAO","DONGDI","XUN","PAIX","SHENG","SUONA",
     "GUAN","HULU","BAWU","DAGU","BANGU","MUYU","LUO","BO",
     "DUXIAN","RAWAP","BILI","BSHENG","PENGLING","BANGZI","PAIGU",
-    "MATOU","ZHUI","LUSH","TANG","XLUO","SHOUGU","CHANGHAO"
+    "MATOU","ZHUI","LUSH","TANG","XLUO","SHOUGU"
 };
 _Static_assert(NELEM(sz_names)==NELEM(sz_bodies) && NELEM(sz_zh)==NELEM(sz_bank)
                && NELEM(sz_bank)==NELEM(sz_names),"instrument count");

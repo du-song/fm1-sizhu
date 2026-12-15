@@ -117,7 +117,6 @@ From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below 
 | 163 | 42 | 堂鼓 Tanggu | 滚奏 | 鼓边 | 击力 | 止音 | Compare the compact drumhead ring with the lower, longer resonance in slot 27. |
 | 191 | 43 | 小锣 Small gong | 滚奏 | 击点 | 击力 | 止音 | Listen for the pitch rising after each light tap. Compare it with the large gong in 30. |
 | 169 | 44 | 手鼓 Hand drum | 滚奏 | 鼓边 | 击力 | 止音 | A tight hand strike with a resonant skin. The videos focus on Xinjiang frame drum playing. |
-| 143 | 45 | 长号 Long trumpet | 吐音 | 气震音 | 气声 | 滑音 | A long natural trumpet that swells into each note from slightly below the pitch. Play softly for a darker, rounder tone. |
 <!-- END PLAY TABLE -->
 
 ## Build from the included source
@@ -129,7 +128,7 @@ make firmware
 sh src/tests/sizhu.sh
 ```
 
-Look for the `.fwsc` package in the release directory under `src/build/`. The tests write one WAV file per INST (`00.wav` to `45.wav`) to `src/build/audio/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
+Look for the `.fwsc` package in the release directory under `src/build/`. The tests write one WAV file per INST (`00.wav` to `44.wav`) to `src/build/audio/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
 
 ## Hardware checks
 

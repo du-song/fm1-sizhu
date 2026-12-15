@@ -1,8 +1,8 @@
 # 丝竹乐器表与工程检查
 
-[查乐器、技法和 INST](https://sizhu.rollingcode.org/catalog/) · [46 件乐器的 K1–K4](USAGE.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
+[查乐器、技法和 INST](https://sizhu.rollingcode.org/catalog/) · [45 件乐器的 K1–K4](USAGE.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
 
-丝竹采用直接保存 16 位永久编号的 SZP1。主表收录 248 项，其中 46 个独立发声模型、4 个 K4 端点。目录还收录保留编号、候选乐器和古乐器。录入主表不会自动生成音色。
+丝竹采用直接保存 16 位永久编号的 SZP1。主表收录 248 项，其中 45 个独立发声模型、4 个 K4 端点。目录还收录保留编号、候选乐器和古乐器。录入主表不会自动生成音色。
 
 | 乐器 | 永久 ID | 本机 INST | 工程保存的含义 |
 |---|---:|---:|---|

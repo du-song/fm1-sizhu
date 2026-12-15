@@ -99,7 +99,7 @@ int main(int argc, char **argv)
     store.raw[65] = 0;
     /* Argo SWARM wave values 0..3 used to be accepted as SiZhu.
      * All untagged slots need source confirmation, even a plain ANALOG. */
-    for (unsigned s=0; s<NELEM(sz_ids); s++) {
+    for (unsigned s=0; s<45; s++) {
         store.raw[inst_off] = 64+s;
         sign_record(&store);
         assert(proj_status(&dst, &store, sizeof store) == -1);
@@ -112,7 +112,7 @@ int main(int argc, char **argv)
     store.raw[65] = 1;
     sign_record(&store);
     assert(!proj_import(&dst, &store, sizeof store));
-    src.t[0].p[P_E0] = NELEM(sz_ids);
+    src.t[0].p[P_E0] = 45;
     assert(!proj_pack(&store, &src));
     src.t[0].p[P_E0] = 1;
     src.t[0].p[P_ATDST] = MD_E1;

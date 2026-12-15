@@ -83,7 +83,6 @@ static const char *const sz_zh[] = {
     "\xca\xb3", /* 堂鼓 */
     "\xbd\xb6", /* 小锣 */
     "\xcb\xb3", /* 手鼓 */
-    "\x83\x84", /* 长号 */
 };
 static const char *const sz_scene_zh[] = {
     "\x8a\xf4", /* 竹风 */

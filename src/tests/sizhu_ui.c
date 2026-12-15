@@ -48,7 +48,7 @@ int main(void)
     key_up(15); frame();
     turn(EN_ALGO, -1);
     assert(song.sel==0 && sz_solo_track==1);
-    for (int i=0;i<(int)NELEM(sz_bank);i++) {
+    for (int i=0;i<45;i++) {
         assert(sz_bank[i].e[0]==i);
         trk[0].p[P_E0]=i;
         const param_desc_t *selector=track_desc(trk,P_E0);
