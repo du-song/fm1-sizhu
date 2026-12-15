@@ -3,10 +3,11 @@
  * The firmware code runs as it is: fx_buses selects the reverb model (and switches it), rev_side_mix adds
  * HALL's stereo difference as mix_block does, master_out is the master (DC blocker, LOWCUT, limiter, soft
  * clip). The checks measure the sound and compare it with bounds. Most bounds come from measurements of this
- * code (SiZhu at d33b19e), with a margin: the measured value is in each comment. A failure prints the measured
+ * code (SiZhu at d33b19e; ROOM after its rounding fix), with a margin: the measured value is in each comment. A failure prints the measured
  * value and the bound. FX_VERBOSE=1 prints every check. tests/sizhu.sh builds and runs it with ASan and UBSan.
- * A known defect (ROOM's tail floor, marked KNOWN DEFECT) and a headroom limit (BASS+, marked HEADROOM LIMIT) are
- * held at their present level. FX_TEST_DEFECTS=1 also runs the input past the headroom limit (UBSan then stops the
+ * A headroom limit (BASS+, marked HEADROOM LIMIT) is held at its present level. ROOM's tail floor, a defect at
+ * d33b19e (a limit cycle or an offset for ever), is fixed in fx.c rev_room: the test now requires exact silence.
+ * FX_TEST_DEFECTS=1 also runs the input past the headroom limit (UBSan then stops the
  * test). */
 #define main felucca_hostsim
 #include "hostsim.c"
@@ -247,7 +248,8 @@ static void rev_tail(int t)
     w3 = db(msq(bl, br, MS(1000), MS(1200)) / in);
     check(fabs(w1 - W1[t]) <= 3.0, "%s SIZE 90 DAMP 60: tail at 50 .. 250 ms after a 10 ms burst: %.2f dB re the "
                                    "burst (bound %.1f +-3 dB)", nm, w1, W1[t]);
-    /* measured decays: ROOM 21.0, 12.6 dB; SPRING 21.4, 21.8 dB; HALL 11.1, 10.2 dB */
+    /* measured decays: ROOM 21.2, 21.7 dB (with the floors of d33b19e 21.0, 12.6: its tail floor held the second
+     * window up); SPRING 21.4, 21.8 dB; HALL 11.1, 10.2 dB */
     check(w2 <= w1 - 6.0 && w3 <= w2 - 6.0, "%s: decays: 500 .. 700 ms %.2f dB, 1000 .. 1200 ms %.2f dB (bound: 6 dB "
                                             "less each)", nm, w2, w3);
     for (i = 0; i < n; i++)
@@ -271,7 +273,7 @@ static void rev_tail(int t)
 static void rev_size(int t)
 {
     static const int S[3] = {0, 64, 127};
-    static const double RT[3][3] = {{0.564, 1.051, 3.747}, {0.301, 0.793, 3.176},   /* measured, s */
+    static const double RT[3][3] = {{0.563, 1.039, 3.438}, {0.301, 0.793, 3.176},   /* measured, s */
                                     {0.431, 1.799, 6.933}};
     double r[3];
     int k, ok = 1;
@@ -326,10 +328,10 @@ static void rev_damp(int t)
     bus_burst(t, 90, 127, n, LOUD);
     f1 = bright_hz(bl, br, MS(100), MS(600));
     r1 = rt60(bl, br, BURST, n);
-    /* measured brightness: ROOM 11657 -> 2314 Hz, SPRING 7203 -> 1500 Hz, HALL 3324 -> 1498 Hz */
+    /* measured brightness: ROOM 11656 -> 2299 Hz, SPRING 7203 -> 1500 Hz, HALL 3324 -> 1498 Hz */
     check(f1 <= 0.6 * f0, "%s SIZE 90, DAMP 0 -> 127: darker: brightness at 100 .. 600 ms %.0f -> %.0f Hz (bound: "
                           "60%% at most)", RT_NAME[t], f0, f1);
-    /* measured RT60: ROOM 1.887 -> 1.296 s, SPRING 1.488 -> 0.792 s, HALL 3.381 -> 2.803 s */
+    /* measured RT60: ROOM 1.870 -> 1.275 s, SPRING 1.488 -> 0.792 s, HALL 3.381 -> 2.803 s */
     check(r1 <= SHORT[t] * r0, "%s SIZE 90, DAMP 0 -> 127: shorter: RT60 %.3f -> %.3f s (bound: %.0f%% at most)",
           RT_NAME[t], r0, r1, 100.0 * SHORT[t]);
 }
@@ -355,7 +357,7 @@ static void rev_stable(int t, int sq)
 {
     /* measured, noise / square: peak 196603 / 109010 (ROOM), 196608 / 187604 (SPRING), 361976 / 331648 (HALL) */
     /* the decay from 0 .. 1 s to 2 .. 3 s after the input stops, measured (the less of noise and square), dB */
-    static const double DECAY[3] = {22.3, 30.3, 13.2};
+    static const double DECAY[3] = {22.4, 30.3, 13.2}, BOUND[3] = {8.0, 7.0, 12.0};
     const char *nm = RT_NAME[t], *sig = sq ? "a 110 Hz square" : "noise";
     uint32_t n = NMAX, on = SECS(5), i;
     int32_t p, fin, fm;
@@ -382,27 +384,16 @@ static void rev_stable(int t, int sq)
     mn = mean(bl, br, n - SECS(5), n);
     bus_to_master(n);
     fm = peak(ml, mr, n - SECS(5), n);
-    if (t != ROOM) {
-        /* measured: exact silence 5.07 / 4.84 s (SPRING), 7.71 / 9.37 s (HALL) after the input stops */
-        check(z > 0 && z <= (t == SPRING ? 7.0 : 12.0) && !fin && !fm, "%s, %s: exact silence %.2f s after the input "
-              "stops (bound %.0f s), no offset, no limit cycle (last 5 s: peak %d, %d after the master)", nm, sig, z,
-              t == SPRING ? 7.0 : 12.0, fin, fm);
-    } else {
-        /* KNOWN DEFECT (present behaviour, fx.c rev_room): the combs' products and the allpasses' o >> 1 round down
-         * (mulq15 floors), so small negative values go round for ever and ROOM's tail never ends in silence. With
-         * DAMP 0, a limit cycle: measured on the bus, peak 277 / 261, mean -45.2 / -49.3 (noise / square); after
-         * the master (its DC blocker takes the mean out) peak 238 / 212. With DAMP above 0, a constant offset
-         * (rev_room_floor). SPRING and HALL round towards zero and end in exact silence. These bounds only stop it
-         * from growing: once ROOM is fixed, require silence here, as for SPRING and HALL. */
-        check(fin <= 400 && fabs(mn) <= 80 && fm <= 400, "KNOWN DEFECT %s, %s: no silence after the input stops: "
-              "last 5 s peak %d, mean %.1f; after the master peak %d (present behaviour, bounds 400, 80, 400)", nm, sig,
-              fin, mn, fm);
-    }
+    /* measured: exact silence 5.50 / 5.50 s (ROOM), 5.07 / 4.84 s (SPRING), 7.71 / 9.37 s (HALL) after the
+     * input stops. ROOM's combs, damping and allpasses round towards zero as SPRING and HALL do (with floors, at
+     * d33b19e, it held a limit cycle for ever: peak 277 / 261 on the bus, 238 / 212 after the master) */
+    check(z > 0 && z <= BOUND[t] && !fin && mn == 0 && !fm, "%s, %s: exact silence %.2f s after the input "
+          "stops (bound %.0f s), no offset, no limit cycle (last 5 s: peak %d, %d after the master)", nm, sig, z,
+          BOUND[t], fin, fm);
 }
 
-/* KNOWN DEFECT (see rev_stable): at SIZE 90 DAMP 60 (the defaults), after this burst, ROOM ends in a constant
- * offset on the wet bus (measured -40.00, the same from a quiet or a loud burst), and the master's DC blocker takes
- * it out. After a real chord through mix_block, a small part of it is not constant: peak 2 at the DAC (HALL: 0) */
+/* At SIZE 90 DAMP 60 (the defaults), after this burst, ROOM ends in exact silence on the wet bus and after the
+ * master (with floors, at d33b19e: a constant offset of -40.00 on the bus, and peak 2 at the DAC after a chord) */
 static void rev_room_floor(void)
 {
     uint32_t n = SECS(30);
@@ -413,8 +404,8 @@ static void rev_room_floor(void)
     p = peak(bl, br, n - SECS(5), n);
     bus_to_master(n);
     fm = peak(ml, mr, n - SECS(5), n);
-    check(fabs(mn) <= 60 && p <= 60 && fm == 0, "KNOWN DEFECT ROOM SIZE 90 DAMP 60: the tail ends in an offset: last "
-          "5 s mean %.2f, peak %d (present behaviour, bounds 60); after the master peak %d (bound 0)", mn, p, fm);
+    check(mn == 0 && p == 0 && fm == 0, "ROOM SIZE 90 DAMP 60: the tail ends in silence: last 5 s mean %.2f, peak %d; "
+          "after the master peak %d (bounds 0)", mn, p, fm);
 }
 
 /* a model change clears the old tail: after the block that fades it, exact silence */
@@ -752,7 +743,7 @@ int main(void)
         printf("FAIL fx_test: %d of %d checks failed\n", n_fail, n_check);
         return 1;
     }
-    printf("%d reverb and master checks passed (held at their present level: ROOM's tail floor, BASS+ headroom)\n",
+    printf("%d reverb and master checks passed (held at its present level: BASS+ headroom)\n",
            n_check);
     return 0;
 }

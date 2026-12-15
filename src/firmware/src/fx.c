@@ -240,7 +240,13 @@ static uint32_t delay_samples(void)
     return s < 16u ? 16u : s >= DLY_LEN ? DLY_LEN - 1u : s;
 }
 
-/* ROOM (G_RTYPE 0): 4 damped combs + 2 allpasses (Freeverb-like, mono), added to out */
+/* m / 2^sh rounded towards zero (a product that feeds back must not floor: a loop of floors holds an offset and
+ * a little noise for ever). ROOM and HALL */
+static inline int32_t sh_tz(int32_t m, uint32_t sh) { return (m + ((m >> 31) & ((1 << sh) - 1))) >> sh; }
+
+/* ROOM (G_RTYPE 0): 4 damped combs + 2 allpasses (Freeverb-like, mono), added to out. What goes round (the damping,
+ * the feedback, the allpasses' half) rounds towards zero: the tail ends in exact silence (SiZhu; with floors it
+ * held a limit cycle at DAMP 0 and an offset above). The products fit 32 bits: 65535 * 32767 < 2^31 */
 static __attribute__((noinline)) void rev_room(const int32_t *rev_in, int32_t *out, uint32_t n)
 {
     uint32_t i, k;
@@ -251,8 +257,8 @@ static __attribute__((noinline)) void rev_room(const int32_t *rev_in, int32_t *o
         int32_t in = mulq15(rev_in[i], 2580);           /* 1/8 at -4 dB: level as before the allpass fix */
         for (k = 0; k < 4u; k++) {
             int32_t o = c[fx.comb_i[k]];
-            fx.comb_lp[k] = o + mulq15(fx.comb_lp[k] - o, 32767 - damp);
-            c[fx.comb_i[k]] = (int16_t)clamp(in + mulq15(fx.comb_lp[k], size), -32768, 32767);
+            fx.comb_lp[k] = o + sh_tz((fx.comb_lp[k] - o) * (32767 - damp), 15);
+            c[fx.comb_i[k]] = (int16_t)clamp(in + sh_tz(fx.comb_lp[k] * size, 15), -32768, 32767);
             if (++fx.comb_i[k] >= REV_COMB[k])
                 fx.comb_i[k] = 0;
             a += o;
@@ -261,7 +267,7 @@ static __attribute__((noinline)) void rev_room(const int32_t *rev_in, int32_t *o
         c = rev_ap;
         for (k = 0; k < 2u; k++) {
             int32_t o = c[fx.ap_i[k]];
-            int32_t v = a + (o >> 1);
+            int32_t v = a + sh_tz(o, 1);
             c[fx.ap_i[k]] = (int16_t)clamp(v, -32768, 32767);
             a = o - a;                                  /* Freeverb: out = buf - in (o - v is a notch comb) */
             if (++fx.ap_i[k] >= REV_AP[k])
@@ -316,9 +322,7 @@ static __attribute__((noinline)) void rev_spring(const int32_t *rev_in, int32_t 
     }
 }
 
-/* HALL's helpers: m / 2^sh rounded towards zero (a product that feeds back must not floor: a loop of floors
- * holds an offset and a little noise for ever) */
-static inline int32_t sh_tz(int32_t m, uint32_t sh) { return (m + ((m >> 31) & ((1 << sh) - 1))) >> sh; }
+/* HALL's helpers (sh_tz is above, with ROOM) */
 /* 2^-x, x Q16 (0 .. 16): Q15 (32768 at x = 0). 2^-x = 2^u / 2^(i + 1), u = 1 - frac(x); 2^u by a cubic (1e-4) */
 static uint32_t exp2_neg(uint32_t x)
 {
