@@ -1279,7 +1279,7 @@ static const char *eng_abbr(const char *name)
                                        {"SAMPLE", "SMPL"}, {"VOICE", "VOCL"}, {"TRIO", "TRIO"}, {"WHEEL", "WHEL"},
                                        {"GRAIN", "GRAN"}, {"PHYS", "PHYS"}, {"DRUM", "DRUM"},
                                        {"NOISE", "NOIS"}, {"FM6", "FM6"}, {"SLICE", "SLCE"},
-                                       {"SIZHU", "SZHU"}, {"ADPCM", "ADPC"}};
+                                       {"SIZHU", "SZ"}, {"ADPCM", "ADPC"}};
     uint32_t i;
     for (i = 0; i < sizeof A / sizeof A[0]; i++)
         if (str_eq(name, A[i][0]))
@@ -1375,7 +1375,7 @@ static void graph_browse(void)
             up_name(k, nm);
         } else {
             str_cpy(tag, eng_abbr(ENGINES[e]->name), sizeof tag);
-            str_cpy(nm, e == ENGI_SIZHU ? sz_zh[k] : ENGINES[e]->presets[k].name, sizeof nm);
+            str_cpy(nm, e == ENGI_SIZHU ? sz_full(k) : ENGINES[e]->presets[k].name, sizeof nm);
         }
         if (hint >= 0) {
             pat_label((uint32_t)hint, pt, pn);
@@ -1407,7 +1407,7 @@ static void engine_sound_row(int32_t y)
         tag[0] = (char)('0' + (cur + 1u) / 10u % 10u);
         tag[1] = (char)('0' + (cur + 1u) % 10u);
         tag[2] = 0;
-        str_cpy(nm, e == &ENG_SIZHU ? sz_active_name(TSEL) : e->npresets ? e->presets[TSEL->preset % e->npresets].name : "", sizeof nm);
+        str_cpy(nm, e == &ENG_SIZHU ? sz_wide_name(TSEL) : e->npresets ? e->presets[TSEL->preset % e->npresets].name : "", sizeof nm);
     }
     list_row(y, 1, tag, T_DIM, nm, T_TEXT, fav ? 212 : 232);
     if (fav) {
@@ -1831,6 +1831,8 @@ static void home_track_row(uint32_t c)
     p0 = pg * 16u;
     ph = song.playing && t->seq_idx / 16u == pg ? t->seq_idx % 16u : 0xFFu;
     trk_short_name(c, b);
+    if (user_of(t) >= UP_SLOTS && t->eng_req % NENGINES == ENGI_SIZHU)
+        str_cpy(b, sz_wide_name(t), 13);             /* the row has the room for the full name */
     m = mute ? 0 : meter_px(t->peak);
     t->peak = 0;
     if (m < ts.meter[c] - 1)

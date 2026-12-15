@@ -38,6 +38,8 @@ engine = json.loads((REG / "engine.json").read_text())
 revisions = engine["control_revisions"]
 slots = engine["slots"]
 lcd_names = [engine["lcd_names"].get(str(uid), names[uid]) for uid in slots]
+# The LCD rows with more room show these names. The key is the slot.
+lcd_wide_names = {slots.index(int(uid)): name for uid, name in engine["lcd_wide_names"].items()}
 endpoints = {int(k): v for k, v in engine["endpoints"].items()}
 
 
@@ -57,6 +59,8 @@ def validate():
     check(len(refs) == len(set(refs)) == 219 and
           sorted(refs) == sorted(r["code"] for r in rows("ctis.csv")), "CTIS mismatch")
     check(0 < len(slots) <= 128 and len(set(slots)) == len(slots) and set(slots) <= names.keys(), "bad engine slots")
+    for uid, name in engine["lcd_wide_names"].items():
+        check(str(uid) in engine["lcd_names"] and names[int(uid)] == name, "bad wide LCD name")
     check(len(revisions) == 16 and all(1 <= v <= 255 for v in revisions), "bad revisions")
     for i, (parent, value) in endpoints.items():
         check(i in names and i not in slots and parent in slots and value in (0, 127),
@@ -71,6 +75,10 @@ def check_models():
     labels = (ROOT / "firmware/src/sizhu_labels.h").read_text().split("sz_zh[] = {")[1].split("};")[0]
     shown = [line.split("/*")[1].split("*/")[0].strip() for line in labels.splitlines() if "/*" in line]
     check(shown == lcd_names, "LCD instrument names differ from the registry")
+    wide = (ROOT / "firmware/src/sizhu_labels.h").read_text().split("sz_wide[] = {")[1].split("};")[0]
+    shown = {int(line.split("{")[1].split(",")[0]): line.split("/*")[1].split("*/")[0].strip()
+             for line in wide.splitlines() if "/*" in line}
+    check(shown == lcd_wide_names, "Wide LCD instrument names differ from the registry")
     check(models == [factory[i] for i in slots], "engine.json differs from sz_bank")
 
 

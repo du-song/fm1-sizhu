@@ -7,8 +7,8 @@ import hashlib,sys
 from pathlib import Path
 from PIL import Image,ImageFont,ImageDraw
 from fontTools.ttLib import TTFont
-from sizhu_registry import lcd_names as names, LEGACY_SLOTS, LATER
-labels=dict(YAO='摇指',LUN='轮指',FAN='泛音',HUA='滑音',ROU='揉弦',SAO='扫弦',CHAN='颤音',TREM='震音',VIB='颤动',QI='气震音',
+from sizhu_registry import lcd_names as names, lcd_wide_names as wide, LEGACY_SLOTS, LATER
+labels=dict(YAO='摇指',LUN='轮指',FAN='泛音',HUA='滑音',ROU='揉弦',SAO='扫弦',CHAN='颤音',TREM='震音',QI='气震音',
  GUA='刮奏',YIN='吟猱',AN='按弦',JIAO='绞弦',MEN='闷音',QIN='琴型',
  GUN='滚奏',TAN='弹挑',LUNY='轮音',ZHU='颤竹',FZ='反竹',ZHI='止音',BO='拨弦',
  GONG='颤弓',YA='弓压',TU='吐音',SHE='花舌',DI='笛型',AIR='气声',FU='副管',HE='和音',
@@ -17,7 +17,7 @@ scenes='竹风 细雨 海岸 草原 大漠 山泉 庭院 月夜'.split()
 def main(path):
     assert hashlib.sha256(path.read_bytes()).hexdigest()=='a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da'
     # Later instrument names add their glyphs at the end of the table.
-    chars=''.join(dict.fromkeys(''.join(names[:LEGACY_SLOTS]+list(labels.values())+scenes+names[LEGACY_SLOTS:])))
+    chars=''.join(dict.fromkeys(''.join(names[:LEGACY_SLOTS]+list(labels.values())+scenes+names[LEGACY_SLOTS:]+list(wide.values()))))
     cmap=TTFont(path).getBestCmap()
     assert all(ord(c) in cmap for c in chars)
     font=ImageFont.truetype(str(path),56)
@@ -39,6 +39,10 @@ def main(path):
         print(LATER.strip(),file=f)
         for name in names[LEGACY_SLOTS:]:print('    '+enc(name)+', /* '+name+' */',file=f)
         print('#endif\n};',file=f)
+        print('/* Full names, for the rows that have the room. */',file=f)
+        print('static const struct { uint8_t slot; const char *name; } sz_wide[] = {',file=f)
+        for slot,name in sorted(wide.items()):print('    {%d, %s}, /* %s */'%(slot,enc(name),name),file=f)
+        print('};',file=f)
         print('static const char *const sz_scene_zh[] = {',file=f)
         for name in scenes:print('    '+enc(name)+', /* '+name+' */',file=f)
         print('};',file=f)
