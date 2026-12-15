@@ -2,7 +2,7 @@
 
 [编曲室与网页模拟器](https://sizhu.rollingcode.org/#projects) · [制作说明](../README.md)
 
-共 127 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。
+共 137 个工程，每个占用一个槽位。长曲按乐句分段，各段可独立安装。点击曲名试听，点击乐谱查看编配依据。多乐器工程按轨道顺序列出起始乐器 ID。
 
 | 乐器 | ID | 选段 · Preview | 技法 | 参数锁 / 自动化 | FM-1 | 时长 | 工程 | 参考 |
 |---|---|---|---|---|---|---|---|---|
@@ -133,3 +133,13 @@
 | 马头琴 | 47 / 16 / 97 / 47 | [在那遥远的地方 · In That Distant Place](https://sizhu.rollingcode.org/music/301.mp3) | 弓压、揉弦、气震音、泛音 | 124 / 4 | YAO YUAN 5 | 12 s | [SZP1](https://sizhu.rollingcode.org/music/301.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/18198.html) |
 | 琵琶 | 12 / 97 / 95 / 12 | [紫竹调 · 起句 · Purple Bamboo Tune · Opening](https://sizhu.rollingcode.org/music/304.mp3) | 揉弦、气震音 | 30 / 4 | ZI ZHU D 2 | 6 s | [SZP1](https://sizhu.rollingcode.org/music/304.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/71684.html) |
 | 琵琶 | 12 / 97 / 95 / 12 | [紫竹调 · 加花 · Purple Bamboo Tune · Ornaments](https://sizhu.rollingcode.org/music/306.mp3) | 揉弦、气震音、轮指 | 82 / 4 | ZI ZHU D 4 | 6 s | [SZP1](https://sizhu.rollingcode.org/music/306.szp1.fun) | [乐谱](https://www.jianpujia.com/jianpu/71684.html) |
+| 二弦 | 91 / 45 / 95 / 22 | [寒鸦戏水 · 一　起句 · Jackdaws Playing in the Water · 1 Opening](https://sizhu.rollingcode.org/music/307.mp3) | 弓压、揉弦、轮音 | 54 / 40 | HAN YA 1 | 32 s | [SZP1](https://sizhu.rollingcode.org/music/307.szp1.fun) | [乐谱](http://www.jianpu.cn/pu/24/245522.htm) |
+| 二弦 | 91 / 45 / 95 / 22 | [寒鸦戏水 · 二　应句 · Jackdaws Playing in the Water · 2 Answer](https://sizhu.rollingcode.org/music/308.mp3) | 弓压、揉弦、轮音 | 67 / 16 | HAN YA 2 | 32 s | [SZP1](https://sizhu.rollingcode.org/music/308.szp1.fun) | [乐谱](http://www.jianpu.cn/pu/24/245522.htm) |
+| 椰胡 | 45 / 109 / 95 / 16 | [双声恨 · 一　起句 · Double Sorrow · 1 Opening](https://sizhu.rollingcode.org/music/309.mp3) | 弓压、揉弦、气声、气震音、轮指、轮音 | 93 / 4 | SHUANG SH 1 | 8 s | [SZP1](https://sizhu.rollingcode.org/music/309.szp1.fun) | [乐谱](https://static1.squarespace.com/static/5d91ce341ec1cf756ddc6572/t/685e60bfce7073799b26f87d/1751015616563/25%EF%BD%9C%E3%80%90%E5%BE%A9%E5%88%BB%E3%80%91%E3%80%8A%E9%9B%99%E8%81%B2%E6%81%A8%E3%80%8B%EF%BC%881935%E5%B9%B4%E6%AD%8C%E6%9E%97%E5%94%B1%E7%89%87%EF%BC%89+-+Full+Score.pdf#page=3) |
+| 椰胡 | 45 / 109 / 95 / 16 | [双声恨 · 二　加花 · Double Sorrow · 2 Ornaments](https://sizhu.rollingcode.org/music/310.mp3) | 弓压、揉弦、气声、气震音、滑音、轮指、轮音 | 108 / 12 | SHUANG SH 2 | 9 s | [SZP1](https://sizhu.rollingcode.org/music/310.szp1.fun) | [乐谱](https://static1.squarespace.com/static/5d91ce341ec1cf756ddc6572/t/685e60bfce7073799b26f87d/1751015616563/25%EF%BD%9C%E3%80%90%E5%BE%A9%E5%88%BB%E3%80%91%E3%80%8A%E9%9B%99%E8%81%B2%E6%81%A8%E3%80%8B%EF%BC%881935%E5%B9%B4%E6%AD%8C%E6%9E%97%E5%94%B1%E7%89%87%EF%BC%89+-+Full+Score.pdf#page=3) |
+| 民间热瓦普 | 25 / 169 / 26 / 25 | [塔什瓦依 · 一　起句 · Tashway · 1 Opening](https://sizhu.rollingcode.org/music/311.mp3) | 击力、拨弦、揉弦、鼓边 | 85 / 4 | TASHIWAYI 1 | 10 s | [SZP1](https://sizhu.rollingcode.org/music/311.szp1.fun) | [乐谱](http://www.jianpu.cn/pu/15/151405.htm) |
+| 民间热瓦普 | 25 / 169 / 26 / 25 | [塔什瓦依 · 二　应句 · Tashway · 2 Answer](https://sizhu.rollingcode.org/music/312.mp3) | 击力、拨弦、揉弦、鼓边 | 101 / 4 | TASHIWAYI 2 | 10 s | [SZP1](https://sizhu.rollingcode.org/music/312.szp1.fun) | [乐谱](http://www.jianpu.cn/pu/15/151405.htm) |
+| 大胡 | 38 / 120 / 47 / 38 | [嘎达梅林 · 一　起句 · Gada Meilin · 1 Opening](https://sizhu.rollingcode.org/music/313.mp3) | 弓压、揉弦、气震音 | 62 / 20 | GADA ML 1 | 20 s | [SZP1](https://sizhu.rollingcode.org/music/313.szp1.fun) | [乐谱](https://www.everyonepiano.cn/Number-1205-1.html) |
+| 大胡 | 38 / 120 / 47 / 38 | [嘎达梅林 · 二　应句 · Gada Meilin · 2 Answer](https://sizhu.rollingcode.org/music/314.mp3) | 弓压、揉弦、气震音 | 94 / 20 | GADA ML 2 | 20 s | [SZP1](https://sizhu.rollingcode.org/music/314.szp1.fun) | [乐谱](https://www.everyonepiano.cn/Number-1205-1.html) |
+| 中音笙 | 120 / 206 / 211 / 38 | [丰收锣鼓 · 一　主题 · Harvest Gongs and Drums · 1 Theme](https://sizhu.rollingcode.org/music/317.mp3) | 击力、吐音、弓压、揉弦、止音、气震音 | 93 / 8 | FENG SHOU 1 | 7 s | [SZP1](https://sizhu.rollingcode.org/music/317.szp1.fun) | [乐谱](http://www.jianpu.cn/pu/40/403134.htm) |
+| 中音笙 | 120 / 206 / 211 / 38 | [丰收锣鼓 · 二　主题再现 · Harvest Gongs and Drums · 2 Theme Returns](https://sizhu.rollingcode.org/music/318.mp3) | 击力、吐音、弓压、揉弦、止音、气震音 | 82 / 20 | FENG SHOU 2 | 7 s | [SZP1](https://sizhu.rollingcode.org/music/318.szp1.fun) | [乐谱](http://www.jianpu.cn/pu/40/403134.htm) |

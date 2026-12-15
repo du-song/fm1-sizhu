@@ -12,13 +12,13 @@ dest=here/'library'
 dest.mkdir(parents=True,exist_ok=True)
 fields=[tuple(s.split('|')) for s in (here/'names.txt').read_text().splitlines()]
 titles={zh:(code,en) for zh,code,en in fields}
-instrument=['','Guzheng','Erhu','Dizi','Percussion','Guqin','Pipa','Ruan','Liuqin','Sanxian','Yueqin','Konghou','Yangqin','Bianzhong','Bianqing','Gaohu','Zhonghu','Banhu','Jinghu','Xiao','Dongdi','Xun','Panpipes','Sheng','Suona','Guanzi','Hulusi','Bawu','Dagu','Bangu','Woodblock','Large gong','Cymbals','Duxianqin','Bass rawap','Small bili','Bass sheng','Paired bells','Nanbangzi','Paigu','Morin khuur','Zhuihu','Lusheng','Tanggu','Small gong','Hand drum']
-drums={4,28,29,31,38,39,43,44,45}
+instrument=['','Guzheng','Erhu','Dizi','Percussion','Guqin','Pipa','Ruan','Liuqin','Sanxian','Yueqin','Konghou','Yangqin','Bianzhong','Bianqing','Gaohu','Zhonghu','Banhu','Jinghu','Xiao','Dongdi','Xun','Panpipes','Sheng','Suona','Guanzi','Hulusi','Bawu','Dagu','Bangu','Woodblock','Large gong','Cymbals','Duxianqin','Bass rawap','Small bili','Bass sheng','Paired bells','Nanbangzi','Paigu','Morin khuur','Zhuihu','Lusheng','Tanggu','Small gong','Hand drum','Yunluo','Dahu','Folk rawap','Yehu','Erxian','Small cymbals','Alto sheng']
+drums={4,28,29,31,38,39,43,44,45,46,51}
 duplicates={t for t in titles if sum(e['title']==t for e in items)>1}
 def family(i):
  if i in drums or i in (13,14):return 'Percussion'
- if i in (2,15,16,17,18,40,41):return 'Bowed'
- if i in (1,5,6,7,8,9,10,11,12,33,34):return 'Strings'
+ if i in (2,15,16,17,18,40,41,47,49,50):return 'Bowed'
+ if i in (1,5,6,7,8,9,10,11,12,33,34,48):return 'Strings'
  return 'Winds'
 def measured(d,ids,gates):
  i=d['num'];n=d['steps'];hit=i in drums

@@ -47,7 +47,8 @@ panel=json.loads(subprocess.check_output(['node',src/'sim/controls.cjs']))
 for i,s in enumerate(songs):
     assert s['engine']==target, 'Recompile and render the library for '+target
     stem=s['stem']
-    assert s['ref'].startswith('https://')
+    # jianpu.cn has no HTTPS service. Its score pages are the only plain HTTP references.
+    assert s['ref'].startswith(('https://','http://www.jianpu.cn/pu/'))
     # Stable download paths for the project index, cache-busted in the player.
     preview=f'music/{stem}.mp3'
     audio=(library/(stem+'.mp3')).read_bytes()

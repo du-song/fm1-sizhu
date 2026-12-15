@@ -1516,5 +1516,127 @@
     "ref": "https://www.jianpujia.com/jianpu/71684.html",
     "zhNote": "选段第 13–16 小节。苏州民歌，取沈雪芳演唱谱。琵琶主奏，竹笛和扬琴伴奏。",
     "enNote": "Excerpt bars 13–16. Suzhou folk tune as sung by Shen Xuefang, played on pipa with dizi and yangqin."
+  },
+  {
+    "stem": "307",
+    "num": 50,
+    "title": "寒鸦戏水 · 一　起句",
+    "en": "Jackdaws Playing in the Water · 1 Opening",
+    "file": "editions/hanya.szp1.fun",
+    "ref": "http://www.jianpu.cn/pu/24/245522.htm",
+    "zhNote": "第 1–4 小节。潮州弦诗，重六调头板，取黎英海记谱。二弦领奏，比记谱高八度。椰胡、扬琴和三弦为另配。",
+    "enNote": "Bars 1–4. Chaozhou xianshi in the zhongliu mode, from Li Yinghai’s transcription. Erxian leads an octave above the staff. The yehu, yangqin and sanxian parts are new.",
+    "parts": [
+      "307",
+      "308"
+    ]
+  },
+  {
+    "stem": "308",
+    "num": 50,
+    "title": "寒鸦戏水 · 二　应句",
+    "en": "Jackdaws Playing in the Water · 2 Answer",
+    "file": "editions/hanya2.szp1.fun",
+    "ref": "http://www.jianpu.cn/pu/24/245522.htm",
+    "zhNote": "第 5–8 小节。二弦变化重复前四小节，第八小节与第四小节同句收束。椰胡、扬琴和三弦为另配。",
+    "enNote": "Bars 5–8. Erxian varies the first four bars and closes with the cadence of bar four. The yehu, yangqin and sanxian parts are new."
+  },
+  {
+    "stem": "309",
+    "num": 49,
+    "title": "双声恨 · 一　起句",
+    "en": "Double Sorrow · 1 Opening",
+    "file": "editions/shuangsheng.szp1.fun",
+    "ref": "https://static1.squarespace.com/static/5d91ce341ec1cf756ddc6572/t/685e60bfce7073799b26f87d/1751015616563/25%EF%BD%9C%E3%80%90%E5%BE%A9%E5%88%BB%E3%80%91%E3%80%8A%E9%9B%99%E8%81%B2%E6%81%A8%E3%80%8B%EF%BC%881935%E5%B9%B4%E6%AD%8C%E6%9E%97%E5%94%B1%E7%89%87%EF%BC%89+-+Full+Score.pdf#page=3",
+    "zhNote": "第 1–2 小节，第 1 小节为三拍弱起。广东音乐，乙反调，取竹韵小集复刻 1935 年歌林唱片总谱。椰胡奏高胡声部，洞箫高八度奏骨干音，扬琴按谱，中阮奏秦琴声部。",
+    "enNote": "Bars 1–2, after a three-beat pickup. Cantonese music in the yifan mode, from the Windpipe Chinese Music Ensemble reconstruction of a 1935 recording. Yehu takes the gaohu part, xiao the skeleton melody an octave higher and zhongruan the qinqin part, beside the written yangqin.",
+    "parts": [
+      "309",
+      "310"
+    ]
+  },
+  {
+    "stem": "310",
+    "num": 49,
+    "title": "双声恨 · 二　加花",
+    "en": "Double Sorrow · 2 Ornaments",
+    "file": "editions/shuangsheng2.szp1.fun",
+    "ref": "https://static1.squarespace.com/static/5d91ce341ec1cf756ddc6572/t/685e60bfce7073799b26f87d/1751015616563/25%EF%BD%9C%E3%80%90%E5%BE%A9%E5%88%BB%E3%80%91%E3%80%8A%E9%9B%99%E8%81%B2%E6%81%A8%E3%80%8B%EF%BC%881935%E5%B9%B4%E6%AD%8C%E6%9E%97%E5%94%B1%E7%89%87%EF%BC%89+-+Full+Score.pdf#page=3",
+    "zhNote": "第 3–4 小节。椰胡奏高胡声部，保留谱上的三十二分音符加花，第四小节带滑音落到低音区。洞箫高八度奏骨干音，中阮奏秦琴声部。",
+    "enNote": "Bars 3–4. Yehu, on the gaohu part, keeps the written thirty-second-note ornaments and slides into the low register in bar four. Xiao plays the skeleton melody an octave higher and zhongruan the qinqin part."
+  },
+  {
+    "stem": "311",
+    "num": 48,
+    "title": "塔什瓦依 · 一　起句",
+    "en": "Tashway · 1 Opening",
+    "file": "editions/tashway.szp1.fun",
+    "ref": "http://www.jianpu.cn/pu/15/151405.htm",
+    "zhNote": "第 1–8 小节。维吾尔族热瓦普曲，谱题《塔西瓦依》，署塔西阿洪曲。热瓦普围绕低音 6 弹奏。手鼓和低音热瓦普为另配。",
+    "enNote": "Bars 1–8. Uyghur rawap piece, credited to Tash Akhun in the score. Rawap circles the low sixth degree. The hand drum and bass rawap parts are new.",
+    "parts": [
+      "311",
+      "312"
+    ]
+  },
+  {
+    "stem": "312",
+    "num": 48,
+    "title": "塔什瓦依 · 二　应句",
+    "en": "Tashway · 2 Answer",
+    "file": "editions/tashway2.szp1.fun",
+    "ref": "http://www.jianpu.cn/pu/15/151405.htm",
+    "zhNote": "第 9–16 小节。第 13 小节起旋律上行到 5，再经升 4 和降 2 回落到低音 7。手鼓和低音热瓦普为另配。",
+    "enNote": "Bars 9–16. From bar 13 the line climbs to the fifth degree, then falls through a raised fourth and a lowered second to the low seventh. The hand drum and bass rawap parts are new."
+  },
+  {
+    "stem": "313",
+    "num": 47,
+    "title": "嘎达梅林 · 一　起句",
+    "en": "Gada Meilin · 1 Opening",
+    "file": "editions/gada.szp1.fun",
+    "ref": "https://www.everyonepiano.cn/Number-1205-1.html",
+    "zhNote": "第 1–5 小节。蒙古族民歌，取钢琴简谱的旋律，移至 1=F。大胡主奏。中音笙和马头琴为另配。",
+    "enNote": "Bars 1–5. Mongolian folk song. Dahu plays the melody of a piano score, moved to F. The alto sheng and morin khuur parts are new.",
+    "parts": [
+      "313",
+      "314"
+    ]
+  },
+  {
+    "stem": "314",
+    "num": 47,
+    "title": "嘎达梅林 · 二　应句",
+    "en": "Gada Meilin · 2 Answer",
+    "file": "editions/gada2.szp1.fun",
+    "ref": "https://www.everyonepiano.cn/Number-1205-1.html",
+    "zhNote": "第 6–10 小节。马头琴与大胡齐奏第二句。中音笙和马头琴为另配。",
+    "enNote": "Bars 6–10. Morin khuur doubles the dahu in the second phrase. The alto sheng and morin khuur parts are new."
+  },
+  {
+    "stem": "317",
+    "num": 52,
+    "title": "丰收锣鼓 · 一　主题",
+    "en": "Harvest Gongs and Drums · 1 Theme",
+    "file": "editions/harvest.szp1.fun",
+    "ref": "http://www.jianpu.cn/pu/40/403134.htm",
+    "zhNote": "第 21–28 小节。彭修文、蔡惠泉曲，取缩编总谱。中音笙奏弦乐声部，云锣奏竹笛声部，大胡奏低音声部，其中低于 B♭2 的音型移高八度。小钹为另配。",
+    "enNote": "Bars 21–28. By Peng Xiuwen and Cai Huiquan, from a condensed score. Alto sheng takes the string line, yunluo the dizi line and dahu the bass line, with the figures that go below B♭2 raised an octave. The small cymbal part is new.",
+    "parts": [
+      "317",
+      "318"
+    ],
+    "previewFor": 206
+  },
+  {
+    "stem": "318",
+    "num": 52,
+    "title": "丰收锣鼓 · 二　主题再现",
+    "en": "Harvest Gongs and Drums · 2 Theme Returns",
+    "file": "editions/harvest2.szp1.fun",
+    "ref": "http://www.jianpu.cn/pu/40/403134.htm",
+    "zhNote": "第 37–44 小节。中音笙再奏主题，云锣改奏弹拨声部的对句与和音，大胡第 43 小节的低音 2 移高八度。小钹为另配。",
+    "enNote": "Bars 37–44. Alto sheng repeats the theme while yunluo takes the plucked-string counterline and chords. Dahu plays the low 2 of bar 43 an octave higher. The small cymbal part is new.",
+    "previewFor": 211
   }
 ]

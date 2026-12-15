@@ -1,6 +1,6 @@
 # 丝竹 · 中国民族乐器名曲选听
 
-本页保留选曲和重制时用的参考资料，按 FM-1 的 45 个丝竹预设分组。已发布的选段见[工程列表](SiZhu-Projects.md)。以古曲、地方乐种、戏曲曲牌和民歌为主，也选入近现代器乐名作。点击曲名查看演奏视频或乐谱。末组的技法示范只供选听。
+本页保留选曲和重制时用的参考资料，按 FM-1 的 52 个丝竹预设分组。已发布的选段见[工程列表](SiZhu-Projects.md)。以古曲、地方乐种、戏曲曲牌和民歌为主，也选入近现代器乐名作。点击曲名查看演奏视频或乐谱。末组的技法示范只供选听。
 
 **同曲换乐器**　想辨认音色，可以挑一对来听，跟着同一句旋律比较发音和收尾。
 - 《江河水》　[管子](https://www.youtube.com/watch?v=_t2VP31TioU) / [二胡](https://www.youtube.com/watch?v=ZP9HJPVNo50)　比较吹管换气和弓弦换弓时，长音怎样断开又接上。
@@ -24,6 +24,7 @@
 | 12 | 扬琴 | [《将军令》](https://www.youtube.com/watch?v=5DLIhHpnyVg)、[《金蛇狂舞》](https://www.youtube.com/watch?v=NAZqoBFcOPQ)、[《望春风》](https://www.youtube.com/watch?v=Mhik9qVJERY)、[《雨打芭蕉》](https://www.youtube.com/watch?v=3JlVf_6NF5w) | 《雨打芭蕉》里，听左右琴竹怎样把疏落的雨点连成一串。 |
 | 33 | 独弦琴 | [《穿针引线》](https://www.youtube.com/watch?v=UsJ7ioCh7cY)、[《柔情》](https://www.youtube.com/watch?v=aR_l_uvIh3g)、[《世上哪有树缠藤》](https://www.youtube.com/watch?v=WxmVx5qmuEk) | 听摇杆如何让一个泛音连续转弯。第三首为歌曲改编。 |
 | 34 | 低音热瓦普 | [《塔什瓦依》](https://www.youtube.com/watch?v=xpp0BSbEPwI)、[《哈德勒毛兰》](https://www.youtube.com/watch?v=BhpJrw-HvVA)、[《西琳江》](https://www.youtube.com/watch?v=uQUqDKRse2g)、[《掀起你的盖头来》](https://www.youtube.com/watch?v=vP3Qu6Dl2kM) | 《西琳江》为热瓦普弹唱，《掀起你的盖头来》为独奏。项目用低音热瓦普改编。 |
+| 48 | 民间热瓦普 | [《塔什瓦依》](http://www.jianpu.cn/pu/15/151405.htm) | 链接为简谱，谱题《塔西瓦依》。可与 34 号低音热瓦普的同曲视频对听。 |
 
 ## 拉弦
 
@@ -36,6 +37,9 @@
 | 18 | 京胡 | [《夜深沉》](https://www.youtube.com/watch?v=VrZmMENg6_E)、[《西皮小开门》](https://www.youtube.com/watch?v=_EPVxJqKwpQ)、[《京郊行》](https://www.youtube.com/watch?v=i0E7eG6x19A)、[《梨园魂》](https://www.youtube.com/watch?v=P4kbbdqA64U)、[《柳青娘》](https://www.youtube.com/watch?v=CU87oOWJaiU) | 《夜深沉》可对照月琴与大鼓版。听《柳青娘》里京胡的短弓与装饰音。 |
 | 40 | 马头琴 | [《万马奔腾》](https://tv.cctv.com/2019/08/24/VIDECyzqBzQ24v5cG58rYTLb190824.shtml)、[《乌兰巴托的夜》](https://www.youtube.com/watch?v=MfskQSQs_Mg)、[《鸿雁》](https://www.youtube.com/watch?v=3cGoIZd-JuI) | 对比《万马奔腾》的马蹄节奏和《鸿雁》舒展的长弓。 |
 | 41 | 坠胡 | [《河南小曲》](https://www.youtube.com/watch?v=dxZ4qTf_Omo)、[《大起板》](https://www.youtube.com/watch?v=Hltr1qMxScE)、[《闹台》](https://www.youtube.com/watch?v=GQAGxVohd8Y)、[《中州韵》](https://www.youtube.com/watch?v=ifFrOOT3FDc) | 先听宋飞《河南小曲》，留意像说话一样的滑音。 |
+| 47 | 大胡 | [《嘎达梅林》](https://www.everyonepiano.cn/Number-1205-1.html) | 链接为钢琴简谱。蒙古族民歌，工程中大胡在低音区奏旋律。 |
+| 49 | 椰胡 | [《双声恨》](https://static1.squarespace.com/static/5d91ce341ec1cf756ddc6572/t/685e60bfce7073799b26f87d/1751015616563/25%EF%BD%9C%E3%80%90%E5%BE%A9%E5%88%BB%E3%80%91%E3%80%8A%E9%9B%99%E8%81%B2%E6%81%A8%E3%80%8B%EF%BC%881935%E5%B9%B4%E6%AD%8C%E6%9E%97%E5%94%B1%E7%89%87%EF%BC%89+-+Full+Score.pdf#page=3) | 链接为竹韵小集复刻 1935 年录音的总谱。工程中椰胡奏高胡声部。 |
+| 50 | 二弦 | [《寒鸦戏水》](http://www.jianpu.cn/pu/24/245522.htm) | 链接为黎英海记谱。二弦是潮州弦诗的领奏乐器。 |
 
 ## 吹管
 
@@ -54,6 +58,7 @@
 | 35 | 小筚篥 | [《啄木》](https://www.youtube.com/watch?v=5eq2qWWw44U)、[《痴情冢》](https://www.youtube.com/watch?v=FUVuLOVYlK8) | 前者为复原筚篥独奏，后者为洞箫与筚篥合奏。未确认是小筚篥。 |
 | 36 | 低音笙 | [《腰》](https://www.youtube.com/watch?v=dmS4a_RKzzA)、[《山歌》](https://www.youtube.com/watch?v=A7x3ZfM7Ycg)、[《雨夜花》](https://www.youtube.com/watch?v=ow0BMsOVbuI) | 《腰》为低音笙与钢琴而作，《雨夜花》为歌曲演奏版。 |
 | 42 | 芦笙 | [《捶苗布》](https://www.youtube.com/watch?v=40fwuJDgQHc)、[《侗寨狂欢夜》](https://www.youtube.com/watch?v=Hsj477OtW9U) | 先听《捶苗布》短促的节奏，再听《侗寨狂欢夜》里芦笙怎样与乐队呼应。 |
+| 52 | 中音笙 | [《丰收锣鼓》](http://www.jianpu.cn/pu/40/403134.htm) | 链接为缩编总谱。工程中中音笙奏弦乐声部的主题。 |
 
 ## 钟磬与鼓乐
 
@@ -66,6 +71,7 @@
 | 39 | 排鼓 | [《鼓上舞龙舟》](https://www.youtube.com/watch?v=FmJRi_JDXt8)、[《排鼓舞曲》](https://www.youtube.com/watch?v=U76_-1cK-7g)、[《动》](https://www.youtube.com/watch?v=PVbvz41MD8o)、[《四风》](https://www.youtube.com/watch?v=HbbzDoc3hiQ) | 追踪鼓手在不同音高的鼓之间怎样传递节奏。 |
 | 43 | 堂鼓 | [《五五堂鼓》](https://www.youtube.com/watch?v=X1WoEt_hUNk)、[《独酌》](https://www.youtube.com/watch?v=bENZtDoxG8Q) | 《独酌》为古筝与大堂鼓合奏。听鼓声如何回应拨弦。 |
 | 45 | 手鼓 | [《夜之舞》](https://www.youtube.com/watch?v=k084JZyzAA4)、[《刀郎麦西热甫》](https://www.youtube.com/watch?v=zDQF4VdRSS0)、[《新疆风情》](https://www.youtube.com/watch?v=ItScolf74FQ) | 在《刀郎麦西热甫》的群舞节奏中找重拍，再听《新疆风情》的掌击与指尖轻击。 |
+| 46 | 云锣 | [《丰收锣鼓》](http://www.jianpu.cn/pu/40/403134.htm) | 链接为缩编总谱。工程中云锣奏竹笛声部和弹拨声部的对句。 |
 
 ## 戏曲锣鼓点与单件示范
 
@@ -78,5 +84,6 @@
 | 37 | 碰铃 | [碰铃示范](https://www.youtube.com/watch?v=WeNRwIFoZR0)、[大碰铃示范](https://www.youtube.com/watch?v=ErJk-iLppS0) | 注意两铃碰击后细而长的高音。 |
 | 38 | 南梆子 | [《快鼓段》](https://www.youtube.com/watch?v=tAwiEd1qMgc)、[梆子类示范](https://www.youtube.com/watch?v=tVQlFjxF8D0) | 板鼓与梆子合奏及同类乐器示范，未确认具体梆子型号。 |
 | 44 | 小锣 | [小锣圆场](https://www.youtube.com/watch?v=0GNkMkVdVGk)、[小锣帽子头](https://www.youtube.com/watch?v=W52xGvmCnWs) | 京剧锣鼓点，可与大锣对听，注意击后音高上扬。 |
+| 51 | 小钹 | [《丰收锣鼓》](http://www.jianpu.cn/pu/40/403134.htm) | 链接为缩编总谱。工程中小钹击拍，这一声部为另配。 |
 
 视频链接指向具体演奏版本，部分为选段。YouTube 及央视网视频的可用性可能因地区而异。各工程使用的实录来源与起点见[工程列表](SiZhu-Projects.md)。

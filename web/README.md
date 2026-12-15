@@ -6,7 +6,7 @@
 |---|---|
 | [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how the first knob works, or launch the simulator. |
 | [Firmware](https://sizhu.rollingcode.org/#firmware) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
-| [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 45 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
+| [Instruments](https://sizhu.rollingcode.org/#instruments) | Browse the 52 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/#instruments/scenes). |
 | [Studio](https://sizhu.rollingcode.org/#projects) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
 | [Guide](https://sizhu.rollingcode.org/#guide) | Learn the keyboard layouts, performance controls and backup procedure. |
 
@@ -26,7 +26,7 @@ Expand **Techniques & more** for detailed editing. Dots mark steps with programm
 
 **Step** edits chord membership, nudge, ratchets, chance, loop conditions, accents, slides and drum lanes. **Track** groups timing, pitch, mix, envelopes, effects and modulation. **Project** includes the device name, tuning, effects, MIDI routing and song sections. MIDI routing and chains take effect on the FM-1. Changes to length or division restart preview. Shortening a track keeps the hidden steps.
 
-**Presets** offers three banks. **Factory** restores the recommended sound for the selected instrument or applies any of the 45 factory sounds. **Browser** saves named sounds on this site, with favorites, overwrite and delete. **FM-1** reads 32 user slots on a compatible device. You can apply, save, favorite or erase SiZhu sounds. Other engines are read-only. Saving to the FM-1 includes a simplified 16-step phrase and stops playback. Erasing also stops playback. The editor checks the slot again before writing and reads it back afterward.
+**Presets** offers three banks. **Factory** restores the recommended sound for the selected instrument or applies any of the 52 factory sounds. **Browser** saves named sounds on this site, with favorites, overwrite and delete. **FM-1** reads 32 user slots on a compatible device. You can apply, save, favorite or erase SiZhu sounds. Other engines are read-only. Saving to the FM-1 includes a simplified 16-step phrase and stops playback. Erasing also stops playback. The editor checks the slot again before writing and reads it back afterward.
 
 Applying a sound keeps your notes, timing, arpeggiator, scale, slicer, chord settings, level, pan, mute and recorded events. Parameter locks can still override the new defaults. Factory values, retained parameters, event choices and displayed units come from the same firmware build as the simulator. The number next to a slider is the stored value. The adjacent label shows its panel value, including tempo divisions and effect-specific units.
 
@@ -86,6 +86,11 @@ When every part is installable, the first entry lists the project stems in playi
 | 铁血丹心 · Iron Blood, Loyal Heart | Erhu and xiao duet with zhongruan and drum | 19–22 |
 | 在那遥远的地方 · In That Distant Place | Morin khuur, zhongruan and dizi | 17–20 |
 | 紫竹调 · Purple Bamboo Tune | Pipa, dizi and yangqin | 6–9, 13–16 |
+| 寒鸦戏水 · Jackdaws Playing in the Water | Erxian an octave above the staff with new yehu, yangqin and sanxian parts | 1–4, 5–8 |
+| 双声恨 · Double Sorrow | Yehu on the gaohu part with xiao, yangqin and zhongruan | 1–2 after a three-beat pickup, 3–4 |
+| 塔什瓦依 · Tashway | Folk rawap with new hand drum and bass rawap parts | 1–8, 9–16 |
+| 嘎达梅林 · Gada Meilin | Dahu with new alto sheng and morin khuur parts | 1–5, 6–10 |
+| 丰收锣鼓 · Harvest Gongs and Drums | Alto sheng, yunluo and dahu on the string, dizi or plucked-string, and bass lines with new small cymbals | 21–28, 37–44 |
 
 *Horse Racing* uses two erhu tracks for fast bow strokes and grace notes. The suona in *A Man Should Stand Strong* plays an octave below the flute score. The third part of *Dance of Youth* uses note offsets for the change of tempo. The woodblock, nanbangzi, bass drum and hand drum buttons play these ensembles. The default erhu preview remains *Moon Reflected in the Second Spring*.
 
