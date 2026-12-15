@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Prints the text and markup of each page of the site as JSON, for site.py.
+// Prints the text and markup of each page of the site as JSON, for pages.py.
 // It runs the same scripts as the browser, so each text has one source.
 // Input: the site data (catalogData) as JSON on standard input.
 const fs=require('node:fs'),vm=require('node:vm');

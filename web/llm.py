@@ -38,7 +38,7 @@ def table(name, script):
 
 
 def families():
-    found = re.findall(r"\{key:'\w+',en:'([^']+)',zh:'[^']+',types:\[([^\]]+)\]\}", (src / 'overview.js').read_text())
+    found = re.findall(r"\{key:'\w+',en:'([^']+)',zh:'[^']+',types:\[([^\]]+)\]\}", (src / 'views.js').read_text())
     return {kind: en for en, kinds in found for kind in re.findall(r"'([^']+)'", kinds)}
 
 

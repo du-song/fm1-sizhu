@@ -288,7 +288,7 @@ function simulate(){
   await p.fill('#modelFilter','bow pressure');
   assert.ok(await p.locator('.model').count()>0);
   await p.fill('#modelFilter','ID 33');
-  await click('.model a');await p.waitForSelector('#filter');
+  await click('.model > a');await p.waitForSelector('#filter');
   assert.equal(await p.inputValue('#filter'),'ID 33');
   await p.fill('#filter','');
   assert.equal(await p.locator('.row').count(),published.length);
