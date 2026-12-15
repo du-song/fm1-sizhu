@@ -934,6 +934,48 @@ function simulate(){
     await check(/Opened the score/);
     assert.equal(await p.evaluate(()=>exportFile(studio.bytes(),0,catalogData.simulator).tracks[0].techniques.breathVibrato),60);
   }
+  {
+    // Text from a link is data: another person can write the link. No part of it becomes markup.
+    const site=process.env.INSTALLER_URL||'http://127.0.0.1:8796',hostile='<img src=x onerror="window.hit=1">',enc=encodeURIComponent;
+    const clean=async()=>{
+      assert.equal(await p.evaluate(()=>window.hit),undefined);
+      assert.equal(await p.locator('img[src="x"]').count(),0);
+    };
+    const open=async text=>{await p.goto(site+'/#score='+text);await p.reload();await p.waitForSelector('#projects');};
+    const json=more=>enc(JSON.stringify({format:'sizhu-score',version:1,bpm:90,tracks:[{instrument:97,notes:'D5 E5'}],...more}));
+    for(const text of ['bpm=90&title='+enc(hostile)+'&t=97:D5,E5',json({title:hostile,name:'<img src=x>',source:hostile})]){
+      await open(text);
+      await check(/Opened the score/);
+      assert.equal(await p.evaluate(()=>library.find(s=>s.group==='Imported').title),hostile);
+      assert.match(await p.locator('.row').innerText(),/<img src=x onerror=/);
+      await clean();
+      await click('#draftPlay');await p.waitForSelector('#draftGrid .sounding');await click('#draftPlay');
+      for(const lang of [zh,hant,en]){await lang();await clean();}
+      const saved=p.waitForEvent('download');
+      await click('.row button[title="Download project JSON"]');await (await saved).cancel();await wait();
+      await clean();
+    }
+    assert.equal(await p.evaluate(()=>projectName(studio.bytes())),'<img src=x>');
+    for(const text of ['bpm=90&t=97:'+enc(hostile),'bpm=90&'+enc(hostile)+'=1&t=97:D5','bpm=90&t='+enc(hostile)+':D5','bpm=90&div='+enc(hostile)+'&t=97:D5',
+      json({tracks:[{instrument:hostile,notes:'D5'}]}),json({[hostile]:1}),json({tracks:[{instrument:97,notes:'D5',techniques:{[hostile]:1}}]}),
+      json({division:hostile}),json({name:hostile})]){
+      await open(text);
+      await check(/Invalid score/);
+      for(const lang of [zh,hant,en]){await lang();await clean();}
+    }
+    // A link that comes while a task runs opens when the task ends.
+    await open('bpm=90&t=97:D5,E5');await check(/Opened the score/);
+    assert.equal(await p.evaluate(async()=>{
+      let release;
+      const running=task(()=>new Promise(done=>release=done));
+      await new Promise(r=>setTimeout(r,50));
+      location.hash='#score=bpm=100&name=LATER&t=2:C4,D4';
+      await new Promise(r=>setTimeout(r,50));
+      const before=library.filter(s=>s.group==='Imported').length;
+      release();await running;
+      return before+' '+library.filter(s=>s.group==='Imported').length+' '+projectName(studio.bytes());
+    }),'1 2 LATER');
+  }
   for(const view of ['home','instruments','guide','firmware']){
     await p.goto((process.env.INSTALLER_URL||'http://127.0.0.1:8796')+'/#'+view);
     await p.reload();

@@ -15,6 +15,7 @@ document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.i
 const player=$('player'),dialog=$('dialog'),library=songs.slice();
 const studio=createStudio();
 let group='All',playing=null,access=null,device=null,busy=false;
+let waitingScore=null;
 const songBytes=s=>s.bytes || from64(s.direct);
 const songLabel=s=>[term(s.title),term(s.zhInst)||s.en].filter(Boolean).join(' · ');
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
@@ -47,7 +48,12 @@ async function task(fn,keepLive=false) {
   studio.stop();busy=true;paintDevice();
   try {if(!keepLive)await live.stop(true);await fn();}
   catch(e) {notice(errorText(e),true);}
-  finally {busy=false;paintDevice();}
+  finally {
+    busy=false;paintDevice();
+    // A score link that came during the task opens now, if it is still in the address.
+    const text=waitingScore;waitingScore=null;
+    if(text!==null&&location.hash==='#score='+text)openScore(text);
+  }
 }
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue='';}});
 function paintDevice() {
@@ -601,7 +607,7 @@ function route(){
     window.scrollTo(0,0);
     $('heading').focus({preventScroll:true});
   }
-  if(score!==null&&!busy)openScore(score);
+  if(score!==null){if(busy)waitingScore=score;else openScore(score);}
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
