@@ -24,3 +24,9 @@ function savedLanguage(){
   }catch{ /* Storage is optional on file URLs. */ }
   return browserLanguage();
 }
+// The main site gives the language in the address: /zh-hans/… and /zh-hant/….
+// An address without a language part gives none: the visitor's own language applies.
+function addressLanguage(){
+  const part=location.pathname.split('/')[1];
+  return part==='zh-hans'?'zh-Hans':part==='zh-hant'?'zh-Hant':null;
+}

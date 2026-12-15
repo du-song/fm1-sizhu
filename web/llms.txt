@@ -63,7 +63,7 @@ Put the fields after `#score=` with `&` between them. This link holds the score 
 - Put commas between the notes, not spaces. Write a sharp as `s` (`Fs4`), because `#` ends the address. Write a rest as `0`. Leave out the bar lines and `bar`: a link has no bar check, so count the steps before you make it.
 - For `techniques`, `level`, `pan`, `gate` or a track `velocity`, put the complete JSON after `#score=`, percent-encoded.
 
-A person can also save the JSON as a `.json` file and use **Import file** in [Studio](https://sizhu.rollingcode.org/#projects). A file can hold a list of scores, one for each phrase.
+A person can also save the JSON as a `.json` file and use **Import file** in [Studio](https://sizhu.rollingcode.org/studio/). A file can hold a list of scores, one for each phrase.
 
 ## Instruments
 
@@ -91,6 +91,6 @@ Most Chinese score sheets use jianpu (numbered notation). `1=D` at the top gives
 
 ## Optional
 
-- [Studio](https://sizhu.rollingcode.org/#projects): edit, play and save sketches, and send them to an FM-1
+- [Studio](https://sizhu.rollingcode.org/studio/): edit, play and save sketches, and send them to an FM-1
 - [Instrument catalog](https://sizhu.rollingcode.org/catalog/): each instrument with its techniques and sound examples
 - [Source code](https://github.com/du-song/fm1-sizhu): firmware, simulator and website

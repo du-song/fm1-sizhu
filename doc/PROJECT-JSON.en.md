@@ -1,8 +1,8 @@
 # SiZhu project JSON v1
 
-[中文](PROJECT-JSON.md) · [Compact score format](SCORE-FORMAT.md) · [Instrument IDs](INSTRUMENT-IDS.md) · [Studio](https://sizhu.rollingcode.org/#projects)
+[中文](PROJECT-JSON.md) · [Compact score format](SCORE-FORMAT.md) · [Instrument IDs](INSTRUMENT-IDS.md) · [Studio](https://sizhu.rollingcode.org/studio/)
 
-A project JSON is the complete text form of one FM-1 project: four tracks, 64 steps for each track, all sound parameters, step events and the chain. [Studio](https://sizhu.rollingcode.org/#projects) writes this file when you click **Save JSON** on a draft, download a sketch, or export a slot of a connected FM-1. **Import file** reads it again. The page checks each value, builds the 3,840-byte [SZP1](SZP1.md) project and calculates the checksum. You do not calculate a checksum when you edit the text. The maximum file size is 1 MiB.
+A project JSON is the complete text form of one FM-1 project: four tracks, 64 steps for each track, all sound parameters, step events and the chain. [Studio](https://sizhu.rollingcode.org/studio/) writes this file when you click **Save JSON** on a draft, download a sketch, or export a slot of a connected FM-1. **Import file** reads it again. The page checks each value, builds the 3,840-byte [SZP1](SZP1.md) project and calculates the checksum. You do not calculate a checksum when you edit the text. The maximum file size is 1 MiB.
 
 Use this format to change a project that Studio saved: step events, automation, sound parameters. To write new music from a score sheet, use the [compact score format](SCORE-FORMAT.md). It is about 100 times smaller, and Studio changes it into a project with this format.
 

@@ -139,9 +139,9 @@ aside{display:block}.row{padding:13px 10px;gap:8px;min-height:94px}.track b{font
 /* Language preference */
 
 #languages{display:flex;flex:none;align-items:center;padding:3px;gap:2px;border:1px solid var(--line);border-radius:10px;background:#f4f6f0}
-#languages button{background:none;border:none;font-size:12px;min-height:32px;min-width:36px;padding:4px 8px;color:var(--mid);border-radius:7px}
-#languages button:hover{color:var(--ink);background:#ebf0e8}
-#languages button[aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #15392b24}
+#languages a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:inherit;font-size:12px;min-height:32px;min-width:36px;padding:4px 8px;color:var(--mid);border-radius:7px}
+#languages a:hover{color:var(--ink);background:#ebf0e8}
+#languages a[aria-current=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #15392b24}
 :lang(zh) h1{font-weight:550;letter-spacing:.035em}
 :lang(zh) h2{font-weight:550}
 :lang(zh) .intro p{letter-spacing:.02em}
