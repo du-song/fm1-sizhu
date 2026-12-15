@@ -6,15 +6,15 @@ gen_samples.py imports zones(). It encodes each zone as IMA ADPCM for the SAMPLE
 GRAIN and SLICE engines. Standard library only, fixed seeds: the same input gives
 the same output.
 
-  gen_sets.py OUTDIR [--unison X]    write each zone as a WAV file, to listen to it
+  gen_sets.py OUTDIR [--unison X]    write each zone as a WAV file, to listen to it (X: PIANO_UNISON)
 
 PIANO is a one-shot. Saved PIANO sounds have LOOP on and full sustain, so a looped
 zone would not stop. FLUTE and SAX are an attack and one loop. All parts of a looped
 zone repeat exactly over the loop: harmonics, vibrato, tremolo and noise.
 
-PIANO unison strings are a test option, off by default (the shipped sound has one
-string per note). unison X gives a note 2 or 3 strings, tuned X times UNISON_CENTS
-apart. tools/piano_ab.py makes A/B files to compare the two by ear.
+A PIANO note has 2 or 3 unison strings, tuned PIANO_UNISON times UNISON_CENTS apart
+(unison 0: one string, the PIANO before this). tools/piano_ab.py and
+tools/piano_music.py make A/B files to compare the settings by ear.
 """
 import argparse
 import math
@@ -30,8 +30,10 @@ PIANO_ZONES = [(36, 11025, 0.60), (48, 11025, 0.60), (60, 22050, 0.55), (72, 220
 WIND_ZONES = {"FLUTE": [(72, 22050), (84, 22050)], "SAX": [(58, 22050), (70, 22050)]}
 ATTACK, LOOP = 0.15, 0.20            # seconds before the loop, loop length (rounded to whole cycles)
 VIBRATO_HZ = 5.2
-# PIANO unison (off unless unison > 0): a note has 1 string below 62 Hz, 2 strings below 110 Hz, 3 strings above.
+# PIANO unison: a note has 1 string below 62 Hz, 2 strings below 110 Hz, 3 strings above (unison 0: always 1).
 # The detune of each string in cents, at unison 1. The strings beat slowly against each other.
+# PIANO_UNISON is the shipped setting: chosen by ear against 0 and 1, in the music of tools/piano_music.py.
+PIANO_UNISON = 2.5
 UNISON_HZ = (62.0, 110.0)
 UNISON_CENTS = {1: (0.0,), 2: (-0.9, 0.9), 3: (0.0, -1.2, 1.2)}
 
@@ -41,7 +43,7 @@ def hz(note):
 
 
 def piano_strings(note, unison):
-    """-> the detune of each string of the note in cents. unison 0: one string. String 0 keeps the shipped phases"""
+    """-> the detune of each string of the note in cents. unison 0: one string. String 0 keeps that string's phases"""
     f0 = hz(note)
     m = 1 if unison <= 0 or f0 < UNISON_HZ[0] else 2 if f0 < UNISON_HZ[1] else 3
     return [c * unison for c in UNISON_CENTS[m]]
@@ -52,9 +54,9 @@ def smooth(x):
     return 0.0 if x <= 0 else 1.0 if x >= 1 else x * x * (3 - 2 * x)
 
 
-def piano(note, sr, secs, unison=0.0):
+def piano(note, sr, secs, unison=PIANO_UNISON):
     """a struck string: stretched partials that decay faster when they are higher, and a hammer thump.
-    unison > 0: 2 or 3 strings (piano_strings). unison 0 gives the shipped samples, bit for bit"""
+    unison > 0: 2 or 3 strings (piano_strings). unison 0 gives the one-string samples, the PIANO before the unison"""
     f0, n = hz(note), int(secs * sr)
     stretch = 1.0e-4 * 2 ** (max(0, note - 48) / 12 * 1.15)
     slope = 1.05 + 0.5 * (note - 36) / 48           # higher notes have fewer strong partials
@@ -160,9 +162,9 @@ def sax(note, sr):
                 chiff=2.0, rough=0.25, seed=note)
 
 
-def zones(name, unison=0.0):
+def zones(name, unison=PIANO_UNISON):
     """-> [(root MIDI note, rate, samples as floats, (loop start, loop end) or None)].
-    unison: PIANO's unison strings (0: off, the shipped set). The other sets ignore it"""
+    unison: PIANO's unison strings (PIANO_UNISON: the shipped set; 0: one string). The other sets ignore it"""
     if name == "PIANO":
         return [(note, sr) + piano(note, sr, secs, unison) for note, sr, secs in PIANO_ZONES]
     return [(note, sr) + {"FLUTE": flute, "SAX": sax}[name](note, sr) for note, sr in WIND_ZONES[name]]
@@ -176,7 +178,7 @@ def write_wav(path, samples, sr):
     path.write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)
 
 
-def main(outdir, unison=0.0):
+def main(outdir, unison=PIANO_UNISON):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     for name in ("PIANO", "FLUTE", "SAX"):
@@ -190,6 +192,7 @@ def main(outdir, unison=0.0):
 if __name__ == "__main__":
     ap =argparse.ArgumentParser(description="write each zone as a WAV file, to listen to it")
     ap.add_argument("outdir")
-    ap.add_argument("--unison", type=float, default=0.0, help="PIANO unison strings, X times UNISON_CENTS (0: off)")
+    ap.add_argument("--unison", type=float, default=PIANO_UNISON,
+                    help="PIANO unison strings, X times UNISON_CENTS (0: one string; default: the shipped setting)")
     a = ap.parse_args()
     main(a.outdir, a.unison)

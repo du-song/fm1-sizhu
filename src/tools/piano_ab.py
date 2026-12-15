@@ -5,14 +5,14 @@
   piano_ab.py OUTDIR [--unison X] [--wide Y]
 
 For each PIANO zone it writes three variants that sort next to each other:
-  "PIANO 60 a-plain.wav"          one string per note: the shipped samples
+  "PIANO 60 a-plain.wav"          one string per note: the PIANO before the unison
   "PIANO 60 b-unison.wav"         unison X (default 1: the nominal spread, gen_sets.UNISON_CENTS)
-  "PIANO 60 c-unison-wide.wav"    unison Y (default 2.5), to hear the direction of the change
+  "PIANO 60 c-unison-wide.wav"    unison Y (default 2.5: the shipped samples, gen_sets.PIANO_UNISON)
 and "PIANO all <variant>.wav", the five zones one after the other.
 
 Each zone is made as gen_samples.py makes it (peak at 30000, IMA ADPCM at the stored rate), then
-decoded: the files are what the device plays. The script stops if the plain data is not the
-shipped PIANO data. The three variants of a zone then get the same RMS (attenuation only). The
+decoded: the files are what the device plays. The script stops if the variant with the shipped
+unison is not the shipped PIANO data. The three variants of a zone then get the same RMS (attenuation only). The
 "all" files are at 44100 Hz, with linear interpolation as eng_sample.c plays a zone at its root.
 
 It also prints, for two partials of each zone, how much the envelope of each variant changes
@@ -111,8 +111,9 @@ def main(outdir, unison, wide):
     made = {v: gen_sets.zones("PIANO", x) for v, x in variants}
     plain = made["a-plain"]
     coded = {v: [encode(z[2]) for z in made[v]] for v, _ in variants}
-    if b"".join(d for d, _ in coded["a-plain"]) != bytes(shipped.blob):
-        sys.exit("piano_ab: the plain data is not the shipped PIANO data")
+    for v, x in variants:
+        if x == gen_sets.PIANO_UNISON and b"".join(d for d, _ in coded[v]) != bytes(shipped.blob):
+            sys.exit(f"piano_ab: {v} is not the shipped PIANO data")
     size = {v: sum(len(d) for d, _ in coded[v]) for v, _ in variants}
 
     print(f"strings (cents) at unison {unison:g} / {wide:g}:")

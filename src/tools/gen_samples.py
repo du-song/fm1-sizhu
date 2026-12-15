@@ -173,8 +173,8 @@ def break_loop():
 
 
 class Builder:
-    def __init__(self, unison=0.0):
-        self.unison = unison                    # PIANO's unison strings (gen_sets.py): 0, the shipped set
+    def __init__(self, unison=gen_sets.PIANO_UNISON):
+        self.unison = unison                    # PIANO's unison strings (gen_sets.py): the shipped setting
         self.zones, self.sets, self.blob, self.kinds = [], [], bytearray(), {}
         self.alias = {}                         # set index -> the set index it aliases
         self.brk = None
@@ -349,8 +349,8 @@ def input_key():
     return h.hexdigest()
 
 
-def build(unison=0.0):
-    """-> the Builder with every set. unison: PIANO's unison strings, for tools/piano_music.py (0: the shipped set)"""
+def build(unison=gen_sets.PIANO_UNISON):
+    """-> the Builder with every set. unison: PIANO's unison strings, for tools/piano_music.py (default: shipped)"""
     b = Builder(unison)
     for name, kind in SETS:
         if kind == "alias":
