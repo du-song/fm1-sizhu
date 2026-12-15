@@ -1053,7 +1053,9 @@ function simulate(){
       ['/#guide','/guide/',()=>!$('guide').hidden],['/#instruments','/instruments/',()=>modelGroup==='all'],
       ['/#instruments/strings','/instruments/#strings',()=>modelGroup==='strings'],['/#instruments/scenes','/instruments/#scenes',()=>modelGroup==='scenes'],
       ['/#projects','/studio/',()=>!$('projects').hidden&&!$('filter').value],['/#projects/33','/studio/#instrument=33',()=>$('filter').value==='ID 33'],
-      ['/#repertoire','/studio/',()=>!$('projects').hidden]]){
+      ['/#repertoire','/studio/',()=>!$('projects').hidden],
+      // A part that the earlier site did not know is dropped.
+      ['/#instruments/33','/instruments/',()=>modelGroup==='all'],['/#projects/9999','/studio/',()=>!$('filter').value]]){
       const context=await browser.newContext(),page=await context.newPage();
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(site+old);

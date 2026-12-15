@@ -571,7 +571,10 @@ function oldAddress(){
   const old=location.hash.match(/^#(home|firmware|instruments|projects|guide|repertoire)(?:\/(.*))?$/);
   if(!old)return;
   const view=old[1]==='repertoire'?'projects':old[1],param=old[2]||'';
-  history.replaceState(null,'',pagePath(view)+(!param?'':view==='projects'?'#instrument='+param:'#'+param));
+  // The earlier site read a family after #instruments/ and an instrument ID after #projects/.
+  const part=view==='instruments'&&(param==='scenes'||families.some(f=>f.key===param))?'#'+param:
+    view==='projects'&&models.some(m=>String(m.id)===param)?'#instrument='+param:'';
+  history.replaceState(null,'',pagePath(view)+part);
 }
 let started=false;
 function route(){
