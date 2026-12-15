@@ -7,7 +7,7 @@
 
 Outputs in build/: felucca.bin (app), loader/ota.bin (update loader),
 felucca.fwsc (package). A release build (--release X.Y) writes felucca-X.Y.fwsc and a folder
-release-X.Y/ with the package, the app, SHA256SUMS, the sample attribution and the licence files.
+release-X.Y/ with the package, the app, SHA256SUMS and the licence files.
 See BUILDING.md for the toolchain and the SDK.
 
 The JieLi toolchain is Linux x86-64 only. JIELI_TOOLCHAIN points at it; on
@@ -95,11 +95,8 @@ def tc_all(*cmds):
         return list(ex.map(lambda c: tc(*c), cmds))
 
 
-def generate(legacy=False):
+def generate():
     """generated headers (UI fonts, icons, keycaps, palettes, tables, samples)"""
-    # Use the szgrass bank. Its mid sax zone covers notes below MIDI 53.
-    os.environ.setdefault("SIZHU_COMPACT_SAX", "1")
-    os.environ["SIZHU_LEGACY_BANK"] = "1" if legacy else "0"
     GEN.mkdir(parents=True, exist_ok=True)
     for old in ("felucca_font.h", "felucca_icons.h"):     # headers of the bitmap font and icon atlas
         (GEN / old).unlink(missing_ok=True)
@@ -396,7 +393,6 @@ def main():
     ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sz0046 (FM-1_89640046)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
-    legacy = False
     name = "felucca.fwsc"
     if a.release:
         version = a.release.lower()
@@ -410,7 +406,6 @@ def main():
                 ap.error(str(error))
             PRODUCT, VERSION = release.product, release.version
             stem, directory = release.stem, release.directory
-            legacy = release.legacy
             CFLAGS.append("-D" + release.engine_define)
         elif m:
             PRODUCT, VERSION = "FM-1_9" + m[1] + m[2], "v" + version
@@ -419,7 +414,7 @@ def main():
             ap.error(f"Invalid release {a.release!r}, expected szNNNN or X.Y[.Z[.W]][-suffix]")
         name = f"{stem}.fwsc"
     if a.headers_only:
-        generate(legacy)
+        generate()
         return 0
     if not (FW / "engines" / "src" / "felucca_engine.h").exists():
         raise SystemExit("firmware/engines is empty: the Felucca-Engines submodule "
@@ -433,7 +428,7 @@ def main():
             print(f"warning: SDK {rel} differs from AC79NN_SDK_V1.2.1; the package will not match the reference")
     OUT.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(2) as ex:
-        gen, ldr = ex.submit(generate, legacy), ex.submit(build_loader)
+        gen, ldr = ex.submit(generate), ex.submit(build_loader)
         gen.result()
         ota = ldr.result()
     img, syms, dis, rt = build_app()
@@ -450,9 +445,6 @@ def main():
         raise SystemExit("build: checks failed")
     pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT)
     (OUT / name).write_bytes(pkg)
-    att = SRC / "assets" / "samples-cc0" / "ATTRIBUTION.txt"
-    if att.exists():
-        shutil.copy(att, OUT / "ATTRIBUTION.txt")
     print(f"app      {OUT / 'felucca.bin'}  {len(img)} B")
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")
     print(f"package  {OUT / name}  {len(pkg)} B, identity {PRODUCT}")
@@ -474,8 +466,6 @@ def main():
         shutil.copy(FW / "bsp" / "NOTICE", rel / "LICENSES" / "NOTICE-felucca-bsp.txt")   # its authors and origins
         for doc in ("LICENSE", "LICENSING.md"):
             shutil.copy(SRC / doc, rel / doc)
-        if att.exists():
-            shutil.copy(att, rel / "ATTRIBUTION.txt")
         print(f"release  {rel}/")
     return 0
 

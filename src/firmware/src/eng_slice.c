@@ -7,7 +7,7 @@
  * slots as SAMPLE's, eng_sample.c), whose zones are played one after the other as one recording
  * (a zone that shares its data with an earlier one is skipped), or PIANO (SRC 4, since 1.0.4: one
  * note, the SAMPLE engine's PIANO zone of middle C, played from its data in SMP_DATA: no copy).
- * A source with no material (an empty or invalid slot; PIANO in a build without the CC0 samples)
+ * A source with no material (an empty or invalid slot; PIANO in a build without the sets)
  * plays a plain sine at the key's pitch (+ PTCH) instead, through DCAY, TONE and the ADSR (MODE ONE
  * acts as GATE there: no slice end), and the UI says so (ui_input.c sample_notice).
  *

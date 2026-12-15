@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Synthesize the built-in SAMPLE sets: PIANO, FLUTE and SAX. No audio input.
+
+gen_samples.py imports zones(). It encodes each zone as IMA ADPCM for the SAMPLE,
+GRAIN and SLICE engines. Standard library only, fixed seeds: the same input gives
+the same output.
+
+  gen_sets.py OUTDIR    write each zone as a WAV file, to listen to it
+
+PIANO is a one-shot. Saved PIANO sounds have LOOP on and full sustain, so a looped
+zone would not stop. FLUTE and SAX are an attack and one loop. All parts of a looped
+zone repeat exactly over the loop: harmonics, vibrato, tremolo and noise.
+"""
+import math
+import random
+import struct
+import sys
+from pathlib import Path
+
+TAU = 2 * math.pi
+
+# set: [(root MIDI note, stored rate in Hz, seconds)]. PIANO must keep a zone at note 60 for SLICE.
+PIANO_ZONES = [(36, 11025, 0.60), (48, 11025, 0.60), (60, 22050, 0.55), (72, 22050, 0.45), (84, 22050, 0.30)]
+# set: [(root MIDI note, stored rate in Hz)]
+WIND_ZONES = {"FLUTE": [(72, 22050), (84, 22050)], "SAX": [(58, 22050), (70, 22050)]}
+ATTACK, LOOP = 0.15, 0.20            # seconds before the loop, loop length (rounded to whole cycles)
+VIBRATO_HZ = 5.2
+
+
+def hz(note):
+    return 440.0 * 2 ** ((note - 69) / 12)
+
+
+def smooth(x):
+    """0 below 0, 1 above 1, a smooth step between"""
+    return 0.0 if x <= 0 else 1.0 if x >= 1 else x * x * (3 - 2 * x)
+
+
+def piano(note, sr, secs):
+    """a struck string: stretched partials that decay faster when they are higher, and a hammer thump"""
+    f0, n = hz(note), int(secs * sr)
+    stretch = 1.0e-4 * 2 ** (max(0, note - 48) / 12 * 1.15)
+    slope = 1.05 + 0.5 * (note - 36) / 48           # higher notes have fewer strong partials
+    tone = 2400 + 40 * (note - 36)                  # hammer low-pass, Hz
+    fast, slow = 0.22 * 2 ** (-(note - 60) / 24), 1.6 * 2 ** (-(note - 60) / 18)
+    rng = random.Random(note)
+    out = [0.0] * n
+    for k in range(1, 41):
+        f = k * f0 * math.sqrt(1 + stretch * k * k)
+        if f > 0.45 * sr:
+            break
+        amp = abs(math.sin(k * math.pi / 8.2)) * k ** -slope * math.exp(-f / tone * 0.35)
+        if amp < 1e-4:
+            continue
+        w, ph, kd = TAU * f / sr, rng.uniform(0, 0.6), 1 + 0.12 * (k - 1)
+        da, db = math.exp(-kd / (fast * sr)), math.exp(-kd / (slow * sr))
+        a, b = 0.65 * amp, 0.35 * amp
+        for i in range(n):
+            out[i] += (a + b) * math.sin(w * i + ph)
+            a *= da
+            b *= db
+    y, level = 0.0, 0.10 * max(abs(v) for v in out)
+    for i in range(min(n, int(0.05 * sr))):         # the thump: low-passed noise for a few ms
+        y += 0.35 * (rng.uniform(-1, 1) - y)
+        out[i] += level * y * math.exp(-i / (0.008 * sr))
+    rise, fade = int(0.002 * sr), int(min(0.15, secs / 3) * sr)
+    for i in range(rise):                           # no click at the start
+        out[i] *= i / rise
+    for i in range(fade):                           # the cut: a raised-cosine fade
+        out[n - fade + i] *= 0.5 + 0.5 * math.cos(math.pi * (i + 1) / fade)
+    return out, None
+
+
+def loop_noise(length, sr, lo, hi, seed):
+    """band-passed noise that repeats exactly every length samples"""
+    rng = random.Random(seed)
+    white = [rng.uniform(-1, 1) for _ in range(length)]
+    a, b = 1 - math.exp(-TAU * hi / sr), 1 - math.exp(-TAU * lo / sr)
+    y1 = y2 = 0.0
+    out = []
+    for _ in range(3):                              # run the filter round the loop until it settles
+        out = []
+        for v in white:
+            y1 += a * (v - y1)
+            y2 += b * (y1 - y2)
+            out.append(y1 - y2)
+    peak = max(abs(v) for v in out)
+    return [v / peak for v in out]
+
+
+def wind(note, sr, levels, late, vibrato, tremolo, breath, band, chiff, rough, seed):
+    """a blown tone: harmonics that enter one after the other, breath noise, then one exact loop.
+    levels(k, f): the level of harmonic k at f Hz. late: how much later a higher harmonic enters.
+    vibrato in cents, tremolo and breath as a part of the full level, band: the breath band in Hz,
+    chiff: the extra breath at the start, rough: random slow level change (a reed)"""
+    ls = int(ATTACK * sr)
+    cycles = max(1, round(hz(note) * LOOP))
+    length = round(cycles * sr / hz(note))
+    f = cycles * sr / length                        # whole cycles in the loop (a fraction of a cent off)
+    fv = max(1, round(VIBRATO_HZ * length / sr)) * sr / length
+    n, settle = ls + length, ls - int(0.01 * sr)    # steady before the loop starts
+    dev = f * (2 ** (vibrato / 1200) - 1) / fv / TAU
+    rng = random.Random(seed)
+    slow = [(m * sr / length, rng.uniform(0, TAU), rng.uniform(0.5, 1)) for m in range(4, 14)]
+    depth = [smooth((i - 0.3 * settle) / (0.7 * settle)) for i in range(n)]
+    phase = [f * i / sr + dev * depth[i] * math.sin(TAU * fv * (i - ls) / sr) for i in range(n)]
+    out = [0.0] * n
+    for k in range(1, 41):
+        if k * f > 0.45 * sr:
+            break
+        amp = levels(k, k * f)
+        if amp < 1e-4:
+            continue
+        enter = min(settle, int(0.045 * sr * (1 + late * (k - 1))))
+        for i in range(n):
+            out[i] += amp * (1.0 if i >= enter else smooth(i / enter)) * math.sin(TAU * k * phase[i])
+    full = max(abs(v) for v in out[ls:])
+    noise = loop_noise(length, sr, band[0], band[1], seed + 1)
+    for i in range(n):
+        t = (i - ls) / sr
+        level = 1 + tremolo * depth[i] * math.sin(TAU * fv * t + 1.0)
+        level += rough * depth[i] * sum(a * math.sin(TAU * fs * t + p) for fs, p, a in slow) / len(slow)
+        air = breath * smooth(i / (0.01 * sr)) * (1 + chiff * math.exp(-i / (0.03 * sr)) * (1 - depth[i]))
+        out[i] = out[i] * level + full * air * noise[(i - ls) % length]
+    return out, (ls, n - 1)
+
+
+def flute(note, sr):
+    ratio = 0.45 * 2 ** (-(note - 72) / 12 * 0.85)  # a higher note is closer to a sine
+    return wind(note, sr, lambda k, f: ratio ** (k - 1) * (1.15 if k == 2 else 1.0), late=0.5,
+                vibrato=12, tremolo=0.06, breath=0.035, band=(1500, 7000), chiff=4.0, rough=0.0, seed=note)
+
+
+def sax(note, sr):
+    def levels(k, f):
+        body = sum(g * math.exp(-((f - c) / w) ** 2) for c, w, g in ((650, 380, 1.0), (1500, 520, 0.8), (2900, 750, 0.35)))
+        return k ** -0.9 * (0.25 + body) / (1 + (f / 3000) ** 2)   # a reed is bright, but not a sawtooth
+    return wind(note, sr, levels, late=0.04, vibrato=5, tremolo=0.03, breath=0.05, band=(1800, 6500),
+                chiff=2.0, rough=0.25, seed=note)
+
+
+def zones(name):
+    """-> [(root MIDI note, rate, samples as floats, (loop start, loop end) or None)]"""
+    if name == "PIANO":
+        return [(note, sr) + piano(note, sr, secs) for note, sr, secs in PIANO_ZONES]
+    return [(note, sr) + {"FLUTE": flute, "SAX": sax}[name](note, sr) for note, sr in WIND_ZONES[name]]
+
+
+def write_wav(path, samples, sr):
+    peak = max(1e-9, max(abs(v) for v in samples))
+    data = b"".join(struct.pack("<h", int(v * 30000 / peak)) for v in samples)
+    fmt = struct.pack("<HHIIHH", 1, 1, sr, sr * 2, 2, 16)
+    body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(data)) + data
+    path.write_bytes(b"RIFF" + struct.pack("<I", len(body)) + body)
+
+
+def main(outdir):
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    for name in ("PIANO", "FLUTE", "SAX"):
+        for note, sr, samples, loop in zones(name):
+            if loop:                                # three more turns of the loop, to hear the seam
+                samples = samples + samples[loop[0]:loop[1] + 1] * 3
+            write_wav(out / f"{name} {note}.wav", samples, sr)
+            print(f"{name} {note}: {len(samples)} samples at {sr} Hz")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

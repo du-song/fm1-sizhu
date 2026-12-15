@@ -116,8 +116,7 @@ Set these environment variables to `0` or `1`. Defaults are defined in
 
 ## Samples
 
-The SAMPLE engine uses 11 CC0 WAV files tracked in `assets/samples-cc0/`
-(Versilian Studios, see `ATTRIBUTION.txt` there). `tools/fetch_cc0.py` downloads them
-again from the source repositories. Without that folder the build still works, with no
-instrument sets in the SAMPLE engine and no PIANO in SLICE (the PIANO set's middle C): they play a plain sine
-at the note's pitch instead, and the screen says NO SAMPLE.
+`tools/gen_sets.py` synthesizes the SAMPLE sets PIANO, FLUTE and SAX at build time, with no audio input.
+The SLICE engine's PIANO is the PIANO set's middle C. To listen to the zones, write them as WAV files:
+`python3 tools/gen_sets.py build/sets`. Releases up to SZ48 used CC0 recordings from Versilian Studios
+(`LICENSES/ATTRIBUTION-samples-to-SZ48.txt`).

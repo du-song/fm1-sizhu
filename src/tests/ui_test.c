@@ -3776,7 +3776,7 @@ static int test_sample_alert(void)
     frame();
     ok = msg_is(nf);
     frames(1500);
-    TSEL->p[P_E0] = 4;                               /* PIANO: there (the CC0 build) */
+    TSEL->p[P_E0] = 4;                               /* PIANO: there */
     frame();
     ok &= !ui.msg_t && !snd_missing(TSEL, &i) == (SLC_PIANO.len != 0u);
     bad += check("SLICE on an empty USR3: said; PIANO: not (it has its sample)", ok);

@@ -30,9 +30,9 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 ## 许可与披露 Licensing and disclosures
 
-丝竹独立开发的代码默认采用 [AGPLv3](LICENSE)。Felucca 及其衍生代码沿用 [GPLv3](src/LICENSE)。各文件另有许可声明的，以该声明为准。示例曲目和编曲的使用权需另行确认。详见[上游许可说明](src/LICENSING.md)、[第三方许可](src/LICENSES/)、[署名](src/CREDITS.md)和[采样来源](src/assets/samples-cc0/ATTRIBUTION.txt)。
+丝竹独立开发的代码默认采用 [AGPLv3](LICENSE)。Felucca 及其衍生代码沿用 [GPLv3](src/LICENSE)。各文件另有许可声明的，以该声明为准。示例曲目和编曲的使用权需另行确认。详见[上游许可说明](src/LICENSING.md)、[第三方许可](src/LICENSES/)、[署名](src/CREDITS.md)和[SZ48 及更早版本的采样来源](src/LICENSES/ATTRIBUTION-samples-to-SZ48.txt)。
 
-SiZhu code defaults to [AGPLv3](LICENSE). Felucca and code derived from it remain under [GPLv3](src/LICENSE). File-specific licenses take precedence. Check rights separately before reusing the example pieces or arrangements. See the [upstream licensing notes](src/LICENSING.md), [third-party licenses](src/LICENSES/), [credits](src/CREDITS.md), and [sample sources](src/assets/samples-cc0/ATTRIBUTION.txt).
+SiZhu code defaults to [AGPLv3](LICENSE). Felucca and code derived from it remain under [GPLv3](src/LICENSE). File-specific licenses take precedence. Check rights separately before reusing the example pieces or arrangements. See the [upstream licensing notes](src/LICENSING.md), [third-party licenses](src/LICENSES/), [credits](src/CREDITS.md), and [sample sources for SZ48 and earlier](src/LICENSES/ATTRIBUTION-samples-to-SZ48.txt).
 
 丝竹声音引擎研发过程中主要参考了 [CCMusic](https://github.com/ccmusic-database) 的中国传统乐器音响数据库。
 

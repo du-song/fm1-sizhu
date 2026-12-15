@@ -160,7 +160,7 @@ site['_headers']=b"""/*
 site['agpl.txt']=(root/'LICENSE').read_bytes()
 site['license.txt']=(source/'LICENSE').read_bytes()
 site['licensing.txt']=(source/'LICENSING.md').read_bytes()
-site['attribution.txt']=(source/'assets/samples-cc0/ATTRIBUTION.txt').read_bytes()
+site['attribution.txt']=(source/'LICENSES/ATTRIBUTION-samples-to-SZ48.txt').read_bytes()
 for path in (source/'LICENSES').glob('*.txt'):
     site['LICENSES/'+path.name]=path.read_bytes()
 if max(map(len,site.values()))>25*1024**2 or len(site)>1000:
