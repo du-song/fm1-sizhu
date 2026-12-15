@@ -232,8 +232,9 @@ static void temperaments(void)
     song.temper=0;
     for (int i=0;i<10000;i++) mix_block(audio,CTL);
     assert(!busy_now());
-    printf("Temperaments: %d tones on %d models and %u other engines within %.2f cents, 4 stepped engines within %.1f; "
-           "EQUAL and keyed sounds unchanged\n",tones,presets,paths-5,worst,coarse);
+    printf("Temperaments: %d tones on %d models and %u other engines within %.2f cents, ",tones,presets,paths-5,worst);
+    if (!TP_SANITIZED) printf("4 stepped engines within %.1f; ",coarse);
+    printf("EQUAL and keyed sounds unchanged\n");
 }
 
 static void checks(void)
