@@ -30,7 +30,7 @@ def render(k,file,*args):
 
 with tempfile.TemporaryDirectory() as tmp:
     errors=[]
-    for k in [0,1,2,*range(4,27)]:
+    for k in [0,1,2,*range(4,27),45]:
         for note in (45,60,69,81):
             x=render(k,Path(tmp)/'tone.wav',note)
             errors.append(cents(x,note))
@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert max(map(abs,errors))<10 and min(drops)>6
 out=Path('build/audio')
 out.mkdir(exist_ok=True)
-for k in range(45):
+for k in range(46):
     render(k,out/f'{k:02}.wav')
 render(-1,out/'Moon-Gate.wav')
 
@@ -123,12 +123,53 @@ with tempfile.TemporaryDirectory() as tmp:
     assert np.std(hold(1,0,0,100)-hold(1))>200
 print('Technique audio checks passed')
 
+# Changhao (INST 45). Targets from eight CTIS C0182 notes near C4, E4 and
+# G4: medians of the full-breath H1..H4 relative to the strongest partial.
+# The eight notes differ by up to 14 dB at H4. Hold the model to 3 dB.
+def lip_partials(x, start, f0, count=8):
+    y = x[start:start + 13230]
+    n = 1 << 16
+    mag = abs(np.fft.rfft(y * np.hanning(len(y)), n))
+    k = f0 * n / 44100
+    w = max(3, int(.03 * k))
+    return np.array([max(mag[round(h*k)-w:round(h*k)+w+1]) for h in range(1, count+1)])
+with tempfile.TemporaryDirectory() as tmp:
+    def lip(note, vel, k1=0, k4=0, k2=0, k3=64):
+        return render(45, Path(tmp)/'lip.wav', note, k1, k4, k2, k3, vel)
+    f0 = 440 * 2 ** ((61-69)/12)
+    full = lip_partials(lip(61, 110), 44100, f0)
+    db = 20 * np.log10(full / full.max())
+    print('Changhao H1..H8 dB', np.round(db, 1))
+    assert max(abs(db[:4] - [-6.7, -1.8, 0, -7.2])) < 3
+    # The upper partials follow the sounding level. In harmonic numbers the
+    # reference centroid falls from 2.64 (full breath) to 2.15 (16 dB lower).
+    soft = lip_partials(lip(61, 40), 44100, f0)
+    def centroid(h):
+        return np.sum(np.arange(1, len(h)+1) * h*h) / np.sum(h*h)
+    print('Changhao harmonic centroid, soft and full', round(centroid(soft), 2), round(centroid(full), 2))
+    assert abs(centroid(full) - 2.64) < .1 and centroid(soft) < centroid(full) - .15
+    # A gentle attack swells in from below the pitch. Reference notes reach
+    # -10 dB in about 40 ms and -1 dB in about 620 ms, up to 85 cents flat.
+    gentle = lip(69, 70)
+    def level(a, b):
+        return rms(gentle[round(a*44.1):round(b*44.1)])
+    rise = [20 * np.log10(level(a, a+30) / level(1000, 1300)) for a in (30, 300, 600)]
+    scoop = [int(peak(gentle, ms, 440)) for ms in (20, 120, 700)]
+    print('Changhao swell dB', np.round(rise, 1), 'pitch Hz', scoop)
+    assert rise[0] < -6 and -6 < rise[1] < -1 and rise[2] > -2
+    assert scoop[0] < 432 and scoop[0] < scoop[1] and abs(scoop[2] - 440) <= 2
+    # K4 slides into the note from far below.
+    slid = lip(69, 110, k4=127)
+    print('Changhao slide', peak(slid, 22, 440), peak(slid, 450, 440))
+    assert peak(slid, 22, 440) < 422 and abs(peak(slid, 450, 440) - 440) < 8
+print('Changhao register, level, swell and slide checks passed')
+
 # Every PLAY knob must affect the rendered sound with all other controls equal.
 # K1/K2/K3/K4 map to arguments 0/2/3/1 of the host probe.
 with tempfile.TemporaryDirectory() as tmp:
     def test_sound(i,values):
         return render(i,Path(tmp)/'case.wav',65,*values)
-    for i in range(45):
+    for i in range(46):
         normal=test_sound(i,[0,0,0,0])
         for j in range(4):
             args=[0]*4
@@ -139,4 +180,4 @@ with tempfile.TemporaryDirectory() as tmp:
         a,b,c=[test_sound(k,[0,g,0,0]) for g in [0,64,127]]
         assert all(rms(x-y)>15 for x,y in ((a,b),(b,c),(a,c)))
         assert rms(b)>min(rms(a),rms(c))*.4
-print('180 PLAY settings and both family blends passed')
+print('184 PLAY settings and both family blends passed')

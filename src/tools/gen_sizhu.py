@@ -42,10 +42,17 @@ profiles = {
  # di_yin_sheng. The CTIS performance also contains stacked pitches.
  19:(85,.32,[100,48,12,1,2,1,1,.5],.78),
  35:(55,.36,[100,32,25,6,4,3,2,1,1],.68),
+ # 长号, model 45. Key 45 is the shared touch colour. Medians of eight
+ # CTIS C0182 notes near C4, E4 and G4 (4th to 6th partials of the tube).
+ # The loud cycle is the full-breath median. Edge 1 gives the soft cycle
+ # the brightness of the swelling median, within 2.8 dB rms up to H10.
+ # Measured only in the 60 to 70 zone. The tracking weight elsewhere is
+ # a guess.
+ 48:(65,.40,[62,90,100,41,17,10,5.4,3.4,1.8,.96,.75,.6,.39,.29,.25,.23],1),
  47:(51,.42,[98,96,88,14,15,21,13,8,10,13],1.4),
  45:(72,.08,[100,11,5,6,2,1,.6,.4],.75),
 }
-aliases={}
+aliases={45:48}
 
 def erhu_lower(open_d):
     # Match the phase of the existing register at the upper end.

@@ -262,7 +262,7 @@ function simulate(){
   await p.waitForFunction(()=>!player.paused);
   assert.equal(await p.evaluate(()=>playing.title),'高山流水');
   await guzheng.locator('.audition').click();
-  await click('[data-family="all"]');await p.waitForFunction(()=>document.querySelectorAll('.model').length===45);
+  await click('[data-family="all"]');await p.waitForFunction(()=>document.querySelectorAll('.model').length===46);
   // Instrument auditions play all the parts. The studio still previews one slot.
   for(const [id,entry] of published.entries()){
     if(!entry.parts)continue;
@@ -750,7 +750,7 @@ function simulate(){
   assert.equal(await visible.count(),248);
   assert.equal(await catalog.locator('thead th').count(),6);
   await catalog.selectOption('#scope','direct');
-  assert.equal(await visible.count(),45);
+  assert.equal(await visible.count(),46);
   await catalog.fill('#q','33');
   assert.equal(await visible.count(),1);
   assert.match(await visible.innerText(),/二胡/);
@@ -902,7 +902,7 @@ function simulate(){
   await p.setViewportSize({width:360,height:820});
   await click('[data-view="projects"]');
   await click('#advanced summary');await click('#adv-sounds');
-  assert.equal(await p.locator('#adv-factorySound option').count(),45);
+  assert.equal(await p.locator('#adv-factorySound option').count(),46);
   assert.ok(await p.evaluate(()=>$('advanced').scrollWidth<=$('advanced').clientWidth));
   await p.evaluate(()=>window.initialSketch=studio.bytes().slice());
   await p.selectOption('#adv-factorySound','33');await click('#adv-useFactory');
