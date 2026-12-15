@@ -147,7 +147,7 @@ function modelsHTML(group,q){
 function instrumentHTML(m){
   const f=familyOf(m),name=modelName(m),alt=modelAlt(m);
   const sketch=s=>'<li><b>'+esc(term(s.title))+'</b> '+esc(s.en)+' <small>'+s.bpm+' BPM</small></li>';
-  const lead=leadSketches(m),other=songs.filter(s=>s.trackIds.slice(1).includes(m.id));
+  const lead=leadSketches(m),other=songs.filter(s=>s.trackIds[0]!==m.id&&s.trackIds.includes(m.id));
   const related=models.filter(x=>familyOf(x)===f&&x!==m);
   return '<a class="back" href="'+pagePath('instruments')+'#'+f.key+'">← '+esc(local('All '+f.en.toLowerCase(),'全部'+f.zh+'乐器','全部'+term(f.zh)+'樂器'))+'</a>'+
     '<div class="modelTitle">'+auditionButton(sampleOf(m),local('Preview ','试听','試聽')+name)+

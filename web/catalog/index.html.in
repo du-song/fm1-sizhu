@@ -5,6 +5,8 @@
 <meta property="og:title" content="丝竹 SiZhu · Instrument catalog">
 <meta property="og:description" content="Explore Chinese instruments, playing techniques and FM-1 controls in the SiZhu catalog.">
 <meta property="og:url" content="https://sizhu.rollingcode.org/catalog/">
+<link rel="canonical" href="https://sizhu.rollingcode.org/catalog/">
+<meta name="description" content="丝竹乐器索引：中国乐器、演奏技法与 FM-1 旋钮对照。SiZhu instrument catalog: Chinese instruments, playing techniques and FM-1 controls.">
 @@head@@
 <title>丝竹 · 乐器索引</title>
 <style>

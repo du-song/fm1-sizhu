@@ -15,7 +15,8 @@ from pathlib import Path
 
 src = Path(__file__).resolve().parent
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
-SECTIONS = ('home', 'instruments', 'projects', 'guide', 'firmware')
+# The parts that a page can hide as a whole. The workspace holds the Studio and firmware sections and the device panel.
+SECTIONS = ('home', 'instruments', 'projects', 'guide', 'firmware', 'workspace')
 LOCALES = {'en': 'en_US', 'zh-Hans': 'zh_CN', 'zh-Hant': 'zh_TW'}
 HAN = re.compile('[㐀-鿿]+')
 
@@ -68,7 +69,8 @@ class Page(HTMLParser):
         if tag == 'a' and d.get('data-view') == page['view']:
             d['aria-current'] = 'page'
         # A section that this page does not show waits in a <template>: its text is not part of this page.
-        if ident in SECTIONS and page['hidden'][ident]:
+        # language.js puts each one in place. It does not look for a template in a template.
+        if ident in SECTIONS and page['hidden'][ident] and not any(after for _, after in self.open):
             self.out.append(f'<template data-view="{ident}">')
             wrap = '</template>'
         inner = None
@@ -216,7 +218,7 @@ class Facts(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.h1, self.title, self.description, self.canonical, self.alternates, self.links, self.lang = [], '', None, None, {}, [], None
-        self.inside, self.template = None, 0
+        self.inside, self.template, self.head = None, 0, False
 
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
@@ -228,7 +230,10 @@ class Facts(HTMLParser):
             self.lang = d.get('lang')
         if tag == 'h1':
             self.h1.append('')
-        if tag in ('h1', 'title'):
+        if tag == 'head':
+            self.head = True
+        # The logo is an SVG image with its own <title>. Only the one in the head is the page title.
+        if tag == 'h1' or (tag == 'title' and self.head):
             self.inside = tag
         if tag == 'meta' and d.get('name') == 'description':
             self.description = d.get('content')
@@ -242,6 +247,8 @@ class Facts(HTMLParser):
     def handle_endtag(self, tag):
         if tag == 'template':
             self.template -= 1
+        if tag == 'head':
+            self.head = False
         if tag == self.inside:
             self.inside = None
 

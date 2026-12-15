@@ -16,7 +16,8 @@ vm.runInContext(['browser-language','language','views'].map(f=>fs.readFileSync(_
       inner:model?{model:instrumentHTML(model)}:
         view==='home'?{families:familiesHTML()}:
         view==='instruments'?{modelFilters:modelFiltersHTML('all'),models:modelsHTML('all',''),sceneNames:sceneNamesHTML()}:
-        view==='projects'?{songs:sketchListHTML()}:{}});
+        view==='projects'?{songs:sketchListHTML(),connect:icon('usb')+tr('Connect')}:
+        view==='firmware'?{connect:icon('usb')+tr('Connect')}:{}});
     return [...Object.keys(viewPaths).map(view=>one(view)),...models.map(model=>one('instruments',model))];
   })};`,page);
 process.stdout.write(JSON.stringify(page.result));
