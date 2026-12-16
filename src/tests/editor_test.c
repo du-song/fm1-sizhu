@@ -7,11 +7,16 @@ static unsigned char host_samples[3][0x14000];
 #define FELUCCA_OTA 1
 #define FELUCCA_FLASH 0
 #define FELUCCA_VERSION "TEST"
-#define FELUCCA_CDC 1                                    /* (as the firmware: MENU > USB SERIAL switches the console) */
+#ifndef FELUCCA_CDC
+#define FELUCCA_CDC 0                                    /* (as the firmware, SiZhu's: no console, no USB SERIAL, id 11 not offered) */
+#endif
 #define main hostsim_main
 #include "hostsim.c"
 #undef main
-#define MENU_N (32u + FELUCCA_CPU2)                  /* 1.6.1 (core.h FELUCCA_CPU2, the default): 2ND CORE, id 32 */
+#define MENU_N (31u + FELUCCA_CDC + FELUCCA_CPU2)    /* 1.6.1 (core.h FELUCCA_CPU2, the default): 2ND CORE, id 32; SiZhu:
+                                                     * without the console, USB SERIAL's id 11 is not offered */
+#define MENU_ID(i) ((i) + (!FELUCCA_CDC && (i) >= 11u))   /* the id of MENU_DESC's item i */
+#define MENU_ID_END (32u + FELUCCA_CPU2)             /* the first id no setting has */
 
 static uint32_t host_progress = 1, host_erases, host_writes;
 static uint8_t host_wire[4096];
@@ -961,16 +966,17 @@ static int menu_protocol(void)
     reset();
     if (jf) fprintf(jf, "[");
     for (i = 0; i < MENU_N; i++) {
+        uint32_t d = MENU_ID(i);                       /* (WANT, DEF, TAB: by id) */
         n = menu_desc(i, &it);
         joined[0] = 0;
         for (k = 0; k < it.nnames; k++) { if (k) strcat(joined, ","); strcat(joined, it.names[k]); }
-        ok &= i == 22u ? n > 10u && it.index == i && it.id == i && it.kind == 1 && it.min == -50 && it.max == 50 &&
+        ok &= d == 22u ? n > 10u && it.index == i && it.id == d && it.kind == 1 && it.min == -50 && it.max == 50 &&
                          !it.nnames && !strcmp(it.unit, "ct") && !strcmp(it.name, "TUNE")     /* (a number: cents) */
-                       : n > 10u && it.index == i && it.id == i && it.kind == 0 && it.min == 0 && !it.unit[0] &&
-                         it.max + 1 == (int32_t)it.nnames && !strcmp(it.name, WANT[i][0]) &&
-                         (WANT[i][1] ? !strcmp(joined, WANT[i][1]) : it.nnames == NPALETTES);
-        ok &= it.value == (DEF[i] < 0 ? (int32_t)settings.palette : DEF[i]) &&
-              it.tab == TAB[i] && !strcmp(it.tabname, TABN[TAB[i]]) && !it.rest;
+                       : n > 10u && it.index == i && it.id == d && it.kind == 0 && it.min == 0 && !it.unit[0] &&
+                         it.max + 1 == (int32_t)it.nnames && !strcmp(it.name, WANT[d][0]) &&
+                         (WANT[d][1] ? !strcmp(joined, WANT[d][1]) : it.nnames == NPALETTES);
+        ok &= it.value == (DEF[d] < 0 ? (int32_t)settings.palette : DEF[d]) &&
+              it.tab == TAB[d] && !strcmp(it.tabname, TABN[TAB[d]]) && !it.rest && strcmp(it.name, FELUCCA_CDC ? "" : "USB SERIAL");
         if (i == 0)
             for (k = 0; k < NPALETTES; k++) ok &= !strcmp(it.names[k], UI_PALETTES[k].name);
         if (!ok) { printf("  MENU_DESC %u: %s [%s] value %d max %d tab %u %s\n", i, it.name, joined, it.value, it.max, it.tab, it.tabname); break; }
@@ -982,7 +988,8 @@ static int menu_protocol(void)
         }
     }
     if (jf) { fprintf(jf, "]\n"); fclose(jf); }
-    bad += check(FELUCCA_CPU2 ? "MENU_DESC: 33 items (... 1.5.5, then 1.6.1 2ND CORE id 32 last: OFF / ON (BETA), OFF by default), names, defaults" : "MENU_DESC (FELUCCA_CPU2=0): 32 items (1.0.4's 12 in the menu's order, then 1.1's CLICK, CLICK LEVEL, COUNT-IN, 1.2's RESTORE LAST, SCALE LEDS, SCREEN OFF, 1.2's SCOPE, STEP PREVIEW, CHORD ENTRY, MIDI IN, TUNE, 1.3's HOME, 1.5's HELP, 1.5.5's SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), ids 0..31, names, defaults; TUNE a number -50..50 ct", ok);
+    bad += check(!FELUCCA_CDC ? "MENU_DESC (SiZhu, FELUCCA_CDC=0): 32 items, USB SERIAL's id 11 left out (ids 0..10, 12..32), names, defaults" :
+                 FELUCCA_CPU2 ? "MENU_DESC: 33 items (... 1.5.5, then 1.6.1 2ND CORE id 32 last: OFF / ON (BETA), OFF by default), names, defaults" : "MENU_DESC (FELUCCA_CPU2=0): 32 items (1.0.4's 12 in the menu's order, then 1.1's CLICK, CLICK LEVEL, COUNT-IN, 1.2's RESTORE LAST, SCALE LEDS, SCREEN OFF, 1.2's SCOPE, STEP PREVIEW, CHORD ENTRY, MIDI IN, TUNE, 1.3's HOME, 1.5's HELP, 1.5.5's SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), ids 0..31, names, defaults; TUNE a number -50..50 ct", ok);
     bad += check("MENU_DESC (1.0.5): after the names (TUNE: the unit) each item's tab, index and name (DISPLAY CONTROL AUDIO TUNING MIDI SYSTEM)", ok);
     {   /* an older editor reads the names and stops: the tab is past them, nothing it reads moved */
         uint32_t m = menu_desc(4, &it), p = 14, q;
@@ -1053,7 +1060,7 @@ static int menu_protocol(void)
     for (i = 0; i < MENU_N; i++) {                         /* MENU_DESC reads them back */
         static const int32_t SET[33] = {2, 1, 1, 1, 1, 3, 1, 1, 1, 2, 1, 0, 2, 0, 2, 1, 1, 2, 1, 1, 1, 2, -13, 1, 1, 1, 9, 16, 17, 0, 1, 1, 1};
         menu_desc(i, &it);
-        ok &= it.value == SET[i];
+        ok &= it.value == SET[MENU_ID(i)];
     }
     bad += check("MENU_SET: every setting applied as the menu does (palette, EQ, USB LEVEL, CLICK, COUNT-IN at once, RESTORE LAST, SCALE LEDS, SCREEN OFF, SCOPE, STEP PREVIEW, CHORD ENTRY, HOME, HELP, SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE, 2ND CORE ON (bit 7 of ui_prefs2; none in a FELUCCA_CPU2=0 build)), read back", ok);
     ok = menu_set(3, 0) == 3 && !(ui_prefs & PREF_ANIM_OFF) && (ui_prefs & PREF_LARGE) && menu_set(10, 0) == 3 &&
@@ -1079,9 +1086,9 @@ static int menu_protocol(void)
         static uint8_t fav0[sizeof favorites], set0[sizeof settings];
         uint8_t hold0 = settings_hold, leds0 = settings_leds;
         memcpy(fav0, &favorites, sizeof favorites); memcpy(set0, &settings, sizeof settings);
-        ok = menu_set(MENU_N, 1) == 1 && host_wire[6] == MENU_N && ed_rv(host_wire + 7) == 1;
+        ok = menu_set(MENU_ID_END, 1) == 1 && host_wire[6] == MENU_ID_END && ed_rv(host_wire + 7) == 1;
         ok &= menu_set(126, -3) == 1 && host_wire[6] == 126 && ed_rv(host_wire + 7) == -3;
-        ok &= menu_set(MENU_N + 1u, 2) == 1 && !song.temper && !song.tonic;   /* (SiZhu: TEMPERAMENT and TONIC have no id) */
+        ok &= menu_set(MENU_ID_END + 1u, 2) == 1 && !song.temper && !song.tonic;   /* (SiZhu: TEMPERAMENT and TONIC have no id) */
         ok &= menu_set(127, 0) == 1 && host_wire[6] == 127;
         ok &= !memcmp(fav0, &favorites, sizeof favorites) && !memcmp(set0, &settings, sizeof settings) &&
               hold0 == settings_hold && leds0 == settings_leds;
@@ -1094,6 +1101,12 @@ static int menu_protocol(void)
     bad += check("MENU_SET while the MENU page is shown: the page redraws (ui.force)", ui.force && ui.menu == 1);
     ui.menu = 0;
 
+#if !FELUCCA_CDC
+    /* SiZhu builds without the console: id 11 (USB SERIAL) is not a setting; a MENU_SET of it answers rc 1, as any
+     * unknown id, and changes nothing */
+    ok = menu_set(11, 1) == 1 && !(ui_prefs & PREF_SERIAL_OFF);
+    bad += check("MENU_SET id 11 (USB SERIAL, not in a FELUCCA_CDC=0 build): rc 1, nothing changed", ok);
+#else
     /* USB SERIAL: the reply first, the re-enumeration 200 ms later (usb_serial_apply, called every frame). (usb.up
      * stays 0 here: the host has no USB registers; usb.config 0 = the device off the bus, enumerated afresh) */
     {
@@ -1125,6 +1138,7 @@ static int menu_protocol(void)
         ok &= usb_cdc_on && usb.config;
         bad += check("MENU_SET USB SERIAL ON: applied later (with the MENU open: when it closes); unchanged: no drop", ok);
     }
+#endif
     reset();
     return bad;
 }

@@ -17,7 +17,9 @@
 #define FELUCCA_OTA_DRYRUN 0     /* 1 = stage, ask "success", then undo: no record, no reset */
 #endif
 #ifndef FELUCCA_CDC
-#define FELUCCA_CDC 1            /* USB CDC-ACM serial console */
+#define FELUCCA_CDC 0            /* USB CDC-ACM serial console. SiZhu: off (5.9 KB of flash, 2.8 KB of RAM for the USB stick
+                                  * work); the FM-1 is audio + MIDI only, class 0, as MENU > USB SERIAL OFF was, and that
+                                  * row is gone. 1 builds it back with its row */
 #endif
 #ifndef FELUCCA_UAC
 #define FELUCCA_UAC 1            /* USB audio input: the master output, 16-bit stereo 44.1 kHz (usb.c) */
