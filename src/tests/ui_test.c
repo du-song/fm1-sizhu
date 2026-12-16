@@ -31,14 +31,16 @@
  *              the pages edit written alone, SLOT OWN, the sound following, one undo per gesture, the macros on top,
  *              projects and user presets keep the patch; FM6 only, not automatable.
  *   USB SERIAL #67: MENU > USB SERIAL ON (default, the descriptors as before) / OFF (audio + MIDI only, class 0):
- *              the menu, the settings, the descriptor at boot (built with the console, as the firmware: FELUCCA_CDC).
+ *              the menu, the settings, the descriptor at boot, in a FELUCCA_CDC=1 build. SiZhu's firmware has no
+ *              console (FELUCCA_CDC 0): audio + MIDI only from boot, no row, an old saved OFF harmless.
  *   SCREEN OFF (1.1.5): MENU > DISPLAY > SCREEN OFF against a simulated clock and the panel's commands (lcd_power):
  *              dark after the time, nothing drawn, any input wakes it (SLPOUT, 120 ms, redraw, DISPON) and is
  *              swallowed; dialogs / count-in / UPDATE MODE keep it on; saved; the sound bit for bit while dark.
  * Built and run by tests/run_tests.sh. */
 #ifndef FELUCCA_CDC
-#define FELUCCA_CDC 1                                    /* (as src/felucca.c: the console built in, MENU > USB SERIAL) */
+#define FELUCCA_CDC 0                                    /* (as src/felucca.c, SiZhu: no console, no MENU > USB SERIAL) */
 #endif
+#define SYS_FIRST (FELUCCA_CDC ? MI_RESTORE - 1u : MI_RESTORE)   /* SYSTEM's first row: USB SERIAL, or RESTORE LAST */
 #include <stddef.h>
 #include <stdint.h>
 static uint32_t host_slots[3u * 0x14000u / 4u];          /* USR1..3 (zero: empty), as the flash at 0xA0000 */
@@ -1697,11 +1699,11 @@ static int test_menu_tabs(void)
             }
     }
     ui_prefs = 0;
-    bad += check("MENU tabs: DISPLAY CONTROL AUDIO TUNING MIDI SYSTEM (8 8 7 3 8 8 rows: SiZhu: TUNING with TUNE, TEMPERAMENT, TONIC; 1.6.1 2ND CORE, a FELUCCA_CPU2=0 build SYSTEM 7; 1.8: CLEAR ALL; 1.5.5: SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), 1..8 each in a run, fit the page; tab gaps "
+    bad += check("MENU tabs: DISPLAY CONTROL AUDIO TUNING MIDI SYSTEM (8 8 7 3 8 7 rows: SiZhu: no console, so SYSTEM has no USB SERIAL; TUNING with TUNE, TEMPERAMENT, TONIC; 1.6.1 2ND CORE, a FELUCCA_CPU2=0 build SYSTEM 7; 1.8: CLEAR ALL; 1.5.5: SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), 1..8 each in a run, fit the page; tab gaps "
                  "constant (S, LARGE)",
                  ok && MTAB_COUNT == 6u && str_eq(MTAB_NAME[0], "DISPLAY") && str_eq(MTAB_NAME[MTAB_TUNING], "TUNING") && str_eq(MTAB_NAME[MTAB_MIDI], "MIDI") &&
                  mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_SELECT] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 7u + SIZHU_STICK && mtab_rows(MTAB_TUNING) == 3u && MI_TAB[MI_SCENE] == MTAB_AUDIO && MI_TAB[MI_AMLEVEL] == MTAB_AUDIO &&
-                 mtab_rows(MTAB_MIDI) == 8u && MI_TAB[MI_MFOLLOW] == MTAB_MIDI && MI_TAB[MI_SCRWAKE] == MTAB_MIDI && MI_SCRWAKE + 1u == MI_LCLEAR && MI_TAB[MI_LCLEAR] == MTAB_MIDI && MI_TAB[MI_TCH4] == MTAB_MIDI && mtab_rows(MTAB_SYSTEM) == 7u + FELUCCA_CPU2 && MI_TAB[MI_CLRALL] == MTAB_SYSTEM && !menu_valued(MI_CLRALL) &&
+                 mtab_rows(MTAB_MIDI) == 8u && MI_TAB[MI_MFOLLOW] == MTAB_MIDI && MI_TAB[MI_SCRWAKE] == MTAB_MIDI && MI_SCRWAKE + 1u == MI_LCLEAR && MI_TAB[MI_LCLEAR] == MTAB_MIDI && MI_TAB[MI_TCH4] == MTAB_MIDI && mtab_rows(MTAB_SYSTEM) == 6u + FELUCCA_CDC + FELUCCA_CPU2 && MI_TAB[MI_CLRALL] == MTAB_SYSTEM && !menu_valued(MI_CLRALL) &&
 #if FELUCCA_CPU2
                  MI_TAB[MI_CPU2] == MTAB_SYSTEM &&
 #endif
@@ -1726,11 +1728,11 @@ static int test_menu_tabs(void)
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_TCH1;    /* (1.5.5: T1..T4 CHANNEL) */
     turn(EN_PRESET, -1); turn(EN_PRESET, -1); ok &= ui.menu_sel == MI_LCLEAR;   /* (1.5: LEARN CLEAR, the last: round) */
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_MIDIIN;
-    turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_SERIAL && menu_tab() == MTAB_SYSTEM;
+    turn(EN_ALGO, 1); ok &= ui.menu_sel == SYS_FIRST && menu_tab() == MTAB_SYSTEM;
     turn(EN_ALGO, -1); turn(EN_ALGO, -1); turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LOWCUT;
     turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LATCH;   /* (back at the row left there) */
     turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LEDS;
-    turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_SERIAL && menu_tab() == MTAB_SYSTEM;   /* (wraps) */
+    turn(EN_ALGO, -1); ok &= ui.menu_sel == SYS_FIRST && menu_tab() == MTAB_SYSTEM;   /* (wraps) */
     turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_LEDS;
     bad += check("MENU: ALGORITHM steps between the tabs and wraps, each tab back at its last row", ok && ui.menu == 1);
     turn(EN_ALGO, 1); turn(EN_PRESET, -1);            /* CONTROL: from FX LATCH up to KNOB ACCEL */
@@ -1805,7 +1807,11 @@ static int test_menu_tabs(void)
     song.g[G_TUNE] = 0; song.g[G_ROUTE] = 0;
     bad += check("MENU: OCT+ / OCT- step every value row up / down (COLOR wraps, the rest stop), the menu stays", ok);
     {   /* the ON / OFF rows: up (a knob right, OCT+) is ON, the switch's knob to the right, whichever bit it is */
-        static const uint8_t SW[] = {MI_LARGE, MI_ANIM, MI_ACCEL, MI_LATCH, MI_BPMLOCK, MI_SERIAL, MI_RESTORE};
+        static const uint8_t SW[] = {MI_LARGE, MI_ANIM, MI_ACCEL, MI_LATCH, MI_BPMLOCK,
+#if FELUCCA_CDC
+                                     MI_SERIAL,
+#endif
+                                     MI_RESTORE};
         ok = 1;
         for (i = 0; i < NELEM(SW); i++) {
             ui.menu_sel = SW[i];
@@ -8216,6 +8222,44 @@ static int plain_desc(void)                             /* device + configuratio
     return get_desc(0x0100, &d, &n) && get_desc(0x0200, &c, &m) && n == 18u && !memcmp(d, DEV_DESC_PLAIN, 18) &&
            m == sizeof CFG_DESC_PLAIN && !memcmp(c, CFG_DESC_PLAIN, m);
 }
+#if !FELUCCA_CDC
+/* SiZhu builds without the console (felucca.c FELUCCA_CDC 0): audio + MIDI only from boot (the bytes MENU > USB
+ * SERIAL OFF gave), no USB SERIAL row, and a setting saved with OFF imports, its bit kept, changing nothing */
+static int test_usb_serial(void)
+{
+    int bad = 0, ok;
+    uint32_t r;
+    ui_power_on();
+    usb.up = 0;
+    frame();
+    ok = plain_desc() && dev_class() == 0 && dev_is(DEV_DESC_PLAIN);
+    for (r = 0; r < MI_COUNT; r++)
+        ok &= !str_eq(MI_NAME[r], "USB SERIAL");
+    ok &= mtab_rows(MTAB_SYSTEM) == 6u + FELUCCA_CPU2;
+    bad += check("no console (SiZhu): USB audio + MIDI only from boot, class 0; no MENU > USB SERIAL", ok);
+    {
+        persist_t p;
+        ui_prefs = PREF_SERIAL_OFF;
+        settings_export(&p);
+        ui_prefs = 0;
+        ok = settings_import(&p, (int)sizeof p) == 1 && ui_prefs == PREF_SERIAL_OFF;
+        usb_serial_apply();
+        frame();
+        ok &= plain_desc() && dev_class() == 0;
+    }
+    bad += check("  a setting saved with USB SERIAL OFF: imported, nothing changes", ok);
+    {   /* the soft key and the update frames come in on USB-MIDI (SysEx, EP1): the installer does not need the console */
+        static const uint8_t KEY[8] = {0x04, 0xF0, 0x22, 0x24, 0x07, 0x35, 0x7D, 0xF7};
+        usb.uboot_req = 0;
+        ok = ep1_take(KEY, sizeof KEY) && usb.uboot_req;
+        usb.uboot_req = 0;
+        bad += check("  the soft key (SysEx on the MIDI endpoint) asks for UPDATE MODE", ok);
+    }
+    ui_prefs = 0;
+    frame();
+    return bad;
+}
+#else
 static int test_usb_serial(void)
 {
     int bad = 0, ok;
@@ -8269,6 +8313,7 @@ static int test_usb_serial(void)
     frame();
     return bad;
 }
+#endif
 
 /* #58 MENU > BPM LOCK: OFF by default (and in every older setting): SELECT sets the tempo on every page. ON: SELECT
  * leaves it on the pages ("BPM LOCKED" once per turn burst); HOME > CLOCK's BPM knob, GLO + SELECT (a combo: the map
