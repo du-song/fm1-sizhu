@@ -63,7 +63,8 @@ function simulate(){
   const output={...input,id:'output',send(data){
     if(data[1]===0 && (data.length===10 || data.length===12)) {
       const full=data.length===12;
-      if(full && (state.boot || unpack7(data.slice(1,-1)).join()!=='0,89,17,1,0,0,1,254'))return;
+      // Stock firmware and the loader ignore the query for the full identity.
+      if(full && (state.boot || input.name==='FM-1' || unpack7(data.slice(1,-1)).join()!=='0,89,17,1,0,0,1,254'))return;
       const id=state.product||state.current.product;
       const m=new Uint8Array(34); m.set([0,89,17]);
       m.set(new TextEncoder().encode(state.boot?'ota-FM-1_900':full?id:id.slice(0,8)),6);
@@ -81,7 +82,14 @@ function simulate(){
     if(data[1]!==125){
       const r=unpack7(data.slice(1,-1));
       console.log('OTA reply address high byte '+r[10]);if(r[10]===224)state.boot=true;
-      else if(r[10]===240){state.boot=false;state.tag=state.current.tag;state.installed=true;}
+      else if(r[10]===240){
+        state.boot=false;state.tag=state.current.tag;state.installed=true;
+        // fake.next names the firmware that starts after the write: a stock product ID, or '' for SiZhu.
+        if(state.next!==undefined){
+          state.product=state.next||undefined;input.name=output.name=state.next?'FM-1':'Felucca';
+          delete state.next;
+        }
+      }
       else if(r[11]===64)state.served=(state.served||0)+1;
       return;
     }
@@ -892,6 +900,57 @@ function simulate(){
   assert.equal(await p.innerText('#body .warning'),warning);
   await click('#accept');await p.waitForFunction(()=>!busy,null,{timeout:20000});await check(/Installed and verified/);
   assert.deepEqual(await p.evaluate(()=>[fake.installed,fake.served]),[true,2]);
+  // Return to stock firmware. The page accepts only the unmodified official M-VAVE file.
+  assert.equal(await p.innerText('#stock summary'),'Restore stock firmware');
+  await click('#stock summary');
+  assert.ok(await p.isDisabled('#restoreStock'));
+  assert.equal(await p.getAttribute('#stock a','href'),'https://www.m-vave.com/download');
+  await p.setInputFiles('#stockFile',releaseFile);
+  await check(/unmodified official FM-1 V15 or V16/);
+  assert.match(await p.innerText('#stockStatus'),/ · Unverified$/);
+  await p.setInputFiles('#stockFile',{name:'FM-1.fwsc',mimeType:'application/octet-stream',buffer:Buffer.alloc(699956)});
+  await check(/unmodified official FM-1 V15 or V16/);
+  await p.setInputFiles('#stockFile',{name:'large.fwsc',mimeType:'application/octet-stream',buffer:Buffer.alloc((1<<20)+1)});
+  await check(/unmodified official FM-1 V15 or V16/);
+  assert.ok(await p.isDisabled('#restoreStock'));
+  await zh();
+  assert.deepEqual(await p.locator('#stock summary,#chooseStock,#restoreStock').allInnerTexts(),['恢复原厂固件','选择官方文件','恢复原厂固件']);
+  assert.match(await p.innerText('#notice'),/未经修改的官方 FM-1 V15 或 V16 文件/);
+  assert.match(await p.innerText('#stockStatus'),/未校验/);
+  assert.match(await p.innerText('#stockWarning'),/原厂固件无法打开丝竹工程/);
+  await hant();
+  assert.deepEqual(await p.locator('#stock summary,#chooseStock,#restoreStock').allInnerTexts(),['還原原廠韌體','選擇官方檔案','還原原廠韌體']);
+  assert.match(await p.innerText('#notice'),/未經修改的官方 FM-1 V15 或 V16 檔案/);
+  await en();
+  // The official file cannot be in the repository. SIZHU_STOCK_FWSC gives its path for the complete procedure.
+  if(process.env.SIZHU_STOCK_FWSC){
+    await p.setInputFiles('#stockFile',process.env.SIZHU_STOCK_FWSC);await wait();
+    assert.match(await p.innerText('#stockStatus'),/Verified · official V1[56] · SHA-256/);
+    assert.ok(await p.isEnabled('#restoreStock'));
+    const product=await p.evaluate(()=>stockFile.product);
+    assert.match(product,/^FM-1_01[56]$/);
+    await p.evaluate(product=>{fake.installed=false;fake.served=0;fake.next=product;},product);
+    await click('#restoreStock');await p.waitForSelector('dialog[open]');
+    assert.equal(await p.innerText('#question'),'Back up before updating');
+    const [saved]=await Promise.all([p.waitForEvent('download'),click('#accept')]);
+    assert.match(saved.suggestedFilename(),/^SiZhu-backup-/);
+    await p.waitForFunction(()=>$('question').textContent.startsWith('Restore M-VAVE stock firmware V1'));
+    assert.deepEqual(await p.locator('#body .warning').allInnerTexts(),[await p.innerText('#stockWarning'),warning]);
+    assert.equal(await p.innerText('#accept'),'Restore firmware');
+    await click('#accept');await p.waitForFunction(()=>!busy,null,{timeout:20000});
+    await check(/Restored and verified M-VAVE stock firmware V1[56] \(FM-1_01[56]\)/);
+    assert.deepEqual(await p.evaluate(()=>[fake.installed,fake.served,!!device.editor,device.identity,$('connection').textContent]),
+      [true,2,false,product,product]);
+    assert.ok(await p.isDisabled('#backup'));
+    await zh();assert.match(await p.innerText('#notice'),/已恢复并校验 M-VAVE 原厂固件 V1[56]/);await en();
+    // SiZhu installs again from stock firmware, which has no backup interface.
+    await p.evaluate(()=>{fake.installed=false;fake.next='';});
+    await click('#flash');
+    await p.waitForFunction(()=>$('question').textContent.startsWith('Install SiZhu'));
+    assert.match(await p.innerText('#body'),/no Felucca backup interface/);
+    await click('#accept');await p.waitForFunction(()=>!busy,null,{timeout:20000});await check(/Installed and verified/);
+    assert.ok(await p.evaluate(()=>fake.installed&&device.editor&&!fake.product));
+  }else console.log('Stock restore: refusal tests only. Set SIZHU_STOCK_FWSC to the official FM-1.fwsc for the complete procedure.');
   await click('[data-view="projects"]');
   await click('[data-group="All"]');
   for(const lang of ['en','zh','hant'])for(const width of [1380,860,390,320]) {

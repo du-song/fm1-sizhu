@@ -26,7 +26,7 @@ SiZhu is firmware for the M-VAVE FM-1 based on [Felucca](https://github.com/huge
 
 **切换固件前，请先完整备份设备。** 实机测试丝竹与原厂或其他固件互切可能重置当前工程和存档。丝竹使用 [自有工程格式](doc/SZP1.md)，无法直接载入原厂或其他固件的工程。各版本共用乐器编号，但声音引擎会随版本更新，故同一工程在不同版本上的音色可能略有差异。单个工程文件不含用户采样，需另行备份。
 
-**Make a full device backup before switching firmware.** In a hardware test, switching from SiZhu to stock V15 and back reset the current project and cleared slot D. Restoring older projects may require the firmware that saved them. Individual project exports omit user samples, so back those up separately. SiZhu uses [its own project format](doc/SZP1.md) and cannot load stock FM-1 projects or other firmware formats directly. Instrument IDs stay the same across releases, though a project may sound slightly different as the engine evolves.
+**Make a full device backup before switching firmware.** In a hardware test, switching from SiZhu to stock V15 and back reset the current project and cleared slot D. Restoring older projects may require the firmware that saved them. Individual project exports omit user samples, so back those up separately. SiZhu uses [its own project format](doc/SZP1.md) and cannot load stock FM-1 projects or other firmware formats directly. To go back to the M-VAVE firmware, use **Restore stock firmware** on the [Firmware page](https://sizhu.rollingcode.org/firmware/) with the official `FM-1.fwsc` file from M-VAVE. Instrument IDs stay the same across releases, though a project may sound slightly different as the engine evolves.
 
 ## 许可与披露 Licensing and disclosures
 

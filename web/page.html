@@ -109,6 +109,16 @@
 <button id="clearFirmware" hidden data-zh="改用网站固件" data-zh-hant="改用網站韌體">Use website firmware</button>
 </div>
 <div id="releaseStatus" role="status"></div>
+<details id="stock"><summary data-zh="恢复原厂固件" data-zh-hant="還原原廠韌體">Restore stock firmware</summary>
+<p data-zh="要换回 M-VAVE 原厂固件，请先在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://www.m-vave.com/download&quot;&gt;M-VAVE 下载页&lt;/a&gt;的“PC Firmware”中下载官方 FM-1.fwsc 文件，再在此处选择该文件。本站不提供此文件，只接受未经修改的 V15 和 V16 文件。目前只有 V15 在真机上与丝竹一起测试过。" data-zh-hant="要換回 M-VAVE 原廠韌體，請先在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://www.m-vave.com/download&quot;&gt;M-VAVE 下載頁面&lt;/a&gt;的「PC Firmware」中下載官方 FM-1.fwsc 檔案，再在此處選擇該檔案。本站不提供此檔案，只接受未經修改的 V15 和 V16 檔案。目前只有 V15 在實機上與絲竹一起測試過。">To go back to the M-VAVE firmware, download the official FM-1.fwsc file from the <a target="_blank" rel="noopener noreferrer" href="https://www.m-vave.com/download">M-VAVE download page</a> (PC Firmware), then select it here. This site does not supply the file. It accepts only the unmodified V15 and V16 files. Only V15 was tested with SiZhu on a device.</p>
+<p class="warning" id="stockWarning" data-zh="原厂固件无法打开丝竹工程。切换固件可能重置当前工程并清空槽位。原厂固件下，本站无法备份设备。请先保存完整备份。" data-zh-hant="原廠韌體無法開啟絲竹專案。切換韌體可能重設目前的專案並清空槽位。在原廠韌體下，本站無法備份裝置。請先儲存完整備份。">Stock firmware cannot open SiZhu projects. The change can reset the current project and erase a slot. This site cannot back up a device that runs stock firmware. Save a complete backup first.</p>
+<div class="releaseButtons">
+<button id="chooseStock" data-zh="选择官方文件" data-zh-hant="選擇官方檔案">Choose official file</button>
+<input id="stockFile" type="file" accept=".fwsc" hidden>
+<button id="restoreStock" disabled data-zh="恢复原厂固件" data-zh-hant="還原原廠韌體">Restore stock firmware</button>
+</div>
+<div id="stockStatus" role="status"></div>
+</details>
 </section>
 </div>
 <aside id="devicePanel" tabindex="-1">

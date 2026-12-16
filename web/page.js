@@ -66,8 +66,9 @@ function paintDevice() {
       (b?.length?'<button data-export="'+k+'" class="iconBtn" title="'+save+'" aria-label="'+save+'">'+icon('download')+'</button>':'')+'</div>';
   }).join('');
   $('flash').textContent=tr(d?.loader?'Review recovery':'Install');
-  document.querySelectorAll('#connect,#draftInstall,#draftPlay,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#downloadFirmware,#chooseFirmware,#clearFirmware,#languages button').forEach(b=>b.disabled=busy);
+  document.querySelectorAll('#connect,#draftInstall,#draftPlay,#trySim,#import,#slots button,.install,.simulate,#credits,#versions,#downloadFirmware,#chooseFirmware,#clearFirmware,#chooseStock,#languages button').forEach(b=>b.disabled=busy);
   $('flash').disabled=busy||(selectedFile!==null&&!selectedFile.raw);
+  $('restoreStock').disabled=busy||!stockFile?.image;
 }
 function disconnect() {
   live.stop();device?.port.close(); device=null;paintDevice();studio.render();
@@ -444,6 +445,9 @@ async function installSong(s) {
 }
 const preferredBuild=firmware[0].tag;
 let selectedFile=null;
+// The official M-VAVE file that the visitor selected for a return to stock firmware.
+let stockFile=null;
+const stockLabel=k=>local('M-VAVE stock firmware ','M-VAVE 原厂固件 ','M-VAVE 原廠韌體 ')+k.version;
 function renderVersions(){
   const current=$('versions').value||preferredBuild;
   $('versions').innerHTML=versionsHTML();
@@ -461,6 +465,8 @@ function renderSource(){
   $('releaseStatus').textContent=selectedFile?
     selectedFile.name+' · '+(selectedFile.raw?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号','已驗證 · SHA-256 和 FM-1 型號'):local('Unverified','未校验','未驗證')):'';
   $('hash').textContent=f.product+' · '+f.size.toLocaleString('en-US')+' '+local('bytes','字节','位元組')+' · SHA-256 '+f.sha;
+  $('stockStatus').textContent=!stockFile?'':stockFile.name+' · '+(stockFile.image?
+    local('Verified · official '+stockFile.version+' · SHA-256','已校验 · 官方 '+stockFile.version+' · SHA-256','已驗證 · 官方 '+stockFile.version+' · SHA-256'):local('Unverified','未校验','未驗證'));
 }
 $('downloadFirmware').onclick=()=>{
   const f=chosenBuild(),a=document.createElement('a');
@@ -485,14 +491,36 @@ $('firmwareFile').onchange=()=>task(async()=>{
   selectedFile.raw=raw;
   renderSource();
 });
+$('chooseStock').onclick=()=>$('stockFile').click();
+$('stockFile').onchange=()=>task(async()=>{
+  const file=$('stockFile').files[0];
+  $('stockFile').value='';
+  if(!file)return;
+  stockFile={name:file.name};notice();renderSource();
+  // The official files are smaller than 1 MiB. A larger file stops at the size check.
+  const official=await validateStockPackage(new Uint8Array(await file.slice(0,1<<20).arrayBuffer()));
+  stockFile={name:file.name,...official};
+  renderSource();
+});
 $('flash').onclick=()=>task(async()=>{
   player.pause();
   const f=chosenBuild();
   if(selectedFile)requireOK(selectedFile.raw,local('Choose the matching release file.','请选择对应的发布文件。','請選擇對應的發行版檔案。'));
   const image=await firmwareImage(f,selectedFile?.raw);
+  await installFirmware({label:()=>f.label,product:f.product,editor:f.editor,image});
+});
+$('restoreStock').onclick=()=>task(async()=>{
+  player.pause();
+  const official=stockFile;
+  requireOK(official?.image,local('Choose the official FM-1.fwsc file first.','请先选择官方 FM-1.fwsc 文件。','請先選擇官方 FM-1.fwsc 檔案。'));
+  await installFirmware({label:()=>stockLabel(official),product:official.product,image:official.image,stock:true});
+});
+// One procedure installs a SiZhu release (editor: the name it reports) or the official stock file (stock: true).
+// label gives the name of the firmware in the current language.
+async function installFirmware({label,product,editor,image,stock=false}){
   const d=device||await connect();
-  const version=f.label;
-  const warn='<p class="warning">'+esc($('updateWarning').textContent)+'</p>';
+  const version=label();
+  const warn=(stock?'<p class="warning">'+esc($('stockWarning').textContent)+'</p>':'')+'<p class="warning">'+esc($('updateWarning').textContent)+'</p>';
   const change='<p>'+esc(d.version)+' → '+version+'</p>';
   notice();
   if(d.editor){
@@ -501,7 +529,7 @@ $('flash').onclick=()=>task(async()=>{
   }
   const note=d.loader?local('Resume only if this is the same package that was interrupted.','请确认所选固件包与上次中断时相同。','請確認所選韌體檔與上次中斷時相同。'):
     d.editor?local('Check that the backup downloaded successfully.','请确认备份已下载成功。','請確認備份已下載成功。'):local('Save your original data first. This device has no Felucca backup interface.','请先保存原始数据。此设备没有 Felucca 备份接口。','請先儲存原始資料。此裝置沒有 Felucca 備份介面。');
-  const verb=tr(d.loader?'Resume':'Install');
+  const verb=tr(d.loader?'Resume':stock?'Restore':'Install');
   if(!await ask(verb+' '+version+local('?','？'),change+warn+'<p>'+note+'</p>',verb+local(' firmware','固件','韌體')))return;
   requireOK(device===d,'Device changed. Reconnect first.');
   checkPorts(access);
@@ -513,12 +541,14 @@ $('flash').onclick=()=>task(async()=>{
     const pct=key==='verify'?Math.min(.1,n/800):key==='write'?.1+.85*Math.min(1,n/1200):key==='loader'?.1:key==='start'?0:.98;
     notice(()=>tr(labels[key])+local('… Keep USB connected.','… 请保持 USB 连接。','… 請保持 USB 連接。'),false,pct);
   };
-  if(d.loader)requireOK(await d.updater.resume(image,step,f.product),'Recovery interrupted. Reconnect and resume with the same build.');
-  else await d.updater.install(image,f.product,step);
+  if(d.loader)requireOK(await d.updater.resume(image,step,product),'Recovery interrupted. Reconnect and resume with the same build.');
+  else await d.updater.install(image,product,step);
   const next=await connect();
-  requireOK(next.version===f.editor && next.identity===f.product,local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。','裝置回報的版本為 '+next.version+'。請在裝置上核對韌體。'));
-  notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。','已安裝並驗證 '+next.version+'。'));
-});
+  // Stock firmware has no editor name: the product ID and the absence of the editor identify it.
+  requireOK(next.identity===product && (stock?!next.editor:next.version===editor),local('Device returned as '+next.version+'. Verify the firmware on the device.','设备报告版本为 '+next.version+'。请在设备上核对固件。','裝置回報的版本為 '+next.version+'。請在裝置上核對韌體。'));
+  if(stock)notice(()=>local('Restored and verified '+label()+' ('+next.identity+').','已恢复并校验 '+label()+'（'+next.identity+'）。','已還原並驗證 '+label()+'（'+next.identity+'）。'));
+  else notice(()=>local('Installed and verified '+next.version+'.','已安装并校验 '+next.version+'。','已安裝並驗證 '+next.version+'。'));
+}
 let activeView='home',activeModel=null,linkedModel=null;
 // The title, description and addresses in the document head follow the page.
 function renderHead(text){

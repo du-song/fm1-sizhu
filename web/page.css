@@ -117,7 +117,8 @@ select{width:100%;margin-top:8px;padding:11px}
 #versions{flex:1;min-width:0;margin:0}
 #downloadFirmware{flex:none}
 .releaseButtons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#releaseStatus:not(:empty){margin-top:10px;font-weight:600;overflow-wrap:anywhere}
+#releaseStatus:not(:empty),#stockStatus:not(:empty){margin-top:10px;font-weight:600;overflow-wrap:anywhere}
+#stock{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 .warning{padding:12px;border-radius:10px}
 #hash{overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace}
 dialog{border:0;border-radius:17px;padding:28px;max-width:min(92vw,465px);width:100%;color:var(--ink);background:#fffefa}

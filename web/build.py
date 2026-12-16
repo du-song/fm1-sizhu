@@ -123,7 +123,7 @@ for song,entry in zip(songs,published):
 def lib(name, symbols):
     code=(web/(name+'.js')).read_text().replace('export ','')
     return 'const {'+symbols+'}=(()=>{\n'+code+'\nreturn {'+symbols+'};})();\n'
-js=lib('fm1backup','bkU32,bkR32,bkPack,bkUnpack,bkCrc,bkCheck,bkManifest,captureBackup,BackupConnection')+lib('fm1ota','Updater')+lib('fm1pkg','Package,logicalImage,sha256hex')
+js=lib('fm1backup','bkU32,bkR32,bkPack,bkUnpack,bkCrc,bkCheck,bkManifest,captureBackup,BackupConnection')+lib('fm1ota','Updater')+lib('fm1pkg','Package,logicalImage,sha256hex,validateStockPackage')
 import llm
 models=llm.models()
 # MIDI import reads 曲笛 or daruan in a track name as the parent model with its K4 value.

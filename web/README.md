@@ -185,6 +185,7 @@ The installer shows these controls when a recognized firmware reports the INFO t
 - SZP1 transfers require a matching MIDI editor name and FM-1 product ID from the installer list. An FM-1 running earlier SiZhu firmware can still connect for backup and firmware updates. Back up before switching firmware. Keep USB and power connected until the update completes. Resume an interrupted update only with the same package.
 - The arrow downloads [SiZhu text JSON v1](../doc/PROJECT-JSON.md), with permanent instrument IDs and named technique IDs. **Import file** accepts this format, legacy Felucca project JSON, raw 3,840-byte SZP1 files and [Standard MIDI Files](#midi-import). Re-export imported music to migrate it. Unrecognized slots retain the exact Felucca archive format. User samples are separate.
 - **Back up device** downloads a complete archive. Restore in the [Felucca editor](https://hugelton.github.io/Felucca/webapp/editor/) with compatible firmware.
+- **Restore stock firmware** on the Firmware page puts the M-VAVE firmware back. Download the official `FM-1.fwsc` file from the [M-VAVE download page](https://www.m-vave.com/download) (PC Firmware) and select it with **Choose official file**. The site does not supply this file. It accepts only the unmodified V15 and V16 files, which it identifies by size and SHA-256. Only V15 was tested with SiZhu on a device. If the FM-1 runs SiZhu, the installer saves a complete backup first. Stock firmware cannot open SiZhu projects, and the site cannot back up a device that runs it. If the procedure stops, select the same official file and continue.
 
 ## Build the site
 
@@ -246,7 +247,7 @@ The generated files and Wrangler state are ignored by Git. See the [Direct Uploa
 
 ## Browser tests
 
-Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test uses the highest numbered package from the generated site. Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published package instead.
+Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test uses the highest numbered package from the generated site. Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published package instead. The test of the return to stock firmware always checks that incorrect files are refused. Set `SIZHU_STOCK_FWSC` to the path of the official `FM-1.fwsc` file to run the complete simulated procedure. Do not add that file to the repository.
 
 After [building the site](#build-the-site), run these commands in separate terminals from the repository root.
 
