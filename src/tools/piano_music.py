@@ -160,8 +160,6 @@ def main(outdir, unison, wide):
     shipped = SRC / "build/gen/felucca_samples.h"
     if not shipped.exists():
         sys.exit("piano_music: run ./build.sh --headers-only first")
-    subprocess.run([sys.executable, str(HERE / "gen_waves.py"), str(gen_samples.GENDIR)], check=True,
-                   stdout=subprocess.DEVNULL)
     variants = [("a-plain", 0.0), ("b-unison", unison), ("c-unison-wide", wide)]
     player = {}
     for v, x in variants:

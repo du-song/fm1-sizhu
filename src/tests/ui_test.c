@@ -3866,7 +3866,7 @@ static int test_sample_alert(void)
 
 #if FELUCCA_SLICE
 /* SLICES (EDIT family, a SLICE track: ui_slice.c; the MAN slices of eng_slice.c, ported from hugelton/Felucca#27 by
- * andreahaku): in the EDIT cycle after EDIT 2 on SLICE only; BREAK shows its slices, edits need a user slot; the first
+ * andreahaku): in the EDIT cycle after EDIT 2 on SLICE only; PIANO shows its slices, edits need a user slot; the first
  * edit takes the slices shown (8 equal) as MAN and sets DIV MAN; KNOB 1 the marker (then END), KNOB 2 moves it,
  * KNOB 3 / 4 pick SPLIT / JOIN and OCT+ does it (it stays picked), OCT- drops the pick, then goes HOME; a key picks
  * its slice and the keys of the selected slice are lit; the slot is marked for the store; another engine: EDIT 1 */
@@ -3897,14 +3897,23 @@ static int test_slices(void)
     int bad = 0, ok;
     uint32_t n, j, p0, k, note;
     ui_power_on();
-    set_engine_of(TSEL, 13u);                        /* SLICE CHOP: BREAK, 16 */
+    set_engine_of(TSEL, 13u);                        /* SLICE CHOP: PIANO, 16 (SiZhu: BREAK removed) */
     bad += check("SLICES: SLICE's EDIT cycle EDIT 1 EDIT 2 SLICES VOICE VOICE 2 VOICE 3 EDIT 1", engine_cycle(CYC_S, NELEM(CYC_S)));
     go_page(GR_SLICES); frame();
     n = slice_count();
     p0 = TSEL->p[P_E1];
     turn(EN_K1, 2); turn(EN_K2, 3);
     ok = n == 16u && slice_sel() == 2u && TSEL->p[P_E1] == p0 && msg_is("SRC USR1-3 TO EDIT") && !slice_act_ready(2);
-    bad += check("SLICES on BREAK: its 16 slices shown, KNOB 1 picks; edits need USR1-3 (DIV unchanged)", ok);
+    bad += check("SLICES on PIANO: its 16 slices shown, KNOB 1 picks; edits need USR1-3 (DIV unchanged)", ok);
+    {   /* SRC 0, once BREAK (SiZhu removed it): SLICE's default and presets are PIANO (4); a stored 0 loads as PIANO,
+         * a live 0 plays PIANO, and knobs step over it */
+        const param_desc_t *d = &ENGINES[13]->edit[0];
+        ok = TSEL->p[P_E0] == (int16_t)SLC_SRC_PIANO && d->def == (int16_t)SLC_SRC_PIANO &&
+             SLICE_PRESETS[0].e[0] == (int16_t)SLC_SRC_PIANO && SLICE_PRESETS[1].e[0] == (int16_t)SLC_SRC_PIANO;
+        ok &= param_fit(d, 0) == (int32_t)SLC_SRC_PIANO && enum_skip(d, 0) && !enum_skip(d, 1) &&
+              slc_get(0) == slc_get(SLC_SRC_PIANO) && slc_get(0) != 0 && str_eq(N_SLC_SRC[0], "PIANO");
+        bad += check("SLICE SRC 0 (BREAK, removed): PIANO by default and in CHOP / STUTTER; a stored or live 0 plays PIANO; knobs skip it", ok);
+    }
     TSEL->p[P_E0] = 2;                               /* SRC USR2, empty: no slices (a sine plays): NO SAMPLE */
     frame();
     ok = slice_count() == 0u && (msg_is(MSG_NO_SAMPLE) || str_eq(ui.msg2, MSG_NO_SAMPLE));
