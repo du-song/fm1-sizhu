@@ -223,10 +223,10 @@ winds=[
       67:[66,8,100,13,64],68:[81,8,100,13,47],70:[95,7,92,14,20],72:[100,11,49,10,5],
       74:[100,12,12,6,3],96:[100,12,8,3,1]},
      [33,8,18,6,6,3,2])]
-def wind_tables(f):
+def wind_cycles():
+    """The upper cycles of the wind families, and the gain that keeps the level of each."""
     def energy(x):return math.sqrt(sum(v*v for v in x))
-    print('static const int8_t sz_air_upper[5][65] = {',file=f)
-    gains=[]
+    rows,gains=[],[]
     # An extra upper cycle for the bawu resonance near G4. Reuse
     # the existing oscillator and phase offsets when blending it.
     for spec,weights in winds+[(None,[30,2,30,5,7,2,3])]:
@@ -236,10 +236,16 @@ def wind_tables(f):
                   for i,w in enumerate(weights)) for k in range(65)]
         scale=124/max(map(abs,wave))
         gains.append(128/(scale*energy(weights)))
-        print('    {'+','.join(str(round(x*scale)) for x in wave)+'},',file=f)
-    print('};\nstatic const uint8_t sz_air_amp[4][37][5] = {',file=f)
-    for (spec,_),gain in zip(winds,gains):
-        print('    {',file=f)
+        rows.append([round(x*scale) for x in wave])
+    return rows,gains
+def air_amp(specs=None):
+    """sz_air_amp: [family][note 60 to 96][H1 to H4, upper cycle].
+
+    specs replaces the anchor rows of "winds" (tools/bench/tune_wind.py)."""
+    def energy(x):return math.sqrt(sum(v*v for v in x))
+    out=[]
+    for spec,gain in zip(specs or [w[0] for w in winds],wind_cycles()[1]):
+        rows=[]
         for n in range(60,97):
             lo=max(k for k in spec if k<=n)
             hi=min(k for k in spec if k>=n)
@@ -247,6 +253,17 @@ def wind_tables(f):
             x=[a+(b-a)*t for a,b in zip(spec[lo],spec[hi])]
             v=[round(a*122/energy(x)*(gain if i==4 else 1)) for i,a in enumerate(x)]
             assert max(v)<256
+            rows.append(v)
+        out.append(rows)
+    return out
+def wind_tables(f):
+    print('static const int8_t sz_air_upper[5][65] = {',file=f)
+    for row in wind_cycles()[0]:
+        print('    {'+','.join(map(str,row))+'},',file=f)
+    print('};\nstatic SZ_TABLE uint8_t sz_air_amp[4][37][5] = {',file=f)
+    for rows in air_amp():
+        print('    {',file=f)
+        for v in rows:
             print('        {'+','.join(map(str,v))+'},',file=f)
         print('    },',file=f)
     print('};',file=f)
@@ -287,9 +304,9 @@ def main():
         family.tables(f)
         wind_tables(f)
         high = erhu_high()
-        print('static const int8_t sz_erhu_high[260] = {'+','.join(map(str,high+erhu_tip(high)))+'};',file=f)
+        print('static SZ_TABLE int8_t sz_erhu_high[260] = {'+','.join(map(str,high+erhu_tip(high)))+'};',file=f)
         pair=erhu_lower(True)
-        print('static const int8_t sz_erhu_d[258] = {'+','.join(map(str,pair[0]+pair[1]))+'};',file=f)
+        print('static SZ_TABLE int8_t sz_erhu_d[258] = {'+','.join(map(str,pair[0]+pair[1]))+'};',file=f)
         print('static const int8_t sz_zheng[][258] = {',file=f)
         for mid,top in [(57,58),(60,61),(62,63),(69,70),(73,75)]:
             pair=cycles(0,mid,top)
@@ -297,7 +314,7 @@ def main():
         print('};',file=f)
         # Above MIDI 81 the source is already band-limited to at most
         # 11 partials. Store these cycles on a 64-point grid.
-        print('static const int8_t sz_wave[][3*258+2*130] = {',file=f)
+        print('static SZ_TABLE int8_t sz_wave[][3*258+2*130] = {',file=f)
         # Only the soft cycle of the shared touched harmonic is read.
         # Its zone offset is exactly half the paired zone offset.
         assert 45 in profiles and 45 not in family.anchors

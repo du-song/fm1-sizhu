@@ -5,20 +5,25 @@ import math
 anchors={
  6:{42: [36, 72, 55, 20, 6, 11, 5, 4, 3, 2], 46: [74, 52, 18, 10, 3, 4, 3, 3, 2, 1], 52: [37, 53, 56, 42, 7, 15, 8, 8, 9, 2], 60: [61, 60, 24, 15, 5, 17, 3, 5, 4, 2], 68: [69, 29, 54, 26, 6, 6, 7, 4, 7, 3]},
  47:{40: [36, 63, 43, 12, 20, 19, 6, 9, 9, 7], 48: [54, 45, 59, 4, 6, 10, 5, 3, 7, 7], 58: [72, 44, 32, 6, 17, 9, 12, 6, 6, 10], 65: [64, 49, 28, 16, 33, 6, 9, 3, 2, 2]},
- # Yueqin. Follow the bridge resonance from the high harmonics of the
- # middle strings toward H4-H6 above E5. Keep the treble headroom.
- 9:{56:[16, 48, 88, 49, 20, 14, 9, 5, 4, 4],
-    60:[32, 62, 51, 45, 40, 13, 11, 11, 14, 16],
-    62:[43, 62, 30, 41, 45, 14, 11, 17, 19, 15],
-    64:[69, 57, 35, 33, 34, 13, 14, 18, 17, 14],
-    66:[78, 47, 29, 33, 22, 13, 14, 16, 19, 12],
-    68:[83, 46, 25, 35, 12, 10, 14, 18, 22, 12],
-    70:[89, 55, 20, 9, 9, 16, 22, 14, 9, 6],
-    72:[90, 55, 21, 9, 10, 19, 18, 9, 4, 4],
-    74:[93, 48, 19, 10, 19, 26, 18, 9, 7, 4],
-    76:[89, 47, 14, 12, 32, 35, 8, 6, 3, 2],
-    78:[77, 47, 25, 36, 44, 16, 8, 2, 2, 1],
-    80:[84, 52, 13, 39, 31, 13, 3, 2, 1, 1],
+ # Yueqin. Between G#3 and G#4 the small body radiates little of the
+ # fundamental: H2 to H4 lead. Rows 56 to 80 are the result of
+ # tools/bench/tune_colour.py (bench v3, default patch, tune notes of the
+ # primary source, limit 8 dB, H1 floor 20, smooth 1). Keep the treble headroom.
+ # The owner preferred these rows to the released rows in a blind
+ # listening page on 2026-12-15. The tune notes are CTIS clips, used as a
+ # development reference only: no CTIS audio or spectra are in the table. The released rows are in 935e5b9:src/tools/family.py.
+ 9:{56:[20, 22, 100, 73, 25, 17, 14, 8, 5, 4],
+    60:[20, 36, 100, 82, 52, 14, 16, 14, 13, 14],
+    62:[31, 56, 98, 100, 50, 11, 13, 16, 13, 9],
+    64:[47, 61, 100, 74, 19, 8, 10, 11, 8, 6],
+    66:[72, 77, 100, 93, 14, 14, 9, 11, 10, 7],
+    68:[100, 83, 93, 100, 18, 15, 8, 11, 13, 7],
+    70:[100, 67, 51, 14, 15, 12, 11, 7, 4, 3],
+    72:[100, 56, 12, 6, 7, 9, 8, 4, 2, 2],
+    74:[100, 49, 8, 4, 8, 11, 8, 4, 3, 2],
+    76:[100, 50, 6, 5, 13, 14, 3, 2, 1, 1],
+    78:[100, 58, 11, 15, 19, 7, 3, 1, 1, 1],
+    80:[100, 60, 11, 16, 13, 5, 1, 1, 1, 1],
     84:[96, 45, 16, 24, 12, 6, 3, 2, 1, 1],
     92:[105, 32, 12, 7, 4, 2, 1, 1, 1, 1]},
  10:{40: [42, 27, 5, 61, 20, 43, 12, 7, 5, 5], 51: [32, 88, 22, 11, 2, 10, 14, 5, 2, 2], 63: [92, 23, 8, 14, 6, 2, 3, 1, 1, 1], 73: [85, 51, 12, 8, 6, 4, 2, 1, 1, 1]},
@@ -67,7 +72,9 @@ def rows(i):
 def tables(f):
     ids=list(anchors)
     assert (6 in ids)==(47 in ids)
-    print('static const uint8_t sz_colour[][28][10] = {',file=f)
+    # The host benchmark defines SZ_TABLE as empty to try other rows at run time.
+    print('#ifndef SZ_TABLE\n#define SZ_TABLE const\n#endif',file=f)
+    print('static SZ_TABLE uint8_t sz_colour[][28][10] = {',file=f)
     for i in ids:
         print('    { /* model',i,'*/',file=f)
         for row in rows(i):print('        {'+','.join(map(str,row))+'},',file=f)

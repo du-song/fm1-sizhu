@@ -78,7 +78,7 @@ typedef struct {
     uint8_t amp[8];
     uint16_t decay, slope;
 } sz_modes;
-static const sz_modes sz_struck[] = {
+static SZ_TABLE sz_modes sz_struck[] = {
     /* Bianzhong: anchor the first three modes to replica a-4
      * (1099, 1376, 2851 Hz). Other modes add a short metallic onset. */
     {{1024,1282,2656,3096,4094,5303,5890,6239},{118,20,50,58,40,24,17,12},61,97},

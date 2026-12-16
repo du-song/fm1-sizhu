@@ -442,27 +442,104 @@ static void phrase(int k,int block)
     midi_bend_target[0]=bend;
 }
 
+#ifdef SZ_BENCH
+/* tools/bench: SZ_SEQ is a note list, one "ms note velocity length_ms" per line. It replaces
+ * the built-in phrase; the preset and its effects stay. */
+static struct { int on, off, note, vel; } seq_ev[512];
+static int seq_n, bench_blocks;
+static void bench_load(const char *path)
+{
+    FILE *c=fopen(path,"r"); assert(c);
+    int ms, note, vel, len;
+    while(fscanf(c,"%d %d %d %d",&ms,&note,&vel,&len)==4) {
+        assert(seq_n<(int)NELEM(seq_ev) && note>0 && note<128 && vel>0 && vel<128 && len>0);
+        int on=block_at(ms), off=block_at(ms+len);
+        if(off<=on) off=on+1;
+        seq_ev[seq_n].on=on; seq_ev[seq_n].off=off; seq_ev[seq_n].note=note; seq_ev[seq_n].vel=vel; seq_n++;
+        if(off+block_at(1500)>bench_blocks) bench_blocks=off+block_at(1500);
+    }
+    fclose(c);
+    assert(seq_n);
+    /* A note ends before the same pitch starts again: its note-off must not stop the new note. */
+    for(int i=0;i<seq_n;i++) for(int j=0;j<seq_n;j++)
+        if(seq_ev[j].note==seq_ev[i].note && seq_ev[j].on>seq_ev[i].on && seq_ev[i].off>seq_ev[j].on)
+            seq_ev[i].off=seq_ev[j].on;
+}
+static void bench_play(int block)
+{
+    for(int i=0;i<seq_n;i++) if(seq_ev[i].off==block) trk_note_off(trk,seq_ev[i].note);
+    for(int i=0;i<seq_n;i++) if(seq_ev[i].on==block) trk_note_on(trk,seq_ev[i].note,seq_ev[i].vel);
+}
+#endif
+
 int main(int argc,char **argv)
 {
     host_tracks_init();
     song.g[G_RTYPE]=GP[G_RTYPE].def;
     for(int p=0;p<4;p++) host_preset(&trk[p],TRK_DEF[p][0],TRK_DEF[p][1]);
+#ifdef SZ_BENCH
+    /* tools/bench: replace the family colour rows or the wave cycles for a parameter search. */
+    if(getenv("SZ_COLOUR")) {
+        FILE *c=fopen(getenv("SZ_COLOUR"),"rb"); assert(c);
+        size_t got=fread(sz_colour,1,sizeof sz_colour,c);
+        assert(got==sizeof sz_colour); fclose(c);
+    }
+    if(getenv("SZ_AIR")) {
+        FILE *c=fopen(getenv("SZ_AIR"),"rb"); assert(c);
+        size_t got=fread(sz_air_amp,1,sizeof sz_air_amp,c);
+        assert(got==sizeof sz_air_amp); fclose(c);
+    }
+    if(getenv("SZ_STRUCK")) {
+        FILE *c=fopen(getenv("SZ_STRUCK"),"rb"); assert(c);
+        size_t got=fread(sz_struck,1,sizeof sz_struck,c);
+        assert(got==sizeof sz_struck); fclose(c);
+    }
+    if(getenv("SZ_ERHU")) {      /* sz_erhu_high (260 bytes), then sz_erhu_d (258 bytes) */
+        FILE *c=fopen(getenv("SZ_ERHU"),"rb"); assert(c);
+        size_t got=fread(sz_erhu_high,1,sizeof sz_erhu_high,c);
+        got+=fread(sz_erhu_d,1,sizeof sz_erhu_d,c);
+        assert(got==sizeof sz_erhu_high+sizeof sz_erhu_d); fclose(c);
+    }
+    if(getenv("SZ_WAVE")) {
+        FILE *c=fopen(getenv("SZ_WAVE"),"rb"); assert(c);
+        size_t got=fread(sz_wave,1,sizeof sz_wave,c);
+        assert(got==sizeof sz_wave); fclose(c);
+    }
+#endif
     if(argc==1) { checks(); return 0; }
     int k=atoi(argv[1]), dry=argc>3, note=dry?atoi(argv[3]):60;
     if(k>=0) host_preset(&trk[0],15,k);
-    if(argc>4) trk[0].p[P_E4]=atoi(argv[4]);
-    if(argc>5) trk[0].p[P_E7]=atoi(argv[5]);
+#ifdef SZ_BENCH
+    /* tools/bench: other values for E1, E2 and E3 of the preset ("31,112,76"). */
+    if(k>=0 && getenv("SZ_KNOBS")) {
+        int e[3]={-1,-1,-1};
+        sscanf(getenv("SZ_KNOBS"),"%d,%d,%d",&e[0],&e[1],&e[2]);
+        if(e[0]>=0) trk[0].p[P_E1]=e[0];
+        if(e[1]>=0) trk[0].p[P_E2]=e[1];
+        if(e[2]>=0) trk[0].p[P_E3]=e[2];
+    }
+#endif
+    /* A negative knob value keeps the value of the preset. */
+    if(argc>4 && atoi(argv[4])>=0) trk[0].p[P_E4]=atoi(argv[4]);
+    if(argc>5 && atoi(argv[5])>=0) trk[0].p[P_E7]=atoi(argv[5]);
     if(dry) {
         trk[0].p[P_E5]=argc>6?atoi(argv[6]):0;
         for(int i=P_DIST;i<=P_REV;i++) trk[0].p[i]=0;
     }
-    if(argc>7) trk[0].p[P_E6]=atoi(argv[7]);
+    if(argc>7 && atoi(argv[7])>=0) trk[0].p[P_E6]=atoi(argv[7]);
     int blocks=k<0?400*100:dry?4134:10400;
+    int seq=0;
+#ifdef SZ_BENCH
+    if(k>=0 && !dry && getenv("SZ_SEQ")) { bench_load(getenv("SZ_SEQ")); seq=1; blocks=bench_blocks; }
+#endif
     FILE *w=fopen(argv[2],"wb"); assert(w); wav_hdr(w,blocks*CTL);
     int peak=0;
     for(int f=0;f<blocks;f++) {
         if(k<0) { if(f%400==0) demo(f/400); }
         else if(dry) { if(!f) trk_note_on(trk,note,argc>8?atoi(argv[8]):110); }
+#ifdef SZ_BENCH
+        else if(seq) bench_play(f);
+#endif
         else phrase(k,f);
         tick();
         for(int i=0;i<CTL*2;i+=2) {

@@ -26,6 +26,21 @@ def cents(x,note):
     assert b>mag.max()*.1
     return 1200*np.log2((k+.5*(a-c)/(a-2*b))/center)
 
+def harmonic_cents(x,note):
+    ref=440*2**((note-69)/12)
+    z=x[1300:27500]
+    mag=abs(np.fft.rfft(z*np.hanning(len(z)),262144))
+    best=None
+    for h in range(1,7):
+        center=h*ref*262144/44100
+        if center*1.03>len(mag)-2: break
+        k=int(center*.97)+np.argmax(mag[int(center*.97):int(center*1.03)])
+        if best is None or mag[k]>best[0]: best=(mag[k],k,center)
+    b,k,center=best
+    a,c=mag[k-1],mag[k+1]
+    assert b>mag.max()*.1
+    return 1200*np.log2((k+.5*(a-c)/(a-2*b+c))/center)
+
 def render(k,file,*args):
     subprocess.run(['build/sz',str(k),str(file),*map(str,args)],check=True)
     return read(file)
@@ -37,6 +52,15 @@ with tempfile.TemporaryDirectory() as tmp:
             x=render(k,Path(tmp)/'tone.wav',note)
             errors.append(cents(x,note))
     print('Pitch tests',len(errors),'worst absolute cents',max(map(abs,errors)))
+    # The later pitched models and the tuned yunluo. A bowed or low plucked
+    # note can have a weak fundamental. Measure the strongest of H1 to H6.
+    later=[]
+    for k in [*range(32,36),*range(39,42),45,*range(46,50),51]:
+        for note in (45,53,60,69,76,81,88):
+            x=render(k,Path(tmp)/'tone.wav',note)
+            later.append(harmonic_cents(x,note))
+    print('Later pitch tests',len(later),'worst absolute cents',max(map(abs,later)))
+    assert max(map(abs,later))<5
     drops=[]
     for k in [0,*range(4,14),*range(27,32)]:
         x=render(k,Path(tmp)/'tone.wav',60)
