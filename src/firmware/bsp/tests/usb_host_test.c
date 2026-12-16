@@ -5,13 +5,19 @@
 /* USB MIDI host (chip/usb_host.c, usb_host_desc.h): the production code against a model of the SIE and of
  * what hangs on the cable. The model answers EP0 requests the way a keyboard, a hub and a mass-storage stick do,
  * so this tests the enumeration order, the hub handling, the packet filter and the fault paths. It does not test
- * the controller: the register sequences come from the AC79 SDK's USB0 host code and need a bench. */
+ * the controller: the register sequences come from the AC79 SDK's USB0 host code and need a bench.
+ * Changes for flutter (MPL-2.0, as the file), marked "(flutter)": the stick's bulk side (a BOT device on a RAM disk)
+ * and its tests, with FELUCCA_USB_HOST_MSC (run_usb_host_tests.sh's host-msc); USB0's interrupt modelled for it (SIEIE,
+ * the interrupt called from the main loop's waits) */
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "../chip/fm1_usb.h"
+#ifndef FELUCCA_USB_HOST_MSC
+#define FELUCCA_USB_HOST_MSC 0                          /* (flutter) (the stick's model below needs it before usb.c) */
+#endif
 
 /* ------------------------------------------------------- the devices --- */
 enum { KBD, HUB, STICK, NDEV };
@@ -91,6 +97,8 @@ static uint8_t devctl_ls;               /* the device is low speed */
 static uint32_t ctl_requests, setup_requests, rx_toggle_clears;
 static uint32_t tx_toggle_clears, off_count;
 static uint32_t root_resets, host_attaches, port_resets[8];
+static uint32_t sof_after, frame_n;                     /* (flutter) no frames go out until the bus's sof_after + 1st reset */
+static uint32_t ie_on, irq_dead, intr_quiet;            /* (flutter) USB0's interrupt: SIEIE; none comes; nothing pending */
 static uint32_t wire[512], wire_n;
 static dev_t_ *pend_dev;
 static uint8_t pend_addr;
@@ -109,10 +117,286 @@ static dev_t_ *by_addr(uint8_t a)
     return 0;
 }
 
+#if FELUCCA_USB_HOST_MSC
+/* ----------------------------------- (flutter) the stick's bulk side --- */
+/* The stick as a bulk-only (BOT) device: SCSI INQUIRY, TEST UNIT READY, REQUEST SENSE, READ CAPACITY(10), READ(10) and
+ * WRITE(10) on a RAM disk, through its bulk OUT (host EP1, TX) and IN (host EP2, RX). Both ends' data toggles are kept:
+ * a packet of the toggle its receiver has already seen is ACKed and dropped (counted in tog_errs), so a host that does
+ * not reset its toggle where the stick resets its own shows. Each DMA into the host's memory writes 4 bytes past the
+ * packet, as a DMA might: under ASan a buffer without room for them fails. Faults, each counting down: TEST UNIT READY
+ * not ready, a unit attention, a READ's data stage stalled, a phase error, a CSW of another tag, a WRITE's first packet
+ * NAKed for `busy` polls (a write the stick is busy with); nak: everything NAKed (a hung stick); hang_once: everything
+ * NAKed from its first bulk packet until it is reset or configured again, once (a stick whose first start fails, as
+ * the FM-1's first sticks did, and whose next works); cfg_refuse: its configuration descriptor refused that many times */
+enum { SK_CBW, SK_IN, SK_OUT, SK_CSW };
+#define SK_MAX 640u
+static struct {
+    uint8_t disk[SK_MAX * 512u];
+    uint32_t sectors, block;                            /* what READ CAPACITY says */
+    uint8_t state, halt_in, halt_out, d_in, d_out, h_in, h_out, tx_pend, nak, lun_stall;
+    uint8_t key, asc, ascq, resp[64], pkt[64];
+    const uint8_t *src;
+    uint8_t *dst;
+    uint32_t tag, dlen, have, done, status, phase_now;
+    uint32_t not_ready, ua, stall_read, phase, bad_tag, busy, busy_left, hang_once, cfg_refuse;
+    uint32_t cbws, resets, clears, tog_errs, proto_errs;
+} sk;
+
+static uint32_t sk_le(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+static uint32_t sk_be(const uint8_t *p) { return p[3] | (uint32_t)p[2] << 8 | (uint32_t)p[1] << 16 | (uint32_t)p[0] << 24; }
+static void sk_put(uint8_t *p, uint32_t v, int be)
+{
+    for (int i = 0; i < 4; i++)
+        p[be ? 3 - i : i] = (uint8_t)(v >> (8 * i));
+}
+
+static void sk_init(uint32_t sectors, uint32_t block)
+{
+    uint32_t i;
+    memset(&sk, 0, sizeof sk);
+    sk.sectors = sectors;
+    sk.block = block;
+    for (i = 0; i < sizeof sk.disk; i++)
+        sk.disk[i] = (uint8_t)(i * 7u + (i >> 9));
+}
+
+static void sk_reset(void)                              /* a bus or port reset, SET_CONFIGURATION: the pipes as new */
+{
+    sk.state = SK_CBW;
+    sk.halt_in = sk.halt_out = sk.d_in = sk.d_out = sk.tx_pend = 0;
+    sk.busy_left = 0;
+    if (sk.hang_once == 2u)
+        sk.nak = 0, sk.hang_once = 0;
+}
+
+static void sk_hang_once(void)                          /* its first bulk packet: hung, until it is reset */
+{
+    if (sk.hang_once == 1u)
+        sk.nak = 1, sk.hang_once = 2;
+}
+
+static int sk_here(void) { return by_addr(common[0]) == &dev[STICK]; }
+static void sk_sense(uint8_t key, uint8_t asc) { sk.key = key, sk.asc = asc, sk.ascq = 0; }
+
+static void sk_command(const uint8_t *c)                /* a CBW */
+{
+    const uint8_t *cdb = c + 15;
+    uint32_t in = c[12] & 0x80u, lba = sk_be(cdb + 2), n = (uint32_t)cdb[7] << 8 | cdb[8];
+    sk.cbws++;
+    sk.tag = sk_le(c + 4);
+    sk.dlen = sk_le(c + 8);
+    sk.done = sk.have = sk.status = 0;
+    sk.src = sk.resp;
+    sk.dst = 0;
+    sk.phase_now = sk.phase ? (sk.phase--, 1u) : 0u;
+    switch (cdb[0]) {
+    case 0x12:                                          /* INQUIRY */
+        memset(sk.resp, 0, 36);
+        sk.resp[1] = 0x80;                              /* removable */
+        sk.resp[2] = 2;
+        sk.resp[4] = 31;
+        memcpy(sk.resp + 8, "TEST    STIK 2.0        1.00", 28);
+        sk.have = 36;
+        break;
+    case 0x00:                                          /* TEST UNIT READY */
+        if (sk.not_ready) {
+            sk.not_ready--;
+            sk.status = 1;
+            sk_sense(2, 0x3A);                          /* NOT READY, medium not present */
+        }
+        break;
+    case 0x03:                                          /* REQUEST SENSE (fixed format) */
+        memset(sk.resp, 0, 18);
+        sk.resp[0] = 0x70;
+        sk.resp[2] = sk.key;
+        sk.resp[7] = 10;
+        sk.resp[12] = sk.asc;
+        sk.resp[13] = sk.ascq;
+        sk.have = 18;
+        sk_sense(0, 0);
+        break;
+    case 0x25:                                          /* READ CAPACITY(10) */
+        sk_put(sk.resp, sk.sectors - 1u, 1);
+        sk_put(sk.resp + 4, sk.block, 1);
+        sk.have = 8;
+        break;
+    case 0x28:                                          /* READ(10) */
+    case 0x2A:                                          /* WRITE(10) */
+        if (sk.ua) {
+            sk.ua--;
+            sk.status = 1;
+            sk_sense(6, 0x28);                          /* UNIT ATTENTION, the medium may have changed */
+        } else if (lba > sk.sectors || n > sk.sectors - lba || n * 512u != sk.dlen || !in != (cdb[0] == 0x2A)) {
+            sk.status = 1;
+            sk_sense(5, 0x21);                          /* ILLEGAL REQUEST (the host checks its range itself) */
+            sk.proto_errs++;
+        } else if (cdb[0] == 0x28 && sk.stall_read) {
+            sk.stall_read--;
+            sk.status = 1;
+            sk_sense(3, 0x11);                          /* MEDIUM ERROR, unrecovered read error */
+        } else if (cdb[0] == 0x28) {
+            sk.src = sk.disk + lba * 512u;
+            sk.have = n * 512u;
+        } else {
+            sk.dst = sk.disk + lba * 512u;
+            sk.have = n * 512u;
+            sk.busy_left = sk.busy;
+        }
+        break;
+    default:
+        sk.status = 1;
+        sk_sense(5, 0x20);                              /* ILLEGAL REQUEST, invalid command */
+        break;
+    }
+    if (!sk.dlen) {
+        sk.state = SK_CSW;
+    } else if (sk.status) {                             /* the data refused: its pipe halted (BOT 6.7.2, 6.7.3) */
+        if (in)
+            sk.halt_in = 1;
+        else
+            sk.halt_out = 1;
+        sk.state = SK_CSW;
+    } else {
+        sk.state = in ? SK_IN : SK_OUT;
+    }
+}
+
+static int sk_out(const uint8_t *p, uint32_t n)         /* a packet on the bulk OUT: 0 ACK, -1 STALL, -2 NAK */
+{
+    sk_hang_once();
+    if (sk.nak)
+        return -2;
+    if (sk.halt_out)
+        return -1;
+    if (sk.h_out != sk.d_out) {                         /* ACKed and dropped: a toggle the stick has seen */
+        sk.tog_errs++;
+        sk.h_out ^= 1u;
+        return 0;
+    }
+    sk.h_out ^= 1u;
+    sk.d_out ^= 1u;
+    if (sk.state == SK_CBW && n == 31u && !memcmp(p, "USBC", 4)) {
+        sk_command(p);
+    } else if (sk.state == SK_OUT) {
+        uint32_t k = n < sk.dlen - sk.done ? n : sk.dlen - sk.done;
+        if (sk.dst)
+            memcpy(sk.dst + sk.done, p, k);
+        sk.done += k;
+        if (sk.done >= sk.dlen)
+            sk.state = SK_CSW;
+    } else {
+        sk.proto_errs++;                                /* (a packet the stick did not expect) */
+    }
+    return 0;
+}
+
+static int sk_in(void)                                  /* an IN token: the packet in sk.pkt (its bytes), -1 STALL, -2 NAK */
+{
+    uint32_t k, end;
+    sk_hang_once();
+    for (;;) {
+        if (sk.nak)
+            return -2;
+        if (sk.halt_in)
+            return -1;
+        if (sk.state == SK_IN) {
+            end = sk.have < sk.dlen ? sk.have : sk.dlen;
+            k = end - sk.done < 64u ? end - sk.done : 64u;
+            memcpy(sk.pkt, sk.src + sk.done, k);
+            sk.done += k;
+            if (sk.done >= end) {
+                sk.state = SK_CSW;
+                if (sk.done < sk.dlen && k == 64u)
+                    sk.halt_in = 1;                     /* less than asked, and no short packet to say so: halted */
+            }
+        } else if (sk.state == SK_CSW) {
+            memcpy(sk.pkt, "USBS", 4);
+            sk_put(sk.pkt + 4, sk.tag + (sk.bad_tag ? (sk.bad_tag--, 1u) : 0u), 0);
+            sk_put(sk.pkt + 8, sk.dlen - sk.done, 0);
+            sk.pkt[12] = sk.phase_now ? 2u : (uint8_t)sk.status;
+            k = 13;
+            sk.state = SK_CBW;
+        } else {
+            return -2;                                  /* nothing to send */
+        }
+        if (sk.d_in != sk.h_in) {                       /* the host ACKs and drops a toggle it has seen: lost */
+            sk.d_in ^= 1u;
+            sk.tog_errs++;
+            continue;
+        }
+        sk.d_in ^= 1u;
+        sk.h_in ^= 1u;
+        return (int)k;
+    }
+}
+
+static void sk_tx_done(int r)
+{
+    regs[1][17] = r == 0 ? 0u : r == -1 ? 0x20u : 3u;   /* ACK: TxPktRdy and FIFONotEmpty clear; RxStall; NAK: held */
+    sk.tx_pend = r == -2;
+}
+
+static void sk_tx(uint32_t v)                           /* host EP1's TXCSR1 written, the stick addressed */
+{
+    if (v & 0x40u)
+        sk.h_out = 0;                                   /* ClrDataTog */
+    if (!(v & 1u)) {
+        regs[1][17] = 0;                                /* flushed, or the flags cleared: a packet held is gone */
+        sk.tx_pend = 0;
+        return;
+    }
+    if (bus_dead) {
+        regs[1][17] = 0x04;                             /* no handshake */
+        return;
+    }
+    if (sk.state == SK_OUT && sk.busy_left && !sk.nak && !sk.halt_out) {
+        regs[1][17] = 3;                                /* NAKed until busy_left reads have passed (sk_tx_poll) */
+        sk.tx_pend = 1;
+        return;
+    }
+    sk_tx_done(sk_out(ep_tadr[1], ep_cnt[1]));
+}
+
+static void sk_tx_poll(void)                            /* TXCSR1 read: a packet held back, taken at last */
+{
+    if (sk.tx_pend && sk.busy_left && !--sk.busy_left)
+        sk_tx_done(sk_out(ep_tadr[1], ep_cnt[1]));
+}
+
+static void sk_rx(uint32_t v)                           /* host EP2's RXCSR1 written, the stick addressed */
+{
+    int k;
+    if (v & 0x80u)
+        sk.h_in = 0;                                    /* ClrDataTog */
+    if (v != 0x20u) {                                   /* 0x10 releases the packet; 0 and 0x90 clear the flags */
+        regs[2][20] = v == 0x10u ? (uint8_t)(regs[2][20] & ~1u) : 0u;
+        return;
+    }
+    if (bus_dead) {
+        regs[2][20] = 0x04;
+        return;
+    }
+    k = sk_in();
+    if (k < 0) {
+        regs[2][20] = k == -1 ? 0x40u : 0x20u;          /* RxStall; NAK: the request stays */
+        return;
+    }
+    assert(ep_radr[2]);
+    memcpy(ep_radr[2], sk.pkt, (size_t)k);
+    memset((uint8_t *)ep_radr[2] + k, 0xEE, 4);         /* (the word past the packet: see above) */
+    regs[2][22] = (uint8_t)k;
+    regs[2][23] = 0;
+    regs[2][20] = 1;
+}
+#endif
+
 static void bus_reset(void)
 {
     int i;
     root_resets++;
+#if FELUCCA_USB_HOST_MSC
+    sk_reset();                                         /* (flutter) */
+#endif
     for (i = 0; i < NDEV; i++) {
         dev[i].addr = 0;
         dev[i].cfg = 0;
@@ -142,6 +426,12 @@ static int answer(dev_t_ *d, const uint8_t *s)
         memcpy(rsp, dd, 18);
         n = 18;
     } else if (rt == 0x80 && rq == 6 && (val >> 8) == 2) {
+#if FELUCCA_USB_HOST_MSC
+        if (d == &dev[STICK] && sk.cfg_refuse) {        /* (flutter) refused, then answered when asked again */
+            sk.cfg_refuse--;
+            return 0;
+        }
+#endif
         memcpy(rsp, d->cfgd, d->cfglen);
         n = d->cfglen;
     } else if (rt == 0x80 && rq == 6 && (val >> 8) == 3 && str_on) {   /* strings: languages, then iProduct (2) */
@@ -172,6 +462,10 @@ static int answer(dev_t_ *d, const uint8_t *s)
     } else if (rt == 0x00 && rq == 9) {
         d->cfg = (uint8_t)val;
         d->seen_set_cfg++;
+#if FELUCCA_USB_HOST_MSC
+        if (d == &dev[STICK])
+            sk_reset();                                 /* (flutter) */
+#endif
     } else if (rt == 0x01 && rq == 11) {
         d->alt = (uint8_t)val;
         d->seen_set_if++;
@@ -188,6 +482,10 @@ static int answer(dev_t_ *d, const uint8_t *s)
                 dev[c].in_default = 1;
                 dflt = &dev[c];
             }
+#if FELUCCA_USB_HOST_MSC
+            if (c == STICK)
+                sk_reset();                             /* (flutter) */
+#endif
         }
     } else if (rt == 0x23 && rq == 1 && d->ports) {
         if (val == 16)
@@ -202,6 +500,23 @@ static int answer(dev_t_ *d, const uint8_t *s)
         rsp[2] = d->port_chg[idx];
         rsp[3] = 0;
         n = 4;
+#if FELUCCA_USB_HOST_MSC
+    } else if (d == &dev[STICK] && rt == 0xA1 && rq == 0xFE) {   /* (flutter) GET MAX LUN */
+        if (sk.lun_stall)
+            return 0;
+        rsp[0] = 0;
+        n = 1;
+    } else if (d == &dev[STICK] && rt == 0x21 && rq == 0xFF) {   /* Bulk-Only Mass Storage Reset: halts and toggles kept */
+        sk.resets++;
+        sk.state = SK_CBW;
+        sk.busy_left = 0;
+    } else if (d == &dev[STICK] && rt == 0x02 && rq == 1 && val == 0 && (idx == 0x81 || idx == 0x02)) {
+        sk.clears++;                                    /* CLEAR_FEATURE(ENDPOINT_HALT): its toggle back to DATA0 */
+        if (idx == 0x81)
+            sk.halt_in = sk.d_in = 0;
+        else
+            sk.halt_out = sk.d_out = 0;
+#endif
     } else {
         return 0;
     }
@@ -278,6 +593,12 @@ static void mock_write(uint32_t r, uint32_t v)
         }
     } else if (index_reg == 1 && r == 17) {
         if (v & 0x40u) tx_toggle_clears++;
+#if FELUCCA_USB_HOST_MSC
+        if (sk_here()) {
+            sk_tx(v);                                   /* (flutter) the stick's bulk OUT */
+            return;
+        }
+#endif
         regs[1][17] = v & 1u ? 3u : 0u;               /* TXPKTRDY/FIFONotEmpty until an explicit ACK */
     } else if (index_reg == 1 && r == 20) {
         if (v == 0x20) {
@@ -291,6 +612,10 @@ static void mock_write(uint32_t r, uint32_t v)
         } else {
             regs[1][20] = (uint8_t)v;
         }
+#if FELUCCA_USB_HOST_MSC
+    } else if (index_reg == 2 && r == 20 && sk_here()) {
+        sk_rx(v);                                       /* (flutter) the stick's bulk IN */
+#endif
     } else {
         regs[index_reg][r] = (uint8_t)v;
     }
@@ -302,6 +627,16 @@ static uint32_t mock_dt(void)
     uint32_t r = last_read;
     if (r == 15)
         return devctl_ls ? 0x20u : 0x40u;
+#if FELUCCA_USB_HOST_MSC
+    if (r == 12 || r == 13)                             /* (flutter) the frame number: going out once the bus has had
+                                                         * more than sof_after resets (as the FM-1's first session) */
+        return root_resets > sof_after ? (r == 12 ? (uint8_t)++frame_n : 0u) : 0u;
+    if (index_reg == 1 && r == 17)
+        sk_tx_poll();                                   /* (flutter) */
+    if (r == 6 && ie_on)
+        return intr_quiet ? 0u : 0x08u;                 /* (flutter) INTRUSB while the interrupt is on: a SOF each
+                                                         * millisecond (intr_quiet: nothing, an interrupt that stays) */
+#endif
     return r < 16 ? common[r] : regs[index_reg][r];
 }
 static void mock_enable(uint32_t eps) { (void)eps; }
@@ -340,6 +675,18 @@ static void fm1_delay_ms(uint32_t ms) { (void)ms; }
 #define fm1_usb_line mock_line
 #define fm1_usb_sof_take mock_zero
 #define fm1_wdt_feed() (fm1_ms++)                       /* the host code's waits run on this clock */
+#define UD_CON0() 0u                                    /* (flutter) the stick's trace: CON0 is not modelled */
+#define UD_TICKS() 0u                                   /* (flutter) nor the time's ticks (usb_drive_timing) */
+#define UD_TICKS_PER_US 24u
+#if FELUCCA_USB_HOST_MSC                                /* (flutter) USB0's interrupt: SIEIE, and the interrupt itself
+                                                         * called from the main loop's waits while it is on (none comes
+                                                         * with irq_dead) */
+void fm1_usb_irq(void);
+#define UD_IE() ie_on
+#define UD_IE_SET(on) ((void)(ie_on = (on) != 0))
+#define UD_IRQ_ATTACH() ((void)0)
+#define UD_IRQ_SIM() (ie_on && !irq_dead ? fm1_usb_irq() : (void)0)
+#endif
 #define RING_PUBLISH() ((void)0)
 #ifndef TEST_UAC
 #define TEST_UAC 0
@@ -655,6 +1002,7 @@ static void connect(int which)
     devices_init();
     root = which;
     bus_dead = devctl_ls = ep0_timeout = 0;
+    sof_after = 0;
     slow_until = 0;
     memset(common, 0, sizeof common);
     memset(regs, 0, sizeof regs);
@@ -1235,23 +1583,542 @@ static void test_mode_lifecycle(void)
     puts("USB host: mode API, audio/CDC stop, link generation, retry exclusion and detach: OK");
 }
 
+#if FELUCCA_USB_HOST_MSC
+/* ------------------------------------------------ (flutter) the stick --- */
+static void test_parse_msc(void)
+{
+    uh_msc_t s;
+    uint8_t d[32];
+    assert(uh_parse_msc(stick_cfg, 32, &s) && s.cfg == 1 && s.iface == 0 && s.in_ep == 1 && s.out_ep == 2 &&
+           s.in_mps == 64 && s.out_mps == 64);
+    assert(!uh_parse_msc(kbd_cfg, kbd_cfg_len, &s) && !uh_parse_msc(hub_cfg, 25, &s));
+    assert(!uh_parse_msc(stick_cfg, 25, &s));           /* cut after the IN endpoint */
+    memcpy(d, stick_cfg, 32);
+    d[22] = 0, d[23] = 2, d[29] = 0, d[30] = 2;         /* high-speed bulk 512 at full speed: taken as 64 */
+    assert(uh_parse_msc(d, 32, &s) && s.in_mps == 64 && s.out_mps == 64);
+    d[16] = 0;                                          /* CBI, not bulk-only */
+    assert(!uh_parse_msc(d, 32, &s));
+    d[16] = 0x50, d[15] = 2;                            /* ATAPI, not SCSI */
+    assert(!uh_parse_msc(d, 32, &s));
+    d[15] = 6, d[21] = 3;                               /* an interrupt IN */
+    assert(!uh_parse_msc(d, 32, &s));
+    puts("USB host (flutter): a stick's interface and bulk endpoints found, others not: OK");
+}
+
+static int drive_up(void)                               /* the main loop until a stick is ready, or refused */
+{
+    for (int k = 0; k < 600 && !usb_host_drive() && uh.msg != UH_MSG_NODRIVE; k++) {
+        fm1_ms += 20;
+        usb_host_task(fm1_ms);
+    }
+    return (int)usb_host_drive();
+}
+
+static void drive_tasks(int n)                          /* the main loop between commands */
+{
+    while (n--) {
+        fm1_ms += 20;
+        usb_host_task(fm1_ms);
+    }
+}
+
+static void drive_off(void)
+{
+    usb_host_switch(0);
+    usb_host_task(fm1_ms);
+    assert(!uh.on && !ud.on && !usb_host_drive() && uh.msg == UH_MSG_OFF);
+    uh.msg = 0;
+}
+
+/* A stick, direct or on the hub's port 1: started (not ready at first), named, sized; written and
+ * read in whole sectors from buffers aligned or not, in commands of UD_MAX_N; a unit attention, a stalled read, a phase
+ * error and a CSW of another tag each recovered from, the toggles in step; a write held back waited for, one held back
+ * too long given up; pulled out between commands and during one (direct), or from the hub's port; back again */
+static void test_stick(int via_hub)
+{
+    static uint8_t w[300 * 512 + 8] __attribute__((aligned(4))), rd[300 * 512 + 8] __attribute__((aligned(4)));
+    uint32_t c[6], i, t, to, cmds, resets, clears;
+    uint8_t *wu = w + 1;                                /* (unaligned) */
+    connect(via_hub ? HUB : STICK);
+    sk_init(600, 512);
+    sk.not_ready = 3;
+    sk.lun_stall = 1;                                   /* (GET MAX LUN, were it asked: refused) */
+    host_on();
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE && !uh.run);
+    uh.msg = 0;
+    assert(usb_drive_sectors() == 600 && !strcmp(usb_drive_name(), "TEST STIK 2.0") && !sk.not_ready);
+    assert(dev[STICK].cfg == 1 && uh.dev == dev[STICK].addr && dev[STICK].addr == (via_hub ? 2 : 1) &&
+           ud.port == (via_hub ? 1u : 0u));
+    assert(regs[1][24] == 0x22 && regs[2][26] == 0x21 && regs[1][16] == 0xFF && regs[2][19] == 0xFF);
+
+    for (i = 0; i < 300u * 512u; i++)
+        wu[i] = (uint8_t)(i * 13u + (i >> 9) + 5u);
+    cmds = sk.cbws;
+    assert(usb_drive_write(10, wu, 300) == 0);
+    assert(sk.cbws == cmds + 3u && !memcmp(sk.disk + 10 * 512, wu, 300 * 512));   /* 128 + 128 + 44 */
+    assert(usb_drive_read(10, rd, 300) == 0 && !memcmp(rd, wu, 300 * 512));
+    assert(usb_drive_read(11, rd + 3, 7) == 0 && !memcmp(rd + 3, sk.disk + 11 * 512, 7 * 512));
+    assert(usb_drive_read(599, rd, 1) == 0 && !memcmp(rd, sk.disk + 599 * 512, 512));
+    assert(usb_drive_read(599, rd, 2) == UD_E_RANGE && usb_drive_write(0, wu, 601) == UD_E_RANGE);
+    for (i = 0; i < 12u; i++) {                         /* the main loop between commands (on the hub: its port polled) */
+        drive_tasks(1);
+        assert(usb_drive_read(10 + i, rd, 1) == 0 && !memcmp(rd, wu + i * 512, 512));
+    }
+    assert(usb_host_drive() && !uh.msg);
+
+    usb_drive_counts(c);
+    t = c[1];
+    sk.ua = 1;                                          /* a unit attention: its sense read, the command again */
+    assert(usb_drive_read(10, rd, 4) == 0 && !memcmp(rd, wu, 4 * 512));
+    usb_drive_counts(c);
+    assert(c[1] == t + 1u && c[5] == 0x062800u);
+    clears = sk.clears;
+    sk.stall_read = 1;                                  /* a read's data stage stalled: the halt cleared, again */
+    assert(usb_drive_read(10, rd, 130) == 0 && !memcmp(rd, wu, 130 * 512) && sk.clears == clears + 1u);
+    usb_drive_counts(c);
+    assert(c[5] == 0x031100u);
+    resets = sk.resets;
+    sk.phase = 1;                                       /* a phase error: reset recovery (both halts cleared), again */
+    assert(usb_drive_read(20, rd, 3) == 0 && !memcmp(rd, wu + 10 * 512, 3 * 512) && sk.resets == resets + 1u);
+    sk.bad_tag = 1;                                     /* a CSW of another command: the same */
+    assert(usb_drive_write(20, wu + 10 * 512, 3) == 0 && sk.resets == resets + 2u && sk.clears == clears + 5u);
+
+    usb_drive_counts(c);
+    to = c[4];
+    sk.busy = 1200;                                     /* each write's first packet held back 1.2 s: waited for */
+    t = fm1_ms;
+    assert(usb_drive_write(400, wu, 200) == 0 && !memcmp(sk.disk + 400 * 512, wu, 200 * 512));
+    assert(fm1_ms - t >= 2u * 1199u);                   /* (two commands, each held 1200 reads of TXCSR1, 1 ms apart) */
+    sk.busy = 4000;                                     /* past UD_DATA_MS: timed out, recovered, again, given up */
+    assert(usb_drive_write(400, wu + 512, 1) == UD_E_IO && usb_host_drive());
+    usb_drive_counts(c);
+    assert(c[4] == to + 2u);
+    sk.busy = 0;
+    assert(usb_drive_write(400, wu + 512, 1) == 0 && usb_drive_read(400, rd, 1) == 0 && !memcmp(rd, wu + 512, 512));
+    assert(!sk.tog_errs && !sk.proto_errs);
+
+    if (!via_hub) {
+        line_state = 0;                                 /* pulled out between commands: 100 ms of a quiet line */
+        drive_tasks(4);
+        assert(usb_host_drive() && !uh.msg);
+        drive_tasks(1);
+        assert(uh.msg == UH_MSG_LOST && !usb_host_drive() && usb_drive_read(0, rd, 1) == UD_E_STATE);
+        uh.msg = 0;
+        drive_tasks(50);
+        assert(!uh.msg && !ud.on);
+        bus_reset();
+        line_state = 2;                                 /* back: the same disk */
+        assert(drive_up() && uh.msg == UH_MSG_DRIVE);
+        uh.msg = 0;
+        assert(usb_drive_read(10, rd, 300) == 0 && !memcmp(rd, sk.disk + 10 * 512, 300 * 512));
+        bus_dead = 1;                                   /* pulled out during a command: refused at once, then LOST */
+        line_state = 0;
+        t = fm1_ms;
+        assert(usb_drive_read(0, rd, 1) == UD_E_GONE && fm1_ms - t < 2000u && !usb_host_drive());
+        drive_tasks(1);
+        assert(uh.msg == UH_MSG_LOST && !ud.on);
+        uh.msg = 0;
+        bus_dead = 0;
+        bus_reset();
+        line_state = 2;
+        assert(drive_up() && uh.msg == UH_MSG_DRIVE);
+        uh.msg = 0;
+    } else {
+        dev[HUB].port_dev[1] = 0;                       /* pulled from the hub's port: seen within 100 ms */
+        dev[HUB].port_en[1] = 0;
+        dev[HUB].port_chg[1] |= 1;
+        drive_tasks(6);
+        assert(uh.msg == UH_MSG_LOST && !usb_host_drive());
+        uh.msg = 0;
+        assert(enumerate() && uh.msg == UH_MSG_MIDI);   /* the hub found again, and the keyboard on its port 3 */
+        uh.msg = 0;
+    }
+    assert(!sk.tog_errs && !sk.proto_errs);
+    drive_off();
+    printf("USB host (flutter): stick %s: started, read and written, recovered (attention, stall, phase, tag, busy), "
+           "unplugged, back: OK\n", via_hub ? "behind a hub" : "direct");
+}
+
+static uint32_t ev_at(const uint32_t *ev, uint32_t n, uint32_t op)   /* the trace's first event of op (n: none) */
+{
+    uint32_t i;
+    for (i = 0; i < n && ev[2 * i] >> 24 != op; i++)
+        ;
+    return i;
+}
+
+/* Sticks not taken: 4096-byte sectors (NO DRIVE once, quiet until unplugged, then a good one taken), one never ready
+ * (given up after 5 s), one that NAKs everything (INQUIRY twice in each of the two ways, each recovered from, the
+ * stick found again for each; given up in bounded time, then quiet) */
+static void test_stick_refused(void)
+{
+    const uint32_t *ev;
+    uint32_t t, i, n, f;
+    connect(STICK);
+    sk_init(600, 4096);
+    host_on();
+    assert(!drive_up() && uh.msg == UH_MSG_NODRIVE && !ud.on && !uh.run);
+    n = usb_drive_trace(&ev);
+    assert(n && ev[2 * n - 2] >> 16 == (0xFF00u | UD_WHY_SIZE) && (ev[2 * n - 1] & 0xFFFFu) == 4096u);
+    uh.msg = 0;
+    drive_tasks(400);
+    assert(!uh.msg && !usb_host_drive() && dev[STICK].seen_probe == 1 && root_resets == 1);
+    line_state = 0;
+    drive_tasks(5);
+    sk.block = 512;
+    line_state = 2;
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE && root_resets == 2);
+    uh.msg = 0;
+    drive_off();
+
+    connect(STICK);
+    sk_init(600, 512);
+    sk.not_ready = 1000;
+    host_on();
+    t = fm1_ms;
+    assert(!drive_up() && uh.msg == UH_MSG_NODRIVE && fm1_ms - t < 8000u);
+    uh.msg = 0;
+    usb_host_switch(0);
+    usb_host_task(fm1_ms);
+    uh.msg = 0;
+
+    connect(STICK);
+    sk_init(600, 512);
+    sk.nak = 1;
+    host_on();
+    for (i = 0; i < 2u; i++) {
+        t = fm1_ms;
+        assert(!drive_up() && uh.msg == UH_MSG_NODRIVE && sk.resets == 2u * (i + 1u) && fm1_ms - t < 8000u);
+        n = usb_drive_trace(&ev);
+        f = ev_at(ev, n, 0xF0u);
+        assert(f < n && ev[0] >> 24 == 0xF8u && ev[2] >> 24 == 0xE0u && (ev[2 * f] >> 16 & 0xFFu) == i &&
+               ev[2 * n - 2] >> 16 == (0xFF00u | UD_WHY_INQ | (i < 1u ? 0x80u : 0u)));
+        uh.msg = 0;
+    }
+    drive_tasks(400);
+    assert(!uh.msg && sk.resets == 4u);
+    usb_host_switch(0);
+    usb_host_task(fm1_ms);
+    uh.msg = 0;
+    puts("USB host (flutter): sticks refused (4096-byte sectors, never ready, hung in every way), in bounded time: OK");
+}
+
+/* The start's ways and its trace: a stick whose first start hangs refused the first way, at once (its trace: the
+ * stick, its interface, SET_CONFIGURATION, the start, no GET MAX LUN, INQUIRY's CBW timed out with the registers, the
+ * recovery, the end: another way next), then found again and started the second, slowly (a second's settle); read and
+ * written as any other; the first way again after the switch */
+static void test_stick_ways(void)
+{
+    const uint32_t *ev;
+    uint32_t n, i, f, snap = 0, rec = 0, c[16];
+    uint8_t rd[512] __attribute__((aligned(4)));
+    connect(STICK);
+    sk_init(600, 512);
+    sk.hang_once = 1;
+    host_on();
+    assert(!drive_up() && uh.msg == UH_MSG_NODRIVE);
+    n = usb_drive_trace(&ev);
+    f = ev_at(ev, n, 0xF0u);                            /* the probe's: from the bus reset (its bus first) */
+    assert(ev[0] >> 16 == 0xF800u && ev[2] >> 16 == 0xE000u && (ev[2] >> 8 & 0xFFu) == 8u && ev[3] >> 16 == 8u &&
+           ev[4] >> 24 == 0xE1u);                       /* (EP0: 8) */
+    i = ev_at(ev, n, 0xE3u);
+    assert(i < f && (ev[2 * i] & 0xFFu) == 8u && ev[2 * i + 1] == (0x0650u << 16 | 0x0102u));   /* (class 8, SCSI, BOT) */
+    assert(ev_at(ev, n, 0xE4u) + 1u == f && (ev[2 * f - 2] >> 8 & 0xFFu) == 0u);   /* SET_CONFIGURATION, then the start */
+    assert(n >= f + 5u && ev[2 * f] >> 16 == 0xF000u && (ev[2 * f] & 0xFFu) == 0x12u && (ev[2 * f + 1] & 0xFFFFu) == 0x0100u);
+    assert(ev[2 * f + 2] >> 24 == 0xF1u);
+    for (i = 0; i < n; i++) {
+        uint32_t op = ev[2 * i] >> 24, st = ev[2 * i] >> 16 & 0xFFu;
+        snap += op == 0xFCu && st == 1u && (ev[2 * i] >> 8 & 0x01u);   /* (TXCSR1: the CBW held) */
+        rec += op == 0xFDu && st == 0u;
+        assert(op != 0xFEu);                            /* (no GET MAX LUN) */
+        assert(op != 0x12u || st == 1u);                /* (each INQUIRY's CBW never taken) */
+    }
+    assert(snap == 1 && rec == 2 && ev[2 * n - 2] >> 16 == (0xFF00u | 0x80u | UD_WHY_INQ));
+    uh.msg = 0;
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE && ud_way == 1);
+    uh.msg = 0;
+    n = usb_drive_trace(&ev);
+    f = ev_at(ev, n, 0xF0u);
+    i = ev_at(ev, n, 0x12u);
+    assert(f < i && i < n && ev[2 * f] >> 16 == 0xF001u && ev[2 * n - 2] >> 16 == 0xFF00u);
+    assert(ev[2 * n - 1] >> 16 >= 1000u);               /* (slowly: a second's settle) */
+    for (i = 0; i < n; i++)
+        assert(ev[2 * i] >> 24 != 0xFEu);
+    usb_drive_timing(c);                                /* (from here: the packets of a write and a read) */
+    assert(usb_drive_write(5, sk.disk + 7 * 512, 1) == 0 && usb_drive_read(5, rd, 1) == 0 &&
+           !memcmp(rd, sk.disk + 7 * 512, 512) && !sk.tog_errs && !sk.proto_errs);
+    usb_drive_timing(c);
+    assert(c[0] == 20u && c[4] == 24u && c[8] == 20u);  /* (each: a CBW, eight of data, a CSW; no time passes) */
+    usb_drive_timing(c);
+    assert(!c[0]);
+    drive_off();
+    assert(ud_way == 0);
+    puts("USB host (flutter): a stick only the second way starts: found again, started, traced; its packets timed: OK");
+}
+
+/* A stick that answered and then refused a request (its configuration descriptor), as the FM-1's first stick did: reset
+ * and asked again, not left as "not a stick"; its trace has the bus after the first reset and at the failure */
+static void test_stick_asked_again(void)
+{
+    const uint32_t *ev;
+    uint32_t n, resets;
+    connect(STICK);
+    sk_init(600, 512);
+    sk.cfg_refuse = 1;
+    resets = root_resets;
+    host_on();
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE && root_resets == resets + 2u && !sk.cfg_refuse);
+    uh.msg = 0;
+    n = usb_drive_trace(&ev);
+    assert(n && ev[0] >> 16 == 0xF800u && ev[2] >> 24 == 0xE0u && ev[2 * n - 2] >> 16 == 0xFF00u);
+    drive_off();
+
+    connect(STICK);                                     /* refused every time: given up within the root's tries */
+    sk_init(600, 512);
+    sk.cfg_refuse = 100;
+    resets = root_resets;
+    host_on();
+    drive_tasks(200);
+    assert(!usb_host_drive() && uh.msg == UH_MSG_NOMIDI && root_resets - resets == UH_ROOT_TRIES);
+    uh.msg = 0;
+    drive_tasks(100);
+    assert(!uh.msg && root_resets - resets == UH_ROOT_TRIES);   /* (then quiet until unplugged) */
+    usb_host_switch(0);
+    usb_host_task(fm1_ms);
+    uh.msg = 0;
+
+    connect(STICK);                                     /* no frames after the first two resets: not asked until */
+    sk_init(600, 512);
+    sof_after = 2;
+    host_on();
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE && root_resets == 3u && dev[STICK].seen_probe == 1u);
+    uh.msg = 0;
+    n = usb_drive_trace(&ev);
+    assert(n > 4u && ev[0] >> 16 == 0xF800u && (ev[0] & 0xFFu) == 0u && ev[2] >> 16 == 0xF800u &&
+           (ev[2] & 0xFFu) == 0u && ev[4] >> 16 == 0xF800u && (ev[4] & 0xFFu) && ev[6] >> 24 == 0xE0u);
+    drive_off();
+    puts("USB host (flutter): a stick that refused a request once it answered: reset, asked again, started; "
+         "none asked before the bus's frames go out: OK");
+}
+
+/* A started stick's first failure, traced (the start's trace kept until then): a hung stick's READ timed out twice,
+ * each recovered from (the registers at the first), refused; then pulled out, gone: why, and the line's state */
+static void test_stick_failure(void)
+{
+    const uint32_t *ev;
+    uint32_t n, i, cmds, rd_n = 0, rec = 0;
+    uint8_t rd[512] __attribute__((aligned(4)));
+    connect(STICK);
+    sk_init(600, 512);
+    host_on();
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE);
+    uh.msg = 0;
+    n = usb_drive_trace(&ev);
+    assert(n && ev[2 * n - 2] >> 16 == 0xFF00u);        /* (the start's, still) */
+    assert(usb_drive_read(3, rd, 1) == 0);
+    drive_tasks(100);                                   /* (2 s) */
+    assert(usb_drive_trace(&ev) == n);
+    cmds = ud.cmds;
+    sk.nak = 1;
+    assert(usb_drive_read(3, rd, 1) == UD_E_IO && usb_host_drive());
+    n = usb_drive_trace(&ev);
+    assert(n >= 5u && n < UD_FT && ev[0] >> 24 == 0xF9u && (ev[1] >> 16) >= 2u && (ev[1] & 0xFFFFu) == cmds + 1u);   /* (the failing one's number) */
+    assert(ev[2] >> 24 == 0xFCu && (ev[2] >> 16 & 0xFFu) == 1u && ev[4] >> 24 == 0xFBu && ev[6] >> 16 == 0xF801u);
+                                                        /* (the CBW's pipe, EP1; then the bus) */
+    for (i = 0; i < n; i++) {
+        rd_n += ev[2 * i] >> 24 == 0x28u && (ev[2 * i] >> 16 & 0xFFu) == 1u;
+        rec += ev[2 * i] >> 24 == 0xFDu && !(ev[2 * i] >> 16 & 0xFFu);
+        assert(ev[2 * i] >> 24 != 0xFCu || i == 1u);    /* (the registers once) */
+    }
+    assert(rd_n == 2u && rec == 2u);
+    line_state = 0;                                     /* pulled out: gone, and why */
+    drive_tasks(5);
+    assert(uh.msg == UH_MSG_LOST && !usb_host_drive());
+    assert(usb_drive_trace(&ev) == n + 2u && ev[2 * n] >> 16 == 0xF803u && ev[2 * n + 2] >> 16 == 0xFA01u &&
+           (ev[2 * n + 2] & 0xFFu) == dev[STICK].addr && (ev[2 * n + 3] & 0xFFFFu) == 0u);
+    uh.msg = 0;
+    usb_host_switch(0);
+    usb_host_task(fm1_ms);
+    uh.msg = 0;
+    puts("USB host (flutter): a started stick's first failure traced (the registers, the recovery, gone and why): OK");
+}
+
+/* Who moves a command's packets: USB0's interrupt once the start found that it comes (the trace says so); the main
+ * loop when asked (usb_drive_irq(0)), or when the interrupt never came at the start; the data right in each, into
+ * buffers aligned or not. And an interrupt that keeps coming with nothing pending turns itself off, mid-command: the
+ * main loop finishes the command, and moves the next */
+static void test_stick_irq(void)
+{
+    static uint8_t w[40 * 512] __attribute__((aligned(4))), rd[40 * 512 + 8] __attribute__((aligned(4)));
+    const uint32_t *ev;
+    uint32_t c[16], n, i, f, mode;
+    for (i = 0; i < sizeof w; i++)
+        w[i] = (uint8_t)(i * 11u + (i >> 9) + 3u);
+    for (mode = 0; mode < 3u; mode++) {                 /* 0 the interrupt; 1 asked off; 2 it never came */
+        connect(STICK);
+        sk_init(600, 512);
+        irq_dead = mode == 2u;
+        host_on();
+        assert(drive_up() && uh.msg == UH_MSG_DRIVE);
+        uh.msg = 0;
+        n = usb_drive_trace(&ev);
+        f = ev_at(ev, n, 0xF7u);
+        assert(n >= 2u && f == n - 2u && (ev[2 * f] >> 16 & 0xFFu) == (mode == 2u ? 2u : 1u) &&
+               !(ev[2 * f + 1] & 0xFFFFu) == (mode == 2u));
+        usb_drive_irq(mode != 1u);
+        usb_drive_timing(c);
+        assert(usb_drive_write(30, w, 40) == 0 && !memcmp(sk.disk + 30 * 512, w, sizeof w));
+        assert(usb_drive_read(30, rd + 4, 40) == 0 && !memcmp(rd + 4, w, sizeof w));
+        assert(usb_drive_read(31, rd + 1, 3) == 0 && !memcmp(rd + 1, w + 512, 3 * 512));
+        usb_drive_timing(c);
+        assert(c[0] == 670u && c[8] == 670u);           /* (322 + 322 + 26: CBWs, data, CSWs) */
+        assert(c[6] == (mode == 0u ? 1u : mode == 1u ? 0u : 2u) && (mode ? !c[7] : c[7] > 0u));
+        assert(!ie_on && !sk.tog_errs && !sk.proto_errs);
+        drive_off();
+        usb_drive_irq(1);
+    }
+    irq_dead = 0;
+    connect(STICK);
+    sk_init(600, 512);
+    host_on();
+    assert(drive_up() && ud_irq == 1u);
+    uh.msg = 0;
+    intr_quiet = 1;
+    sk.busy = 1500;                                     /* the write's first packet held: 1500 interrupts, none pending */
+    assert(usb_drive_write(30, w, 8) == 0 && !memcmp(sk.disk + 30 * 512, w, 8 * 512) && ud_irq == 2u && !ie_on);
+    sk.busy = 0;
+    intr_quiet = 0;
+    assert(usb_drive_read(30, rd, 8) == 0 && !memcmp(rd, w, 8 * 512));
+    usb_drive_timing(c);
+    assert(c[6] == 2u && !sk.tog_errs && !sk.proto_errs);
+    drive_off();
+    puts("USB host (flutter): a stick's packets moved by the interrupt, or by the main loop without it: OK");
+}
+
+static int poll_end(uint32_t *polls)                    /* the main loop polling a transfer begun until it ends */
+{
+    int r;
+    *polls = 0;
+    while ((r = usb_drive_poll()) == 0 && *polls < 100000u) {
+        ++*polls;
+        fm1_ms++;
+    }
+    return r;
+}
+
+/* A transfer begun and left going (usb_drive_begin, usb_drive_poll), as a tape's streamer has it: written and read in
+ * several commands, by the interrupt and by the main loop, direct and behind a hub (the main loop's tasks between polls,
+ * the hub's port not asked meanwhile); one under way refuses another; a blocking read waits for it, its end kept for the
+ * poll; a unit attention and a refused write as the blocking calls have them; pulled out, or the mode switched, during
+ * one: it ends GONE, and the SIE is the main loop's again */
+static void test_stick_begin(int via_hub)
+{
+    static uint8_t w[300 * 512 + 8] __attribute__((aligned(4))), rd[300 * 512 + 8] __attribute__((aligned(4)));
+    uint8_t *wu = w + 3, one[512] __attribute__((aligned(4)));
+    uint32_t c[6], polls, mode, cmds, t;
+    for (t = 0; t < 300u * 512u; t++)
+        wu[t] = (uint8_t)(t * 29u + (t >> 9) + 1u);
+    connect(via_hub ? HUB : STICK);
+    sk_init(600, 512);
+    host_on();
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE && ud_irq == 1u);
+    uh.msg = 0;
+    assert(usb_drive_poll() == UD_E_STATE);
+    assert(usb_drive_begin(1, 0, w, 0) == UD_E_RANGE && usb_drive_begin(1, 599, w, 2) == UD_E_RANGE);
+    for (mode = 0; mode < 2u; mode++) {                 /* 0 the interrupt, 1 the main loop */
+        usb_drive_irq(!mode);
+        cmds = sk.cbws;
+        assert(usb_drive_begin(1, 100 + mode, wu, 300) == 0 && usb_drive_begin(0, 0, rd, 1) == UD_E_BUSY);
+        drive_tasks(3);                                 /* (the main loop's tasks between polls: a hub's port not asked) */
+        assert(poll_end(&polls) == 1 && polls > 3u && sk.cbws == cmds + 3u);
+        assert(!memcmp(sk.disk + (100 + mode) * 512, wu, 300 * 512) && usb_drive_poll() == UD_E_STATE);
+        memset(rd, 0, sizeof rd);
+        assert(usb_drive_begin(0, 100 + mode, rd + 1, 300) == 0 && usb_drive_poll() == 0);
+        assert(usb_drive_read(5, one, 1) == 0 && !memcmp(one, sk.disk + 5 * 512, 512));   /* (waits for the begun) */
+        assert(usb_drive_poll() == 1 && !memcmp(rd + 1, wu, 300 * 512) && usb_drive_poll() == UD_E_STATE);
+        assert(!ie_on && !sk.tog_errs && !sk.proto_errs && usb_host_drive() && !uh.msg);
+    }
+    usb_drive_irq(1);
+    if (via_hub) {
+        drive_off();
+        puts("USB host (flutter): a stick's transfer begun and polled, behind a hub: OK");
+        return;
+    }
+
+    usb_drive_counts(c);
+    t = c[1];
+    sk.ua = 1;                                          /* a unit attention: its sense read, the command again */
+    assert(usb_drive_begin(0, 101, rd, 4) == 0 && poll_end(&polls) == 1 && !memcmp(rd, wu, 4 * 512));
+    usb_drive_counts(c);
+    assert(c[1] == t + 1u && c[5] == 0x062800u);
+    sk.busy = 4000;                                     /* past UD_DATA_MS: timed out, recovered, again, given up */
+    assert(usb_drive_begin(1, 400, wu, 1) == 0 && poll_end(&polls) == UD_E_IO && usb_host_drive());
+    sk.busy = 0;
+    assert(!ie_on && usb_drive_write(400, wu, 1) == 0 && !memcmp(sk.disk + 400 * 512, wu, 512));
+
+    sk.busy = 4000;                                     /* pulled out during one: gone within 100 ms, ended GONE */
+    assert(usb_drive_begin(1, 400, wu, 8) == 0 && usb_drive_poll() == 0);
+    line_state = 0;
+    drive_tasks(5);
+    assert(uh.msg == UH_MSG_LOST && !usb_host_drive() && !ie_on && usb_drive_poll() == UD_E_GONE);
+    assert(usb_drive_poll() == UD_E_STATE && usb_drive_begin(0, 0, rd, 1) == UD_E_STATE);
+    uh.msg = 0;
+    sk.busy = 0;
+    drive_tasks(50);
+    bus_reset();
+    line_state = 2;
+    assert(drive_up() && uh.msg == UH_MSG_DRIVE && ud_irq == 1u);
+    uh.msg = 0;
+    assert(usb_drive_begin(0, 101, rd, 8) == 0 && poll_end(&polls) == 1 && !memcmp(rd, wu, 8 * 512));
+
+    sk.busy = 4000;                                     /* the mode switched during one: the same */
+    assert(usb_drive_begin(1, 400, wu, 8) == 0 && usb_drive_poll() == 0 && ie_on);
+    sk.busy = 0;
+    drive_off();
+    assert(!ie_on && usb_drive_poll() == UD_E_GONE);
+    puts("USB host (flutter): a stick's transfer begun and polled (interrupt, main loop), waited for by a read, "
+         "recovered, refused, unplugged, switched off during one: OK");
+}
+#endif
+
 int main(void)
 {
     devices_init();
     test_parse();
     test_device_mode_untouched();
     test_keyboard(0);
+#if !FELUCCA_USB_HOST_MSC                               /* (flutter) these find the stick (alone, or on the hub's
+                                                         * port 1) refused: with the option it is taken */
     test_keyboard(1);
+#endif
     test_raw();
+#if !FELUCCA_USB_HOST_MSC
     test_no_midi();
     test_idle_hub(0);
     test_idle_hub(1);
+#endif
     test_failed_probe();
     test_slow_device();
+#if !FELUCCA_USB_HOST_MSC
     test_hub_synth_unplug();
+#endif
     test_host_output(0);
+#if !FELUCCA_USB_HOST_MSC
     test_host_output(1);
+#endif
     test_endpoint_selection();
+#if FELUCCA_USB_HOST_MSC
+    test_parse_msc();                                   /* (flutter) */
+    test_stick(0);
+    test_stick(1);
+    test_stick_refused();
+    test_stick_ways();
+    test_stick_asked_again();
+    test_stick_failure();
+    test_stick_irq();
+    test_stick_begin(0);
+    test_stick_begin(1);
+#endif
 #if FELUCCA_USB_HOST_NAME
     test_name();                                        /* (before the lifecycle test, which detaches) */
 #endif

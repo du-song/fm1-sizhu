@@ -3,3 +3,5 @@ firmware/bsp https://github.com/hugelton/felucca-bsp.git 34a15b91507691be3cec026
 firmware/engines https://github.com/hugelton/Felucca-Engines.git 9a304aac5b2c29b14f38b8c7777f2dea5531bb92
 AC79_SDK https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git d179b4484759423312073f5fbb232501aa491047
 JieLi jieli-linux-toolchains-20260730.1 pi32v2/bin/clang sha256 c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f
+firmware/bsp/chip/usb_host.c https://github.com/substatica/flutter-fm1.git 74d1f102d922a716f2e1be88763abd14a3b8dffe patches/bsp/0001-usb-host-msc.patch (USB stick; "ux" renamed "udx")
+firmware/fatfs https://github.com/charlesvestal/fm1-base.git 4ac1a169be2d95da77b4b82c9fddfcf78f64ac68 lib/fatfs (FatFs R0.16 patch 2; SiZhu ffconf.h, DirBuf and LfnBuf in the pool)

@@ -249,12 +249,14 @@ static void cdc_task(void) {}
 #define usb_poll() ((void)0)
 #define usb_start() ((void)0)
 #define usb_retry(ms) ((void)(ms))
+#define stick_poll(ms) ((void)(ms))      /* the USB host and its stick (usb_stick.c): none here */
 #define usb_detach() ((void)0)
 #include "../../firmware/src/master.c"
 #include "../../firmware/src/main.c"
 #undef usb_poll
 #undef usb_start
 #undef usb_retry
+#undef stick_poll
 #undef usb_detach
 
 /* --------------------------------------------------------- the device --- */

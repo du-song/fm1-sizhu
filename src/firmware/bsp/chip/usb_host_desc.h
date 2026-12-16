@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Kerem Kilic (Ellic Studio)
  * Copyright (C) 2026 Adrien Tibi (Recursive Field Instruments)
- * Ported from Melodee; source revisions and MPL permission: see NOTICE. */
+ * Ported from Melodee; source revisions and MPL permission: see NOTICE.
+ * Changes for flutter (MPL-2.0, as the file), marked "(flutter)": uh_parse_msc (FELUCCA_USB_HOST_MSC) */
 /* USB host: what the host reads from an attached device, with no register access (usb_host.c uses it; the host
  * tests include it alone).
  *   uh_parse_midi   a configuration descriptor -> the first MIDI 1.0 streaming alternate setting with usable
  *                   IN and/or OUT endpoints (an output-only synth is usable too)
- *   uh_midi_ok      one USB-MIDI event packet -> 1 when it is a channel message or a clock / transport byte */
+ *   uh_midi_ok      one USB-MIDI event packet -> 1 when it is a channel message or a clock / transport byte
+ *   uh_parse_msc    (flutter) a configuration descriptor -> its USB mass-storage interface (SCSI, bulk-only) */
 #pragma once
 #include <stdint.h>
 
@@ -72,6 +74,59 @@ static int uh_parse_midi(const uint8_t *d, uint32_t len, uh_midi_t *m)
     }
     return m->found;
 }
+
+#if FELUCCA_USB_HOST_MSC
+/* (flutter) USB mass storage: the first interface (alternate setting 0) of class 8 (mass storage), subclass 6 (SCSI
+ * transparent), protocol 0x50 (bulk-only transport) with a bulk IN and a bulk OUT endpoint: a stick, a card reader */
+typedef struct {
+    uint8_t found;               /* both endpoints found */
+    uint8_t cfg, iface;          /* bConfigurationValue, its interface */
+    uint8_t in_ep, out_ep;       /* endpoint numbers (without the direction bit) */
+    uint16_t in_mps, out_mps;
+} uh_msc_t;
+
+static int uh_parse_msc(const uint8_t *d, uint32_t len, uh_msc_t *s)
+{
+    uint32_t i = 0;
+    uint8_t cfg = 0, in_msc = 0;
+    *s = (uh_msc_t){0};
+    while (i + 2u <= len) {
+        uint32_t l = d[i];
+        if (l < 2u || i + l > len)
+            break;
+        if (d[i + 1] == 2u && l >= 9u) {
+            cfg = d[i + 5];
+        } else if (d[i + 1] == 4u && l >= 9u) {
+            if (s->in_ep && s->out_ep)
+                break;                                  /* (the next interface: never combined) */
+            in_msc = d[i + 3] == 0u && d[i + 5] == 8u && d[i + 6] == 6u && d[i + 7] == 0x50u;
+            s->in_ep = s->out_ep = 0;
+            if (in_msc) {
+                s->cfg = cfg;
+                s->iface = d[i + 2];
+            }
+        } else if (d[i + 1] == 5u && l >= 7u && in_msc) {
+            uint8_t ea = d[i + 2];
+            uint16_t mps = (uint16_t)(d[i + 4] | d[i + 5] << 8);
+            if (mps == 128u || mps == 256u || mps == 512u)
+                mps = 64u;                              /* a high-speed size at full speed: 64, as for MIDI above */
+            if ((d[i + 3] & 3u) == 2u && (ea & 15u) && !(ea & 0x70u) &&
+                (mps == 8u || mps == 16u || mps == 32u || mps == 64u)) {
+                if ((ea & 0x80u) && !s->in_ep) {
+                    s->in_ep = ea & 15u;
+                    s->in_mps = mps;
+                } else if (!(ea & 0x80u) && !s->out_ep) {
+                    s->out_ep = ea & 15u;
+                    s->out_mps = mps;
+                }
+            }
+        }
+        i += l;
+    }
+    s->found = s->in_ep && s->out_ep;
+    return s->found;
+}
+#endif
 
 /* A USB-MIDI event packet: cable / CIN, then the MIDI bytes. Channel messages (CIN 8..E whose status matches)
  * and the one-byte clock, start, continue and stop are passed on; SysEx and everything else is not: a
