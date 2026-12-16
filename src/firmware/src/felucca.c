@@ -119,6 +119,9 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #include "icons.c"               /* parameter icons (FELUCCA_ICONS), used by ui_draw.c */
 #include "ui_graph.c"
 #include "ui_draw.c"
+#if SIZHU_STICK
+#include "ui_stick.c"             /* MENU > AUDIO > USB STICK's page (SiZhu), before ui_menu.c draws it */
+#endif
 #include "ui_menu.c"
 #include "ui_input.c"
 #include "ui_layer.c"              /* the quick layers (FX GLO SCL EDIT REC held; SEQ TOOLS: ui_tools.c) */

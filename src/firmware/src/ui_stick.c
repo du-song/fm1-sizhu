@@ -1,0 +1,337 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * MENU > AUDIO > USB STICK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c). A page of the menu
+ * (ui.menu 4, as ABOUT's 2 and INFO's 3): ui_menu.c draws its header and calls stick_page_draw / stick_page_input.
+ *   row 0     USB PORT: COMPUTER or STICK (OCT+ switches; never saved: every power-on is COMPUTER)
+ *   then      FIRST PAGE (on a later page), the folder's folders and MIDI files, NEXT PAGE (more after this page)
+ * PRESETS moves, OCT+ switches the port / opens a folder or a page / reads a file (step 1: a test of the stick, its
+ * size and time on the status line), OCT- goes up a folder, or back to the tabs at the top. HOME closes the menu; the
+ * port stays as it is.
+ * Names are drawn in ASCII: the screen's bytes 0x80 and up are SiZhu's Han glyphs (gfx.c sz_han), so each other
+ * character of a UTF-8 name shows as "?" (stick_show).
+ * Messages do not show while the menu is up (ui_draw.c), so the page has its own status line and notes; out of the
+ * menu, the stick's news is a message (stick_ui_tick). Included by felucca.c with SIZHU_STICK, before ui_menu.c. */
+#define SU_ROW0 46                              /* the first list row's y */
+#define SU_ROWS 10u                             /* list rows shown */
+#define SU_SPLIT 148                            /* the two canvas bands: 24..148, 148..240 */
+#define SU_KEYS_Y 224                           /* the key hints (ui_menu.c MK_Y) */
+
+enum { SUR_PORT, SUR_FIRST, SUR_DIR, SUR_FILE, SUR_NEXT };
+
+static struct {
+    uint16_t cur;                               /* the row picked */
+    uint8_t news;                               /* the last news (stick_news), for the notes */
+    uint8_t want;                               /* 1: list the folder at the next tick (a stick found, the page opened) */
+    char result[40];                            /* a read's result, on the status line until the cursor moves */
+} su;
+static char su_from[STK_PATH] STK_POOL;          /* the folder left by OCT- (its row picked once listed) */
+
+static void stick_show(const char *s, char *d, uint32_t cap)   /* a name as the screen can draw it */
+{
+    uint32_t n = 0;
+    while (*s && n + 1u < cap) {
+        uint8_t c = (uint8_t)*s++;
+        if (c >= 0x80u) {                       /* a UTF-8 character: its lead byte, the rest skipped */
+            while (((uint8_t)*s & 0xC0u) == 0x80u)
+                s++;
+            c = '?';
+        } else if (c < 0x20u || c == 0x7Fu) {
+            c = '?';
+        }
+        d[n++] = (char)c;
+    }
+    d[n] = 0;
+}
+
+static uint32_t su_first_entry(void) { return 1u + (stick_page() ? 1u : 0u); }
+static uint32_t su_rows(void)                   /* the page's rows */
+{
+    if (stick_state() != STK_READY || !stick_listed())
+        return 1u;
+    return su_first_entry() + stick_count() + (stick_more() ? 1u : 0u);
+}
+static uint32_t su_kind(uint32_t k, uint32_t *entry)
+{
+    uint32_t f = su_first_entry();
+    *entry = 0;
+    if (!k)
+        return SUR_PORT;
+    if (stick_page() && k == 1u)
+        return SUR_FIRST;
+    if (k - f < stick_count()) {
+        *entry = k - f;
+        return stick_is_dir(*entry) ? SUR_DIR : SUR_FILE;
+    }
+    return SUR_NEXT;
+}
+
+static const char *stick_word(void)             /* the MENU row's value */
+{
+    switch (stick_state()) {
+    case STK_LOOKING: return "LOOKING";
+    case STK_READY: return "READY";
+    case STK_NOFS: return "NO FAT";
+    }
+    return "OFF";
+}
+
+static void su_list(int find)                   /* the folder listed now; find: su_from's row picked */
+{
+    uint32_t k;
+    int r = stick_list();
+    su.want = 0;
+    su.cur = (uint16_t)(stick_count() ? su_first_entry() : 0u);
+    if (r) {
+        str_cpy(su.result, "COULD NOT READ THE FOLDER", sizeof su.result);
+    } else if (find) {
+        for (k = 0; k < stick_count(); k++)
+            if (stick_is_dir(k) && str_eq(stick_name(k), su_from)) {
+                su.cur = (uint16_t)(su_first_entry() + k);
+                break;
+            }
+    }
+    ui.force = 1;
+}
+
+/* the main loop, every pass (main.c, after stick_poll): the news, and the list of a stick just found */
+static void stick_ui_tick(void)
+{
+    static const char *const SAY[] = {0, 0, "STICK READY", "STICK: NOT FAT/EXFAT", "STICK DID NOT START",
+                                      "STICK REMOVED", "USB MIDI DEVICE", "NOT A USB STICK", "LOW-SPEED DEVICE", 0};
+    int n = stick_news();
+    if (n) {
+        su.news = (uint8_t)n;
+        su.result[0] = 0;
+        if (n == STKN_READY)
+            su.want = 1, su.cur = 0;
+        if (n == STKN_GONE || n == STKN_LOOKING)
+            su.cur = 0;
+        if (!ui.menu && n < (int)(sizeof SAY / sizeof SAY[0]) && SAY[n])
+            ui_message(SAY[n]);
+        ui.force = 1;
+    }
+    if (ui.menu == 4u && su.want && stick_state() == STK_READY)
+        su_list(0);
+}
+
+static void stick_page_open(void)               /* MENU > USB STICK, OCT+ */
+{
+    ui.menu = 4;
+    su.cur = 0;
+    su.result[0] = 0;
+    if (stick_state() == STK_READY && !stick_listed())
+        su.want = 1;
+    ui.force = 1;
+}
+
+static void su_read(uint32_t entry)             /* step 1: the file read whole, its size and time */
+{
+    uint32_t bytes, ms;
+    int kind = stick_read_test(entry, &bytes, &ms);
+    char b[12];
+    if (kind < 0) {
+        str_cpy(su.result, "READ FAILED, ERROR ", sizeof su.result);
+        fmt_int(b, -kind);
+        str_cpy(su.result + str_len(su.result), b, sizeof su.result - str_len(su.result));
+        return;
+    }
+    str_cpy(su.result, kind ? "MIDI FILE, " : "NOT A MIDI FILE, ", sizeof su.result);
+    fmt_int(b, (int32_t)(bytes >= 10240u ? bytes / 1024u : bytes));
+    str_cpy(su.result + str_len(su.result), b, sizeof su.result - str_len(su.result));
+    str_cpy(su.result + str_len(su.result), bytes >= 10240u ? " KB IN " : " B IN ", sizeof su.result - str_len(su.result));
+    fmt_int(b, (int32_t)ms);
+    str_cpy(su.result + str_len(su.result), b, sizeof su.result - str_len(su.result));
+    str_cpy(su.result + str_len(su.result), " MS", sizeof su.result - str_len(su.result));
+}
+
+static void stick_page_input(uint32_t up, uint32_t dn)
+{
+    int32_t s = panel_enc(EN_PRESET);
+    uint32_t n = su_rows(), entry, kind;
+    if (s) {
+        su.cur = (uint16_t)clamp((int32_t)su.cur + s, 0, (int32_t)n - 1);
+        su.result[0] = 0;
+    }
+    if (su.cur >= n)
+        su.cur = (uint16_t)(n - 1u);
+    if (dn) {                                    /* OCT-: up a folder, or back to the tabs */
+        const char *f = stick_folder();
+        uint32_t a = str_len(f), i = a;
+        su.result[0] = 0;
+        if (stick_state() == STK_READY && a) {
+            while (i && f[i - 1u] != '/')
+                i--;
+            str_cpy(su_from, f + i, sizeof su_from);
+            stick_up();
+            su_list(1);
+        } else {
+            ui.menu = 1;
+        }
+        ui.force = 1;
+        return;
+    }
+    if (!up)
+        return;
+    kind = su_kind(su.cur, &entry);
+    su.result[0] = 0;
+    switch (kind) {
+    case SUR_PORT:
+        stick_port(!stick_port_on());
+        su.news = 0;
+        break;
+    case SUR_FIRST:
+        su_list(0);
+        break;
+    case SUR_NEXT:
+        if (!stick_next())
+            su.cur = (uint16_t)su_first_entry();
+        break;
+    case SUR_DIR:
+        if (stick_enter(entry))
+            su_list(0);
+        else
+            str_cpy(su.result, "FOLDER TOO DEEP", sizeof su.result);
+        break;
+    default:
+        su_read(entry);
+        break;
+    }
+    ui.force = 1;
+}
+
+static uint32_t stick_page_sig(void)            /* draw_menu: redraw when it changes */
+{
+    uint32_t h = stick_state() * 7u + stick_port_on() * 3u + su.cur * 131u + stick_count() * 8191u + stick_more() * 127u +
+                 stick_page() * 524287u + su.news * 31u + (uint32_t)stick_listed() * 65537u;
+    const char *p;
+    for (p = su.result; *p; p++)
+        h = h * 33u + (uint8_t)*p;
+    for (p = stick_folder(); *p; p++)
+        h = h * 33u + (uint8_t)*p;
+    return h;
+}
+
+static void su_status(char *b, uint32_t cap)    /* the line under the header */
+{
+    if (su.result[0]) {
+        str_cpy(b, su.result, cap);
+        return;
+    }
+    switch (stick_state()) {
+    case STK_OFF: str_cpy(b, "THE PORT IS FOR THE COMPUTER", cap); return;
+    case STK_LOOKING: str_cpy(b, "LOOKING FOR A STICK", cap); return;
+    case STK_NOFS: str_cpy(b, "NO FAT32 OR EXFAT ON THE STICK", cap); return;
+    }
+    if (stick_folder()[0]) {                     /* in a folder: its path */
+        b[0] = '/';
+        stick_show(stick_folder(), b + 1, cap - 1u);
+        return;
+    }
+    {
+        char gb[12];
+        uint32_t mb = stick_mb();
+        stick_show(stick_device(), b, cap);
+        if (mb >= 1024u)
+            fmt_fix(gb, (int32_t)(mb * 10u / 1024u), 1), str_cpy(gb + str_len(gb), " GB", 4);
+        else
+            fmt_int(gb, (int32_t)mb), str_cpy(gb + str_len(gb), " MB", 4);
+        if (str_len(b) + str_len(gb) + 2u < cap) {
+            str_cpy(b + str_len(b), "  ", cap - str_len(b));
+            str_cpy(b + str_len(b), gb, cap - str_len(b));
+        }
+    }
+}
+
+static void su_notes(int32_t y)                 /* below the port row while there is no list */
+{
+    static const char *const OFF[] = {"SET THE PORT TO STICK TO READ", "MIDI FILES ON A USB STICK.", "",
+                                      "WHILE IT IS SET, THE COMPUTER", "CANNOT SEE THE FM-1.", "",
+                                      "THE STICK NEEDS POWER: AN OTG", "Y CABLE WITH A CHARGER, OR A", "POWERED HUB.", 0};
+    static const char *const LOOK[] = {"PLUG IN A STICK (FAT32 OR EXFAT)", "WITH POWER: AN OTG Y CABLE WITH",
+                                       "A CHARGER, OR A POWERED HUB.", 0};
+    static const char *const NOFS[] = {"FORMAT THE STICK AS FAT32 OR", "EXFAT ON A COMPUTER.", 0};
+    static const char *const EMPTY[] = {"NO FOLDERS OR MIDI FILES HERE.", 0};
+    const char *const *t = OFF;
+    const char *news = 0;
+    switch (stick_state()) {
+    case STK_LOOKING:
+        t = LOOK;
+        news = su.news == STKN_REFUSED ? "THE STICK DID NOT START." :
+               su.news == STKN_GONE ? "THE STICK WAS REMOVED." :
+               su.news == STKN_OTHER ? "THAT DEVICE IS NOT A STICK." :
+               su.news == STKN_LOW ? "A LOW-SPEED DEVICE: NOT USED." :
+               su.news == STKN_MIDI ? "USB MIDI DEVICE: IT PLAYS." :
+               su.news == STKN_LOST ? "THE DEVICE WAS REMOVED." : 0;
+        break;
+    case STK_NOFS: t = NOFS; break;
+    case STK_READY: t = EMPTY; break;
+    }
+    if (news) {
+        GFX_HOOK_ALIGN(0, 0, 240, 0, AL_H, "stick note centred");
+        cv_text_in(0, y, 240, &AF_S, news, T_TEXT, T_BG);
+        y += 22;
+    }
+    for (; *t; t++, y += 15) {
+        GFX_HOOK_ALIGN(0, 0, 240, 0, AL_H, "stick note centred");
+        cv_text_in(0, y, 240, &AF_S, *t, T_MID, T_BG);
+    }
+}
+
+static void stick_page_draw(void)               /* under menu_head's header: the status line, the rows, the keys */
+{
+    uint32_t n = su_rows(), first, row, pass, entry;
+    int32_t top;
+    char status[48], name[48];
+    first = n > SU_ROWS ? (uint32_t)clamp((int32_t)su.cur - 4, 0, (int32_t)(n - SU_ROWS)) : 0u;
+    su_status(status, sizeof status);
+    for (pass = 0; pass < 2u; pass++) {
+        top = pass ? SU_SPLIT : H_HEAD;
+        cv_begin(240, pass ? 240u - SU_SPLIT : (uint32_t)(SU_SPLIT - H_HEAD), T_BG);
+        cv_oy = -top;
+        if (!pass) {
+            cv_free_text(14, 28, &AF_S, status, su.result[0] ? T_TEXT : T_MID, T_BG, 218);
+        }
+        if (!ux.style)                           /* FLAT: the rows' panel */
+            cv_rrect(4, SU_ROW0 - 3, 232, (int32_t)((n < SU_ROWS ? n : SU_ROWS) * 17u) + 5, 8, T_SURF, T_BG);
+        for (row = 0; row < SU_ROWS && first + row < n; row++) {
+            int32_t y = SU_ROW0 + 17 * (int32_t)row;
+            uint32_t k = first + row, kind = su_kind(k, &entry);
+            const char *tag = "";
+            if (y + 17 <= top || y >= top + (int32_t)cv_h)
+                continue;
+            switch (kind) {
+            case SUR_PORT:
+                tag = "PORT";
+                str_cpy(name, stick_port_on() ? "STICK" : "COMPUTER", sizeof name);
+                break;
+            case SUR_FIRST:
+                tag = "<<";
+                str_cpy(name, "FIRST PAGE", sizeof name);
+                break;
+            case SUR_NEXT: {
+                char b[8];
+                tag = ">>";
+                str_cpy(name, "NEXT PAGE (", sizeof name);
+                fmt_int(b, (int32_t)stick_more());
+                str_cpy(name + str_len(name), b, sizeof name - str_len(name));
+                str_cpy(name + str_len(name), " MORE)", sizeof name - str_len(name));
+                break;
+            }
+            default:
+                tag = kind == SUR_DIR ? "DIR" : "MID";
+                stick_show(stick_name(entry), name, sizeof name);
+                break;
+            }
+            list_row(y, k == su.cur, tag, kind == SUR_DIR ? T_THEME : T_MID, name, T_TEXT, 232);
+        }
+        if (n == 1u || (stick_state() == STK_READY && stick_listed() && !stick_count() && !stick_page()))
+            su_notes(SU_ROW0 + 17 + 16);
+        if (pass) {
+            uint32_t kind = su_kind(su.cur, &entry);
+            khint_t keys[2] = {{KC_PRESETS, "ROW"}, {KC_OCTUP, kind == SUR_PORT ? "SWITCH" :
+                                                               kind == SUR_FILE ? "READ" : "OPEN"}};
+            cv_key_row(8, 232, SU_KEYS_Y, keys, 2, 3u, T_BG);
+        }
+        cv_oy = 0;
+        cv_blit(0, (uint32_t)top);
+    }
+}

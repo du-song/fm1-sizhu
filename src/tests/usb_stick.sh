@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+# The USB stick's files (firmware/src/usb_stick.c, FatFs) on a FAT32 and an exFAT image (tests/stick_img.c).
+# STICK_TEST_SANITIZE= (empty) builds without the sanitizers.
+set -eu
+cd "$(dirname "$0")/.."
+SANITIZE=${STICK_TEST_SANITIZE--fsanitize=address,undefined}
+mkdir -p build
+cc -O1 -g -w $SANITIZE -DFF_FS_READONLY=0 -DFF_USE_MKFS=1 -DFF_FS_MINIMIZE=0 -DFF_USE_CHMOD=1 \
+    -o build/stick_img tests/stick_img.c
+cc -O1 -g -w $SANITIZE -o build/usb_stick_test tests/usb_stick_test.c
+build/stick_img fat32 build/stick_fat32.img
+build/stick_img exfat build/stick_exfat.img
+build/usb_stick_test build/stick_fat32.img build/stick_exfat.img
+# MENU > AUDIO > USB STICK's page (ui_stick.c) in tests/ui_test.c's stick build, its screens in build/stick_screens
+mkdir -p build/stick_screens
+cc -O1 -g -w $SANITIZE -DSIZHU_STICK=1 -DSIZHU_STICK_TEST=1 -Ibuild/gen -Ifirmware/src -Ifirmware/hal \
+    -Ifirmware/bsp/chip -Ifirmware/bsp/boards/fm1 -o build/ui_stick_test tests/ui_test.c -lm
+build/ui_stick_test

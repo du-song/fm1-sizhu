@@ -12,14 +12,18 @@
 / Function Configurations
 /---------------------------------------------------------------------------*/
 
+#ifndef FF_FS_READONLY	/* SiZhu: tests/stick_img.c writes its stick images with -DFF_FS_READONLY=0 */
 #define FF_FS_READONLY	1
+#endif
 /* This option switches read-only configuration. (0:Read/Write or 1:Read-only)
 /  Read-only configuration removes writing API functions, f_write(), f_sync(),
 /  f_unlink(), f_mkdir(), f_chmod(), f_rename(), f_truncate(), f_getfree()
 /  and optional writing functions as well. */
 
 
+#ifndef FF_FS_MINIMIZE
 #define FF_FS_MINIMIZE	1
+#endif
 /* This option defines minimization level to remove some basic API functions.
 /
 /   0: Basic functions are fully enabled.
@@ -48,7 +52,9 @@
 /* This option switches f_expand(). (0:Disable or 1:Enable) */
 
 
+#ifndef FF_USE_CHMOD	/* SiZhu: tests/stick_img.c marks files hidden with -DFF_USE_CHMOD=1 */
 #define FF_USE_CHMOD	0
+#endif
 /* This option switches attribute control API functions, f_chmod() and f_utime().
 /  (0:Disable or 1:Enable) Also FF_FS_READONLY needs to be 0 to enable this option. */
 

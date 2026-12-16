@@ -145,6 +145,10 @@ static struct { uint32_t stage; } felucca_dbg;
 #ifndef FELUCCA_VERSION
 #define FELUCCA_VERSION "TEST"
 #endif
+#if SIZHU_STICK_TEST                                     /* tests/usb_stick.sh: MENU > AUDIO > USB STICK (SiZhu) over a */
+#include "stick_stubs.h"                                 /* stick image, built with -DSIZHU_STICK=1 */
+#include "../firmware/src/usb_stick.c"
+#endif
 #include "../firmware/src/gfx.c"
 #include "../firmware/src/panel.c"
 #include "../firmware/src/ui.c"
@@ -152,6 +156,9 @@ static struct { uint32_t stage; } felucca_dbg;
 #include "../firmware/src/icons.c"
 #include "../firmware/src/ui_graph.c"
 #include "../firmware/src/ui_draw.c"
+#if SIZHU_STICK
+#include "../firmware/src/ui_stick.c"
+#endif
 #include "../firmware/src/ui_menu.c"
 #include "../firmware/src/ui_input.c"
 #include "../firmware/src/ui_layer.c"
@@ -10100,10 +10107,130 @@ static int test_ux18(void)
     return bad;
 }
 
+#if SIZHU_STICK_TEST
+/* MENU > AUDIO > USB STICK's page (ui_stick.c) over build/stick_fat32.img (STICK_IMAGE): the main loop's stick calls
+ * (main.c: stick_poll, stick_ui_tick) before each frame; its screens into build/stick_screens */
+static void sframe(void) { stick_poll(fm1_ms); stick_ui_tick(); frame(); }
+static void spress(uint32_t label)
+{
+    fm1_in.buttons |= 1u << panel.btn[label];
+    host_pressed |= 1u << panel.btn[label];
+    sframe();
+    fm1_in.buttons &= ~(1u << panel.btn[label]);
+    sframe();
+}
+static int test_stick_page(void)
+{
+    const char *path = getenv("STICK_IMAGE"), *dir = "build/stick_screens";
+    int bad = 0, ok;
+    uint32_t e;
+    char b[48];
+    if (!path)
+        path = "build/stick_fat32.img";
+    if (stick_image_load(path))
+        return check("stick: the stick image", 0);
+    ui_power_on();
+    ok = MI_TAB[MI_STICK] == MTAB_AUDIO && mtab_rows(MTAB_AUDIO) == 8u && !menu_valued(MI_STICK) &&
+         str_eq(MI_NAME[MI_STICK], "USB STICK") && MI_STICK + 1u == MI_TUNE;
+    bad += check("stick: MENU > AUDIO > USB STICK: AUDIO's eighth row, no value", ok);
+    hold(B_HOME);
+    ui.menu_sel = MI_STICK;
+    ui.force = 1;
+    sframe();
+    screen_save(dir, "1-menu-audio");
+    bad += check("stick: OFF at power-on, the port the computer's", str_eq(stick_word(), "OFF") && !stick_port_on());
+    spress(B_OCTUP);
+    bad += check("stick: OCT+ opens its page, USB PORT picked", ui.menu == 4u && su.cur == 0);
+    screen_save(dir, "2-computer");
+    spress(B_OCTUP);
+    ok = stick_port_on() && host_on == 1u && stick_state() == STK_LOOKING && str_eq(stick_word(), "LOOKING");
+    bad += check("stick: OCT+ on USB PORT: STICK, the host asked for, LOOKING", ok);
+    host_msg = UH_MSG_ON;
+    sframe();
+    screen_save(dir, "3-looking");
+    drive_ready = 1;
+    host_msg = UH_MSG_DRIVE;
+    sframe();
+    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 1u && su_rows() == 11u;
+    bad += check("stick: a stick: mounted, its top listed, the first entry picked", ok);
+    screen_save(dir, "4-top");
+    stick_show("\xE8\x8C\x89\xE8\x8E\x89\xE8\x8A\xB1.mid", b, sizeof b);
+    ok = str_eq(b, "???.mid");
+    stick_show("Caf\xC3\xA9 \xC3\xA9t\xC3\xA9.mid", b, sizeof b);
+    ok &= str_eq(b, "Caf? ?t?.mid");
+    bad += check("stick: names in ASCII, any other character a ?", ok);
+    turn(EN_PRESET, 1);
+    ok = su.cur == 2u;
+    su.cur = 10;                                      /* the last row: the Chinese name */
+    spress(B_OCTUP);
+    ok &= !memcmp(su.result, "MIDI FILE, 26 B IN ", 19);
+    bad += check("stick: PRESETS moves; OCT+ on a file reads it: MIDI FILE, its size, its time", ok);
+    screen_save(dir, "5-read");
+    su.cur = 1;                                       /* alpha */
+    spress(B_OCTUP);
+    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 1u;
+    screen_save(dir, "6-folder");
+    spress(B_OCTDN);
+    ok &= str_eq(stick_folder(), "") && su.cur == 1u && str_eq(stick_name(0), "alpha");
+    bad += check("stick: OCT+ opens a folder; OCT- goes up, that folder picked", ok);
+    su.cur = 3;                                       /* many: 140 files */
+    spress(B_OCTUP);
+    ok = str_eq(stick_folder(), "many") && su_rows() == 130u;
+    su.cur = 129;
+    ok &= su_kind(su.cur, &e) == SUR_NEXT;
+    spress(B_OCTUP);
+    ok &= stick_page() == 1u && su_rows() == 14u && su.cur == 2u && str_eq(stick_name(0), "f128.mid");
+    screen_save(dir, "7-next-page");
+    su.cur = 1;
+    spress(B_OCTUP);
+    ok &= stick_page() == 0 && su_rows() == 130u;
+    bad += check("stick: a folder of 140: the first 128 by name, NEXT PAGE, FIRST PAGE", ok);
+    spress(B_OCTDN);
+    drive_ready = 0;
+    host_msg = UH_MSG_LOST;
+    sframe();
+    ok = stick_state() == STK_LOOKING && su.news == STKN_GONE && su_rows() == 1u && su.cur == 0;
+    bad += check("stick: pulled out: LOOKING, said on the page, the list gone", ok);
+    screen_save(dir, "8-removed");
+    {
+        uint8_t *keep = img;
+        img = calloc(img_sectors, 512u);
+        drive_ready = 1;
+        sframe();
+        ok = stick_state() == STK_NOFS && su.news == STKN_NOFS && su_rows() == 1u;
+        screen_save(dir, "9-no-fat");
+        drive_ready = 0;
+        sframe();
+        free(img);
+        img = keep;
+    }
+    bad += check("stick: no FAT file system: said, no list", ok);
+    su.cur = 0;
+    spress(B_OCTUP);
+    ok = !stick_port_on() && host_on == 0 && stick_state() == STK_OFF;
+    spress(B_OCTDN);
+    ok &= ui.menu == 1u;
+    bad += check("stick: USB PORT back to COMPUTER; OCT- back to the tabs", ok);
+    press(B_HOME);
+    stick_port(1);
+    drive_ready = 1;
+    sframe();
+    ok = ui.menu == 0 && str_eq(ui.msg, "STICK READY");
+    bad += check("stick: out of the menu, a stick found is a message", ok);
+    stick_port(0);
+    drive_ready = 0;
+    printf(bad ? "ui: %d FAILED\n" : "ui: all passed\n", bad);
+    return bad ? 1 : 0;
+}
+#endif
+
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
     int bad = 0;
+#if SIZHU_STICK_TEST
+    return test_stick_page();                       /* (the other suites count the MENU's rows without it) */
+#endif
     bad += test_large_face();
     bad += test_sound_loads();
     bad += test_patterns();
