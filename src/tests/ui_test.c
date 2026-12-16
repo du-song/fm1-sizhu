@@ -1700,7 +1700,7 @@ static int test_menu_tabs(void)
     bad += check("MENU tabs: DISPLAY CONTROL AUDIO TUNING MIDI SYSTEM (8 8 7 3 8 8 rows: SiZhu: TUNING with TUNE, TEMPERAMENT, TONIC; 1.6.1 2ND CORE, a FELUCCA_CPU2=0 build SYSTEM 7; 1.8: CLEAR ALL; 1.5.5: SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), 1..8 each in a run, fit the page; tab gaps "
                  "constant (S, LARGE)",
                  ok && MTAB_COUNT == 6u && str_eq(MTAB_NAME[0], "DISPLAY") && str_eq(MTAB_NAME[MTAB_TUNING], "TUNING") && str_eq(MTAB_NAME[MTAB_MIDI], "MIDI") &&
-                 mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_SELECT] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 7u && mtab_rows(MTAB_TUNING) == 3u && MI_TAB[MI_SCENE] == MTAB_AUDIO && MI_TAB[MI_AMLEVEL] == MTAB_AUDIO &&
+                 mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_SELECT] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 7u + SIZHU_STICK && mtab_rows(MTAB_TUNING) == 3u && MI_TAB[MI_SCENE] == MTAB_AUDIO && MI_TAB[MI_AMLEVEL] == MTAB_AUDIO &&
                  mtab_rows(MTAB_MIDI) == 8u && MI_TAB[MI_MFOLLOW] == MTAB_MIDI && MI_TAB[MI_SCRWAKE] == MTAB_MIDI && MI_SCRWAKE + 1u == MI_LCLEAR && MI_TAB[MI_LCLEAR] == MTAB_MIDI && MI_TAB[MI_TCH4] == MTAB_MIDI && mtab_rows(MTAB_SYSTEM) == 7u + FELUCCA_CPU2 && MI_TAB[MI_CLRALL] == MTAB_SYSTEM && !menu_valued(MI_CLRALL) &&
 #if FELUCCA_CPU2
                  MI_TAB[MI_CPU2] == MTAB_SYSTEM &&
@@ -8123,6 +8123,9 @@ static int test_click_menu(void)
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_AMLEVEL && menu_get(MI_AMLEVEL) == 1;
     press(B_OCTUP); ok &= am_level == 2;
     press(B_OCTDN); ok &= am_level == 1;
+#if SIZHU_STICK
+    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_STICK;    /* (SiZhu: USB STICK, AUDIO's last row) */
+#endif
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_LOWCUT;   /* (wraps within AUDIO) */
     press(B_HOME);
     ok &= !ui.menu;
@@ -10151,7 +10154,8 @@ static int test_stick_page(void)
     drive_ready = 1;
     host_msg = UH_MSG_DRIVE;
     sframe();
-    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 1u && su_rows() == 11u;
+    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 2u && su_rows() == 12u &&
+         su_kind(1, &e) == SUR_DETAILS;
     bad += check("stick: a stick: mounted, its top listed, the first entry picked", ok);
     screen_save(dir, "4-top");
     stick_show("\xE8\x8C\x89\xE8\x8E\x89\xE8\x8A\xB1.mid", b, sizeof b);
@@ -10160,36 +10164,53 @@ static int test_stick_page(void)
     ok &= str_eq(b, "Caf? ?t?.mid");
     bad += check("stick: names in ASCII, any other character a ?", ok);
     turn(EN_PRESET, 1);
-    ok = su.cur == 2u;
-    su.cur = 10;                                      /* the last row: the Chinese name */
+    ok = su.cur == 3u;
+    su.cur = 11;                                      /* the last row: the Chinese name */
     spress(B_OCTUP);
     ok &= !memcmp(su.result, "MIDI FILE, 26 B IN ", 19);
     bad += check("stick: PRESETS moves; OCT+ on a file reads it: MIDI FILE, its size, its time", ok);
     screen_save(dir, "5-read");
-    su.cur = 1;                                       /* alpha */
+    su.cur = 2;                                       /* alpha */
     spress(B_OCTUP);
-    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 1u;
+    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 2u;
     screen_save(dir, "6-folder");
     spress(B_OCTDN);
-    ok &= str_eq(stick_folder(), "") && su.cur == 1u && str_eq(stick_name(0), "alpha");
+    ok &= str_eq(stick_folder(), "") && su.cur == 2u && str_eq(stick_name(0), "alpha");
     bad += check("stick: OCT+ opens a folder; OCT- goes up, that folder picked", ok);
-    su.cur = 3;                                       /* many: 140 files */
+    su.cur = 4;                                       /* many: 140 files */
     spress(B_OCTUP);
-    ok = str_eq(stick_folder(), "many") && su_rows() == 130u;
-    su.cur = 129;
+    ok = str_eq(stick_folder(), "many") && su_rows() == 131u;
+    su.cur = 130;
     ok &= su_kind(su.cur, &e) == SUR_NEXT;
     spress(B_OCTUP);
-    ok &= stick_page() == 1u && su_rows() == 14u && su.cur == 2u && str_eq(stick_name(0), "f128.mid");
+    ok &= stick_page() == 1u && su_rows() == 15u && su.cur == 3u && str_eq(stick_name(0), "f128.mid") &&
+          su_kind(2, &e) == SUR_FIRST;
     screen_save(dir, "7-next-page");
-    su.cur = 1;
+    su.cur = 2;
     spress(B_OCTUP);
-    ok &= stick_page() == 0 && su_rows() == 130u;
+    ok &= stick_page() == 0 && su_rows() == 131u;
     bad += check("stick: a folder of 140: the first 128 by name, NEXT PAGE, FIRST PAGE", ok);
     spress(B_OCTDN);
+    su.cur = 1;                                       /* DETAILS: the BSP's counters, timing and the start's trace */
+    spress(B_OCTUP);
+    ok = su.diag && su_rows() == 2u && su_diag_n() == SU_DIAG_HEAD + 12u;
+    su_diag_line(3, b, sizeof b);
+    ok &= str_eq(b, "STALLS 3  TIMEOUTS 4  SENSE 052400");
+    su_diag_line(4, b, sizeof b);
+    ok &= str_eq(b, "PACKETS 640 BY INTERRUPT  IRQS 7");
+    su_diag_line(SU_DIAG_HEAD + 1u, b, sizeof b);
+    ok &= str_eq(b, "T1 20000002 12345678");
+    screen_save(dir, "8-details");
+    turn(EN_PRESET, 30);
+    ok &= su.scroll == SU_DIAG_HEAD + 12u - SU_DIAG_N;
+    screen_save(dir, "8b-details-end");
+    spress(B_OCTDN);
+    ok &= !su.diag && su_rows() == 12u && ui.menu == 4u;       /* (the top again: OCT- above) */
+    bad += check("stick: DETAILS: the counters, the packets' timing, the trace; PRESETS scrolls, OCT- closes", ok);
     drive_ready = 0;
     host_msg = UH_MSG_LOST;
     sframe();
-    ok = stick_state() == STK_LOOKING && su.news == STKN_GONE && su_rows() == 1u && su.cur == 0;
+    ok = stick_state() == STK_LOOKING && su.news == STKN_GONE && su_rows() == 2u && su.cur == 0;
     bad += check("stick: pulled out: LOOKING, said on the page, the list gone", ok);
     screen_save(dir, "8-removed");
     {
@@ -10197,7 +10218,7 @@ static int test_stick_page(void)
         img = calloc(img_sectors, 512u);
         drive_ready = 1;
         sframe();
-        ok = stick_state() == STK_NOFS && su.news == STKN_NOFS && su_rows() == 1u;
+        ok = stick_state() == STK_NOFS && su.news == STKN_NOFS && su_rows() == 2u;
         screen_save(dir, "9-no-fat");
         drive_ready = 0;
         sframe();
@@ -10219,8 +10240,7 @@ static int test_stick_page(void)
     bad += check("stick: out of the menu, a stick found is a message", ok);
     stick_port(0);
     drive_ready = 0;
-    printf(bad ? "ui: %d FAILED\n" : "ui: all passed\n", bad);
-    return bad ? 1 : 0;
+    return bad;
 }
 #endif
 
@@ -10229,7 +10249,7 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     int bad = 0;
 #if SIZHU_STICK_TEST
-    return test_stick_page();                       /* (the other suites count the MENU's rows without it) */
+    bad += test_stick_page();                       /* (then every suite, with MENU > AUDIO > USB STICK there) */
 #endif
     bad += test_large_face();
     bad += test_sound_loads();

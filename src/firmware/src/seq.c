@@ -1386,7 +1386,7 @@ static int32_t click_beat_now(void)
 /* everything that happens between two rendered blocks */
 static void events_block(uint32_t n)
 {
-    uint32_t i, pr, seq_n = n;
+    uint32_t i, pr, seq_n = n, lost;
     uint32_t clock_mode = (uint32_t)song.g[G_CLOCK];
     if (midi_clock.mode != clock_mode) {
         seq_stop();
@@ -1462,6 +1462,9 @@ static void events_block(uint32_t n)
     keyboard_block();
     if (kt_seq != kt_done)
         kt_block();
+    lost = midi_usb_lost;                             /* SiZhu: a USB host session ended (usb_host.c): its events */
+    if (lost)                                         /* still in the ring first, then its notes released below */
+        midi_usb_lost = 0;
     while (mi_r != mi_w) {                            /* USB-MIDI (and TRS) in */
         uint32_t at = mi_r % MQ, pkt = midi_in_q[at], status = (pkt >> 8) & 0xFFu;
         uint32_t st = status & 0xF0u, ch = status & 0x0Fu;
@@ -1478,6 +1481,8 @@ static void events_block(uint32_t n)
         } else
             midi_event(st, ch, d1, d2);
     }
+    if (lost)
+        midi_usb_release();
     if (clock_mode) {
         seq_n = 0;
         if (song.playing) {

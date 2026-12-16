@@ -29,6 +29,19 @@ static int usb_drive_read(uint32_t lba, void *buf, uint32_t n)
     fm1_ms++;
     return 0;
 }
+static void usb_drive_counts(uint32_t *c)
+{
+    c[0] = reads, c[1] = 1, c[2] = 2, c[3] = 3, c[4] = 4, c[5] = 0x052400;
+}
+static void usb_drive_timing(uint32_t *c)
+{
+    uint32_t i;
+    for (i = 0; i < 16u; i++)
+        c[i] = i ? i : 640u;
+    c[6] = 1;
+}
+static const uint32_t stub_trace[2u * 12u] = {0x10000001u, 0x40u, 0x20000002u, 0x12345678u, 0x30000003u, 0xABCDEF01u};
+static uint32_t usb_drive_trace(const uint32_t **ev) { *ev = stub_trace; return 12u; }
 static void usb_host_switch(uint32_t on) { host_on = on; }
 static void usb_host_task(uint32_t now) { (void)now; }
 static uint32_t usb_host_message(void) { uint32_t m = host_msg; host_msg = UH_MSG_NONE; return m; }

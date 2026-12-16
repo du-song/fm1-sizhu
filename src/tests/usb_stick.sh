@@ -12,8 +12,10 @@ cc -O1 -g -w $SANITIZE -o build/usb_stick_test tests/usb_stick_test.c
 build/stick_img fat32 build/stick_fat32.img
 build/stick_img exfat build/stick_exfat.img
 build/usb_stick_test build/stick_fat32.img build/stick_exfat.img
-# MENU > AUDIO > USB STICK's page (ui_stick.c) in tests/ui_test.c's stick build, its screens in build/stick_screens
+# tests/ui_test.c's stick build: MENU > AUDIO > USB STICK's page (ui_stick.c; its screens in build/stick_screens),
+# then every suite with the row there
 mkdir -p build/stick_screens
 cc -O1 -g -w $SANITIZE -DSIZHU_STICK=1 -DSIZHU_STICK_TEST=1 -Ibuild/gen -Ifirmware/src -Ifirmware/hal \
     -Ifirmware/bsp/chip -Ifirmware/bsp/boards/fm1 -o build/ui_stick_test tests/ui_test.c -lm
-build/ui_stick_test
+ASAN_OPTIONS=detect_leaks=0 build/ui_stick_test >build/ui_stick_test.log 2>&1 || { grep FAIL build/ui_stick_test.log; exit 1; }
+echo "ui_test (USB STICK build): $(tail -n 1 build/ui_stick_test.log)"

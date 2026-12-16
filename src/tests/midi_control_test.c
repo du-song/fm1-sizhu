@@ -70,6 +70,29 @@ static int sustain_test(void)
     bad += check("All Sound Off ignores pedal and discards all track ownership", !midi_notes[0][67] && !midi_owners[0] && !t->nheld && !gate_note(t, 67));
     return bad;
 }
+static int any_gate(void);
+/* SiZhu: a USB host session lost (usb_host.c sets midi_usb_lost): the notes and pedals it held released */
+static int usb_lost_test(void)
+{
+    int bad = 0; midi_test_reset();
+    queued(0x90, 60, 100, 1); queued(0x91, 64, 100, 1); queued(0xB1, 64, 127, 1); queued(0x81, 64, 0, 1);
+    bad += check("before: a held note, and a pedal-held one", gate_note(&trk[0], 60) && gate_note(&trk[1], 64) &&
+                                                           (midi_notes[1][64] & MIDI_PEDAL_NOTE));
+    queued(0x92, 67, 100, 1);
+    midi_usb_lost = 1;                                   /* (the note just before the loss still in the ring) */
+    queued(0x90, 72, 100, 1);
+    bad += check("USB host session lost: every note and pedal it held released, the flag consumed",
+                 !gate_note(&trk[0], 60) && !gate_note(&trk[1], 64) && !gate_note(&trk[2], 67) && !gate_note(&trk[0], 72) &&
+                 !midi_notes[0][60] && !midi_notes[1][64] && !midi_notes[2][67] && !midi_owners[0] && !midi_owners[1] &&
+                 !midi_owners[2] && !midi_ch[1].pedal && !midi_usb_lost);
+    queued(0x90, 62, 100, 1);
+    bad += check("after it, notes play again", gate_note(&trk[0], 62));
+    key_down(4); events_block(CTL);                      /* a key of the FM-1's own, held over a loss: it sounds on */
+    midi_usb_lost = 1; events_block(CTL);
+    bad += check("a loss releases only MIDI's notes: the FM-1's own key sounds on", any_gate());
+    key_up(4); events_block(CTL);
+    return bad;
+}
 static int ownership_test(void)
 {
     int bad = 0; midi_test_reset(); song.g[G_ROUTE] = 1; track_t *t = &trk[0];
@@ -990,7 +1013,7 @@ static int pc_test(void)
 }
 int main(void)
 {
-    int bad = controls_test() + sustain_test() + ownership_test() + clock_test(1) + clock_test(2) + clock_arp_and_boundaries() +
+    int bad = controls_test() + sustain_test() + usb_lost_test() + ownership_test() + clock_test(1) + clock_test(2) + clock_arp_and_boundaries() +
               arp_ext_stop_test() + usb_burst_test() + route_test() + route_block_test() + route_track_test() + follow_test() + cc_map_test() + learn_test() + pc_test();
     printf("%s\n", bad ? "MIDI CONTROL/CLOCK TEST FAILED" : "MIDI control/clock integration tests passed"); return bad != 0;
 }
