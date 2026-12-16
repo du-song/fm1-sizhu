@@ -943,6 +943,18 @@ function simulate(){
       [true,2,false,product,product]);
     assert.ok(await p.isDisabled('#backup'));
     await zh();assert.match(await p.innerText('#notice'),/已恢复并校验 M-VAVE 原厂固件 V1[56]/);await en();
+    // An interrupted return continues from the update loader with the same official file.
+    await disconnectFM1();
+    await p.evaluate(product=>{fake.boot=true;fake.installed=false;fake.next=product;},product);
+    await click('#connect');await check(/FM-1 in update mode/);
+    assert.equal(await p.innerText('#flash'),'Review recovery');
+    await click('#restoreStock');
+    await p.waitForFunction(()=>$('question').textContent.startsWith('Resume M-VAVE stock firmware V1'));
+    assert.match(await p.innerText('#body'),/same package that was interrupted/);
+    assert.equal(await p.locator('#body .warning').count(),2);
+    await click('#accept');await p.waitForFunction(()=>!busy,null,{timeout:20000});
+    await check(/Restored and verified M-VAVE stock firmware V1[56]/);
+    assert.ok(await p.evaluate(()=>fake.installed&&!fake.boot&&!device.editor&&!device.loader));
     // SiZhu installs again from stock firmware, which has no backup interface.
     await p.evaluate(()=>{fake.installed=false;fake.next='';});
     await click('#flash');
