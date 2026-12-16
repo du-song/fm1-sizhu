@@ -172,6 +172,9 @@ static void fm1_main(void)
         kt_poll(m);                                     /* 1.8 AFTERTOUCH (keytouch.c) */
 #endif
         stick_poll(fm1_ms);                             /* the USB host (usb_stick.c), before usb_retry */
+#if SIZHU_STICK
+        stick_ui_tick();                                /* its news, MENU > USB STICK's list (ui_stick.c) */
+#endif
         usb_retry(fm1_ms);
         if (fm1_ms > 30000u && bootguard.pending) {     /* a crash or hang in the first 30 s counts */
             bootguard.pending = 0;

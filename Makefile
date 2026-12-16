@@ -32,6 +32,7 @@ test: test-simulator
 	python3 src/tests/sizhu_identity_test.py
 	sh src/tests/sizhu.sh
 	sh src/tests/szp1_storage.sh
+	sh src/tests/usb_stick.sh
 	cd src && python3 tests/target_budget_test.py
 
 test-simulator:
