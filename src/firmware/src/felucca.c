@@ -35,6 +35,12 @@
 #ifndef FELUCCA_UAC_TONE
 #define FELUCCA_UAC_TONE 0       /* bench: the USB input sends test triangles instead of the music */
 #endif
+#ifndef FELUCCA_USB_HOST
+#define FELUCCA_USB_HOST 1      /* SiZhu: the USB port as a host at run time (usb_stick.c); power-on is always a device */
+#endif
+#ifndef FELUCCA_USB_HOST_MSC
+#define FELUCCA_USB_HOST_MSC 1  /* SiZhu: a USB stick on that host (felucca-bsp usb_host.c, from flutter's patch) */
+#endif
 #ifndef FELUCCA_UART
 #define FELUCCA_UART 1           /* TRS MIDI IN on UART1 / PH8 */
 #endif
@@ -98,6 +104,7 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 
 /* ------------------------------------------------- MIDI, sequencer --- */
 #include "../bsp/chip/usb.c"
+#include "usb_stick.c"            /* a USB stick's files (FatFs, read-only) while the port is a host */
 #if FELUCCA_UART
 #include "midi_uart.c"
 #endif

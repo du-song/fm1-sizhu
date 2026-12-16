@@ -2,7 +2,9 @@
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
  * Copyright (C) 2026 Kerem Kilic (Ellic Studio) — USB host integration
  * MIDI clock and transport sync: keremimo (Felucca 019e2ad), under MPL-2.0 by agreement: https://github.com/hugelton/felucca-bsp/pull/3
- * Copyright (C) 2026 Julius Vitkauskas — disk mode at the host's pace (usb_msc_pump, the INDEX cache) */
+ * Copyright (C) 2026 Julius Vitkauskas — disk mode at the host's pace (usb_msc_pump, the INDEX cache)
+ * Changes for flutter (GPL-3.0-only firmware; these changes MPL-2.0, as the file), marked "(flutter)":
+ *   FELUCCA_USB_HOST_MSC's default (the host's USB mass storage, usb_host.c) */
 /* USB full-speed device on USB0: a
  * class-compliant USB-MIDI interface. All SIE traffic happens in one place,
  * usb_poll(), called from the TIMER5 ISR at 2 kHz, so INDEX is never shared
@@ -80,6 +82,11 @@
  * (usb_host_name). Off by default: the host's code and its requests stay as they were. */
 #ifndef FELUCCA_USB_HOST_NAME
 #define FELUCCA_USB_HOST_NAME 0
+#endif
+/* (flutter) FELUCCA_USB_HOST_MSC=1 (with the host): a USB stick, read and written from the main loop (usb_host.c,
+ * usb_drive_read / usb_drive_write). Off by default: the host's code stays as it was */
+#ifndef FELUCCA_USB_HOST_MSC
+#define FELUCCA_USB_HOST_MSC 0
 #endif
 #ifndef FELUCCA_CDC
 #define FELUCCA_CDC 0

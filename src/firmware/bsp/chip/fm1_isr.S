@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+ * Changes for flutter (MPL-2.0, as the file), marked "(flutter)": isr_usb, USB0's interrupt (usb_host.c) */
 /* IRQ entry wrappers: save what a C call may
  * clobber, call the plain C body, restore, csync, rti. Our clang never emits
  * the csync stock ISRs have before rti, so ISRs are not written in C directly. */
@@ -20,3 +21,5 @@
 	FM1_ISR isr_alnk0, fm1_alnk0_irq
 	.weak fm1_spi1_irq
 	FM1_ISR isr_spi1, fm1_spi1_irq   /* SPI1's transfer done (fm1-base's SD read ahead); weak: linked only where used */
+	.weak fm1_usb_irq
+	FM1_ISR isr_usb, fm1_usb_irq     /* (flutter) USB0's SIE (usb_host.c's stick); weak: linked only where used */
