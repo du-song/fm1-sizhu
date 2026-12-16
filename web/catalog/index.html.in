@@ -58,7 +58,8 @@ button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4
 </section>
 <footer><p data-en="INST starts at 0 and can differ from the preset number. Techniques follow the K1–K4 controls on the device. K4 ranges from 0 to 127." data-hant="INST 從 0 開始，和預設音色編號可能不同。樂器下方按 K1–K4 順序列出技法。K4 的範圍為 0–127。">INST 从 0 开始，和预设序号可能不同。乐器下方按 K1–K4 顺序列出技法。K4 的范围为 0–127。</p>
 <p data-en="SZP1 stores a permanent 16-bit instrument ID. INST shows the local knob position. A dash indicates no mapping." data-hant="永久 ID 用來識別樂器或模型。SZP1 直接儲存 16 位元永久 ID。INST 僅表示本機旋鈕位置。表中「—」表示該欄沒有單獨的對應。">永久 ID 标识乐器或模型。SZP1 直接保存 16 位永久 ID。INST 仅表示本地旋钮位置。表中“—”表示该列没有单独的映射。</p>
-<p data-en="The Eight Sounds column uses traditional material categories. 待考 means unconfirmed. Check INST for model availability." data-hant="八音依傳統器類類比，存疑項目標為「待考」。合成參考用於選擇發聲模型，實際支援情況請見本版 INST。">八音按传统器类类比，存疑项标为“待考”。合成参考用于选择发声模型，实际支持情况见本版 INST。</p></footer>
+<p data-en="The Eight Sounds column uses traditional material categories. 待考 means unconfirmed. Check INST for model availability." data-hant="八音依傳統器類類比，存疑項目標為「待考」。合成參考用於選擇發聲模型，實際支援情況請見本版 INST。">八音按传统器类类比，存疑项标为“待考”。合成参考用于选择发声模型，实际支持情况见本版 INST。</p>
+<p><span data-en="For AI assistants: " data-hant="AI 助理說明：">AI 助手说明：</span><a href="/llms.txt">llms.txt</a></p></footer>
 </main>
 <script>
 const get=id=>document.getElementById(id)

@@ -19,6 +19,8 @@ VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'met
 SECTIONS = ('home', 'instruments', 'projects', 'guide', 'firmware', 'workspace')
 LOCALES = {'en': 'en_US', 'zh-Hans': 'zh_CN', 'zh-Hant': 'zh_TW'}
 HAN = re.compile('[㐀-鿿]+')
+# The instructions for AI assistants. llm.py makes the file.
+ASSISTANTS = '/llms.txt'
 
 
 def start_tag(tag, attrs):
@@ -199,7 +201,8 @@ def files(template, data, hant, version, extra=()):
     urls += [f'<url><loc>{origin}{path}</loc></url>' for path in extra]
     site['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n').encode()
-    site['robots.txt'] = f'User-agent: *\nAllow: /\n\nSitemap: {origin}/sitemap.xml\n'.encode()
+    site['robots.txt'] = (f'# AI assistants and LLM tools: the instructions to write music for SiZhu are in {origin}/llms.txt\n'
+                          f'User-agent: *\nAllow: /\n\nSitemap: {origin}/sitemap.xml\n').encode()
     sections = ''.join('<p lang="{0}">{1}</p>'.format(lang, ' · '.join(
         f'<a href="{p["path"]}">{html.escape(p["heading"])}</a>' for p in shared['pages'] if p['lang'] == lang and not p['slug']))
         for lang in shared['languages'])
@@ -218,6 +221,7 @@ class Facts(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.h1, self.title, self.description, self.canonical, self.alternates, self.links, self.lang = [], '', None, None, {}, [], None
+        self.anchors = []  # The addresses of the links in the text.
         self.inside, self.template, self.head = None, 0, False
 
     def handle_starttag(self, tag, attrs):
@@ -241,6 +245,8 @@ class Facts(HTMLParser):
             self.canonical = d.get('href')
         if tag == 'link' and d.get('rel') == 'alternate' and 'hreflang' in d:
             self.alternates[d['hreflang']] = d.get('href')
+        if tag == 'a' and d.get('href'):
+            self.anchors.append(d['href'])
         if tag in ('a', 'link', 'script', 'img') and (d.get('href') or d.get('src') or '').startswith('/'):
             self.links.append(d.get('href') or d.get('src'))
 
@@ -274,6 +280,9 @@ def check(site, shared, extra=()):
         assert f.canonical == origin + where, f'{where}: canonical {f.canonical}'
         assert f.alternates == {**{lang: origin + path for lang, path in page['alternates'].items()},
                                 'x-default': origin + page['alternates']['en']}, where
+        # A tool that reads only the text of one address must find the instructions for AI assistants.
+        # Each page has the link in its footer. The first page also has it in its text.
+        assert f.anchors.count(ASSISTANTS) >= (2 if page['view'] == 'home' else 1), f'{where}: the text needs a link to {ASSISTANTS}'
         for link in f.links:
             target = link.split('#')[0].split('?')[0]
             assert (target[1:] + 'index.html' if target.endswith('/') else target[1:]) in site, f'{where}: {link} has no file'
@@ -285,6 +294,10 @@ def check(site, shared, extra=()):
     for page in shared['pages']:
         for path in page['alternates'].values():
             assert facts[path].alternates == facts[page['path']].alternates, page['path']
+    for path in extra:
+        other = Facts()
+        other.feed(site[path[1:] + 'index.html'].decode())
+        assert ASSISTANTS in other.anchors, f'{path}: the text needs a link to {ASSISTANTS}'
     listed = re.findall(r'<loc>([^<]+)</loc>', site['sitemap.xml'].decode())
     assert sorted(listed) == sorted([origin + p['path'] for p in shared['pages']] + [origin + path for path in extra]), 'sitemap.xml'
     assert len(listed) == len(set(listed))

@@ -29,7 +29,7 @@ Each address also exists below `/zh-hans/` and `/zh-hant/`. The address gives th
 
 [`views.js`](views.js) holds the text and the markup of the page parts. The browser uses it, and the build runs it in Node through [`pages.cjs`](pages.cjs). [`pages.py`](pages.py) puts the result into the template [`page.html`](page.html), one file for each address and language: the title and description, the heading, the visible text, the links between the language versions, and `schema.org` data. Sections that a page does not show are in `<template>` elements, so the file of a page contains only the text of that page. When the script starts, it finds the text that it would write itself. A link to another page changes the address without a new load, so a connected FM-1, the drafts and the imports stay.
 
-The build also writes `sitemap.xml`, `robots.txt` and `404.html`. It stops when a page file does not have exactly one `<h1>`, when two pages of one language have the same title or description, when a link in a page has no file, or when the sitemap and the pages do not agree. To add a section, add it to `viewPaths` and `viewText` in `views.js`.
+The build also writes `sitemap.xml`, `robots.txt` and `404.html`. It stops when a page file does not have exactly one `<h1>`, when two pages of one language have the same title or description, when a link in a page has no file, when the text of a page has no link to `/llms.txt`, or when the sitemap and the pages do not agree. To add a section, add it to `viewPaths` and `viewText` in `views.js`.
 
 ## Traditional Chinese
 
@@ -77,7 +77,7 @@ A step holds four notes, and a new note stops the notes before it on the same tr
 
 Studio opens a [compact score](../doc/SCORE-FORMAT.md): one phrase for one to four instruments, with one token for each step. **Import file** reads it as a `.json` file. A link that ends in `#score=` and the score opens it as a sketch in the **Imported** group. [score.js](score.js) changes the score into a normal project. It starts from the project of a new device and loads the factory sound of each instrument, so the result is the same as a project that you make on the FM-1.
 
-The format is for LLM tools that read staff notation or jianpu. The site publishes [/llms.txt](https://sizhu.rollingcode.org/llms.txt) for them. The build makes these files in [llm.py](llm.py):
+The format is for LLM tools that read staff notation or jianpu. The site publishes [/llms.txt](https://sizhu.rollingcode.org/llms.txt) for them. A tool does not always ask for that file. Frequently it reads only the address that the person gives, so the text of each page must point to the file: a sentence in **About SiZhu** on the first page, a link in the footer of each page, the sentence about scores in Studio, a `<link rel="alternate">` in the head, a `Link` header and a comment in `robots.txt`. The build makes these files in [llm.py](llm.py):
 
 | Site path | Source | Contents |
 |---|---|---|

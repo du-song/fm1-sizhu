@@ -162,6 +162,7 @@ site['_headers']=b"""/*
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
   Permissions-Policy: midi=(self)
+  Link: </llms.txt>; rel="alternate"; type="text/markdown"; title="SiZhu instructions for AI assistants"
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 https://:project.pages.dev/*
