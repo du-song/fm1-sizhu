@@ -2,6 +2,8 @@
  * MENU > AUDIO > USB STICK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c). A page of the menu
  * (ui.menu 4, as ABOUT's 2 and INFO's 3): ui_menu.c draws its header and calls stick_page_draw / stick_page_input.
  *   row 0     USB PORT: COMPUTER or STICK (OCT+ switches; never saved: every power-on is COMPUTER)
+ *   row 1     DETAILS, while the port is STICK: the BSP's counters, packet timing and the stick's last start, step by
+ *             step (usb_drive_counts, _timing, _trace), for a report when a stick does not start (no console on STICK)
  *   then      FIRST PAGE (on a later page), the folder's folders and MIDI files, NEXT PAGE (more after this page)
  * PRESETS moves, OCT+ switches the port / opens a folder or a page / reads a file (step 1: a test of the stick, its
  * size and time on the status line), OCT- goes up a folder, or back to the tabs at the top. HOME closes the menu; the
@@ -15,14 +17,20 @@
 #define SU_SPLIT 148                            /* the two canvas bands: 24..148, 148..240 */
 #define SU_KEYS_Y 224                           /* the key hints (ui_menu.c MK_Y) */
 
-enum { SUR_PORT, SUR_FIRST, SUR_DIR, SUR_FILE, SUR_NEXT };
+enum { SUR_PORT, SUR_DETAILS, SUR_FIRST, SUR_DIR, SUR_FILE, SUR_NEXT };
+#define SU_DIAG_HEAD 7u                         /* DETAILS: its lines before the trace's */
+#define SU_DIAG_Y (SU_ROW0 + 2 * 17 + 6)        /* .. the first one's y, 14 px apart */
+#define SU_DIAG_N ((uint32_t)(SU_KEYS_Y - 4 - SU_DIAG_Y) / 14u)
 
 static struct {
     uint16_t cur;                               /* the row picked */
     uint8_t news;                               /* the last news (stick_news), for the notes */
     uint8_t want;                               /* 1: list the folder at the next tick (a stick found, the page opened) */
     char result[40];                            /* a read's result, on the status line until the cursor moves */
+    uint8_t diag;                               /* 1: DETAILS shown in place of the list */
+    uint16_t scroll;                            /* DETAILS: its first line shown */
 } su;
+static uint32_t su_tm[16];                       /* the packet timing when DETAILS opened (usb_drive_timing clears it) */
 static char su_from[STK_PATH] STK_POOL;          /* the folder left by OCT- (its row picked once listed) */
 
 static void stick_show(const char *s, char *d, uint32_t cap)   /* a name as the screen can draw it */
@@ -42,11 +50,13 @@ static void stick_show(const char *s, char *d, uint32_t cap)   /* a name as the 
     d[n] = 0;
 }
 
-static uint32_t su_first_entry(void) { return 1u + (stick_page() ? 1u : 0u); }
+static uint32_t su_top(void) { return stick_port_on() ? 2u : 1u; }   /* USB PORT, and DETAILS on STICK */
+static uint32_t su_first_entry(void) { return su_top() + (stick_page() ? 1u : 0u); }
+static int su_listing(void) { return !su.diag && stick_state() == STK_READY && stick_listed(); }
 static uint32_t su_rows(void)                   /* the page's rows */
 {
-    if (stick_state() != STK_READY || !stick_listed())
-        return 1u;
+    if (!su_listing())
+        return su_top();
     return su_first_entry() + stick_count() + (stick_more() ? 1u : 0u);
 }
 static uint32_t su_kind(uint32_t k, uint32_t *entry)
@@ -55,7 +65,9 @@ static uint32_t su_kind(uint32_t k, uint32_t *entry)
     *entry = 0;
     if (!k)
         return SUR_PORT;
-    if (stick_page() && k == 1u)
+    if (k == 1u && stick_port_on())
+        return SUR_DETAILS;
+    if (stick_page() && k == f - 1u)
         return SUR_FIRST;
     if (k - f < stick_count()) {
         *entry = k - f;
@@ -72,6 +84,93 @@ static const char *stick_word(void)             /* the MENU row's value */
     case STK_NOFS: return "NO FAT";
     }
     return "OFF";
+}
+
+static void su_cat(char *b, uint32_t cap, const char *s) { uint32_t n = str_len(b); str_cpy(b + n, s, cap - n); }
+static void su_cat_int(char *b, uint32_t cap, uint32_t v)
+{
+    char t[12];
+    fmt_int(t, (int32_t)v);
+    su_cat(b, cap, t);
+}
+static void su_cat_hex(char *b, uint32_t cap, uint32_t v, uint32_t digits)
+{
+    char t[9];
+    uint32_t i;
+    for (i = 0; i < digits; i++)
+        t[i] = "0123456789ABCDEF"[(v >> (4u * (digits - 1u - i))) & 15u];
+    t[digits] = 0;
+    su_cat(b, cap, t);
+}
+static uint32_t su_diag_n(void)                 /* DETAILS: its lines */
+{
+    const uint32_t *ev;
+    return SU_DIAG_HEAD + stick_trace(&ev);
+}
+static void su_diag_line(uint32_t i, char *b, uint32_t cap)   /* DETAILS: line i */
+{
+    static const char *const WHO[3] = {"MAIN LOOP", "INTERRUPT", "MAIN LOOP, NO IRQ"};
+    uint32_t c[6];
+    const uint32_t *ev;
+    char d[32];
+    b[0] = 0;
+    stick_counts(c);
+    switch (i) {
+    case 0:
+        stick_show(stick_device(), d, sizeof d);
+        su_cat(b, cap, "DEVICE ");
+        su_cat(b, cap, d[0] ? d : "-");
+        return;
+    case 1:
+        su_cat(b, cap, "SECTORS ");
+        su_cat_int(b, cap, stick_sectors());
+        su_cat(b, cap, "  ");
+        su_cat(b, cap, stick_word());
+        return;
+    case 2:
+        su_cat(b, cap, "CMDS ");
+        su_cat_int(b, cap, c[0]);
+        su_cat(b, cap, "  RETRIES ");
+        su_cat_int(b, cap, c[1]);
+        su_cat(b, cap, "  RESETS ");
+        su_cat_int(b, cap, c[2]);
+        return;
+    case 3:
+        su_cat(b, cap, "STALLS ");
+        su_cat_int(b, cap, c[3]);
+        su_cat(b, cap, "  TIMEOUTS ");
+        su_cat_int(b, cap, c[4]);
+        su_cat(b, cap, "  SENSE ");
+        su_cat_hex(b, cap, c[5], 6);
+        return;
+    case 4:
+        su_cat(b, cap, "PACKETS ");
+        su_cat_int(b, cap, su_tm[0]);
+        su_cat(b, cap, " BY ");
+        su_cat(b, cap, WHO[su_tm[6] < 3u ? su_tm[6] : 0u]);
+        su_cat(b, cap, "  IRQS ");
+        su_cat_int(b, cap, su_tm[7]);
+        return;
+    case 5:
+    case 6: {
+        static const char *const W[8] = {"<60US ", " <80 ", " <100 ", " <150 ", "<300US ", " <1MS ", " <3MS ", " MORE "};
+        uint32_t k;
+        for (k = (i - 5u) * 4u; k < (i - 5u) * 4u + 4u; k++) {
+            su_cat(b, cap, W[k]);
+            su_cat_int(b, cap, su_tm[8u + k]);
+        }
+        return;
+    }
+    }
+    i -= SU_DIAG_HEAD;
+    if (i < stick_trace(&ev)) {                 /* the last start's events: two words each (usb_host.c usb_drive_trace) */
+        su_cat(b, cap, "T");
+        su_cat_int(b, cap, i);
+        su_cat(b, cap, " ");
+        su_cat_hex(b, cap, ev[2u * i], 8);
+        su_cat(b, cap, " ");
+        su_cat_hex(b, cap, ev[2u * i + 1u], 8);
+    }
 }
 
 static void su_list(int find)                   /* the folder listed now; find: su_from's row picked */
@@ -146,7 +245,18 @@ static void su_read(uint32_t entry)             /* step 1: the file read whole, 
 static void stick_page_input(uint32_t up, uint32_t dn)
 {
     int32_t s = panel_enc(EN_PRESET);
-    uint32_t n = su_rows(), entry, kind;
+    uint32_t n, entry, kind;
+    if (su.diag) {                               /* DETAILS: PRESETS scrolls, OCT+ or OCT- closes it */
+        uint32_t lines = su_diag_n();
+        if (s)
+            su.scroll = (uint16_t)clamp((int32_t)su.scroll + s, 0,
+                                        lines > SU_DIAG_N ? (int32_t)(lines - SU_DIAG_N) : 0);
+        if (up || dn || !stick_port_on())
+            su.diag = 0;
+        ui.force = 1;
+        return;
+    }
+    n = su_rows();
     if (s) {
         su.cur = (uint16_t)clamp((int32_t)su.cur + s, 0, (int32_t)n - 1);
         su.result[0] = 0;
@@ -178,6 +288,11 @@ static void stick_page_input(uint32_t up, uint32_t dn)
         stick_port(!stick_port_on());
         su.news = 0;
         break;
+    case SUR_DETAILS:
+        stick_timing(su_tm);
+        su.diag = 1;
+        su.scroll = 0;
+        break;
     case SUR_FIRST:
         su_list(0);
         break;
@@ -201,7 +316,8 @@ static void stick_page_input(uint32_t up, uint32_t dn)
 static uint32_t stick_page_sig(void)            /* draw_menu: redraw when it changes */
 {
     uint32_t h = stick_state() * 7u + stick_port_on() * 3u + su.cur * 131u + stick_count() * 8191u + stick_more() * 127u +
-                 stick_page() * 524287u + su.news * 31u + (uint32_t)stick_listed() * 65537u;
+                 stick_page() * 524287u + su.news * 31u + (uint32_t)stick_listed() * 65537u + su.diag * 92821u +
+                 su.scroll * 2053u;
     const char *p;
     for (p = su.result; *p; p++)
         h = h * 33u + (uint8_t)*p;
@@ -303,6 +419,10 @@ static void stick_page_draw(void)               /* under menu_head's header: the
                 tag = "PORT";
                 str_cpy(name, stick_port_on() ? "STICK" : "COMPUTER", sizeof name);
                 break;
+            case SUR_DETAILS:
+                tag = "INFO";
+                str_cpy(name, su.diag ? "DETAILS (OPEN)" : "DETAILS", sizeof name);
+                break;
             case SUR_FIRST:
                 tag = "<<";
                 str_cpy(name, "FIRST PAGE", sizeof name);
@@ -323,12 +443,24 @@ static void stick_page_draw(void)               /* under menu_head's header: the
             }
             list_row(y, k == su.cur, tag, kind == SUR_DIR ? T_THEME : T_MID, name, T_TEXT, 232);
         }
-        if (n == 1u || (stick_state() == STK_READY && stick_listed() && !stick_count() && !stick_page()))
-            su_notes(SU_ROW0 + 17 + 16);
+        if (su.diag) {                           /* DETAILS: its lines in place of the list */
+            uint32_t i;
+            for (i = 0; i < SU_DIAG_N && su.scroll + i < su_diag_n(); i++) {
+                int32_t y = SU_DIAG_Y + 14 * (int32_t)i;
+                if (y + 14 <= top || y >= top + (int32_t)cv_h)
+                    continue;
+                su_diag_line(su.scroll + i, name, sizeof name);
+                cv_free_text(14, y, &AF_S, name, su.scroll + i < SU_DIAG_HEAD ? T_TEXT : T_MID, T_BG, 218);
+            }
+        } else if (stick_state() != STK_READY ||
+                   (stick_listed() && !stick_count() && !stick_page())) {
+            su_notes(SU_ROW0 + 17 * (int32_t)su_top() + 16);
+        }
         if (pass) {
             uint32_t kind = su_kind(su.cur, &entry);
-            khint_t keys[2] = {{KC_PRESETS, "ROW"}, {KC_OCTUP, kind == SUR_PORT ? "SWITCH" :
-                                                               kind == SUR_FILE ? "READ" : "OPEN"}};
+            khint_t keys[2] = {{KC_PRESETS, su.diag ? "SCROLL" : "ROW"},
+                               {KC_OCTUP, su.diag ? "CLOSE" : kind == SUR_PORT ? "SWITCH" :
+                                          kind == SUR_FILE ? "READ" : "OPEN"}};
             cv_key_row(8, 232, SU_KEYS_Y, keys, 2, 3u, T_BG);
         }
         cv_oy = 0;

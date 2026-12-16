@@ -79,6 +79,10 @@ static int stick_state(void) { return stk_state; }
 static int stick_news(void) { int n = stk_news; stk_news = STKN_NONE; return n; }
 static uint32_t stick_mb(void) { return usb_drive_sectors() >> 11; }   /* its size, MB (2048 sectors) */
 static const char *stick_device(void) { return usb_drive_name(); }      /* vendor and product, ASCII */
+static uint32_t stick_sectors(void) { return usb_drive_sectors(); }
+static void stick_counts(uint32_t *c) { usb_drive_counts(c); }            /* c[6]: the BSP's counts since found */
+static void stick_timing(uint32_t *c) { usb_drive_timing(c); }            /* c[16]: packet timing, then cleared */
+static uint32_t stick_trace(const uint32_t **ev) { return usb_drive_trace(ev); }   /* the last start: events */
 
 static void stick_unmount(void)
 {

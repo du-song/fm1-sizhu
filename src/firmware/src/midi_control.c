@@ -414,3 +414,19 @@ static void __attribute__((noinline)) midi_event(uint32_t st, uint32_t ch, uint3
     else if (st == 0xC0u && mpc_io)                /* Program Change: the main loop loads it (ui.c midi_pc_poll) */
         mpc_io[trk_index(midi_track(ch))] = (uint8_t)(0x80u | d1);
 }
+
+/* SiZhu: a USB host session ended (felucca-bsp usb_host.c uh_session_end: a USB MIDI device unplugged, the port's
+ * mode changed; midi_usb_lost, docs/USB_HOST.md): every channel's pedal up, then a note-off for each note MIDI IN
+ * holds, so nothing the device held sounds on. Only MIDI's own notes: the keys, the sequencer and an arp's latch stay
+ * (not CC 123, which also clears the tracks). TRS's notes on those channels go too: USB and TRS share the channel
+ * state (above) */
+static void midi_usb_release(void)
+{
+    uint32_t ch, note;
+    for (ch = 0; ch < 16u; ch++) {
+        midi_pedal_up(ch);
+        for (note = 0; note < 128u; note++)
+            if (midi_notes[ch][note])
+                midi_note_event(ch, note, 0);
+    }
+}
