@@ -1114,6 +1114,9 @@ static int project_restore_runtime(const project_t *input)
     fm1_irq_off();                                      /* the audio ISR must not see half a project */
     loan_return();                                      /* SiZhu: a track lent to the power-on sound back first */
     seq_stop();
+#if SIZHU_STICK
+    mp_lead_cut();                                      /* (a MIDI file leading the sequencer stops too: midi_player.c) */
+#endif
     transport_req = 0;
     chain_config = p->chain;
     motion = p->motion;

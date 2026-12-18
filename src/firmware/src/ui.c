@@ -491,6 +491,17 @@ static void ui_message(const char *s) { ui_say(s, ""); }
 #define MSG_NO_SAMPLE MSG_NOFILE "NO SAMPLE"
 
 static int chain_busy(void) { return chain.running || chain.armed; }
+/* track t's steps play now (the screen's and the keys' playhead): the transport runs; SiZhu: not a track a MIDI file
+ * plays while it leads the sequencer (seq.c seq_skip, midi_player.c) */
+static int trk_running(const track_t *t)
+{
+#if SIZHU_STICK
+    return song.playing && !((seq_skip >> trk_index(t)) & 1u);
+#else
+    (void)t;
+    return song.playing;
+#endif
+}
 /* Main loop only, with interrupts enabled. PLAY may be consumed between reads;
  * take one coherent snapshot before a flash operation or song preparation. */
 static int transport_busy(void)
@@ -752,7 +763,7 @@ static void follow_hold(void)
 static void follow_poll(void)
 {
     uint32_t len = (uint32_t)TSEL->p[P_SLEN], want;
-    if (!song.playing || ui.home || ui.menu || ui.confirm || cur_page()->graph != GR_ROLL || drum_track(TSEL)) {
+    if (!trk_running(TSEL) || ui.home || ui.menu || ui.confirm || cur_page()->graph != GR_ROLL || drum_track(TSEL)) {
         follow.hold = 0;
         return;
     }
