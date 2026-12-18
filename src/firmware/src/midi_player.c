@@ -44,7 +44,8 @@ enum { MPR_OFF, MPR_FILE, MPR_FOLDER, MPR_N };  /* REPEAT */
 /* why a file stopped or did not start (mp_why), for the screen */
 enum { MPE_NONE, MPE_END, MPE_STOP, MPE_READ, MPE_NOTMIDI, MPE_FORMAT2, MPE_SMPTE, MPE_EMPTY, MPE_GONE, MPE_SEQ,
        MPE_NOFILE };
-enum { MPO_ON, MPO_OFF, MPO_BEND, MPO_PED, MPO_ALLOFF };   /* a queued event's kind */
+enum { MPO_ON, MPO_OFF, MPO_BEND, MPO_PED, MPO_ALLOFF, MPO_HIT };   /* a queued event's kind (HIT: the kit's) */
+#define MP_HOLD (FS / 8u)                       /* a kit hit's gate: about a 16th note at 120 BPM, as Studio's step */
 
 typedef struct {
     uint32_t t;                                 /* when, on the ISR's clock (samples) */
@@ -85,15 +86,18 @@ static volatile uint8_t mp_free;                /* 1: the file is read to its en
 static volatile uint8_t mp_seq_cut;             /* the ISR stopped the file (a sequencer start): the main loop's */
 static uint32_t mp_held[NTRK][4], mp_sus[NTRK][4];   /* the notes the player holds: by key, by the pedal */
 static uint8_t mp_ped[NTRK];
+static uint32_t mp_hit_at[12];                  /* the kit's pads (notes 60..71): when each gate closes */
+static uint16_t mp_hits;                        /* .. the pads whose gate is open */
+static uint8_t mp_hit_k;                        /* .. the kit's track */
 
 /* the main loop's side */
 static uint8_t mp_on;                           /* 1: a file plays (transport_busy) */
-static uint8_t mp_wait;                         /* 1: a file waits for the sequencer to stop (mp_poll starts it) */
+static volatile uint8_t mp_wait;                /* 1: a file waits for the sequencer to stop (mp_poll starts it) */
 static uint8_t mp_repeat;                       /* REPEAT: MPR_* */
-static uint8_t mp_why;                          /* MPE_*: why the last one stopped (the screen's, once) */
+static volatile uint8_t mp_why;                 /* MPE_*: why the last one stopped (the screen's, once) */
 static uint8_t mp_eof, mp_ntrk, mp_skipped;     /* mp_skipped: tracks past MP_TRK */
 static uint8_t mp_fopen;                        /* mp_file is open (the pool is not cleared at boot) */
-static uint8_t mp_moved;                        /* the tracks' sounds changed: the screen and the editor (ui_stick.c) */
+static volatile uint8_t mp_moved;               /* the tracks' sounds changed: the screen and the editor (ui_stick.c) */
 static uint32_t mp_size, mp_ppq, mp_tempo;      /* the file's bytes; ticks a quarter; us a quarter */
 static uint32_t mp_tick0, mp_t0;                /* the last tempo change: its tick, its time (samples, from mp_base) */
 static uint32_t mp_base, mp_end;                /* the file's start and end on the ISR's clock */
@@ -136,6 +140,8 @@ static void mp_release(uint32_t k)              /* every note the player holds o
     }
     mp_ped[k] = 0;
     midi_bend_target[k] = 0;
+    if (k == mp_hit_k)
+        mp_hits = 0;
 }
 
 static void mp_exec(const mp_ev_t *e)
@@ -145,6 +151,13 @@ static void mp_exec(const mp_ev_t *e)
     MP_TEST_LOG(e);                             /* (tests/ui_test.c: what played, when) */
 #endif
     switch (e->op) {
+    case MPO_HIT:                               /* the kit: a hit, and its gate closes MP_HOLD later (mp_block) */
+        if (e->a >= 60u && e->a < 72u) {
+            mp_hit_at[e->a - 60u] = e->t + MP_HOLD;
+            mp_hits |= (uint16_t)(1u << (e->a - 60u));
+            mp_hit_k = (uint8_t)k;
+        }
+        /* then as a note */
     case MPO_ON:
         if ((mp_held[k][w] | mp_sus[k][w]) & bit) {  /* the same note again: the one before ends first */
             mp_held[k][w] &= ~bit;
@@ -202,20 +215,40 @@ static void __attribute__((noinline)) mp_block(uint32_t n)
         mp_exec(e);
         mp_qr++;
     }
+    if (mp_hits) {                              /* the kit's gates that are due (its notes have no note-off) */
+        uint32_t p;
+        for (p = 0; p < 12u; p++)
+            if (((mp_hits >> p) & 1u) && (int32_t)(mp_hit_at[p] - end) <= 0) {
+                uint32_t n = 60u + p, bit = 1u << (n & 31u);
+                mp_hits &= (uint16_t)~(1u << p);
+                if (mp_held[mp_hit_k][n >> 5] & bit) {
+                    mp_held[mp_hit_k][n >> 5] &= ~bit;
+                    mp_note_off(mp_hit_k, n);
+                }
+            }
+    }
     mp_now = end;
 }
 
 /* seq.c seq_start: the sequencer starts (PLAY elsewhere, MIDI Start, the editor): the file stops (the ISR's; out of
  * line, as mp_block) */
+static void mp_give_back(uint32_t k);
+
 static void __attribute__((noinline)) mp_seq_start(void)
 {
     uint32_t k;
+    if (mp_wait) {                              /* a file waiting for the sequencer to stop: not now */
+        mp_wait = 0;
+        mp_why = MPE_SEQ;
+    }
     if (!mp_isr_on)
         return;
     for (k = 0; k < NTRK; k++)
         mp_release(k);
     mp_qr = mp_qw;
     mp_isr_on = 0;
+    for (k = 0; k < NTRK; k++)                  /* the sounds back here: seq_start's motion_begin copies the tracks */
+        mp_give_back(k);                        /* next (MOTION's base), so not the player's sounds */
     mp_seq_cut = 1;
 }
 
@@ -729,27 +762,35 @@ static void mp_keep_sounds(void)                /* the tracks' sounds before the
     }
 }
 
-static void mp_back_sounds(void)                /* the sounds back, where the player's is still there */
+/* track k's sound back, where the player's is still there (a load meanwhile: that sound stays). With the IRQ off,
+ * or in the audio ISR (mp_seq_start) */
+static void mp_give_back(uint32_t k)
 {
-    uint32_t k, i;
+    mp_snd_t *s = &mp_snd[k];
+    track_t *t = &trk[k];
+    uint32_t i;
+    if (!s->set)
+        return;
+    s->set = 0;
+    if (t->eng_req != ENGI_SIZHU || t->preset != s->my_preset)
+        return;
+    panic_req |= (uint8_t)(1u << k);
+    t->eng_req = s->eng;
+    t->preset = s->preset;
+    t->user = s->user;
+    for (i = 0; i < P_COUNT; i++)
+        if (!param_kept(i))
+            t->p[i] = s->p[i];
+    mp_moved = 1;
+}
+
+static void mp_back_sounds(void)                /* the sounds back (the main loop) */
+{
+    uint32_t k;
     for (k = 0; k < NTRK; k++) {
-        mp_snd_t *s = &mp_snd[k];
-        track_t *t = &trk[k];
-        if (!s->set)
-            continue;
-        s->set = 0;
-        if (t->eng_req != ENGI_SIZHU || t->preset != s->my_preset)
-            continue;                           /* loaded meanwhile: that sound stays */
         fm1_irq_off();
-        panic_req |= (uint8_t)(1u << k);
-        t->eng_req = s->eng;
-        t->preset = s->preset;
-        t->user = s->user;
-        for (i = 0; i < P_COUNT; i++)
-            if (!param_kept(i))
-                t->p[i] = s->p[i];
+        mp_give_back(k);
         fm1_irq_on();
-        mp_moved = 1;
     }
 }
 
@@ -860,11 +901,10 @@ static void mp_channel(uint32_t t, uint32_t st, uint32_t a, uint32_t b)
             uint32_t pad = a >= 35u && a <= 81u ? PAD[a - 35u] : 2u;
             a = 60u + pad;
         }
-        mp_put(t, (uint32_t)k, MPO_ON, a, v > 127u ? 127u : v ? v : 1u);
+        mp_put(t, (uint32_t)k, ch == 9u ? MPO_HIT : MPO_ON, a, v > 127u ? 127u : v ? v : 1u);
     } else if (kind == 0x80u || kind == 0x90u) {
-        if (ch == 9u) {
-            return;                             /* (the kit's hits ring out: no note-off, as Studio's steps) */
-        }
+        if (ch == 9u)
+            return;                             /* (the kit: its gates close MP_HOLD after a hit, mp_block) */
         mp_put(t, (uint32_t)k, MPO_OFF, a, 0);
     } else if (kind == 0xE0u) {
         int32_t bend = (int32_t)(a | b << 7) - 8192;

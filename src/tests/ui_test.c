@@ -10427,9 +10427,9 @@ static int test_stick_player(void)
 {
     static const mpx_t A[] = {{4410, 0, MPO_ON, 72, 100}, {26460, 0, MPO_OFF, 72, 0}, {26460, 0, MPO_ON, 74, 80},
                               {48510, 0, MPO_OFF, 74, 0}, {48510, 0, MPO_ON, 76, 100}, {59535, 0, MPO_OFF, 76, 0}};
-    static const mpx_t B[] = {{4410, 0, MPO_ON, 60, 100}, {4410, 0, MPO_PED, 1, 0}, {4410, 1, MPO_ON, 60, 100},
-                              {48510, 0, MPO_OFF, 60, 0}, {48510, 0, MPO_BEND, 0, 1}, {48510, 1, MPO_ON, 61, 100},
-                              {92610, 0, MPO_PED, 0, 0}, {92610, 0, MPO_BEND, 0, 12}, {92610, 1, MPO_ON, 62, 100}};
+    static const mpx_t B[] = {{4410, 0, MPO_ON, 60, 100}, {4410, 0, MPO_PED, 1, 0}, {4410, 1, MPO_HIT, 60, 100},
+                              {48510, 0, MPO_OFF, 60, 0}, {48510, 0, MPO_BEND, 0, 1}, {48510, 1, MPO_HIT, 61, 100},
+                              {92610, 0, MPO_PED, 0, 0}, {92610, 0, MPO_BEND, 0, 12}, {92610, 1, MPO_HIT, 62, 100}};
     static const mpx_t D[] = {{4410, 0, MPO_ON, 60, 100}, {26460, 0, MPO_OFF, 60, 0}, {26460, 0, MPO_ON, 62, 100}};
     int bad = 0, ok;
     uint32_t sig, i;
@@ -10446,6 +10446,9 @@ static int test_stick_player(void)
     su_open_row("Zeta");
     su_open_row("play");
     ok = str_eq(stick_folder(), "Zeta/play") && stick_count() == 9u && su_kind(1, &i) == SUR_REPEAT && mp_repeat == MPR_OFF;
+    ok &= ENGINES[ENGI_SIZHU]->npresets == NELEM(sz_ids);   /* (a bank place is its preset: mp_sound) */
+    for (i = 0; i < NELEM(sz_ids); i++)
+        ok &= ENGINES[ENGI_SIZHU]->presets[i].e[0] == (int16_t)i;
     bad += check("player: the files listed; REPEAT OFF at power-on", ok);
     mp_keep_test();
     sig = autosave_sig();
@@ -10476,7 +10479,10 @@ static int test_stick_player(void)
     mp_run(1500, 1);                              /* (the drums at 1.2 s) */
     for (i = 0; i < mpl_n && !(mpl[i].k == 3u && mpl[i].a == 60u); i++)
         ;
-    ok &= i < mpl_n && mpl[i + 1u].k == 3u && mpl[i + 1u].a == 70u;   /* GM 35 and 81: pads 0 and 10 */
+    ok &= i < mpl_n && mpl[i + 1u].k == 3u && mpl[i + 1u].a == 70u && mpl[i].op == MPO_HIT;   /* GM 35, 81: pads 0, 10 */
+    for (i = 0; i < NVOICE; i++)                  /* the kit's gates closed MP_HOLD after the hits (1.22 s) */
+        ok &= !trk[3].v[i].gate;
+    ok &= !mp_hits && !mp_held[3][1] && !mp_held[3][2];
     su_status(b, sizeof b);
     ok &= mp_bar_now() == 2u && !memcmp(b, "> 0:01  BAR 2  c many.mid", 25);   /* (2/4: 192 ticks a bar) */
     ui.force = 1;
@@ -10553,6 +10559,32 @@ static int test_stick_player(void)
     transport_req = 2;
     mp_run(100, 1);
     bad += check("player: a sequencer start stops the file; the sounds back", ok);
+
+    {                                             /* the same with MOTION on T1's INST (motion_begin copies the */
+        uint32_t on = motion_enabled(&trk[0]), sig2;   /* tracks when the sequencer starts) */
+        motion_set_event(&trk[0], 0, P_E0, 5);
+        motion_set_enabled(&trk[0], 1);
+        sig2 = autosave_sig();
+        su_open_row("a tempo.mid");
+        mp_run(200, 1);
+        transport_req = 1;
+        mp_run(300, 1);
+        ok = !mp_busy() && song.playing;
+        transport_req = 2;
+        mp_run(100, 1);
+        ok &= !song.playing && mp_all_same() && autosave_sig() == sig2;
+        transport_req = 1;                        /* .. and OCT+ while it plays with MOTION: the file waits */
+        mp_run(300, 1);
+        su_open_row("a tempo.mid");
+        mp_run(300, 1);
+        ok &= mp_on && !song.playing;
+        press(B_PLAY);
+        ok &= !mp_busy() && mp_all_same() && autosave_sig() == sig2;
+        motion_clear(&trk[0]);
+        motion_set_enabled(&trk[0], on);
+        ok &= autosave_sig() == sig;
+        bad += check("player: with MOTION on INST: a sequencer start, OCT+ while it plays: the sounds and project kept", ok);
+    }
 
     mpl_n = 0;                                    /* the reader stalls: the music waits, nothing lost */
     su_open_row("b multi.mid");
