@@ -38,17 +38,19 @@ On HOME, K1–K4 are the four playing techniques of the selected part. Their lab
 
 An instrument from the PRESETS list or from EDIT + K2 arrives ready to play. The parts at power-on and after CLEAR ALL are set the same way.
 
-| Instrument | Voice | Key pressure |
-|---|---|---|
-| Bowed strings | LEG, one note at a time, with a short slide between notes (GLIDE 30, TIME) | Adds vibrato (K2) |
-| Flutes and reed pipes | LEG, one note at a time | Adds vibrato (K2) |
-| Sheng family | POLY | Adds vibrato (K2) |
-| Plucked strings | POLY | Adds vibrato (K2) |
-| Yangqin and percussion | POLY | Off |
+| Instrument | Voice |
+|---|---|
+| Bowed strings | LEG, one note at a time, with a short slide between notes (GLIDE 30, TIME) |
+| Flutes and reed pipes | LEG, one note at a time |
+| Sheng family, plucked strings, yangqin and percussion | POLY |
 
-Press a held key harder for more vibrato. The FM-1 senses pressure on the 20 keys from F3 to C5 only. A part has one pressure value: the hardest held key sets it. For chords on a bowed or wind part, set VCE to POLY on the VOICE page. To change or stop the pressure response, use AT, ATDST and ATAMT on VOICE 3. While AT is on for the selected part, the lights of a held key's column can flicker, and the part sends its pressure to MIDI OUT as channel pressure.
+For chords on a bowed or wind part, set VCE to POLY on the VOICE page. A project and a user preset keep the values saved in them. A MIDI Program Change and the editor load a factory sound as POLY, so written chords stay chords.
 
-A project and a user preset keep the values saved in them. A MIDI Program Change and the editor load a factory sound as POLY and without the pressure settings, so written chords stay chords.
+### Key pressure
+
+Key pressure is off. The keys sense pressure only coarsely: a held key changes its reading by a small amount, and not in step with the force. Use K2 on HOME for vibrato.
+
+To try it on a part, turn AT on the VOICE 3 page (1 needs the firmest press, 10 the lightest). On a SiZhu instrument, a harder press of a held key then adds vibrato (ATDST E6). On the yangqin and percussion it goes to CUT. Only the 20 keys from F3 to C5 sense pressure, and the hardest held key sets the value for the part. While AT is on for the selected part, the lights of a held key's column can flicker, and the part sends its pressure to MIDI OUT as channel pressure. A new instrument from the list turns it off again.
 
 Hold GLO and tap one of the four keys below. G4 is the ninth white key from the left. The selected key stays lit. Release GLO to save the layout. Positions count all keys, including black keys, from the left. Pitches assume the normal octave and no transposition.
 

@@ -45,9 +45,9 @@ static void test_home_and_play_defaults(void)
     ui_power_on();
     frame();
     /* Power-on: zheng, erhu, dizi and the kit play as after a load from the list. */
-    assert(plays(&trk[0],V_POLY,0,0,5,42));
-    assert(plays(&trk[1],V_LEGATO,30,1,5,42));
-    assert(plays(&trk[2],V_LEGATO,0,0,5,46));
+    assert(plays(&trk[0],V_POLY,0,0,0,0));
+    assert(plays(&trk[1],V_LEGATO,30,1,0,0));
+    assert(plays(&trk[2],V_LEGATO,0,0,0,0));
     assert(plays(&trk[3],V_POLY,0,0,0,0));
     /* HOME: K1..K4 are the four PLAY controls. BODY's POS, TONE and RING stay. */
     for (unsigned k=0;k<4;k++) {
@@ -62,21 +62,21 @@ static void test_home_and_play_defaults(void)
     ui_power_on();
     frame();
     eng_list_step(1);
-    assert(TSEL->p[P_E0]==1 && plays(TSEL,V_LEGATO,30,1,5,42));
+    assert(TSEL->p[P_E0]==1 && plays(TSEL,V_LEGATO,30,1,0,0));
     hold(B_SAVE);
-    assert(TSEL->p[P_E0]==0 && plays(TSEL,V_POLY,0,0,5,42));
+    assert(TSEL->p[P_E0]==0 && plays(TSEL,V_POLY,0,0,0,0));
     /* The list, by family. */
     static const struct { uint8_t slot, voice, glide, glmode, at, amount; } want[]={
-        {4,V_POLY,0,0,5,42},                /* guqin: E6 is its vibrato */
+        {4,V_POLY,0,0,0,0},                /* guqin: E6 is its vibrato */
         {11,V_POLY,0,0,0,0},                /* yangqin: E6 is the bounce of the hammers */
         {12,V_POLY,0,0,0,0},                /* bianzhong */
-        {14,V_LEGATO,30,1,5,42},            /* gaohu */
-        {18,V_LEGATO,0,0,5,46},             /* dongxiao */
-        {22,V_POLY,0,0,5,42},               /* sheng: chords */
-        {23,V_LEGATO,0,0,5,46},             /* suona */
+        {14,V_LEGATO,30,1,0,0},            /* gaohu */
+        {18,V_LEGATO,0,0,0,0},             /* dongxiao */
+        {22,V_POLY,0,0,0,0},               /* sheng: chords */
+        {23,V_LEGATO,0,0,0,0},             /* suona */
         {27,V_POLY,0,0,0,0},                /* dagu */
-        {SZ_BASS_SHENG,V_POLY,0,0,5,42}, {SZ_LUSHENG,V_POLY,0,0,5,42}, {SZ_ZHONGSHENG,V_POLY,0,0,5,42},
-        {SZ_MATOU,V_LEGATO,30,1,5,42}, {SZ_BILI,V_LEGATO,0,0,5,46}, {SZ_MINRAWAP,V_POLY,0,0,5,42}
+        {SZ_BASS_SHENG,V_POLY,0,0,0,0}, {SZ_LUSHENG,V_POLY,0,0,0,0}, {SZ_ZHONGSHENG,V_POLY,0,0,0,0},
+        {SZ_MATOU,V_LEGATO,30,1,0,0}, {SZ_BILI,V_LEGATO,0,0,0,0}, {SZ_MINRAWAP,V_POLY,0,0,0,0}
     };
     for (unsigned i=0;i<NELEM(want);i++) {
         apply_preset_played(1);             /* from a bow: nothing of it stays */
@@ -84,13 +84,28 @@ static void test_home_and_play_defaults(void)
         assert(TSEL->p[P_E0]==want[i].slot);
         assert(plays(TSEL,want[i].voice,want[i].glide,want[i].glmode,want[i].at,want[i].amount));
     }
-    /* Every instrument: a bow slides, a kit and a struck body have no pressure route, none routes to INST. */
+    /* Every instrument: a bow slides, the keys' pressure stays off, none routes to INST. */
     for (unsigned i=0;i<NELEM(sz_bank);i++) {
         apply_preset_played(i);
         int kind=sz_bodies[i].kind;
         assert((TSEL->p[P_GLIDE]==30)==(kind==SZ_BOW));
-        assert(!TSEL->p[P_ATSNS]==(kind>=SZ_HIT || i==11));
+        assert(!TSEL->p[P_ATSNS] && !TSEL->p[P_ATDST]);
         assert(TSEL->p[P_ATDST]!=MD_E1 && !szp_sweep(TSEL->p));
+    }
+    /* AT turned on (VOICE 3, K2): a SiZhu instrument's pressure goes to its vibrato (E6), more on a pipe; the yangqin
+     * (E6: the hammers' bounce) and percussion take the engine's CUT, as on the other engines. */
+    {
+        static const uint8_t slot[4]={1,18,11,27}, dst[4]={MD_E1+5,MD_E1+5,MD_CUT,MD_CUT}, amt[4]={42,46,32,32};
+        for (unsigned i=0;i<4;i++) {
+            ui_power_on();
+            frame();
+            apply_preset_played(slot[i]);
+            go_title("VOICE 3");
+            turn(EN_K2,1);
+            assert(TSEL->p[P_ATSNS]>0 && TSEL->p[P_ATDST]==dst[i] && TSEL->p[P_ATAMT]==amt[i]);
+        }
+        ui_power_on();
+        frame();
     }
     /* Written notes keep their chords: a MIDI Program Change and the editor's load set no play values. */
     midi_pc_load(TSEL,1);
@@ -101,11 +116,11 @@ static void test_home_and_play_defaults(void)
     /* INST turned on the BODY page keeps the part's play values. */
     apply_preset_played(1);
     TSEL->p[P_E0]=5;
-    assert(plays(TSEL,V_LEGATO,30,1,5,42));
+    assert(plays(TSEL,V_LEGATO,30,1,0,0));
     /* CLEAR ALL: as power-on. */
     assert(!project_new());
-    assert(plays(&trk[0],V_POLY,0,0,5,42) && plays(&trk[1],V_LEGATO,30,1,5,42));
-    assert(plays(&trk[2],V_LEGATO,0,0,5,46) && plays(&trk[3],V_POLY,0,0,0,0));
+    assert(plays(&trk[0],V_POLY,0,0,0,0) && plays(&trk[1],V_LEGATO,30,1,0,0));
+    assert(plays(&trk[2],V_LEGATO,0,0,0,0) && plays(&trk[3],V_POLY,0,0,0,0));
 }
 
 /* The selected part's C4 held for n blocks: the level, and how fast it changes a sample (more: brighter). */

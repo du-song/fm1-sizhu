@@ -1417,17 +1417,37 @@ static void set_engine_of(track_t *t, uint32_t ei)
 
 static void apply_preset(uint32_t pi) { apply_preset_to(TSEL, pi); }
 
+/* SiZhu: a pipe plays one note at a time (the sheng family, chords, is not one) */
+static int sz_pipe(uint32_t id)
+{
+    uint32_t kind = sz_bodies[id].kind;
+    return (kind == SZ_AIR || kind == SZ_REED) &&
+           id != 22 && id != SZ_BASS_SHENG && id != SZ_LUSHENG && id != SZ_ZHONGSHENG;
+}
+
+/* SiZhu: where the keys' pressure goes when the player turns AT on (VOICE 3; ui_input.c at_turn_on): E6, the
+ * vibrato of the instrument, a little more on a pipe. 0: no route of SiZhu's (another engine; the yangqin, where E6
+ * is the bounce of the hammers; percussion). The pressure is off after every load: the keys read it only coarsely
+ * (a held key moves its reading by a small part of the scale, and not in step with the force) */
+static int sz_at_route(track_t *t)
+{
+    uint32_t id = (uint32_t)t->p[P_E0] % NELEM(sz_bodies);
+    if (t->eng_req % NENGINES != ENGI_SIZHU || sz_bodies[id].kind >= SZ_HIT || id == 11)
+        return 0;
+    t->p[P_ATDST] = MD_E1 + 5;
+    t->p[P_ATAMT] = sz_pipe(id) ? 46 : 42;
+    return 1;
+}
+
 /* SiZhu: how a part plays its instrument, set after a sound load at the panel (the PRESETS list, EDIT + KNOB 2,
  * power-on, CLEAR ALL). A bow or a pipe has one voice: LEG, and a bow slides between its notes (GLIDE 30, TIME).
- * A sheng plays chords and stays POLY, as the plucked and struck instruments do. The keys' pressure (VOICE 3) adds
- * to E6, the vibrato of the instrument (not on the yangqin, where E6 is the bounce of the hammers, and not on
- * percussion). A load that plays written notes (MIDI Program Change, the editor, Studio's metadata, a project's
+ * A sheng plays chords and stays POLY, as the plucked and struck instruments do. The keys' pressure stays off
+ * (sz_at_route). A load that plays written notes (MIDI Program Change, the editor, Studio's metadata, a project's
  * own values) does not call this: its chords stay chords. A part of another engine: nothing */
 static void sz_play_defaults(track_t *t)
 {
     uint32_t id = (uint32_t)t->p[P_E0] % NELEM(sz_bodies), kind = sz_bodies[id].kind;
-    int pipe = (kind == SZ_AIR || kind == SZ_REED) &&
-               id != 22 && id != SZ_BASS_SHENG && id != SZ_LUSHENG && id != SZ_ZHONGSHENG;
+    int pipe = sz_pipe(id);
     if (t->eng_req % NENGINES != ENGI_SIZHU)
         return;
     if (kind == SZ_BOW) {
@@ -1436,11 +1456,6 @@ static void sz_play_defaults(track_t *t)
         t->p[P_GLIDE] = 30;
     } else if (pipe) {
         t->p[P_VOICE] = V_LEGATO;
-    }
-    if (kind < SZ_HIT && id != 11) {
-        t->p[P_ATSNS] = 5;
-        t->p[P_ATDST] = MD_E1 + 5;
-        t->p[P_ATAMT] = pipe ? 46 : 42;
     }
 }
 /* SPACE (FX's first page): four macros over what the buses already have, so a project keeps SPACE, SIZE and ECHO.

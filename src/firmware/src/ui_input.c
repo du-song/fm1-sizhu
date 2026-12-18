@@ -41,10 +41,10 @@ static const uint8_t FAM_BTN[FAM_COUNT] = {B_HOME, B_ENV, B_LFO, B_FX, B_SCL, B_
 static uint32_t cur_fam(void) { return ui.home ? FAM_HOME : cur_page()->fam; }
 
 /* 1.8 AFTERTOUCH: SENS turned on (ui_input.c): with no DEST yet, the engine's (CUT; DRUM, whose hits have no
- * filter, DIST), AMT +32; and the note that only F3 .. C5 sense pressure (the top seven keys have no converter) */
+ * filter, DIST; a SiZhu instrument its vibrato, ui.c sz_at_route), AMT +32; and the note that only F3 .. C5 sense pressure (the top seven keys have no converter) */
 static void at_turn_on(track_t *t)
 {
-    if (!t->p[P_ATDST]) {
+    if (!t->p[P_ATDST] && !sz_at_route(t)) {             /* (a SiZhu instrument: its vibrato, ui.c) */
         t->p[P_ATDST] = (int16_t)(t->eng_req % NENGINES == ENGI_DRUM ? MD_DIST : MD_CUT);
         t->p[P_ATAMT] = 32;
     }
