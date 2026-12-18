@@ -101,6 +101,11 @@ static uint32_t mp_started;                     /* fm1_ms of its start (the scre
 static int8_t mp_ch_trk[16];                    /* the track a channel plays on, -1 none */
 static uint8_t mp_vol[16], mp_expr[16], mp_rpn[16][2], mp_bsemis[16], mp_bcents[16];
 static uint8_t mp_inst[NTRK], mp_k4[NTRK];      /* the instruments set: sz_ids' index, K4 (MP_NONE: the preset's) */
+/* the bars (the screen): the time signature from mp_mtick, the bar there (from 0); the bars' starts read ahead */
+#define MP_MARKS 32u
+static uint32_t mp_mtick, mp_mbar, mp_bar_ticks;
+static struct { uint32_t t, bar; } mp_mark[MP_MARKS] STK_POOL;
+static uint32_t mp_marks;                       /* marks written (the last MP_MARKS kept) */
 static uint8_t mp_chan[NTRK];                   /* the channel each track plays (MP_NONE: none) */
 /* DETAILS (ui_stick.c): the reader's margin, for a report from the FM-1 itself */
 static volatile uint32_t mp_under;              /* the ISR waited for the reader (blocks) */
@@ -313,7 +318,7 @@ static void mp_rewind_trk(mp_trk_t *r)          /* track r from its start: its f
 }
 
 /* one event of track r (its delta read): its kind and bytes. 0 a channel message (st, a, b), 1 the tempo (a: us
- * a quarter), 2 another meta or SysEx (passed), -1 the track's end */
+ * a quarter), 3 the time signature (a over 2^b), 2 another meta or SysEx (passed), -1 the track's end */
 static int mp_event(mp_trk_t *r, uint32_t *st, uint32_t *a, uint32_t *b)
 {
     int c = mp_get(r), d;
@@ -345,6 +350,15 @@ static int mp_event(mp_trk_t *r, uint32_t *st, uint32_t *a, uint32_t *b)
                 return -1;
             *a = (uint32_t)x << 16 | (uint32_t)y << 8 | (uint32_t)z;
             return 1;
+        }
+        if (type == 0x58 && len >= 2) {         /* the time signature: its numerator, the denominator's power of 2 */
+            int x = mp_get(r), y = mp_get(r);
+            if (y < 0)
+                return -1;
+            mp_skip(r, (uint32_t)len - 2u);
+            *a = (uint32_t)x;
+            *b = (uint32_t)y;
+            return 3;
         }
         mp_skip(r, (uint32_t)len);
         return 2;
@@ -764,6 +778,30 @@ static void mp_controls(void)                   /* the channels' controllers as 
     }
 }
 
+static uint32_t mp_bar(uint32_t tick)           /* the bar of a tick (from 0) */
+{
+    return mp_mbar + (tick - mp_mtick) / (mp_bar_ticks ? mp_bar_ticks : 1u);
+}
+
+static void mp_meter(uint32_t tick, uint32_t num, uint32_t pow)   /* a time signature from tick */
+{
+    mp_mbar = mp_bar(tick);
+    if ((tick - mp_mtick) % (mp_bar_ticks ? mp_bar_ticks : 1u))
+        mp_mbar++;                              /* (mid-bar: from the next one) */
+    mp_mtick = tick;
+    mp_bar_ticks = pow <= 6u && num ? (mp_ppq * 4u * num) >> pow : mp_ppq * 4u;
+}
+
+static void mp_marked(uint32_t t, uint32_t tick)   /* an event at t: a mark if it starts a bar */
+{
+    uint32_t bar = mp_bar(tick);
+    if (mp_marks && mp_mark[(mp_marks - 1u) % MP_MARKS].bar == bar)
+        return;
+    mp_mark[mp_marks % MP_MARKS].t = t;
+    mp_mark[mp_marks % MP_MARKS].bar = bar;
+    mp_marks++;
+}
+
 static void mp_rewind(uint32_t base)            /* the file from its start, its first event at base */
 {
     uint32_t k;
@@ -771,6 +809,8 @@ static void mp_rewind(uint32_t base)            /* the file from its start, its 
         mp_rewind_trk(&mp_trk[k]);
     mp_tempo = 500000u;
     mp_tick0 = mp_t0 = 0;
+    mp_mtick = mp_mbar = 0;
+    mp_bar_ticks = mp_ppq * 4u;                 /* 4/4 until the file says */
     mp_base = base;
     mp_end = base;
     mp_eof = 0;
@@ -868,12 +908,15 @@ static void mp_fill(void)
         if ((int32_t)(t - mp_end) > 0)
             mp_end = t;
         e = mp_event(r, &st, &a, &b);
-        if (e == 0)
+        if (e == 0) {
+            mp_marked(t, r->tick);
             mp_channel(t, st, a, b);
-        else if (e == 1 && a) {                 /* the tempo from here */
+        } else if (e == 1 && a) {               /* the tempo from here */
             mp_t0 = mp_time(r->tick);
             mp_tick0 = r->tick;
             mp_tempo = a;
+        } else if (e == 3) {
+            mp_meter(r->tick, a, b);
         }
         if (e < 0)
             r->done = 1;
@@ -941,6 +984,7 @@ static int mp_load(uint32_t base)
 
 static void mp_go(void)                         /* the ISR plays from its clock 0, the queue filled first */
 {
+    mp_marks = 0;
     mp_now = 0;
     mp_qr = mp_qw = 0;
     mp_free = 0;
@@ -1087,6 +1131,18 @@ static int mp_playing(const char *folder, const char *name)   /* this file plays
     return mp_busy() && str_eq(folder, mp_folder) && str_eq(name, mp_name);
 }
 static uint32_t mp_seconds(void) { return mp_on ? (fm1_ms - mp_started) / 1000u : 0u; }
+static uint32_t mp_bar_now(void)                /* the bar the ISR's clock is in (from 1), 0 before the first */
+{
+    uint32_t i, n = mp_marks < MP_MARKS ? mp_marks : MP_MARKS, now = mp_now, bar = 0, best = 0;
+    for (i = 0; i < n; i++) {
+        uint32_t k = (mp_marks - 1u - i) % MP_MARKS;
+        if ((int32_t)(mp_mark[k].t - now) <= 0 && (!best || (int32_t)(mp_mark[k].t - best) > 0)) {
+            best = mp_mark[k].t;
+            bar = mp_mark[k].bar + 1u;
+        }
+    }
+    return mp_on ? bar : 0u;
+}
 static int mp_take_why(void) { int w = mp_why; mp_why = MPE_NONE; return w; }
 
 #endif

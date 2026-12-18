@@ -96,8 +96,9 @@ static void player_files(void)
                                  0, 0xFF, 0x2F, 0};
     static const uint8_t B2[] = {0, 0x99, 36, 100, 0x83, 0x60, 0x99, 38, 100, 0x83, 0x60, 0x99, 42, 100, 0, 0x89, 42, 0,
                                  0, 0xFF, 0x2F, 0};
-    /* c: format 0, no programs: channels 1..6 with 1..6 notes, channel 10 with 2; channel 4 a line, 5 low, 6 chords */
-    static const uint8_t C[] = {0, 0x90, 60, 90,
+    /* c: format 0, 2/4, no programs: channels 1..6 with 1..6 notes, channel 10 with 2; channel 4 a line, 5 low,
+     * 6 chords */
+    static const uint8_t C[] = {0, 0xFF, 0x58, 4, 2, 2, 24, 8, 0, 0x90, 60, 90,
                                 0, 0x91, 62, 90, 0, 62, 90,
                                 0, 0x92, 64, 90, 0, 64, 90, 0, 64, 90,
                                 0, 0x93, 60, 90, 24, 62, 90, 24, 64, 90, 24, 65, 90,

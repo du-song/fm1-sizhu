@@ -379,7 +379,8 @@ static uint32_t stick_page_sig(void)            /* draw_menu: redraw when it cha
 {
     uint32_t h = stick_state() * 7u + stick_port_on() * 3u + su.cur * 131u + stick_count() * 8191u + stick_more() * 127u +
                  stick_page() * 524287u + su.news * 31u + (uint32_t)stick_listed() * 65537u + su.diag * 92821u +
-                 su.scroll * 2053u + mp_repeat * 37u + (uint32_t)mp_busy() * 7919u + mp_seconds() * 104729u;
+                 su.scroll * 2053u + mp_repeat * 37u + (uint32_t)mp_busy() * 7919u + mp_seconds() * 104729u +
+                 mp_bar_now() * 1299709u;
     const char *p;
     for (p = su.result; *p; p++)
         h = h * 33u + (uint8_t)*p;
@@ -408,6 +409,10 @@ static void su_status(char *b, uint32_t cap)    /* the line under the header */
         su_cat(b, cap, ":");
         fmt_int(d, (int32_t)(t % 60u + 100u));
         su_cat(b, cap, d + 1);
+        if (mp_bar_now()) {
+            su_cat(b, cap, "  BAR ");
+            su_cat_int(b, cap, mp_bar_now());
+        }
         su_cat(b, cap, "  ");
         stick_show(mp_name, b + str_len(b), cap - str_len(b));
         return;

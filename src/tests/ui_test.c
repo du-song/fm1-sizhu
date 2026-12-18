@@ -10477,6 +10477,11 @@ static int test_stick_player(void)
     for (i = 0; i < mpl_n && !(mpl[i].k == 3u && mpl[i].a == 60u); i++)
         ;
     ok &= i < mpl_n && mpl[i + 1u].k == 3u && mpl[i + 1u].a == 70u;   /* GM 35 and 81: pads 0 and 10 */
+    su_status(b, sizeof b);
+    ok &= mp_bar_now() == 2u && !memcmp(b, "> 0:01  BAR 2  c many.mid", 25);   /* (2/4: 192 ticks a bar) */
+    ui.force = 1;
+    frame();
+    screen_save("build/stick_screens", "11-playing-bar");
     press(B_PLAY);
     ok &= !mp_busy() && transport_req == 0 && !song.playing && mp_all_same() && mp_silent() && !su.result[0];
     bad += check("player: no programs: by texture (erhu, daruan, guzheng), the kit; PLAY in the menu stops it", ok);
@@ -10555,6 +10560,10 @@ static int test_stick_player(void)
     ok = mp_under > 0 && mp_now < 92610u;
     su_diag_line(7, b, sizeof b);
     ok &= !memcmp(b, "PLAYER WAITS ", 13) && b[13] != '0';
+    su.cur = 2;                                   /* DETAILS while it plays */
+    spress(B_OCTUP);
+    screen_save("build/stick_screens", "12-details-player");
+    spress(B_OCTDN);
     ok &= mp_until_stop(3000) && mpl_is(B, NELEM(B)) && mp_all_same();
     bad += check("player: the reader late: the clock waits (PLAYER WAITS in DETAILS), every event on time", ok);
 
