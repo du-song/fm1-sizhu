@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * USB STICK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c), played live (midi_player.c). A page
+ * USB DISK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c), played live (midi_player.c). A page
  * of SAVE's, after PROJECT (params.c PAGES, GR_STICK): the page's header and footer as any page's (ui_draw.c), its
  * band between them drawn here (stick_page_body); ui_input.c gives it PRESETS, OCT+ and OCT- (stick_here).
  *   row 0     USB PORT: COMPUTER or STICK (OCT+ switches; never saved: every power-on is COMPUTER)
@@ -244,8 +244,8 @@ static void su_list(int find)                   /* the folder listed now; find: 
 /* the main loop, every pass (main.c, after stick_poll): the news, and the list of a stick just found */
 static void stick_ui_tick(void)
 {
-    static const char *const SAY[] = {0, 0, "STICK READY", "STICK: NOT FAT/EXFAT", "STICK DID NOT START",
-                                      "STICK REMOVED", "USB MIDI DEVICE", "NOT A USB STICK", "LOW-SPEED DEVICE", 0};
+    static const char *const SAY[] = {0, 0, "DISK READY", "DISK: NOT FAT/EXFAT", "DISK DID NOT START",
+                                      "DISK REMOVED", "USB MIDI DEVICE", "NOT A USB DISK", "LOW-SPEED DEVICE", 0};
     int n = stick_news();
     if (n) {
         su.news = (uint8_t)n;
@@ -296,7 +296,7 @@ static const char *su_why(int why)              /* why a file stopped or did not
     case MPE_FORMAT2: return "MIDI FORMAT 2: NOT PLAYED";
     case MPE_SMPTE: return "SMPTE TIME: NOT PLAYED";
     case MPE_EMPTY: return "NO NOTES IN THE FILE";
-    case MPE_GONE: return "STICK REMOVED: STOPPED";
+    case MPE_GONE: return "DISK REMOVED: STOPPED";
     case MPE_SEQ: return "THE SEQUENCER STARTED";
     case MPE_NOFILE: return "COULD NOT OPEN THE FILE";
     case MPE_END: return "END OF THE FILE";
@@ -491,8 +491,8 @@ static void su_status(char *b, uint32_t cap)    /* the line under the header */
     }
     switch (stick_state()) {
     case STK_OFF: str_cpy(b, "THE PORT IS FOR THE COMPUTER", cap); return;
-    case STK_LOOKING: str_cpy(b, "LOOKING FOR A STICK", cap); return;
-    case STK_NOFS: str_cpy(b, "NO FAT32 OR EXFAT ON THE STICK", cap); return;
+    case STK_LOOKING: str_cpy(b, "LOOKING FOR A DISK", cap); return;
+    case STK_NOFS: str_cpy(b, "NO FAT32 OR EXFAT ON THE DISK", cap); return;
     }
     if (stick_folder()[0]) {                     /* in a folder: its path */
         b[0] = '/';
@@ -516,21 +516,22 @@ static void su_status(char *b, uint32_t cap)    /* the line under the header */
 
 static void su_notes(int32_t y)                 /* below the port row while there is no list */
 {
-    static const char *const OFF[] = {"SET THE PORT TO STICK TO PLAY", "MIDI FILES FROM A USB STICK.",
+    static const char *const OFF[] = {"SET THE PORT TO DISK TO PLAY", "MIDI FILES FROM A USB DISK.",
                                       "THE COMPUTER CANNOT SEE THE", "FM-1 WHILE IT IS SET.",
-                                      "THE STICK NEEDS POWER: AN OTG", "Y CABLE WITH A CHARGER, OR A", "POWERED HUB.", 0};
-    static const char *const LOOK[] = {"PLUG IN A STICK (FAT32 OR EXFAT)", "WITH POWER: AN OTG Y CABLE WITH",
+                                      "THE DISK NEEDS POWER: AN OTG", "Y CABLE WITH A CHARGER, OR A", "POWERED HUB.", 0};
+    static const char *const LOOK[] = {"PLUG IN A DISK (FAT32 OR EXFAT)", "WITH POWER: AN OTG Y CABLE WITH",
                                        "A CHARGER, OR A POWERED HUB.", 0};
-    static const char *const NOFS[] = {"FORMAT THE STICK AS FAT32 OR", "EXFAT ON A COMPUTER.", 0};
+    static const char *const NOFS[] = {"FORMAT THE DISK ON A COMPUTER", "AS FAT32 OR EXFAT, WITH THE",
+                                       "MASTER BOOT RECORD SCHEME.", 0};   /* (GPT: FatFs FF_LBA64 0) */
     static const char *const EMPTY[] = {"NO FOLDERS OR MIDI FILES HERE.", 0};
     const char *const *t = OFF;
     const char *news = 0;
     switch (stick_state()) {
     case STK_LOOKING:
         t = LOOK;
-        news = su.news == STKN_REFUSED ? "THE STICK DID NOT START." :
-               su.news == STKN_GONE ? "THE STICK WAS REMOVED." :
-               su.news == STKN_OTHER ? "THAT DEVICE IS NOT A STICK." :
+        news = su.news == STKN_REFUSED ? "THE DISK DID NOT START." :
+               su.news == STKN_GONE ? "THE DISK WAS REMOVED." :
+               su.news == STKN_OTHER ? "THAT DEVICE IS NOT A DISK." :
                su.news == STKN_LOW ? "A LOW-SPEED DEVICE: NOT USED." :
                su.news == STKN_MIDI ? "USB MIDI DEVICE: IT PLAYS." :
                su.news == STKN_LOST ? "THE DEVICE WAS REMOVED." : 0;
@@ -575,7 +576,7 @@ static void stick_page_draw(void)               /* between the page's header and
             switch (kind) {
             case SUR_PORT:
                 tag = "PORT";
-                str_cpy(name, stick_port_on() ? "STICK" : "COMPUTER", sizeof name);
+                str_cpy(name, stick_port_on() ? "DISK" : "COMPUTER", sizeof name);
                 break;
             case SUR_REPEAT:
                 tag = "MODE";

@@ -1207,7 +1207,7 @@ static int mp_start(void)                       /* mp_folder / mp_name from its 
     return MPE_NONE;
 }
 
-/* the USB STICK page: play the file `name` of folder `folder`. 0, or MPE_* (the screen says why). The sequencer
+/* the USB DISK page: play the file `name` of folder `folder`. 0, or MPE_* (the screen says why). The sequencer
  * stops first: the file starts when it has (mp_poll), the tracks' sounds kept as MOTION gave them back */
 static int mp_play(const char *folder, const char *name)
 {

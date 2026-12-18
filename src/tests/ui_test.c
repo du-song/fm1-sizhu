@@ -147,7 +147,7 @@ static struct { uint32_t stage; } felucca_dbg;
 #ifndef FELUCCA_VERSION
 #define FELUCCA_VERSION "TEST"
 #endif
-#if SIZHU_STICK_TEST                                     /* tests/usb_stick.sh: SAVE > USB STICK (SiZhu) over a */
+#if SIZHU_STICK_TEST                                     /* tests/usb_stick.sh: SAVE > USB DISK (SiZhu) over a */
 #include "stick_stubs.h"                                 /* stick image, built with -DSIZHU_STICK=1 */
 #include "../firmware/src/usb_stick.c"
 static struct { uint32_t t, now; uint8_t k, op, a, b; } mpl[4096];   /* what the player played (test_stick_player) */
@@ -205,7 +205,7 @@ static void ui_power_on(void)
     memset(&sp, 0, sizeof sp);                    /* (SLICES' pick, as at power-on: a test before may leave it) */
 #endif
 #if SIZHU_STICK_TEST
-    mp_pat = mp_nodrums = 0;                      /* (USB STICK's TRACKS and DRUMS: RAM only, as at power-on) */
+    mp_pat = mp_nodrums = 0;                      /* (USB DISK's TRACKS and DRUMS: RAM only, as at power-on) */
 #endif
     page_over = 0;                                /* (no layer's knobs; roll_settle's test page gone) */
     cin_left = cin_total = 0;                     /* (no count-in) */
@@ -2798,7 +2798,7 @@ static int test_presets_knob(void)
             } else if (g == GR_TOOLS) {
                 tools_ok &= same_snd && same_steps && !ui.confirm;
 #if SIZHU_STICK
-            } else if (g == GR_STICK) {                /* (USB STICK: its rows, test_stick_page) */
+            } else if (g == GR_STICK) {                /* (USB DISK: its rows, test_stick_page) */
                 tools_ok &= same_snd && same_steps;
 #endif
             } else {
@@ -2851,7 +2851,7 @@ static int test_page_cycles(void)
 {
     static const char *const SAVE_CYC[] = {"USER", "PRESETS", "PHRASES", "PROJECT",   /* (1.5, #173) */
 #if SIZHU_STICK
-                                           "USB STICK",          /* (SiZhu: the USB STICK page, ui_stick.c) */
+                                           "USB DISK",          /* (SiZhu: the USB DISK page, ui_stick.c) */
 #endif
                                            "TOOLS", "USER"};
     int bad = 0, ok = 1;
@@ -2865,7 +2865,7 @@ static int test_page_cycles(void)
         press(B_SAVE); frames(320);
         ok &= !ui.home && cur_page()->fam == FAM_SAVE && str_eq(cur_page()->title, SAVE_CYC[i]);
     }
-    bad += check("1.5 (#173): SAVE cycles USER > PRESETS > PHRASES > PROJECT > (USB STICK >) TOOLS > USER", ok);
+    bad += check("1.5 (#173): SAVE cycles USER > PRESETS > PHRASES > PROJECT > (USB DISK >) TOOLS > USER", ok);
     ok = 1;
     for (i = 0; i < NPAGES; i++) {                       /* every page in a family its button reaches, and its LED */
         uint32_t f = PAGES[i].fam;
@@ -10187,7 +10187,7 @@ static int test_ux18(void)
 }
 
 #if SIZHU_STICK_TEST
-/* SAVE > USB STICK's page (ui_stick.c) over build/stick_fat32.img (STICK_IMAGE): the main loop's stick calls
+/* SAVE > USB DISK's page (ui_stick.c) over build/stick_fat32.img (STICK_IMAGE): the main loop's stick calls
  * (main.c: stick_poll, stick_ui_tick) before each frame; its screens into build/stick_screens */
 static void sframe(void) { stick_poll(fm1_ms); mp_poll(); stick_ui_tick(); frame(); }
 static void spress(uint32_t label)
@@ -10210,7 +10210,7 @@ static int test_stick_page(void)
         return check("stick: the stick image", 0);
     ui_power_on();
     ok = mtab_rows(MTAB_AUDIO) == 7u;
-    for (e = 0; e < 4u; e++)                          /* SAVE: USER, PRESETS, PHRASES, PROJECT, then USB STICK */
+    for (e = 0; e < 4u; e++)                          /* SAVE: USER, PRESETS, PHRASES, PROJECT, then USB DISK */
         spress(B_SAVE);
     ok &= str_eq(cur_page()->title, "PROJECT");
     spress(B_SAVE);
@@ -10220,7 +10220,7 @@ static int test_stick_page(void)
     screen_save(dir, "2-computer");
     spress(B_OCTUP);
     ok = stick_port_on() && host_on == 1u && stick_state() == STK_LOOKING && str_eq(stick_word(), "LOOKING");
-    bad += check("stick: OCT+ on USB PORT: STICK, the host asked for, LOOKING", ok);
+    bad += check("stick: OCT+ on USB PORT: DISK, the host asked for, LOOKING", ok);
     host_msg = UH_MSG_ON;
     sframe();
     screen_save(dir, "3-looking");
@@ -10312,7 +10312,7 @@ static int test_stick_page(void)
     stick_port(1);
     drive_ready = 1;
     sframe();
-    ok = ui.home && str_eq(ui.msg, "STICK READY");
+    ok = ui.home && str_eq(ui.msg, "DISK READY");
     bad += check("stick: on another page, a stick found is a message", ok);
     stick_port(0);
     drive_ready = 0;
@@ -10452,7 +10452,7 @@ static int test_stick_player(void)
     drive_ready = 1;
     host_msg = UH_MSG_DRIVE;
     sframe();
-    go_title("USB STICK");
+    go_title("USB DISK");
     sframe();
     su_open_row("Zeta");
     su_open_row("play");
@@ -10546,7 +10546,7 @@ static int test_stick_player(void)
     press(B_PLAY);                                /* PLAY on HOME stops it */
     ok &= !mp_busy() && transport_req == 0 && mp_all_same() && mp_silent();
     bad += check("player: REPEAT FOLDER: the next that plays (format 2 .. no notes passed over), RIFF, then the first", ok);
-    go_title("USB STICK");
+    go_title("USB DISK");
     sframe();
     su.cur = 1;
     spress(B_OCTUP);                              /* REPEAT: OFF */
@@ -10715,7 +10715,7 @@ static int test_stick_lead(void)
     drive_ready = 1;
     host_msg = UH_MSG_DRIVE;
     sframe();
-    go_title("USB STICK");
+    go_title("USB DISK");
     sframe();
     su_open_row("Zeta");
     su_open_row("lead");
@@ -10868,7 +10868,7 @@ static int test_stick_lead(void)
         ok &= motion.count == mc && LEAD_ON();
         song.rec = 0;
         track_select(0);
-        go_title("USB STICK");
+        go_title("USB DISK");
         sframe();
         project_restore_runtime(&pj);
         lead_blocks(100, 1);
@@ -10950,7 +10950,7 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     int bad = 0;
 #if SIZHU_STICK_TEST
-    bad += test_stick_page();                       /* (then every suite, with SAVE > USB STICK there) */
+    bad += test_stick_page();                       /* (then every suite, with SAVE > USB DISK there) */
     bad += test_stick_player();
     bad += test_stick_lead();
 #endif
