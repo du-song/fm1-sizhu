@@ -216,9 +216,21 @@ static inline void master_out(int32_t *l, int32_t *r)
 /* length of one division (N_DIV order) in samples at the song tempo */
 static const uint8_t DIV_DEN[6] = {1, 2, 4, 8, 3, 6};    /* original IDs stay fixed; slow rates append */
 static uint32_t midi_beat_samples;                    /* zero until an external clock has a measured tempo */
+#if SIZHU_STICK
+static volatile uint32_t lead_beat;                   /* SiZhu: a MIDI file from the USB stick leads the sequencer
+                                                       * (midi_player.c): a quarter in samples at the file's first
+                                                       * tempo; 0: the sequencer on its own clock */
+#define LEAD_ON() (lead_beat != 0u)
+#else
+#define LEAD_ON() 0
+#endif
 static uint32_t beat_samples(void)
 {
     uint32_t bpm = song.g[G_BPM] >= 40 ? (uint32_t)song.g[G_BPM] : 120u;   /* (BPM 0 for a moment, #282: no divide by 0) */
+#if SIZHU_STICK
+    if (lead_beat)
+        return lead_beat;
+#endif
     return song.g[G_CLOCK] && midi_beat_samples ? midi_beat_samples : (uint32_t)FS * 60u / bpm;
 }
 static uint32_t div_samples(uint32_t div)

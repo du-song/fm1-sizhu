@@ -6,10 +6,15 @@
  *   row 1     REPEAT, while the port is STICK: OFF, FILE, FOLDER (midi_player.c; RAM only: OFF at power-on)
  *   row 2     DETAILS, while the port is STICK: the BSP's counters, packet timing and the stick's last start, step by
  *             step (usb_drive_counts, _timing, _trace), and the player's reader, for a report from the FM-1 itself
+ *   row 3     TRACKS, while a stick is ready and DETAILS closed: each track FILE (the file's channels) or PATTERN
+ *             (its own pattern, with the sequencer the file leads); KNOB 1..4 set them anywhere on the page (right:
+ *             PATTERN, left: FILE). RAM only, as REPEAT
+ *   row 4     DRUMS, likewise: ON plays the file's channel 10 on the kit, OFF never (OCT+ switches)
  *   then      FIRST PAGE (on a later page), the folder's folders and MIDI files, NEXT PAGE (more after this page)
- * PRESETS moves, OCT+ switches the port / REPEAT, opens a folder or a page, plays a MIDI file (midi_player.c; OCT+
- * on the file playing stops it), OCT- goes up a folder (at the top: nothing). Another page or HOME: the port stays
- * as it is and the file plays on (PLAY stops it).
+ * PRESETS moves, OCT+ switches the port / REPEAT / DRUMS, opens a folder or a page, plays a MIDI file
+ * (midi_player.c; OCT+ on the file playing stops it), OCT- goes up a folder (at the top: nothing). TRACKS and DRUMS
+ * do not change while a file plays (it chose its channels at its start). Another page or HOME: the port stays as it
+ * is and the file plays on (PLAY stops it).
  * Names are drawn in ASCII: the screen's bytes 0x80 and up are SiZhu's Han glyphs (gfx.c sz_han), so each other
  * character of a UTF-8 name shows as "?" (stick_show).
  * The page has its own status line (a play's time and bar, a file that did not play); the stick's news is a message
@@ -19,7 +24,7 @@
 #define SU_SPLIT 148                            /* the two canvas bands: 24..148, 148..Y_FOOT (the footer's) */
 #define SU_KEYS_Y 185                           /* the key hints, above the footer */
 
-enum { SUR_PORT, SUR_REPEAT, SUR_DETAILS, SUR_FIRST, SUR_DIR, SUR_FILE, SUR_NEXT };
+enum { SUR_PORT, SUR_REPEAT, SUR_DETAILS, SUR_TRACKS, SUR_DRUMS, SUR_FIRST, SUR_DIR, SUR_FILE, SUR_NEXT };
 #define SU_DIAG_HEAD 10u                        /* DETAILS: its lines before the trace's */
 #define SU_DIAG_Y (SU_ROW0 + 3 * 17 + 6)        /* .. the first one's y, 14 px apart */
 #define SU_DIAG_N ((uint32_t)(SU_KEYS_Y - 4 - SU_DIAG_Y) / 14u)
@@ -53,7 +58,10 @@ static void stick_show(const char *s, char *d, uint32_t cap)   /* a name as the 
     d[n] = 0;
 }
 
-static uint32_t su_top(void) { return stick_port_on() ? 3u : 1u; }   /* USB PORT; REPEAT, DETAILS on STICK */
+static uint32_t su_top(void)                    /* USB PORT; REPEAT, DETAILS on STICK; TRACKS, DRUMS with a stick */
+{
+    return !stick_port_on() ? 1u : !su.diag && stick_state() == STK_READY ? 5u : 3u;
+}
 static int stick_here(void) { return !ui.home && !ui.menu && cur_page()->graph == GR_STICK; }   /* the page is shown */
 static uint32_t su_first_entry(void) { return su_top() + (stick_page() ? 1u : 0u); }
 static int su_listing(void) { return !su.diag && stick_state() == STK_READY && stick_listed(); }
@@ -73,6 +81,10 @@ static uint32_t su_kind(uint32_t k, uint32_t *entry)
         return SUR_REPEAT;
     if (k == 2u && stick_port_on())
         return SUR_DETAILS;
+    if (k == 3u && su_top() == 5u)
+        return SUR_TRACKS;
+    if (k == 4u && su_top() == 5u)
+        return SUR_DRUMS;
     if (stick_page() && k == f - 1u)
         return SUR_FIRST;
     if (k - f < stick_count()) {
@@ -288,6 +300,7 @@ static const char *su_why(int why)              /* why a file stopped or did not
     case MPE_SEQ: return "THE SEQUENCER STARTED";
     case MPE_NOFILE: return "COULD NOT OPEN THE FILE";
     case MPE_END: return "END OF THE FILE";
+    case MPE_HALT: return "THE SEQUENCER STOPPED";
     }
     return 0;
 }
@@ -304,10 +317,60 @@ static void su_play(uint32_t entry)             /* OCT+ on a file: it plays, or 
         str_cpy(su.result, w, sizeof su.result);
 }
 
+static void su_tracks(char *b, uint32_t cap)     /* TRACKS' value: "FILE 1 2 3  PATTERN 4" */
+{
+    uint32_t pat, k;
+    b[0] = 0;
+    if (song.g[G_CLOCK]) {                       /* (an external clock leads the sequencer: the file plays alone) */
+        str_cpy(b, "ALL FILE (CLK IS EXT)", cap);
+        return;
+    }
+    for (pat = 0; pat < 2u; pat++) {
+        int any = 0;
+        for (k = 0; k < NTRK; k++)
+            if (((mp_pat >> k) & 1u) == pat) {
+                if (!any)
+                    su_cat(b, cap, pat ? (b[0] ? "  PATTERN" : "PATTERN") : "FILE");
+                any = 1;
+                su_cat(b, cap, " ");
+                su_cat_int(b, cap, k + 1u);
+            }
+    }
+}
+
+static void su_knobs(void)                      /* KNOB 1..4: track k FILE (left) or PATTERN (right) */
+{
+    uint32_t k;
+    for (k = 0; k < NTRK; k++) {
+        int32_t s = panel_enc(EN_K1 + k);
+        uint32_t was = mp_pat;
+        char m[24];
+        if (!s || su_top() != 5u)
+            continue;
+        if (mp_busy()) {
+            ui_message("STOP THE FILE TO CHANGE");
+            continue;
+        }
+        if (song.g[G_CLOCK]) {
+            ui_message("CLK IS EXT: ALL FILE");
+            continue;
+        }
+        mp_pat = (uint8_t)(s > 0 ? mp_pat | 1u << k : mp_pat & ~(1u << k));
+        if (mp_pat == was)
+            continue;
+        str_cpy(m, "TRACK ", sizeof m);
+        su_cat_int(m, sizeof m, k + 1u);
+        su_cat(m, sizeof m, s > 0 ? ": PATTERN" : ": FILE");
+        ui_message(m);
+        ui.force = 1;
+    }
+}
+
 static void stick_page_input(uint32_t up, uint32_t dn)
 {
     int32_t s = panel_enc(EN_PRESET);
     uint32_t n, entry, kind;
+    su_knobs();
     if (su.diag) {                               /* DETAILS: PRESETS scrolls, OCT+ or OCT- closes it */
         uint32_t lines = su_diag_n();
         if (s)
@@ -351,6 +414,14 @@ static void stick_page_input(uint32_t up, uint32_t dn)
     case SUR_REPEAT:
         mp_repeat = (uint8_t)((mp_repeat + 1u) % MPR_N);
         break;
+    case SUR_TRACKS:                             /* (KNOB 1..4 set them) */
+        break;
+    case SUR_DRUMS:
+        if (mp_busy())
+            str_cpy(su.result, "STOP THE FILE TO CHANGE", sizeof su.result);
+        else
+            mp_nodrums = (uint8_t)!mp_nodrums;
+        break;
     case SUR_DETAILS:
         stick_timing(su_tm);
         su.diag = 1;
@@ -381,7 +452,7 @@ static uint32_t stick_page_sig(void)            /* stick_page_body: redraw when 
     uint32_t h = stick_state() * 7u + stick_port_on() * 3u + su.cur * 131u + stick_count() * 8191u + stick_more() * 127u +
                  stick_page() * 524287u + su.news * 31u + (uint32_t)stick_listed() * 65537u + su.diag * 92821u +
                  su.scroll * 2053u + mp_repeat * 37u + (uint32_t)mp_busy() * 7919u + mp_seconds() * 104729u +
-                 mp_bar_now() * 1299709u;
+                 mp_bar_now() * 1299709u + mp_pat * 524309u + mp_nodrums * 13u + (uint32_t)song.g[G_CLOCK] * 15485863u;
     const char *p;
     for (p = su.result; *p; p++)
         h = h * 33u + (uint8_t)*p;
@@ -515,6 +586,14 @@ static void stick_page_draw(void)               /* between the page's header and
                 tag = "INFO";
                 str_cpy(name, su.diag ? "DETAILS (OPEN)" : "DETAILS", sizeof name);
                 break;
+            case SUR_TRACKS:
+                tag = "TRKS";
+                su_tracks(name, sizeof name);
+                break;
+            case SUR_DRUMS:
+                tag = "DRUM";
+                str_cpy(name, mp_nodrums ? "OFF" : "ON (CHANNEL 10)", sizeof name);
+                break;
             case SUR_FIRST:
                 tag = "<<";
                 str_cpy(name, "FIRST PAGE", sizeof name);
@@ -552,9 +631,12 @@ static void stick_page_draw(void)               /* between the page's header and
         if (pass) {
             uint32_t kind = su_kind(su.cur, &entry);
             khint_t keys[2] = {{KC_PRESETS, su.diag ? "SCROLL" : "ROW"},
-                               {KC_OCTUP, su.diag ? "CLOSE" : kind == SUR_PORT || kind == SUR_REPEAT ? "SWITCH" :
+                               {KC_OCTUP, su.diag ? "CLOSE" : kind == SUR_PORT || kind == SUR_REPEAT ||
+                                          kind == SUR_DRUMS ? "SWITCH" :
                                           kind == SUR_FILE ? (mp_playing(stick_folder(), stick_name(entry)) ? "STOP" :
                                                               "PLAY") : "OPEN"}};
+            if (!su.diag && kind == SUR_TRACKS)
+                keys[1] = (khint_t){KC_K14, "FILE / PATTERN"};
             cv_key_row(8, 232, SU_KEYS_Y, keys, 2, 3u, T_BG);
         }
         cv_oy = 0;
