@@ -67,6 +67,7 @@
 #guide article a{display:inline-block;margin-right:16px}
 #guide article{border-top:1px solid var(--line);padding:24px 0}
 #guide article p:last-child{margin-bottom:0}
+#guide ol{margin:12px 0;padding-left:22px;font-size:15px;line-height:1.7}
 #splits,#splitKeys,#splitLegend{display:flex;gap:8px}
 #splits{flex-wrap:wrap;margin:18px 0 12px}
 #splits button[aria-pressed=true]{background:var(--green);color:white}

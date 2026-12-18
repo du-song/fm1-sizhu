@@ -13,6 +13,19 @@
 
 [SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. The INST knob and live MIDI use local positions. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
 
+### Play a MIDI file
+
+[Studio](https://sizhu.rollingcode.org/studio/) changes a Standard MIDI File (`.mid`, format 0 or 1) into projects for the FM-1.
+
+1. In Studio, click **Import file** and select the `.mid` file.
+2. In the dialog, select a maximum of four tracks. Then set the start bar, the number of projects and the step. Each track gets the nearest SiZhu instrument, and you can change it.
+3. Click **Play** to listen. Change the notes if necessary.
+4. Connect the FM-1, choose **Install on FM-1** and a slot (A–D).
+
+A project holds 64 steps, so one file gives a maximum of four projects, one for each slot. A step holds four notes. Pitch bend, controllers, and later changes of tempo or time signature are not imported. The [website notes](../web/README.md#midi-import) give the full rules.
+
+MENU → AUDIO → USB STICK lists the MIDI files of a USB stick and tests that it can read a file. It cannot play or import a file yet.
+
 ### If a SiZhu project fails to save on SZ48
 
 Keep the FM-1 powered on. On each SiZhu track, check all four **MOD** slots (K1 selects a slot) and **VOICE 3**. If **DST** or **ATDST** shows **INST**, turn K3 to **OFF**. Save the project and retry the backup before updating or powering off. To switch instruments on particular steps, use INST automation or parameter locks.
