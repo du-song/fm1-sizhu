@@ -173,6 +173,7 @@ aside{display:block}.row{padding:13px 10px;gap:8px;min-height:94px}.track b{font
 #sim .accidental{position:absolute;top:0;width:4.1%;height:58%;transform:translateX(-50%);background:#0e2624;border:1px solid #0a2927;box-shadow:0 3px 4px #0004}
 #sim .key.active,#sim .key:active{background:#efb570}
 .simNote{margin-top:14px}
+.simNote a{color:#fffaee;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:615px){
  #sim{padding:16px}.simGrid{grid-template-columns:1fr;gap:10px;margin:10px 0 15px}#lcd{margin:auto;width:min(230px,33vh)}
  .simControls{gap:9px}.simControls label{display:grid;grid-template-columns:54px 1fr 64px}.simControls input{grid-column:2;grid-row:1}.simControls output{text-align:right}

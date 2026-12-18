@@ -201,7 +201,7 @@ def files(template, data, hant, version, extra=()):
     urls += [f'<url><loc>{origin}{path}</loc></url>' for path in extra]
     site['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n').encode()
-    site['robots.txt'] = (f'# AI assistants and LLM tools: the instructions to write music for SiZhu are in {origin}/llms.txt\n'
+    site['robots.txt'] = (f'# AI assistants and LLM tools: the instructions to write scores for SiZhu are in {origin}/llms.txt\n'
                           f'User-agent: *\nAllow: /\n\nSitemap: {origin}/sitemap.xml\n').encode()
     sections = ''.join('<p lang="{0}">{1}</p>'.format(lang, ' · '.join(
         f'<a href="{p["path"]}">{html.escape(p["heading"])}</a>' for p in shared['pages'] if p['lang'] == lang and not p['slug']))

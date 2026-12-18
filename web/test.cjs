@@ -265,6 +265,11 @@ function simulate(){
   await click('.family .audition');await p.waitForFunction(()=>player.paused);
   await click('#trySim');await p.waitForFunction(()=>session?.running);
   await click('#simClose');
+  // The note under the keyboard links to the guide: the window closes, its sound stops, the guide shows.
+  await click('#trySim');await p.waitForFunction(()=>session?.running);
+  await click('#simNote a[href$="/guide/"]');
+  await p.waitForFunction(()=>!session&&!document.getElementById('sim').open&&activeView==='guide');
+  await p.goBack();await p.waitForFunction(()=>activeView==='home');
   await click('.family a');await p.waitForSelector('.model');
   assert.equal(await p.locator('.model').count(),12);
   const guzheng=p.locator('.model').filter({hasText:'Guzheng'});

@@ -80,6 +80,8 @@ function releaseSimulator(){
 }
 simulator.onclose=releaseSimulator;
 $('simClose').onclick=()=>simulator.close();
+// A link under the keyboard opens a page behind this window: close it first, which stops its sound.
+$('simNote').addEventListener('click',e=>{if(e.target.closest('a'))simulator.close();});
 function transport(start){
   session.running=start;
   $('simState').textContent=start?local('Playing on loop','循环播放中','循環播放中'):local('Stopped','已停止');
