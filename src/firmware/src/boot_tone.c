@@ -16,13 +16,15 @@
 /* each letter's time after the note (ms): string i of the rake, i * sz_zheng_gap(BT_GLIS, 0) samples (tests check it) */
 static const uint16_t BT_AT[5] = {0, 83, 166, 249, 332};
 
-static uint8_t boot_motion;             /* main.c boot_check: the LED sweep, the letters and the sound run */
-static uint8_t boot_tone_off;           /* the web simulator's boot (felucca_web.c): no sound, the name at once */
+/* (the state in a section of its own, as voice.c's loan: the other globals' merged blocks stay as they were) */
+#define BT_BSS __attribute__((section(".bss.sizhu_boot")))
+static uint8_t boot_motion BT_BSS;      /* main.c boot_check: the LED sweep, the letters and the sound run */
+static uint8_t boot_tone_off BT_BSS;    /* the web simulator's boot (felucca_web.c): no sound, the name at once */
 static struct {
     uint32_t t0;                        /* fm1_ms at the note */
     uint8_t on, wait, held, letters;    /* the track lent; the note not yet started; D5 held; the letters running */
     uint8_t step[5];                    /* each letter drawn: 0 not yet, 1 bright, 2 at rest */
-} bt;
+} bt BT_BSS;
 
 /* (out of line: main.c's fm1_main keeps its own inlining, and so its size) */
 static void boot_tone_start(void) __attribute__((noinline));

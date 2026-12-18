@@ -399,7 +399,8 @@ static void mono_remove(track_t *t, uint32_t note)
 static struct {
     uint8_t k, self, eng, preset, user;
     int16_t p[P_COUNT];
-} loan = {0xFFu};
+} loan __attribute__((section(".data.sizhu_boot"))) = {0xFFu};   /* (a section of its own: LLVM's global merge leaves
+                                                 * it alone, so the other globals' blocks and their code stay as they were) */
 static void loan_return(void) __attribute__((noinline));   /* (rare: one call at each hook, ISRs included) */
 
 static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
