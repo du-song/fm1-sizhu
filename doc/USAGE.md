@@ -34,7 +34,7 @@ Keep the FM-1 powered on. On each SiZhu track, check all four **MOD** slots (K1 
 
 ## Power-on
 
-Under the splash, a guzheng plays a short rise: D4, E4, F#4, A4 and B4, then D5 as HOME appears. The name SIZHU comes letter by letter with the strings. The MASTER knob sets the level. MENU > ANIM OFF turns the sound off together with the LED sweep. After a crash, the sound does not play. A key, a knob, a button, MIDI IN or PLAY stops it at once. It does not change your project.
+On the splash screen, a guzheng plays *Huilan* (回澜). Each note lights one letter of SIZHU. A4 and B4 lead up to D5, with a light touch on E5 before D5 rings into HOME. The MASTER knob sets the level. MENU > ANIM OFF turns the sound off together with the LED sweep. After a crash, the sound does not play. A key, a knob, a button, MIDI IN or PLAY stops it at once. It does not change your project.
 
 ## Play from HOME
 

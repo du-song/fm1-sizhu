@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* SiZhu's power-on sound (firmware/src/boot_tone.c) through the web emulator's boot, which follows main.c: the note,
+/* SiZhu's power-on sound (firmware/src/boot_tone.c) through the web emulator's boot, which follows main.c: the notes,
  * the letters, HOME, the lent track given back unchanged, every early end, the gates. Each case runs in its own
  * process (a fresh device). */
 #include "../web/emu/felucca_web.c"
@@ -36,10 +36,10 @@ static void boot(int tone)
 static uint32_t now(void) { return fm1_ms - since; }
 static void run_to(uint32_t ms) { if (now() < ms) run_ms(ms - now()); }
 
-static int voice_on(const track_t *t, uint32_t note)
+static int held_velocity(const track_t *t, uint32_t note)
 {
     for (unsigned i = 0; i < NVOICE; i++)
-        if (t->v[i].active && t->v[i].gate && t->v[i].note == note) return 1;
+        if (t->v[i].active && t->v[i].gate && t->v[i].note == note) return t->v[i].vel;
     return 0;
 }
 static int voice_act(const track_t *t, uint32_t note)
@@ -75,33 +75,37 @@ static int is_own(const track_t *t)
     return !memcmp(t->p, own, sizeof own) && t->eng_req == own_eng && t->preset == own_preset && t->user == own_user;
 }
 
-/* a clean boot: the note, the letters with the strings, HOME without the lent track, the track back as it was */
+/* a clean boot: the notes, the letters with the strings, HOME without the lent track, the track back as it was */
 static void clean_boot(void)
 {
+    static const unsigned at[] = {0, 80, 160, 350, 420};
+    static const unsigned notes[] = {69, 71, 74, 76, 74};
+    static const unsigned velocities[] = {75, 62, 86, 42, 99};
     boot(1);
     CHECK(boot_motion && loan.k == 3u, "the loan: motion %u, track %u", boot_motion, loan.k);
-    for (unsigned i = 0; i < 5u; i++)
-        CHECK(BT_AT[i] == (i * sz_zheng_gap(BT_GLIS, 0) * 1000u + FS / 2u) / FS, "BT_AT[%u] is string %u's time", i, i);
     keep_own();
     track_t *t = &trk[3];
-    CHECK(t->eng_req == ENGI_SIZHU && t->preset == BT_PRESET && t->p[P_E6] == BT_GLIS && !t->p[P_MUTE] &&
-          t->p[P_LEVEL] == TP[P_LEVEL].def, "the power-on sound's values");
-    for (unsigned i = 0; i < 5u; i++) CHECK(!letter_shown(i), "letter %u before its string", i);
-    run_to(10);
-    CHECK(voice_on(t, BT_NOTE), "D5 on track 4 at 10 ms");
-    run_to(60);
-    CHECK(letter_shown(0) && !letter_shown(1), "S only at 60 ms");
-    run_to(100);
-    CHECK(letter_shown(1) && !letter_shown(2), "S I at 100 ms");
-    run_to(360);
-    for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "letter %u at 360 ms", i);
+    CHECK(t->eng_req == ENGI_SIZHU && t->preset == BT_PRESET && !t->p[P_E6] && t->p[P_REL] == 54 &&
+          !t->p[P_MUTE] && t->p[P_LEVEL] == TP[P_LEVEL].def, "the power-on sound's values");
+    for (unsigned i = 0; i < 5u; i++) {
+        if (i) {
+            run_to(at[i] - 5u);
+            CHECK(held_velocity(t, notes[i - 1]), "previous note held before pluck %u", i);
+        }
+        CHECK(!letter_shown(i), "letter %u before its pluck", i);
+        run_to(at[i] + 15u);
+        CHECK(letter_shown(i) && held_velocity(t, notes[i]) == velocities[i],
+              "letter %u with note %u at velocity %u", i, notes[i], velocities[i]);
+        if (i) CHECK(!held_velocity(t, notes[i - 1]), "previous note released at pluck %u", i);
+    }
     run_to(700);                                        /* (the splash ends BT_SPLASH_MS after the note) */
     {
         int lead = -1;
         CHECK(ui.home && sz_focus(&trk[song.sel], &lead) != t, "HOME shows the lent track");
     }
-    CHECK(loan.k == 3u && voice_on(t, BT_NOTE), "still ringing at 0.7 s");
-    run_to(1300);
+    CHECK(loan.k == 3u && held_velocity(t, 74), "still ringing at 0.7 s");
+    run_to(870);
+    CHECK(!held_velocity(t, 74), "last D5 released");
     CHECK(peak > 0.02f, "the sound is heard: peak %.3f", peak);
     run_to(BT_END_MS + 100u);
     CHECK(loan.k == 0xFFu && !bt.on, "given back by %u ms", BT_END_MS + 100u);
@@ -129,7 +133,7 @@ static void key_ends(void)
     CHECK(loan.k == 0xFFu, "a key gives the track back");
     CHECK(is_own(&trk[3]), "track 4 as before after a key");
     run_ms(10);
-    CHECK(!voice_act(&trk[3], BT_NOTE), "the power-on note faded after a key");
+    CHECK(!voice_act(&trk[3], 74), "the power-on note faded after a key");
     CHECK(voices(&trk[0]) > 0, "the key plays track 1");
     web_keys(0);
 }
@@ -139,13 +143,15 @@ static void midi_ends(void)
 {
     boot(1);
     keep_own();
-    run_to(600);
+    run_to(200);                                        /* before the E5 and the second D5 */
     web_midi(0x93, 62, 100);                            /* track 4 hears channel 4 */
     run_ms(6);
     CHECK(loan.k == 0xFFu, "MIDI IN gives the track back");
     CHECK(is_own(&trk[3]), "track 4 as before after MIDI IN");
     run_ms(15);
-    CHECK(!voice_act(&trk[3], BT_NOTE), "the power-on note faded after MIDI IN");
+    CHECK(!voice_act(&trk[3], 74), "the power-on note faded after MIDI IN");
+    run_to(500);
+    CHECK(!voice_act(&trk[3], 76) && !voice_act(&trk[3], 74), "no more plucks after MIDI IN");
     CHECK(voice_act(&trk[3], 62) && trk[3].engine == own_eng && trk[3].p[P_E0] == own[P_E0],
           "the MIDI note plays with track 4's own sound");
 }
@@ -158,7 +164,7 @@ static void midi_first(void)
     web_midi(0x90, 60, 90);                             /* track 1, at once */
     run_to(400);
     CHECK(loan.k == 0xFFu && !bt.wait, "MIDI IN before the note gives the track back");
-    CHECK(is_own(&trk[3]) && !voice_act(&trk[3], BT_NOTE), "no power-on note after an early MIDI IN");
+    CHECK(is_own(&trk[3]) && !voices(&trk[3]), "no power-on note after an early MIDI IN");
     for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "early MIDI IN: letter %u", i);
 }
 
@@ -221,7 +227,8 @@ static void load_ends(void)
     CHECK(!project_restore_runtime(&proj_scratch), "the load");
     CHECK(loan.k == 0xFFu, "a load gives the track back");
     run_to(BT_END_MS + 500u);
-    CHECK(trk[3].p[P_LEVEL] == 77 && trk[3].p[P_E6] != BT_GLIS, "the loaded track 4 stays: level %d", trk[3].p[P_LEVEL]);
+    CHECK(trk[3].p[P_LEVEL] == 77 && trk[3].p[P_REL] == proj_scratch.t[3].p[P_REL],
+          "the loaded track 4 stays: level %d", trk[3].p[P_LEVEL]);
 }
 
 /* the gates: MENU > ANIM OFF, a crash, the panel setup, the simulator's default */
