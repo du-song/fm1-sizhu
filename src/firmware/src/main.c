@@ -175,6 +175,7 @@ static void fm1_main(void)
 #endif
         stick_poll(fm1_ms);                             /* the USB host (usb_stick.c), before usb_retry */
 #if SIZHU_STICK
+        mp_poll();                                      /* a MIDI file playing: read ahead (midi_player.c) */
         stick_ui_tick();                                /* its news, MENU > USB STICK's list (ui_stick.c) */
 #endif
         usb_retry(fm1_ms);

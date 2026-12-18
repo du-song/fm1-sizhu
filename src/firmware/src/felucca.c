@@ -113,6 +113,9 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #include "song_chain.c"
 #include "seq.c"
 #include "audio.c"
+#if SIZHU_STICK
+#include "midi_player.c"          /* a MIDI file from the USB stick played live (SiZhu), after seq.c, before ui.c */
+#endif
 
 /* -------------------------------------------------------------- UI --- */
 #include "panel.c"

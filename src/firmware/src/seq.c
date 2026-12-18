@@ -49,6 +49,10 @@ static volatile uint8_t kb_asleep;       /* MENU > SCREEN OFF (ui.c): the screen
                                           * wakes it (silent, no layer, its release nothing) */
 static uint8_t last_note = 60;
 static volatile uint8_t transport_req;   /* 1 start, 2 stop, 3 restart (from the UI) */
+#if SIZHU_STICK
+static void mp_block(uint32_t n);            /* SiZhu: a MIDI file from the USB stick plays (midi_player.c) */
+static void mp_seq_start(void);              /* .. and stops when the sequencer starts */
+#endif
 static volatile uint8_t step_record_mask; /* transient per-track STEP REC; never live-write at the playhead */
 static volatile uint8_t panic_req;       /* bit per track: release every sounding note (preset / engine change) */
 static volatile uint8_t clock_lost;      /* 1.8: an external clock (G_CLOCK 1 USB, 2 TRS) stopped coming: the play
@@ -908,6 +912,9 @@ static __attribute__((noinline)) void kt_block(void)
 static void seq_start(void)
 {
     uint32_t i;
+#if SIZHU_STICK
+    mp_seq_start();                                 /* (a MIDI file playing stops: MIDI Start, the editor's PLAY) */
+#endif
     midi_grid_reset();
     motion_begin();
     chain_start();
@@ -1483,6 +1490,9 @@ static void events_block(uint32_t n)
     }
     if (lost)
         midi_usb_release();
+#if SIZHU_STICK
+    mp_block(n);                                      /* a MIDI file from the USB stick: what is due (midi_player.c) */
+#endif
     if (clock_mode) {
         seq_n = 0;
         if (song.playing) {

@@ -65,6 +65,76 @@ static void put(const char *path, const uint8_t *data, uint32_t n)
     check(f_close(&f), path);
 }
 
+/* the player's files (firmware/src/midi_player.c; tests/ui_test.c test_stick_player): in Zeta, played in this order */
+static uint8_t smf[512];
+static uint32_t smf_n;
+static void smf_hdr(uint32_t fmt, uint32_t ntrk, uint32_t div)
+{
+    const uint8_t h[14] = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, (uint8_t)fmt, 0, (uint8_t)ntrk, (uint8_t)(div >> 8), (uint8_t)div};
+    memcpy(smf, h, sizeof h);
+    smf_n = sizeof h;
+}
+static void smf_trk(const uint8_t *ev, uint32_t n, uint32_t claim)   /* an MTrk; claim: its length said (0: n) */
+{
+    uint32_t len = claim ? claim : n;
+    const uint8_t h[8] = {'M', 'T', 'r', 'k', (uint8_t)(len >> 24), (uint8_t)(len >> 16), (uint8_t)(len >> 8), (uint8_t)len};
+    memcpy(smf + smf_n, h, 8);
+    memcpy(smf + smf_n + 8, ev, n);
+    smf_n += 8u + n;
+}
+static void player_files(void)
+{
+    /* a: format 0, 96 a quarter; 120 BPM then 240 at tick 192; running status, a note-on with velocity 0 as its off */
+    static const uint8_t A[] = {0, 0xFF, 0x51, 3, 0x07, 0xA1, 0x20, 0, 0xC0, 73, 0, 0x90, 72, 100, 96, 72, 0, 0, 74, 80,
+                                96, 0x80, 74, 0, 0, 0xFF, 0x51, 3, 0x03, 0xD0, 0x90, 0, 0x90, 76, 100, 96, 0x80, 76, 64,
+                                0, 0xFF, 0x2F, 0};
+    /* b: format 1, 480 a quarter, 60 BPM in its own track; channel 2: the pedal, a bend, RPN 0 to 12 semitones;
+     * channel 10: three GM drums */
+    static const uint8_t B0[] = {0, 0xFF, 0x51, 3, 0x0F, 0x42, 0x40, 0, 0xFF, 0x2F, 0};
+    static const uint8_t B1[] = {0, 0xC1, 0, 0, 0x91, 60, 100, 0, 0xB1, 64, 127, 0x83, 0x60, 0x81, 60, 0, 0, 0xE1, 0, 0x60,
+                                 0x83, 0x60, 0xB1, 64, 0, 0, 0xB1, 101, 0, 0, 0xB1, 100, 0, 0, 0xB1, 6, 12, 0, 0xE1, 0x7F, 0x7F,
+                                 0, 0xFF, 0x2F, 0};
+    static const uint8_t B2[] = {0, 0x99, 36, 100, 0x83, 0x60, 0x99, 38, 100, 0x83, 0x60, 0x99, 42, 100, 0, 0x89, 42, 0,
+                                 0, 0xFF, 0x2F, 0};
+    /* c: format 0, no programs: channels 1..6 with 1..6 notes, channel 10 with 2; channel 4 a line, 5 low, 6 chords */
+    static const uint8_t C[] = {0, 0x90, 60, 90,
+                                0, 0x91, 62, 90, 0, 62, 90,
+                                0, 0x92, 64, 90, 0, 64, 90, 0, 64, 90,
+                                0, 0x93, 60, 90, 24, 62, 90, 24, 64, 90, 24, 65, 90,
+                                0, 0x94, 40, 90, 24, 41, 90, 24, 43, 90, 24, 45, 90, 24, 47, 90,
+                                0, 0x95, 60, 90, 0, 64, 90, 24, 62, 90, 0, 65, 90, 24, 64, 90, 0, 67, 90,
+                                0, 0x99, 35, 90, 0, 81, 90,
+                                96, 0xFF, 0x2F, 0};
+    /* d: cut short: its MTrk says 100 bytes, 12 are there, a note left on */
+    static const uint8_t D[] = {0, 0x90, 60, 100, 96, 0x80, 60, 0, 0, 0x90, 62, 100};
+    uint8_t riff[600];
+    uint32_t n;
+    check(f_mkdir("Zeta/play"), "mkdir");
+    smf_hdr(0, 1, 96), smf_trk(A, sizeof A, 0);
+    put("Zeta/play/a tempo.mid", smf, smf_n);
+    memcpy(riff, "RIFF\0\0\0\0RMIDdata", 16);           /* i: a as a RIFF RMID, after a chunk to pass over */
+    n = smf_n;
+    memcpy(riff + 12, "LIST\x03\0\0\0abc\0", 12);       /* (odd length: a pad byte) */
+    memcpy(riff + 24, "data", 4);
+    riff[28] = (uint8_t)n, riff[29] = (uint8_t)(n >> 8), riff[30] = 0, riff[31] = 0;
+    memcpy(riff + 32, smf, n);
+    n += 32u;
+    riff[4] = (uint8_t)(n - 8u), riff[5] = (uint8_t)((n - 8u) >> 8);
+    put("Zeta/play/i riff.kar", riff, n);
+    smf_hdr(1, 3, 480), smf_trk(B0, sizeof B0, 0), smf_trk(B1, sizeof B1, 0), smf_trk(B2, sizeof B2, 0);
+    put("Zeta/play/b multi.mid", smf, smf_n);
+    smf_hdr(0, 1, 96), smf_trk(C, sizeof C, 0);
+    put("Zeta/play/c many.mid", smf, smf_n);
+    smf_hdr(0, 1, 96), smf_trk(D, sizeof D, 100);
+    put("Zeta/play/d cut.mid", smf, smf_n);
+    smf_hdr(2, 1, 96), smf_trk(A, sizeof A, 0);
+    put("Zeta/play/e format2.mid", smf, smf_n);
+    smf_hdr(0, 1, 0xE728), smf_trk(A, sizeof A, 0);
+    put("Zeta/play/f smpte.mid", smf, smf_n);
+    put("Zeta/play/g fake.mid", (const uint8_t *)"hello, not a MIDI file", 22);
+    put("Zeta/play/h empty.mid", SMF, sizeof SMF);
+}
+
 int main(int argc, char **argv)
 {
     static FATFS fs;
@@ -94,6 +164,7 @@ int main(int argc, char **argv)
     check(f_mkdir("System Volume Information"), "mkdir");
     check(f_chmod("System Volume Information", AM_HID | AM_SYS, AM_HID | AM_SYS), "chmod");
     check(f_mkdir("Zeta"), "mkdir");
+    player_files();
     check(f_mkdir("alpha"), "mkdir");
     check(f_mkdir("alpha/deep"), "mkdir");
     put("alpha/Inner.midi", SMF, sizeof SMF);

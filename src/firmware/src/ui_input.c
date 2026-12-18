@@ -1683,7 +1683,11 @@ static void ui_input(void)
     }
     if ((ui.menu || ui.confirm || name_on()) && ((pressed >> panel.btn[B_PLAY]) & 1u) &&
         (song.playing || chain_busy() || seq_counting()))
-        transport_req = 2;                              /* PLAY stops a transport from the menu, a dialog, NAME (1.8;
+        transport_req = 2;
+#if SIZHU_STICK
+    if ((ui.menu || ui.confirm || name_on()) && ((pressed >> panel.btn[B_PLAY]) & 1u) && mp_busy())
+        mp_stop(MPE_STOP);                              /* (a MIDI file from the USB stick: PLAY stops it here too) */
+#endif                              /* PLAY stops a transport from the menu, a dialog, NAME (1.8;
                                                          * NAME: one started meanwhile, MIDI Start, the editor, so the
                                                          * name can be saved); here it never starts one */
     if (ui.menu) {                                      /* SAVE / REC taps do nothing here (HOME: above) */
@@ -1782,6 +1786,12 @@ static void ui_input(void)
         case B_PLAY:
             if (layer_play())                           /* (GLO held: RESTART) */
                 break;
+#if SIZHU_STICK
+            if (mp_busy()) {                            /* a MIDI file from the USB stick plays: PLAY stops it */
+                mp_stop(MPE_STOP);
+                break;
+            }
+#endif
             if (song.playing || chain_busy() || seq_counting())   /* (a count-in: PLAY stops it) */
                 transport_req = 2;
             else if (!ui.home && cur_page()->graph == GR_SONG)

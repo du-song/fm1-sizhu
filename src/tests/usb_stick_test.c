@@ -9,6 +9,49 @@ static void fm1_wdt_feed(void) {}
 #include "stick_stubs.h"
 #include "../firmware/src/usb_stick.c"
 
+static FIL stk_file;
+static char stk_full[STK_PATH + 260u];
+static uint8_t stk_buf[4096];
+
+/* file k read whole, to test the stick's files (once the firmware's step 1): its bytes and the time it took. 1 a Standard MIDI File (MThd, or a
+ * RIFF RMID's), 0 another file, < 0 FatFs's FR_* negated */
+static int stick_read_test(uint32_t k, uint32_t *bytes, uint32_t *ms)
+{
+    uint32_t a = stk_len(stk_path), b, t0 = fm1_ms, total = 0;
+    const char *n = stick_name(k);
+    int kind = 0;
+    FRESULT r;
+    *bytes = *ms = 0;
+    if (stick_is_dir(k) || k >= stk_n)
+        return -(int)FR_INVALID_PARAMETER;
+    b = stk_len(n);
+    memcpy(stk_full, stk_path, a);
+    if (a)
+        stk_full[a++] = '/';
+    memcpy(stk_full + a, n, b + 1u);
+    r = f_open(&stk_file, stk_full, FA_READ);
+    if (r != FR_OK)
+        return -(int)r;
+    for (;;) {
+        UINT got = 0;
+        r = f_read(&stk_file, stk_buf, sizeof stk_buf, &got);
+        if (r != FR_OK)
+            break;
+        if (!total && got >= 4u)
+            kind = (stk_buf[0] == 'M' && stk_buf[1] == 'T' && stk_buf[2] == 'h' && stk_buf[3] == 'd') ||
+                   (got >= 12u && stk_buf[0] == 'R' && stk_buf[1] == 'I' && stk_buf[2] == 'F' && stk_buf[3] == 'F' &&
+                    stk_buf[8] == 'R' && stk_buf[9] == 'M' && stk_buf[10] == 'I' && stk_buf[11] == 'D');
+        total += got;
+        if (got < sizeof stk_buf)
+            break;
+        fm1_wdt_feed();                                     /* (a large file: many reads) */
+    }
+    f_close(&stk_file);
+    *bytes = total;
+    *ms = fm1_ms - t0;
+    return r == FR_OK ? kind : -(int)r;
+}
+
 static int failed;
 #define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); failed = 1; } } while (0)
 

@@ -26,6 +26,7 @@ FUNCS = ["sz_render", "sz_restart", "sz_qin", "sz_erhu", "sz_pluck", "sz_wind", 
          "mix_part",                                        # a part's block (fx.c), on either core since the second
          "uac_tap48",                                       # the USB audio input at 48 kHz: the 44.1 -> 48 resampler (usb.c)
          "click_render",                                    # the metronome's click (click.c), while it sounds
+         "mp_block",                                        # SiZhu's MIDI file player (midi_player.c), while a file plays
          "mod_begin", "mod_voice", "mod_end",                 # the modulation matrix (mod.c), called when active
          "perf_begin", "perf_mute", "perf_pre", "perf_block", "perf_master",   # the FX layer (perform.c), when busy
          "perf_flanger", "perf_phaser",                     # .. FLANGER, PHASER (1.2), while held or fading
@@ -36,6 +37,7 @@ FUNCS = ["sz_render", "sz_restart", "sz_qin", "sz_erhu", "sz_pluck", "sz_wind", 
 # built only with FELUCCA_FM4=1 (DIGITAL, src/eng_digital.c; not in the default build, so not in BUDGET): absent,
 # they are skipped; present, checked against these (their budget lines until the engine was retired in 1.0)
 OPTIONAL = {"digital_render": 12, "digital_render_legacy": 333, "digital_render_custom": 558,
+            "mp_block": 236,            # (SiZhu's MIDI file player, midi_player.c: built only with SIZHU_STICK=1)
             "uac_tap48": 642,           # (absent from a FELUCCA_UAC_48K=0 or FELUCCA_UAC=0 build; 507 until felucca-bsp
                                         # 14610bd (#16) put each multiply-accumulate out of line, a call a tap)
             "mix_part": 1754,

@@ -150,6 +150,11 @@ static struct { uint32_t stage; } felucca_dbg;
 #if SIZHU_STICK_TEST                                     /* tests/usb_stick.sh: MENU > AUDIO > USB STICK (SiZhu) over a */
 #include "stick_stubs.h"                                 /* stick image, built with -DSIZHU_STICK=1 */
 #include "../firmware/src/usb_stick.c"
+static struct { uint32_t t, now; uint8_t k, op, a, b; } mpl[4096];   /* what the player played (test_stick_player) */
+static uint32_t mpl_n;
+#define MP_TEST_LOG(e) (mpl_n < 4096u ? (void)(mpl[mpl_n].t = (e)->t, mpl[mpl_n].now = mp_now, mpl[mpl_n].k = (e)->k, \
+                                               mpl[mpl_n].op = (e)->op, mpl[mpl_n].a = (e)->a, mpl[mpl_n++].b = (e)->b) : (void)0)
+#include "../firmware/src/midi_player.c"
 #endif
 #include "../firmware/src/gfx.c"
 #include "../firmware/src/panel.c"
@@ -10173,7 +10178,7 @@ static int test_ux18(void)
 #if SIZHU_STICK_TEST
 /* MENU > AUDIO > USB STICK's page (ui_stick.c) over build/stick_fat32.img (STICK_IMAGE): the main loop's stick calls
  * (main.c: stick_poll, stick_ui_tick) before each frame; its screens into build/stick_screens */
-static void sframe(void) { stick_poll(fm1_ms); stick_ui_tick(); frame(); }
+static void sframe(void) { stick_poll(fm1_ms); mp_poll(); stick_ui_tick(); frame(); }
 static void spress(uint32_t label)
 {
     fm1_in.buttons |= 1u << panel.btn[label];
@@ -10214,8 +10219,8 @@ static int test_stick_page(void)
     drive_ready = 1;
     host_msg = UH_MSG_DRIVE;
     sframe();
-    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 2u && su_rows() == 12u &&
-         su_kind(1, &e) == SUR_DETAILS;
+    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 3u && su_rows() == 13u &&
+         su_kind(1, &e) == SUR_REPEAT && su_kind(2, &e) == SUR_DETAILS;
     bad += check("stick: a stick: mounted, its top listed, the first entry picked", ok);
     screen_save(dir, "4-top");
     stick_show("\xE8\x8C\x89\xE8\x8E\x89\xE8\x8A\xB1.mid", b, sizeof b);
@@ -10224,36 +10229,36 @@ static int test_stick_page(void)
     ok &= str_eq(b, "Caf? ?t?.mid");
     bad += check("stick: names in ASCII, any other character a ?", ok);
     turn(EN_PRESET, 1);
-    ok = su.cur == 3u;
-    su.cur = 11;                                      /* the last row: the Chinese name */
+    ok = su.cur == 4u;
+    su.cur = 12;                                      /* the last row: the Chinese name (a file with no notes) */
     spress(B_OCTUP);
-    ok &= !memcmp(su.result, "MIDI FILE, 26 B IN ", 19);
-    bad += check("stick: PRESETS moves; OCT+ on a file reads it: MIDI FILE, its size, its time", ok);
+    ok &= str_eq(su.result, "NO NOTES IN THE FILE") && !mp_busy();
+    bad += check("stick: PRESETS moves; OCT+ on a file with no notes: said, nothing plays", ok);
     screen_save(dir, "5-read");
-    su.cur = 2;                                       /* alpha */
+    su.cur = 3;                                       /* alpha */
     spress(B_OCTUP);
-    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 2u;
+    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 3u;
     screen_save(dir, "6-folder");
     spress(B_OCTDN);
-    ok &= str_eq(stick_folder(), "") && su.cur == 2u && str_eq(stick_name(0), "alpha");
+    ok &= str_eq(stick_folder(), "") && su.cur == 3u && str_eq(stick_name(0), "alpha");
     bad += check("stick: OCT+ opens a folder; OCT- goes up, that folder picked", ok);
-    su.cur = 4;                                       /* many: 140 files */
+    su.cur = 5;                                       /* many: 140 files */
     spress(B_OCTUP);
-    ok = str_eq(stick_folder(), "many") && su_rows() == 131u;
-    su.cur = 130;
+    ok = str_eq(stick_folder(), "many") && su_rows() == 132u;
+    su.cur = 131;
     ok &= su_kind(su.cur, &e) == SUR_NEXT;
     spress(B_OCTUP);
-    ok &= stick_page() == 1u && su_rows() == 15u && su.cur == 3u && str_eq(stick_name(0), "f128.mid") &&
-          su_kind(2, &e) == SUR_FIRST;
+    ok &= stick_page() == 1u && su_rows() == 16u && su.cur == 4u && str_eq(stick_name(0), "f128.mid") &&
+          su_kind(3, &e) == SUR_FIRST;
     screen_save(dir, "7-next-page");
-    su.cur = 2;
+    su.cur = 3;
     spress(B_OCTUP);
-    ok &= stick_page() == 0 && su_rows() == 131u;
+    ok &= stick_page() == 0 && su_rows() == 132u;
     bad += check("stick: a folder of 140: the first 128 by name, NEXT PAGE, FIRST PAGE", ok);
     spress(B_OCTDN);
-    su.cur = 1;                                       /* DETAILS: the BSP's counters, timing and the start's trace */
+    su.cur = 2;                                       /* DETAILS: the BSP's counters, timing and the start's trace */
     spress(B_OCTUP);
-    ok = su.diag && su_rows() == 2u && su_diag_n() == SU_DIAG_HEAD + 12u;
+    ok = su.diag && su_rows() == 3u && su_diag_n() == SU_DIAG_HEAD + 12u;
     su_diag_line(3, b, sizeof b);
     ok &= str_eq(b, "STALLS 3  TIMEOUTS 4  SENSE 052400");
     su_diag_line(4, b, sizeof b);
@@ -10265,12 +10270,12 @@ static int test_stick_page(void)
     ok &= su.scroll == SU_DIAG_HEAD + 12u - SU_DIAG_N;
     screen_save(dir, "8b-details-end");
     spress(B_OCTDN);
-    ok &= !su.diag && su_rows() == 12u && ui.menu == 4u;       /* (the top again: OCT- above) */
+    ok &= !su.diag && su_rows() == 13u && ui.menu == 4u;       /* (the top again: OCT- above) */
     bad += check("stick: DETAILS: the counters, the packets' timing, the trace; PRESETS scrolls, OCT- closes", ok);
     drive_ready = 0;
     host_msg = UH_MSG_LOST;
     sframe();
-    ok = stick_state() == STK_LOOKING && su.news == STKN_GONE && su_rows() == 2u && su.cur == 0;
+    ok = stick_state() == STK_LOOKING && su.news == STKN_GONE && su_rows() == 3u && su.cur == 0;
     bad += check("stick: pulled out: LOOKING, said on the page, the list gone", ok);
     screen_save(dir, "8-removed");
     {
@@ -10278,7 +10283,7 @@ static int test_stick_page(void)
         img = calloc(img_sectors, 512u);
         drive_ready = 1;
         sframe();
-        ok = stick_state() == STK_NOFS && su.news == STKN_NOFS && su_rows() == 2u;
+        ok = stick_state() == STK_NOFS && su.news == STKN_NOFS && su_rows() == 3u;
         screen_save(dir, "9-no-fat");
         drive_ready = 0;
         sframe();
@@ -10302,6 +10307,269 @@ static int test_stick_page(void)
     drive_ready = 0;
     return bad;
 }
+
+/* the MIDI file player (midi_player.c) over the files in Zeta/play (tests/stick_img.c): the audio ISR's blocks
+ * (mix_block, events_block, mp_block), the main loop's reader between them; what played and when (MP_TEST_LOG) */
+static void mp_run(uint32_t ms, int read)       /* ms of audio; read: the main loop runs (16 blocks a pass) */
+{
+    int32_t o[2u * CTL];
+    uint32_t b, n = ms * 441u / 10u / CTL;
+    for (b = 0; b < n; b++) {
+        memset(o, 0, sizeof o);
+        mix_block(o, CTL);
+        if ((b & 15u) == 15u) {
+            fm1_ms += 12u;
+            if (read) {
+                stick_poll(fm1_ms);
+                mp_poll();
+                stick_ui_tick();
+            }
+        }
+    }
+}
+static int mp_until_stop(uint32_t ms)           /* the file played out (at most ms): 1 if it stopped */
+{
+    uint32_t i;
+    for (i = 0; i < ms / 100u && mp_busy(); i++)
+        mp_run(100, 1);
+    return !mp_busy();
+}
+static uint32_t su_row_of(const char *name)     /* the row of an entry, 0 none */
+{
+    uint32_t k, e;
+    for (k = 0; k < su_rows(); k++) {
+        uint32_t kind = su_kind(k, &e);
+        if ((kind == SUR_DIR || kind == SUR_FILE) && str_eq(stick_name(e), name))
+            return k;
+    }
+    return 0;
+}
+static void su_open_row(const char *name) { su.cur = (uint16_t)su_row_of(name); spress(B_OCTUP); }
+typedef struct { uint32_t t; uint8_t k, op, a, b; } mpx_t;
+static int mpl_is(const mpx_t *x, uint32_t n)   /* the log is x, each event in the block of its time */
+{
+    uint32_t i;
+    if (mpl_n != n)
+        return 0;
+    for (i = 0; i < n; i++)
+        if (mpl[i].t != x[i].t || mpl[i].k != x[i].k || mpl[i].op != x[i].op || mpl[i].a != x[i].a ||
+            (x[i].op != MPO_OFF && mpl[i].b != x[i].b) || (int32_t)(mpl[i].t - mpl[i].now) < 0 ||
+            mpl[i].t - mpl[i].now > CTL)
+            return 0;
+    return 1;
+}
+static struct { int16_t p[P_COUNT]; uint8_t eng, preset, user; } mpk[NTRK];
+static void mp_keep_test(void)
+{
+    uint32_t k;
+    for (k = 0; k < NTRK; k++) {
+        memcpy(mpk[k].p, trk[k].p, sizeof mpk[k].p);
+        mpk[k].eng = trk[k].eng_req, mpk[k].preset = trk[k].preset, mpk[k].user = trk[k].user;
+    }
+}
+static int mp_same(uint32_t k)                  /* track k's sound as kept */
+{
+    return !memcmp(mpk[k].p, trk[k].p, sizeof mpk[k].p) && trk[k].eng_req == mpk[k].eng &&
+           trk[k].preset == mpk[k].preset && trk[k].user == mpk[k].user;
+}
+static int mp_all_same(void) { return mp_same(0) && mp_same(1) && mp_same(2) && mp_same(3); }
+static int mp_is_inst(uint32_t k, uint32_t id) { return trk[k].eng_req == ENGI_SIZHU && trk[k].preset == (uint32_t)szp_local(id); }
+static int mp_silent(void)                      /* the player holds no note, no voice gated */
+{
+    uint32_t k, i, any = 0;
+    for (k = 0; k < NTRK; k++) {
+        for (i = 0; i < 4u; i++)
+            any |= mp_held[k][i] | mp_sus[k][i];
+        for (i = 0; i < NVOICE; i++)
+            any |= trk[k].v[i].gate;
+    }
+    return !any;
+}
+
+/* each instrument choice (mp_pick, through mp_count as the file's notes go) for web/midi.js's to check:
+ * tests/midi_player_rules.cjs reads the cases and asks match() itself */
+static void mp_pick_cases(const char *path)
+{
+    static const uint8_t MID[] = {40, 47, 48, 49, 50, 51, 56, 57, 58, 59, 60, 61, 63, 64, 65, 66, 67, 69, 70, 71, 72, 73,
+                                  74, 75, 76, 90};
+    FILE *f = fopen(path, "w");
+    int32_t prog;
+    uint32_t m, mode, order;
+    if (!f)
+        return;
+    mp_ppq = 96;
+    for (prog = -1; prog < 128; prog++)
+        for (m = 0; m < sizeof MID; m++)
+            for (mode = 0; mode < 3u; mode++)
+                for (order = 0; order < (prog < 0 ? 4u : 1u); order++) {
+                    static const int8_t N[3][5][2] = {{{0, -1}, {48, 0}, {96, 1}},
+                                                      {{0, -2}, {0, 0}, {48, 0}, {96, 1}},
+                                                      {{0, -2}, {0, 0}, {48, -1}, {48, 0}, {96, 1}}};
+                    static const uint8_t NN[3] = {3, 4, 5};
+                    mp_stat_t st;
+                    uint8_t id, k4;
+                    uint32_t i;
+                    memset(&st, 0, sizeof st);
+                    st.program = prog < 0 ? MP_NONE : (uint8_t)prog;
+                    fprintf(f, "%u %d 96", order, prog);
+                    for (i = 0; i < NN[mode]; i++) {
+                        uint32_t tick = (uint32_t)N[mode][i][0], pitch = (uint32_t)(MID[m] + N[mode][i][1]);
+                        mp_count(&st, tick, pitch);
+                        fprintf(f, " %u:%u", tick, pitch);
+                    }
+                    mp_pick(&st, 0, order, &id, &k4);
+                    fprintf(f, " -> %u %d\n", sz_ids[mp_index(id)], k4 == MP_NONE ? -1 : k4);
+                }
+    fclose(f);
+}
+
+static int test_stick_player(void)
+{
+    static const mpx_t A[] = {{4410, 0, MPO_ON, 72, 100}, {26460, 0, MPO_OFF, 72, 0}, {26460, 0, MPO_ON, 74, 80},
+                              {48510, 0, MPO_OFF, 74, 0}, {48510, 0, MPO_ON, 76, 100}, {59535, 0, MPO_OFF, 76, 0}};
+    static const mpx_t B[] = {{4410, 0, MPO_ON, 60, 100}, {4410, 0, MPO_PED, 1, 0}, {4410, 1, MPO_ON, 60, 100},
+                              {48510, 0, MPO_OFF, 60, 0}, {48510, 0, MPO_BEND, 0, 1}, {48510, 1, MPO_ON, 61, 100},
+                              {92610, 0, MPO_PED, 0, 0}, {92610, 0, MPO_BEND, 0, 12}, {92610, 1, MPO_ON, 62, 100}};
+    static const mpx_t D[] = {{4410, 0, MPO_ON, 60, 100}, {26460, 0, MPO_OFF, 60, 0}, {26460, 0, MPO_ON, 62, 100}};
+    int bad = 0, ok;
+    uint32_t sig, i;
+    char b[64];
+    ui_power_on();
+    stick_port(1);
+    host_msg = UH_MSG_ON;
+    sframe();
+    drive_ready = 1;
+    host_msg = UH_MSG_DRIVE;
+    sframe();
+    stick_page_open();
+    sframe();
+    su_open_row("Zeta");
+    su_open_row("play");
+    ok = str_eq(stick_folder(), "Zeta/play") && stick_count() == 9u && su_kind(1, &i) == SUR_REPEAT && mp_repeat == MPR_OFF;
+    bad += check("player: the files listed; REPEAT OFF at power-on", ok);
+    mp_keep_test();
+    sig = autosave_sig();
+
+    mpl_n = 0;                                    /* a: format 0, a tempo change, running status */
+    su_open_row("a tempo.mid");
+    su_status(b, sizeof b);
+    ok = mp_busy() && transport_busy() && mp_is_inst(0, 97) && trk[0].p[P_E7] == 0 && mp_same(1) && mp_same(2) &&
+         mp_same(3) && mp_chan[0] == 0 && mp_chan[1] == MP_NONE && !memcmp(b, "> 0:00  a tempo.mid", 19);
+    screen_save("build/stick_screens", "10-playing");
+    ok &= mp_until_stop(2000) && mpl_is(A, NELEM(A)) && str_eq(su.result, "END OF THE FILE") && mp_all_same() &&
+          autosave_sig() == sig && !transport_busy() && mp_silent();
+    bad += check("player: a tempo change, running status; its sound (qudi/bangdi), and the sounds back at the end", ok);
+
+    mpl_n = 0;                                    /* b: format 1, the pedal, the bend and its range, the drums */
+    su_open_row("b multi.mid");
+    ok = mp_chan[0] == 1u && mp_chan[1] == 9u && mp_chan[2] == MP_NONE && mp_is_inst(0, 95) && mp_is_inst(1, 248) &&
+         trk[0].p[P_E7] == ENGINES[ENGI_SIZHU]->presets[szp_local(95)].e[7];
+    mp_run(1500, 1);
+    ok &= mp_sus[0][1] == 1u << (60 - 32) && !mp_held[0][1] && midi_bend_target[0] == 256;   /* (the pedal holds it) */
+    ok &= mp_until_stop(3000) && mpl_is(B, NELEM(B)) && midi_bend_target[0] == 0 && mp_all_same() && mp_silent();
+    bad += check("player: format 1; the pedal holds a note; a bend, RPN 0's range; GM drums on the kit's pads", ok);
+
+    mpl_n = 0;                                    /* c: no programs; the busiest three and the drums; PLAY stops */
+    su_open_row("c many.mid");
+    ok = mp_chan[0] == 3u && mp_chan[1] == 4u && mp_chan[2] == 5u && mp_chan[3] == 9u && mp_is_inst(0, 33) &&
+         mp_is_inst(1, 16) && trk[1].p[P_E7] == 127 && mp_is_inst(2, 2) && mp_is_inst(3, 248);
+    mp_run(1500, 1);                              /* (the drums at 1.2 s) */
+    for (i = 0; i < mpl_n && !(mpl[i].k == 3u && mpl[i].a == 60u); i++)
+        ;
+    ok &= i < mpl_n && mpl[i + 1u].k == 3u && mpl[i + 1u].a == 70u;   /* GM 35 and 81: pads 0 and 10 */
+    press(B_PLAY);
+    ok &= !mp_busy() && transport_req == 0 && !song.playing && mp_all_same() && mp_silent() && !su.result[0];
+    bad += check("player: no programs: by texture (erhu, daruan, guzheng), the kit; PLAY in the menu stops it", ok);
+
+    su_open_row("e format2.mid");
+    ok = !mp_busy() && str_eq(su.result, "MIDI FORMAT 2: NOT PLAYED");
+    su_open_row("f smpte.mid");
+    ok &= !mp_busy() && str_eq(su.result, "SMPTE TIME: NOT PLAYED");
+    su_open_row("g fake.mid");
+    ok &= !mp_busy() && str_eq(su.result, "NOT A STANDARD MIDI FILE");
+    su_open_row("h empty.mid");
+    ok &= !mp_busy() && str_eq(su.result, "NO NOTES IN THE FILE") && mp_all_same();
+    bad += check("player: format 2, SMPTE time, not MIDI, no notes: said, nothing changed", ok);
+
+    mpl_n = 0;                                    /* d: cut short, a note left on */
+    su_open_row("d cut.mid");
+    ok = mp_until_stop(2000) && mpl_is(D, NELEM(D)) && mp_silent() && mp_all_same();
+    bad += check("player: a file cut short plays what is there; its last note let go at the end", ok);
+
+    su.cur = 1;                                   /* REPEAT: FILE */
+    spress(B_OCTUP);
+    mpl_n = 0;
+    su_open_row("a tempo.mid");
+    mp_run(2700, 1);
+    ok = mp_repeat == MPR_FILE && mp_busy() && mpl_n >= 13u && mpl[6].t == 59535u && mpl[6].a == 72u &&
+         mpl[12].t == 59535u + 55125u && mpl[12].a == 72u && mp_playing("Zeta/play", "a tempo.mid");
+    for (i = 0; i < 6u; i++)
+        ok &= mpl[6u + i].op == A[i].op && mpl[6u + i].t == A[i].t - 4410u + 59535u;
+    su_open_row("a tempo.mid");                   /* OCT+ on the file playing: it stops */
+    ok &= !mp_busy() && mp_all_same() && mp_silent();
+    bad += check("player: REPEAT FILE: again from its end, no gap; OCT+ on it stops it", ok);
+
+    su.cur = 1;                                   /* REPEAT: FOLDER */
+    spress(B_OCTUP);
+    mpl_n = 0;
+    su_open_row("d cut.mid");
+    for (i = 0; i < 40u && !str_eq(mp_name, "i riff.kar"); i++)
+        mp_run(100, 1);
+    ok = mp_repeat == MPR_FOLDER && mp_busy() && str_eq(mp_name, "i riff.kar") && mp_is_inst(0, 97);
+    mpl_n = 0;
+    for (i = 0; i < 40u && !str_eq(mp_name, "a tempo.mid"); i++)
+        mp_run(100, 1);
+    ok &= mpl_n == NELEM(A) && mpl[0].t == MP_GAP && str_eq(mp_name, "a tempo.mid");   /* i: a in RIFF; then a */
+    ui.menu = 0;
+    press(B_PLAY);                                /* PLAY on HOME stops it */
+    ok &= !mp_busy() && transport_req == 0 && mp_all_same() && mp_silent();
+    bad += check("player: REPEAT FOLDER: the next that plays (format 2 .. no notes passed over), RIFF, then the first", ok);
+    stick_page_open();
+    sframe();
+    su.cur = 1;
+    spress(B_OCTUP);                              /* REPEAT: OFF */
+
+    transport_req = 1;                            /* the sequencer plays: OCT+ on a file stops it, then the file */
+    mp_run(100, 1);
+    ok = song.playing;
+    su_open_row("a tempo.mid");
+    ok &= mp_busy() && !mp_on && transport_req == 2u && mp_playing("Zeta/play", "a tempo.mid");
+    mp_run(300, 1);
+    ok &= mp_on && !song.playing && mp_is_inst(0, 97);
+    press(B_PLAY);
+    ok &= !mp_busy() && !song.playing && transport_req == 0 && mp_all_same();
+    bad += check("player: OCT+ while the sequencer plays: it stops, then the file starts", ok);
+
+    su_open_row("a tempo.mid");                   /* the sequencer starts (MIDI Start, the editor): the file stops */
+    mp_run(200, 1);
+    transport_req = 1;
+    mp_run(100, 1);
+    ok = !mp_busy() && song.playing && str_eq(su.result, "THE SEQUENCER STARTED") && mp_all_same() && mp_repeat == MPR_OFF;
+    transport_req = 2;
+    mp_run(100, 1);
+    bad += check("player: a sequencer start stops the file; the sounds back", ok);
+
+    mpl_n = 0;                                    /* the reader stalls: the music waits, nothing lost */
+    su_open_row("b multi.mid");
+    mp_run(2500, 0);
+    ok = mp_under > 0 && mp_now < 92610u;
+    su_diag_line(7, b, sizeof b);
+    ok &= !memcmp(b, "PLAYER WAITS ", 13) && b[13] != '0';
+    ok &= mp_until_stop(3000) && mpl_is(B, NELEM(B)) && mp_all_same();
+    bad += check("player: the reader late: the clock waits (PLAYER WAITS in DETAILS), every event on time", ok);
+
+    su_open_row("a tempo.mid");                   /* the stick pulled out */
+    mp_run(200, 1);
+    drive_ready = 0;
+    host_msg = UH_MSG_LOST;
+    sframe();
+    ok = !mp_busy() && mp_all_same() && mp_silent() && autosave_sig() == sig;
+    bad += check("player: the stick pulled out: it stops, the sounds back, the project as it was", ok);
+    stick_port(0);
+    sframe();
+    mp_pick_cases("build/mp_pick_cases.txt");
+    return bad;
+}
 #endif
 
 int main(void)
@@ -10310,6 +10578,7 @@ int main(void)
     int bad = 0;
 #if SIZHU_STICK_TEST
     bad += test_stick_page();                       /* (then every suite, with MENU > AUDIO > USB STICK there) */
+    bad += test_stick_player();
 #endif
     bad += test_large_face();
     bad += test_sound_loads();

@@ -62,14 +62,11 @@ enum { STKN_NONE, STKN_LOOKING, STKN_READY, STKN_NOFS, STKN_REFUSED, STKN_GONE, 
        STKN_LOST };
 
 static FATFS stk_fs STK_POOL;
-static FIL stk_file STK_POOL;
 static DIR stk_dir STK_POOL;
 static FILINFO stk_info STK_POOL;
 static char stk_heap[STK_HEAP] STK_POOL;
 static uint16_t stk_off[STK_MAX] STK_POOL;   /* entry k's name at stk_heap + (stk_off[k] & ~STK_DIRBIT) */
 static char stk_path[STK_PATH] STK_POOL;
-static char stk_full[STK_PATH + 260u] STK_POOL;   /* a file's path, for f_open */
-static uint8_t stk_buf[4096] __attribute__((aligned(4))) STK_POOL;
 static char stk_after[STK_PATH] STK_POOL;   /* the last entry of the page before (stick_next) */
 static uint8_t stk_want, stk_state, stk_mounted, stk_news, stk_listed, stk_bound, stk_after_dir;
 static uint16_t stk_n, stk_more, stk_page, stk_used;
@@ -302,44 +299,6 @@ static int stick_up(void)
     return 1;
 }
 
-/* file k read whole, to test the stick (step 1): its bytes and the time it took. 1 a Standard MIDI File (MThd, or a
- * RIFF RMID's), 0 another file, < 0 FatFs's FR_* negated */
-static int stick_read_test(uint32_t k, uint32_t *bytes, uint32_t *ms)
-{
-    uint32_t a = stk_len(stk_path), b, t0 = fm1_ms, total = 0;
-    const char *n = stick_name(k);
-    int kind = 0;
-    FRESULT r;
-    *bytes = *ms = 0;
-    if (stick_is_dir(k) || k >= stk_n)
-        return -(int)FR_INVALID_PARAMETER;
-    b = stk_len(n);
-    memcpy(stk_full, stk_path, a);
-    if (a)
-        stk_full[a++] = '/';
-    memcpy(stk_full + a, n, b + 1u);
-    r = f_open(&stk_file, stk_full, FA_READ);
-    if (r != FR_OK)
-        return -(int)r;
-    for (;;) {
-        UINT got = 0;
-        r = f_read(&stk_file, stk_buf, sizeof stk_buf, &got);
-        if (r != FR_OK)
-            break;
-        if (!total && got >= 4u)
-            kind = (stk_buf[0] == 'M' && stk_buf[1] == 'T' && stk_buf[2] == 'h' && stk_buf[3] == 'd') ||
-                   (got >= 12u && stk_buf[0] == 'R' && stk_buf[1] == 'I' && stk_buf[2] == 'F' && stk_buf[3] == 'F' &&
-                    stk_buf[8] == 'R' && stk_buf[9] == 'M' && stk_buf[10] == 'I' && stk_buf[11] == 'D');
-        total += got;
-        if (got < sizeof stk_buf)
-            break;
-        fm1_wdt_feed();                                     /* (a large file: many reads) */
-    }
-    f_close(&stk_file);
-    *bytes = total;
-    *ms = fm1_ms - t0;
-    return r == FR_OK ? kind : -(int)r;
-}
 #else
 #if FELUCCA_USB_HOST
 static void stick_poll(uint32_t now) { usb_host_task(now); }

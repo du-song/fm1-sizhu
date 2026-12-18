@@ -19,3 +19,5 @@ cc -O1 -g -w $SANITIZE -DSIZHU_STICK=1 -DSIZHU_STICK_TEST=1 -Ibuild/gen -Ifirmwa
     -Ifirmware/bsp/chip -Ifirmware/bsp/boards/fm1 -o build/ui_stick_test tests/ui_test.c -lm
 ASAN_OPTIONS=detect_leaks=0 build/ui_stick_test >build/ui_stick_test.log 2>&1 || { grep FAIL build/ui_stick_test.log; exit 1; }
 echo "ui_test (USB STICK build): $(tail -n 1 build/ui_stick_test.log)"
+# the MIDI file player's instrument choice (midi_player.c) against Studio's (web/midi.js), cases from ui_test
+node tests/midi_player_rules.cjs build/mp_pick_cases.txt
