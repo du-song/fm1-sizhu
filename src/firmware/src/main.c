@@ -82,7 +82,8 @@ static void felucca_init(void)
 
 /* The power-on LED sweep (1.1, bsp/boards/fm1/fm1_led_anim.h: a soft light over the keys left to right, then the buttons swell
  * and settle on the glow; ~0.70 s), started before the scan and run by it: nothing waits for it, the splash's 430 ms
- * and the first ~0.27 s of the UI go by under it (the UI's LEDs from its end, or at once on a key or a button down).
+ * and the first ~0.27 s of the UI go by under it (SiZhu: with the power-on sound the splash is ~680 ms, nearly all of
+ * it) (the UI's LEDs from its end, or at once on a key or a button down).
  * Every LEDS setting: it is no idle glow; with DIM HI / DIM LO it ends on that glow (and is drawn over that glow
  * level), with OFF / INV dark. Not with MENU > ANIM OFF (no motion: the LEDs as the UI has them at once), not after a crash (a crash record newer than the last boot saw: the crash screen's
  * reset), a hang (a WDT reset) or a failed boot (bootguard: the last one died within its first 30 s): straight to the
@@ -168,8 +169,9 @@ static void fm1_main(void)
     }
     autosave_boot(boot_clean);                /* (1.2) the last session's music, under the splash */
     boot_tone_start();                        /* SiZhu: the power-on sound (boot_tone.c) */
-    for (ms = fm1_ms; fm1_ms - ms < 400u;) {  /* the splash, 400 ms on the clock (SiZhu: the letters' drawing does not
-                                               * make it longer); the pot followed (MIDI IN plays under it) */
+    for (ms = fm1_ms; boot_splash_up(ms);) {  /* the splash, 400 ms on the clock (SiZhu: the letters' drawing does not
+                                               * make it longer; with the power-on sound until its D5 rings, 650 ms,
+                                               * boot_tone.c); the pot followed (MIDI IN plays under it) */
         fm1_delay_ms(10);
         master_poll();
         boot_letters();                       /* SiZhu: the name, a letter for each string */

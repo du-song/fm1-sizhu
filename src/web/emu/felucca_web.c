@@ -331,7 +331,7 @@ static void web_ms(void)
         }
         web_half ^= 1u;
     }
-    if (!web_booted || (int32_t)(fm1_ms - web_boot_ms) < 0) {
+    if (!web_booted || (web_boot_ms && ((int32_t)(fm1_ms - web_boot_ms) < 0 || boot_splash_up(web_boot_ms - 400u)))) {
         if (web_booted && fm1_ms % 10u == 0)
             boot_letters();                               /* main.c's splash loop: every 10 ms */
         return;

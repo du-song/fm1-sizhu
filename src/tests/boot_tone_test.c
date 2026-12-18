@@ -95,12 +95,12 @@ static void clean_boot(void)
     CHECK(letter_shown(1) && !letter_shown(2), "S I at 100 ms");
     run_to(360);
     for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "letter %u at 360 ms", i);
-    run_to(500);
+    run_to(700);                                        /* (the splash ends BT_SPLASH_MS after the note) */
     {
         int lead = -1;
         CHECK(ui.home && sz_focus(&trk[song.sel], &lead) != t, "HOME shows the lent track");
     }
-    CHECK(loan.k == 3u && voice_on(t, BT_NOTE), "still ringing at 0.5 s");
+    CHECK(loan.k == 3u && voice_on(t, BT_NOTE), "still ringing at 0.7 s");
     run_to(1300);
     CHECK(peak > 0.02f, "the sound is heard: peak %.3f", peak);
     run_to(BT_END_MS + 100u);
@@ -123,7 +123,7 @@ static void key_ends(void)
 {
     boot(1);
     keep_own();
-    run_to(600);
+    run_to(800);
     web_keys(1u << 12);                                 /* F4, on the selected track 1 */
     run_ms(20);
     CHECK(loan.k == 0xFFu, "a key gives the track back");
@@ -167,7 +167,7 @@ static void knob_ends(void)
 {
     boot(1);
     keep_own();
-    run_to(700);
+    run_to(800);
     web_enc(EN_ALGO, 3);                                /* ALGORITHM: the track, T1 -> T4, the lent one */
     run_ms(20);
     CHECK(loan.k == 0xFFu, "a knob gives the track back");

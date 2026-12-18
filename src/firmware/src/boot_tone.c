@@ -13,6 +13,7 @@
 #define BT_HOLD_MS 1400u                /* the key let go */
 #define BT_END_MS 3000u                 /* given back at the latest (the tail is below -60 dB) */
 #define BT_FLASH_MS 180u                /* a letter: T_TEXT, then T_THEME */
+#define BT_SPLASH_MS 650u               /* the splash's end after the note: D5 (414 ms) rings under it, HOME as it rings */
 /* each letter's time after the note (ms): string i of the rake, i * sz_zheng_gap(BT_GLIS, 0) samples (tests check it) */
 static const uint16_t BT_AT[5] = {0, 83, 166, 249, 332};
 
@@ -109,6 +110,13 @@ static void boot_letters(void)
             splash_letter(i, st == 1u ? T_TEXT : T_THEME);
         }
     }
+}
+
+/* the splash still up (main.c's splash loop; felucca_web.c), since: its start. 400 ms as without the sound; with the
+ * sound BT_SPLASH_MS after its note (not after MIDI IN took the track back first: then its t0 is 1 s back) */
+static int boot_splash_up(uint32_t since)
+{
+    return fm1_ms - since < 400u || (bt.letters && fm1_ms - bt.t0 < BT_SPLASH_MS);
 }
 
 /* the main loop, every pass: the key let go, then the track back when the sound has rung out (an input ends it sooner:
