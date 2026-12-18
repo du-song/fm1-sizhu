@@ -3,7 +3,7 @@
 // It runs the same scripts as the browser, so each text has one source.
 // Input: the site data (catalogData) as JSON on standard input.
 const fs=require('node:fs'),vm=require('node:vm');
-const page={catalogData:JSON.parse(fs.readFileSync(0,'utf8')),location:{pathname:'/'},navigator:{languages:['en']},
+const page={catalogData:JSON.parse(fs.readFileSync(0,'utf8')),demoData:JSON.parse(fs.readFileSync(__dirname+'/demo.json','utf8')),location:{pathname:'/'},navigator:{languages:['en']},
   document:{querySelectorAll:()=>[]}};
 vm.createContext(page);
 vm.runInContext(['browser-language','language','views'].map(f=>fs.readFileSync(__dirname+'/'+f+'.js','utf8')).join('\n')+`
@@ -18,7 +18,7 @@ vm.runInContext(['browser-language','language','views'].map(f=>fs.readFileSync(_
         view==='instruments'?{modelFilters:modelFiltersHTML('all'),models:modelsHTML('all',''),sceneNames:sceneNamesHTML()}:
         view==='projects'?{songs:sketchListHTML(),connect:icon('usb')+tr('Connect')}:
         view==='firmware'?{connect:icon('usb')+tr('Connect'),versions:versionsHTML(),flash:tr('Install')}:
-        view==='guide'?splitHTML(0):{}});
+        view==='guide'?{...splitHTML(0),...demoHTML(demoData.scenes)}:{}});
     return [...Object.keys(viewPaths).map(view=>one(view)),...models.map(model=>one('instruments',model))];
   })};`,page);
 process.stdout.write(JSON.stringify(page.result));

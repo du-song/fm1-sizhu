@@ -164,6 +164,51 @@ function instrumentHTML(m){
 const sketchListHTML=()=>songs.map(s=>'<article class="row"><div class="track"><b>'+esc(term(s.title))+'</b><span>'+esc(s.en)+'</span><small>'+
   esc(chinese&&s.zhInst?term(s.zhInst):s.inst)+' · ID '+s.trackIds[0]+' · '+s.bpm+' BPM</small></div></article>').join('');
 // The keyboard layouts of the guide: the buttons, the 27 keys and the legend for one layout.
+// The guide's live demo (demo.js) and its first picture in the page files (pages.cjs): the same text from one source.
+// A scene comes from web/demo.json; each text has en, zh and hant.
+const demoText=o=>o?local(o.en,o.zh,o.hant):'';
+const demoClock=t=>{const m=Math.floor(t/60),s=Math.floor(t-m*60);return m+':'+(s<10?'0':'')+s;};
+// A knob's name on the drawing, and on its card under it. SPACE SIZE ECHO SHIMMER stay as the device prints them.
+function demoKnobText(k){
+  const name=demoText(k.n),sub=demoText(k.s);
+  return {svg:sub&&language==='en'&&!/^[A-Z]+$/.test(name)?sub:name,card:sub?name+' · '+sub:name};
+}
+function demoModeText(mode){
+  return mode==='FX'
+    ?local('K1 to K4 are SPACE, SIZE, ECHO and SHIMMER. Tap HOME for the techniques.','K1–K4 为 SPACE、SIZE、ECHO 和 SHIMMER。轻按 HOME 回到技法。','K1–K4 為 SPACE、SIZE、ECHO 和 SHIMMER。輕按 HOME 回到技法。')
+    :local('K1 to K4 are the playing techniques of the instrument.','K1–K4 控制乐器的演奏技法。','K1–K4 控制樂器的演奏技法。');
+}
+const DEMO_KNOBS=[[362,56],[427,56],[492,56],[557,56]];
+// The FM-1 as drawn: demo.js adds the keys, the four knobs and the marks; knob names: the page files' first picture
+function demoDeviceSVG(names){
+  const button=(b,i)=>`<use href="#demoButton" x="${40*i}"/><text class="dl" x="${18+40*i}" y="21">${b}</text>`;
+  return '<defs><filter id="demoGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.4"/></filter>'+
+    '<g id="demoKnob"><circle cy="3.5" r="16.2" fill="#122e26"/><circle r="16.2" fill="#346357"/><circle cy="-.6" r="13" stroke="#598274" stroke-width=".85"/>'+
+    '<path d="M0 -14.4v7" stroke="#fffaee" stroke-width="2.8" stroke-linecap="round"/></g><rect id="demoButton" width="36" height="35" rx="6" fill="#fffaee"/></defs>'+
+    '<g fill="none" stroke="#234a40" stroke-width="1.8"><rect x="4" y="11" width="592" height="332" rx="22" fill="#8fa99a"/>'+
+    '<rect x="4" y="3" width="592" height="332" rx="22" fill="#e6e8d8"/><rect x="144" y="17" width="171" height="171" rx="15" fill="#234a40"/>'+
+    '<g class="dl"><text x="45" y="24">MASTER</text><text x="105" y="24">SELECT</text><text x="45" y="89">PRESETS</text><text x="105" y="89">ALGORITHM</text></g>'+
+    [[45,49,-50],[105,49,20],[45,114,55],[105,114,140]].map(([x,y,a])=>`<use href="#demoKnob" transform="translate(${x} ${y}) rotate(${a})"/>`).join('')+
+    '<g id="demoPKnobs">'+names.map((n,i)=>`<text class="dk" x="${DEMO_KNOBS[i][0]}" y="${DEMO_KNOBS[i][1]-30}">${esc(n)}</text>`).join('')+'</g>'+
+    '<rect x="19" y="151" width="112" height="37" rx="9" fill="#b8c6b4"/><rect x="330" y="100" width="250" height="88" rx="10" fill="#b8c6b4"/>'+
+    '<g stroke-width="1.3"><g transform="translate(24 156)"><rect width="49" height="25" rx="5" fill="#fffaee"/><text class="dl" x="24" y="16">OCT-</text>'+
+    '<rect x="53" width="49" height="25" rx="5" fill="#fffaee"/><text class="dl" x="77" y="16">OCT+</text></g>'+
+    '<g transform="translate(336 106)">'+['FX','SCL','ENV','LFO','EDIT','GLO'].map(button).join('')+'</g>'+
+    '<g transform="translate(336 146)">'+['HOME','SAVE','ARP','SEQ'].map(button).join('')+
+    '<rect x="160" width="36" height="35" rx="6" fill="#f4ba62"/><path d="M173 11v13l12-6.5Z" fill="#234a40" stroke="none"/>'+
+    '<use href="#demoButton" x="200"/><circle cx="218" cy="18" r="4" fill="#b74a2d" stroke="none"/></g>'+
+    '<rect x="17" y="202" width="566" height="120" rx="14" fill="#d1dbc9"/><g id="demoKeys"></g></g><g id="demoZones"></g></g>'+
+    '<g id="demoLinks"></g><g id="demoMarks"></g><g id="demoKMarks"></g>';
+}
+const demoCardHTML=(i,text)=>'<div class="ks"><b>K'+(i+1)+'</b><span>'+esc(text)+'</span><i><i></i></i></div>';
+const demoSceneButtons=(scenes,pick)=>scenes.map((s,i)=>'<button type="button" aria-pressed="'+(i===pick)+'">'+esc((i+1)+' · '+demoText(s.title))+'</button>').join('');
+// The page files show the first scene at its start, as demo.js draws it before Play.
+function demoHTML(scenes){
+  const s=scenes[0],k=s.knobs.map(demoKnobText);
+  return {demoScenes:demoSceneButtons(scenes,0),demoTitle:esc(demoText(s.title)),demoInst:esc(demoText(s.inst)),demoNote:esc(demoText(s.note)),
+    demoDevice:demoDeviceSVG(k.map(x=>x.svg)),demoTime:demoClock(0)+' / '+demoClock(s.dur),demoModeText:esc(demoModeText('HOME')),
+    demoStrip:k.map((x,i)=>demoCardHTML(i,x.card)).join('')};
+}
 function splitHTML(split){
   const ranges=[[27],[14,27],[9,18,27],[7,14,22,27]][split];
   return {

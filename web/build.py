@@ -142,8 +142,10 @@ site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 shared_head=(src/'shared-head.html').read_text().strip()
 # The pages share one script, one data file and one style sheet. The file names carry a hash, so browsers keep them.
 catalog=dict(songs=songs,models=models,variants=variants,hant=hant_table,panel=panel,simulator=release_for_tag(target).editor,firmware=firmware,fromRelease=not args.local_firmware,urls=urls,engine=sizhu_registry.engine)
+# The guide's live demo: scene scripts for the simulator (web/demo.js), fetched when the guide shows.
+asset('demo',(src/'demo.json').read_bytes(),'json')
 asset('data',("'use strict';\nconst catalogData="+jsonstr(catalog)+";\n").encode(),'js')
-asset('app',("'use strict';\n"+js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'views.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).encode(),'js')
+asset('app',("'use strict';\n"+js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'views.js').read_text()+(src/'device.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'studio.js').read_text()+(src/'demo.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).encode(),'js')
 asset('site',((src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text()).encode(),'css')
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=urls['site'],data=urls['data'],js=urls['app']).items():
@@ -198,7 +200,7 @@ for old in dest.parent.rglob('*'):
             if cached.is_file() and old.read_bytes()==cached.read_bytes():
                 old.unlink()
                 continue
-        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-sz\d+|app|data|site)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
+        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-sz\d+|app|data|site|demo)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
             old.unlink()
             continue
         raise ValueError(f'Unexpected file in generated site: {old}. Move it before deploying.')

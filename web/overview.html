@@ -56,6 +56,27 @@
   </div>
 </section>
 <section id="guide" hidden>
+  <article class="demo" id="demo">
+    <h2 data-zh="看它演奏" data-zh-hant="看它演奏">Watch it played</h2>
+    <p data-zh="七个短场景，演示琴键和旋钮的用法；实时渲染。" data-zh-hant="七個短場景，示範琴鍵和旋鈕的用法；即時渲染。">Seven short scenes demonstrating keys and knobs in use; rendered realtime.</p>
+    <div class="demoScenes" id="demoScenes" role="group" aria-label="Scenes"></div>
+    <div class="demoHead"><strong id="demoTitle"></strong><span id="demoInst"></span></div>
+    <p class="demoNote" id="demoNote"></p>
+    <div class="demoStage">
+      <svg id="demoDevice" viewBox="-20 -14 640 374" aria-hidden="true"></svg>
+      <canvas id="demoLcd" width="240" height="240" aria-label="FM-1 LCD"></canvas>
+      <button class="demoBig" id="demoBig" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19.4 12z"/></svg><span data-zh="播放">Play</span></button>
+      <p class="demoMsg" id="demoMsg" role="status" hidden></p>
+    </div>
+    <div class="demoBar">
+      <button class="demoPlay" id="demoPlay" type="button" aria-label="Play"><svg class="iPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19.4 12z"/></svg><svg class="iPause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
+      <input type="range" id="demoSeek" min="0" max="30" step="0.1" value="0" aria-label="Position">
+      <span class="demoTime" id="demoTime"></span>
+    </div>
+    <div class="demoCap" id="demoCap"><b id="demoCapHead"></b><span id="demoCapText"></span></div>
+    <div class="demoMode"><b id="demoModeBtn">HOME</b><span id="demoModeText"></span></div>
+    <div class="demoStrip" id="demoStrip"></div>
+  </article>
   <article>
     <h2 data-zh="在浏览器里试奏" data-zh-hant="在瀏覽器裡試奏">Play in your browser</h2>
     <p data-zh="在编曲室选一份草稿，点格子改音符，点「试听」听效果。勾选「循环」可反复播放。也可以在下方的示例中点击「在模拟器中播放」。可以跟着乐曲弹奏，也可以先停止播放，再用屏幕琴键自由演奏。无需连接设备。" data-zh-hant="在編曲室選一份草稿，點選格子修改音符，再點「試聽」聽效果。勾選「循環」可反覆播放。也可以在下方的範例中點選「在模擬器中播放」，跟著樂曲彈奏，或先停止播放，再用螢幕上的琴鍵自由演奏。不需要連接裝置。">In Studio, choose a sketch, select a step and change its pitch. Click “Play” to hear it once or check “Loop” to repeat. You can also choose “Play in simulator” on a source sketch. Play along on the on-screen keys or stop the sequence to play on your own. No device is needed.</p>

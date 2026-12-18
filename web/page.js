@@ -570,6 +570,8 @@ function renderHead(text){
 }
 function renderView(){
   const text=viewText(activeView,activeModel),state=viewState(activeView,activeModel);
+  demo.view(activeView==='guide');             // the live demo runs only on the guide; its sound stops elsewhere
+  if(activeView==='guide')demo.render();
   for(const [id,hidden] of Object.entries(state.hidden))$(id).hidden=hidden;
   $('banner').classList.toggle('front',state.front);
   for(const id of ['kicker','heading','subtitle'])$(id).textContent=text[id];

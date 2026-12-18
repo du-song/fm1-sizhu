@@ -172,3 +172,54 @@ EXPORT int sim_display(unsigned index,int value,int insert,int sync){
     }
     return 1;
 }
+
+/* The guide's demo (web/demo.js) plays a scene script on this simulator: keys and buttons go through web_keys and
+ * web_buttons as from the panel; the rest of a script goes through here. A parameter value or a list load is what a
+ * knob turn or the PRESETS list would set (the knob's own value, without its acceleration). Keep DEMO_P and DEMO_G
+ * in the order of the internal demo's generator (gen_web.py). */
+static const uint8_t DEMO_P[]={P_E0,P_E1,P_E2,P_E3,P_E4,P_E5,P_E6,P_E7,P_LEVEL,P_ATK,P_DEC,P_SUS,P_REL,P_ROOT,P_SCALE,
+                               P_QUANT,P_TRANS,P_DIST,P_CHOR,P_DLY,P_REV,P_VOICE,P_GLIDE,P_PAN,P_MUTE,P_GLMODE,P_PRIO,P_SPRD};
+static const uint8_t DEMO_G[]={G_RTYPE,G_RSIZE,G_RDAMP,G_BPM};
+enum{DEMO_BOOT,DEMO_PARAM,DEMO_GLOBAL,DEMO_LIST,DEMO_PARTS,DEMO_SELECT,DEMO_AMBIENCE,DEMO_TUNING,DEMO_OCTAVE,DEMO_SPACE};
+EXPORT int sim_demo(unsigned cmd,int a,int b,int c){
+    switch(cmd){
+    case DEMO_BOOT:                                    /* a new device; the power-on picture ends */
+        web_nor_erase();
+        web_master(900);
+        web_boot();
+        for(int i=0;i<70;i++)web_render(1024);
+        return FS;
+    case DEMO_PARAM:{                                  /* part a, DEMO_P[b] = c */
+        if((unsigned)a>=NTRK || (unsigned)b>=NELEM(DEMO_P))return 0;
+        track_t *t=&trk[a];
+        const param_desc_t *d=track_desc(t,DEMO_P[b]);
+        t->p[DEMO_P[b]]=(int16_t)clamp(c,d->min,d->max);
+        break;
+    }
+    case DEMO_GLOBAL:
+        if((unsigned)a>=NELEM(DEMO_G))return 0;
+        song.g[DEMO_G[a]]=(int16_t)clamp(b,GP[DEMO_G[a]].min,GP[DEMO_G[a]].max);
+        break;
+    case DEMO_LIST:{                                   /* part a: SiZhu sound b, as a load from the PRESETS list */
+        if((unsigned)a>=NTRK || (unsigned)b>=NELEM(sz_bank))return 0;
+        track_t *t=&trk[a];
+        t->eng_req=ENGI_SIZHU;
+        apply_preset_to(t,(uint32_t)b);
+        sz_play_defaults(t);
+        break;
+    }
+    case DEMO_PARTS: sz_parts=(uint8_t)clamp(a,1,4); break;
+    case DEMO_SELECT: if((unsigned)a>=NTRK)return 0; track_focus((uint32_t)a); break;
+    case DEMO_AMBIENCE: am_scene=(uint8_t)a; am_level=(uint8_t)b; break;
+    case DEMO_TUNING: song.temper=(uint8_t)a; song.tonic=(uint8_t)b; break;
+    case DEMO_OCTAVE: song.octave=(int8_t)clamp(a,-3,3); break;
+    case DEMO_SPACE:                                   /* SPACE page knob a (0..3) at b, its card lit */
+        sp_set((uint32_t)a&3u,clamp(b,0,127));
+        ui.hot_col=(uint8_t)(a&3);
+        ui.hot_t=40;
+        break;
+    default: return 0;
+    }
+    ui.force=1;
+    return 1;
+}

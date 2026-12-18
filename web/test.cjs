@@ -554,6 +554,22 @@ function simulate(){
   await p.selectOption('#draftPitch','60');
   await click('[data-view="guide"]');await p.waitForSelector('#guide');
   assert.equal(await p.locator('#draftGrid .sounding').count(),0);
+  // The guide's live demo: the firmware runs in the page, draws its screen and moves on, and a seek reaches the SPACE page.
+  await p.waitForFunction(()=>document.querySelectorAll('#demoScenes button').length===7);
+  await click('#demoBig');
+  await p.waitForFunction(()=>{
+    const d=document.getElementById('demoLcd').getContext('2d').getImageData(0,0,240,240).data;
+    let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>60)n++;
+    return n>5000;
+  },null,{timeout:20000});
+  await p.waitForFunction(()=>Number(document.getElementById('demoSeek').value)>1,null,{timeout:20000});
+  await click('#demoScenes button:nth-child(7)');
+  assert.equal(await p.getAttribute('#demoScenes button:nth-child(7)','aria-pressed'),'true');
+  await p.$eval('#demoSeek',s=>{s.value=45;s.dispatchEvent(new Event('change'));});
+  await p.waitForFunction(()=>document.getElementById('demoModeBtn').textContent==='FX'&&Number(document.getElementById('demoSeek').value)>=45,null,{timeout:20000});
+  assert.match(await p.innerText('#demoCapText'),/SHIMMER/);
+  await click('#demoPlay');
+  assert.equal(await p.getAttribute('#demoPlay','aria-label'),'Play');
   await p.reload();
   await click('[data-view="projects"]');await zh();
   await p.fill('#filter','ID 1');assert.equal(await p.locator('.row').count(),1);
