@@ -27,6 +27,17 @@
  * REPEAT (RAM only, OFF at power-on): OFF stops at the end, FILE plays the file again without a gap, FOLDER
  * plays the next MIDI file of the folder in the list's order (a new scan of the folder: mp_next), the first
  * after the last, skipping files that do not play, and stops after a round with none.
+ *
+ * The patterns with the file (TRACKS, DRUMS; RAM only: every track FILE, DRUMS ON at power-on). The file's channels
+ * go only to the FILE tracks (DRUMS OFF: never channel 10). With a PATTERN track and the internal clock the file
+ * leads the sequencer: the reader queues the file's beats (MPO_TOP at tick 0, MPO_BEAT each quarter after, MPO_TEMPO
+ * at a tempo change, each with the grid's rate), the ISR gives the sequencer grid units from them as an external
+ * clock does (seq.c MIDI_CLOCK_GRID; mp_units): its steps fall on the file's beats, at its tempo, with no drift, and
+ * wait when the file waits for the stick. beat_samples() is the file's first tempo meanwhile (fx.c lead_beat). The
+ * sequencer starts at the file's first beat (mp_top; REPEAT FILE: from its first step again each round) and plays
+ * only the PATTERN tracks (seq.c seq_skip: the FILE tracks' steps, MOTION and recording are not played; nothing
+ * records while the file leads). The file's end, PLAY or the stick removed stop both; the sequencer stopped or
+ * started from elsewhere (the editor, a project load, GLO + PLAY, a clock change) stops the file.
  * Included by felucca.c after seq.c and usb_stick.c, before ui.c. */
 #if SIZHU_STICK
 
@@ -43,8 +54,9 @@
 enum { MPR_OFF, MPR_FILE, MPR_FOLDER, MPR_N };  /* REPEAT */
 /* why a file stopped or did not start (mp_why), for the screen */
 enum { MPE_NONE, MPE_END, MPE_STOP, MPE_READ, MPE_NOTMIDI, MPE_FORMAT2, MPE_SMPTE, MPE_EMPTY, MPE_GONE, MPE_SEQ,
-       MPE_NOFILE };
-enum { MPO_ON, MPO_OFF, MPO_BEND, MPO_PED, MPO_ALLOFF, MPO_HIT };   /* a queued event's kind (HIT: the kit's) */
+       MPE_NOFILE, MPE_HALT };
+/* a queued event's kind (HIT: the kit's; TOP, BEAT, TEMPO: the sequencer the file leads, k a b its grid's rate) */
+enum { MPO_ON, MPO_OFF, MPO_BEND, MPO_PED, MPO_ALLOFF, MPO_HIT, MPO_TOP, MPO_BEAT, MPO_TEMPO };
 #define MP_HOLD (FS / 8u)                       /* a kit hit's gate: about a 16th note at 120 BPM, as Studio's step */
 
 typedef struct {
@@ -83,17 +95,29 @@ static volatile uint32_t mp_now;                /* the ISR's clock, samples */
 static volatile uint32_t mp_until;              /* every event before it is queued (while !mp_free) */
 static volatile uint8_t mp_isr_on;              /* 1: the ISR plays the queue */
 static volatile uint8_t mp_free;                /* 1: the file is read to its end: the clock runs on */
-static volatile uint8_t mp_seq_cut;             /* the ISR stopped the file (a sequencer start): the main loop's */
+static volatile uint8_t mp_seq_cut;             /* the ISR stopped the file (the sequencer started or stopped from
+                                                 * elsewhere): MPE_*, the main loop's (mp_poll) */
 static uint32_t mp_held[NTRK][4], mp_sus[NTRK][4];   /* the notes the player holds: by key, by the pedal */
 static uint8_t mp_ped[NTRK];
 static uint32_t mp_hit_at[12];                  /* the kit's pads (notes 60..71): when each gate closes */
 static uint16_t mp_hits;                        /* .. the pads whose gate is open */
 static uint8_t mp_hit_k;                        /* .. the kit's track */
+/* the sequencer the file leads (mp_units): the grid (MIDI_CLOCK_GRID units a quarter) mp_ga at time mp_ta (the last
+ * beat or tempo change), its rate (units a sample, Q16) for mp_span samples at most (a quarter), the grid where the
+ * next beat starts (the clock stays below it until that beat comes), the units given */
+static uint32_t mp_ga, mp_ta, mp_rate, mp_span, mp_gnext, mp_gout;
+static uint8_t mp_gnew;                         /* 1: the sequencer started in this block (no units this block) */
+static uint8_t mp_self;                         /* 1: the player starts the sequencer (mp_seq_start: not from elsewhere) */
+static uint8_t mp_lead;                         /* this file leads the sequencer (mp_load: a PATTERN track, INT clock) */
+static uint8_t mp_files = 15;                   /* .. the tracks the file plays (bit k: track k + 1) */
 
 /* the main loop's side */
 static uint8_t mp_on;                           /* 1: a file plays (transport_busy) */
 static volatile uint8_t mp_wait;                /* 1: a file waits for the sequencer to stop (mp_poll starts it) */
 static uint8_t mp_repeat;                       /* REPEAT: MPR_* */
+static uint8_t mp_pat;                          /* TRACKS: bit k, track k + 1 plays its pattern with the file (0: all FILE) */
+static uint8_t mp_nodrums;                      /* DRUMS OFF: the file's channel 10 is not played */
+static uint32_t mp_btick;                       /* the reader: the next beat's tick (mp_lead) */
 static volatile uint8_t mp_why;                 /* MPE_*: why the last one stopped (the screen's, once) */
 static uint8_t mp_eof, mp_ntrk, mp_skipped;     /* mp_skipped: tracks past MP_TRK */
 static uint8_t mp_fopen;                        /* mp_file is open (the pool is not cleared at boot) */
@@ -145,6 +169,73 @@ static void mp_release(uint32_t k)              /* every note the player holds o
         mp_hits = 0;
 }
 
+/* the file's first beat (MPO_TOP, the ISR): the sequencer it leads starts here, from its first step (REPEAT FILE:
+ * again, without a stop). quarter: the file's first tempo. Not with an external clock or a song armed: the file
+ * plays alone */
+static void __attribute__((noinline)) mp_top(uint32_t quarter)
+{
+    if (LEAD_ON() && song.playing)
+        seq_stop();
+    lead_beat = 0;
+    seq_skip = 0;
+    if (!mp_lead || song.g[G_CLOCK] || chain_busy())
+        return;
+    lead_beat = quarter < FS * 60u / 300u ? FS * 60u / 300u : quarter > FS * 60u / 40u ? FS * 60u / 40u : quarter;
+    seq_skip = mp_files;
+    mp_self = 1;
+    seq_start();
+    mp_self = 0;
+}
+
+static uint32_t mp_grid_at(uint32_t t)          /* the sequencer's grid at time t (below the next beat's) */
+{
+    uint32_t d = t - mp_ta, g;
+    if ((int32_t)d <= 0)
+        return mp_ga;
+    g = d >= mp_span ? mp_gnext : mp_ga + ((d * mp_rate) >> 16);   /* (d * mp_rate < MIDI_CLOCK_GRID << 16) */
+    return (int32_t)(g - mp_gnext) >= 0 ? mp_gnext - 1u : g;
+}
+
+/* a beat or a tempo change of the file (the ISR): the grid from here, exact on a beat */
+static void __attribute__((noinline)) mp_beat(const mp_ev_t *e)
+{
+    uint32_t rate = (uint32_t)e->k | (uint32_t)e->a << 8 | (uint32_t)e->b << 16, g;
+    rate = rate ? rate : 1u;
+    if (e->op == MPO_TOP) {
+        mp_top((MIDI_CLOCK_GRID << 16) / rate);
+        g = 0;
+        mp_gout = 0;
+        mp_gnew = 1;
+        mp_gnext = MIDI_CLOCK_GRID;
+    } else if (e->op == MPO_BEAT) {
+        g = mp_gnext;
+        mp_gnext += MIDI_CLOCK_GRID;
+    } else {
+        g = mp_grid_at(e->t);
+    }
+    mp_ga = g;
+    mp_ta = e->t;
+    mp_rate = rate;
+    mp_span = (MIDI_CLOCK_GRID << 16) / rate;
+}
+
+/* the grid units the sequencer moves in this block, to its end (the clock's: it waits when the reader is behind) */
+static uint32_t __attribute__((noinline)) mp_units(uint32_t end)
+{
+    uint32_t g, n;
+    if (mp_gnew) {                              /* its first step in this block (seq_tick, n 0): the units from the */
+        mp_gnew = 0;                            /* beat on come with the next block */
+        return 0;
+    }
+    if (!song.playing)
+        return 0;
+    g = mp_grid_at(end);
+    n = (int32_t)(g - mp_gout) > 0 ? g - mp_gout : 0u;
+    n = n > MIDI_CLOCK_GRID / 2u ? MIDI_CLOCK_GRID / 2u : n;
+    mp_gout += n;
+    return n;
+}
+
 static void mp_exec(const mp_ev_t *e)
 {
     uint32_t k = e->k % NTRK, w = (uint32_t)(e->a >> 5) & 3u, bit = 1u << (e->a & 31u);
@@ -194,16 +285,19 @@ static void mp_exec(const mp_ev_t *e)
     case MPO_ALLOFF:
         mp_release(k);
         break;
+    default:                                    /* TOP, BEAT, TEMPO: the sequencer's */
+        mp_beat(e);
+        break;
     }
 }
 
 /* seq.c events_block, every block: what is due by the block's end. Out of line: its loops are not the audio ISR's
  * own (tests/target_budget.py counts it alone) */
-static void __attribute__((noinline)) mp_block(uint32_t n)
+static uint32_t __attribute__((noinline)) mp_block(uint32_t n)
 {
     uint32_t end;
     if (!mp_isr_on)
-        return;
+        return 0;
     end = mp_now + n;
     if (!mp_free && (int32_t)(end - mp_until) >= 0) {   /* the reader is behind: wait for it */
         end = (int32_t)(mp_until - 1u - mp_now) > 0 ? mp_until - 1u : mp_now;
@@ -229,28 +323,46 @@ static void __attribute__((noinline)) mp_block(uint32_t n)
             }
     }
     mp_now = end;
+    return LEAD_ON() ? mp_units(end) : 0u;
 }
 
 /* seq.c seq_start: the sequencer starts (PLAY elsewhere, MIDI Start, the editor): the file stops (the ISR's; out of
  * line, as mp_block) */
 static void mp_give_back(uint32_t k);
 
-static void __attribute__((noinline)) mp_seq_start(void)
+static void mp_isr_cut(uint32_t why)            /* the ISR stops the file (mp_poll then ends it: mp_seq_cut) */
 {
     uint32_t k;
-    if (mp_wait) {                              /* a file waiting for the sequencer to stop: not now */
-        mp_wait = 0;
-        mp_why = MPE_SEQ;
-    }
     if (!mp_isr_on)
         return;
     for (k = 0; k < NTRK; k++)
         mp_release(k);
     mp_qr = mp_qw;
     mp_isr_on = 0;
+    lead_beat = 0;                              /* (the sequencer it led: stopped already, or starting on its own) */
+    seq_skip = 0;
     for (k = 0; k < NTRK; k++)                  /* the sounds back here: seq_start's motion_begin copies the tracks */
         mp_give_back(k);                        /* next (MOTION's base), so not the player's sounds */
-    mp_seq_cut = 1;
+    mp_seq_cut = (uint8_t)why;
+}
+
+static void __attribute__((noinline)) mp_seq_start(void)
+{
+    if (mp_self)                                /* the file starts the sequencer it leads (mp_top) */
+        return;
+    if (mp_wait) {                              /* a file waiting for the sequencer to stop: not now */
+        mp_wait = 0;
+        mp_why = MPE_SEQ;
+    }
+    mp_isr_cut(MPE_SEQ);
+}
+
+/* seq.c: the sequencer stopped from elsewhere (transport_req 2: the editor, a project load, PLAY on SONG; a clock
+ * change), after seq_stop: the file it leads stops too */
+static void __attribute__((noinline)) mp_lead_cut(void)
+{
+    if (LEAD_ON())
+        mp_isr_cut(MPE_HALT);
 }
 
 /* ---- the main loop: the file */
@@ -677,16 +789,21 @@ static int mp_scan(void)
     return total ? MPE_NONE : MPE_EMPTY;
 }
 
-/* the channels on the tracks: channel 10 on the kit, the busiest others; in channel order, the kit last */
+/* the channels on the FILE tracks (mp_files, in track order): channel 10 on the kit (not with DRUMS OFF), the
+ * busiest others; in channel order, the kit last */
 static void mp_choose(void)
 {
-    uint32_t used = 0, n = 0, k, ch, order = 0, best;
-    uint8_t pick[NTRK];
+    uint32_t used = 0, n = 0, k, ch, order = 0, best, slots = 0, kit;
+    uint8_t pick[NTRK], to[NTRK];
     for (ch = 0; ch < 16u; ch++)
         mp_ch_trk[ch] = -1;
-    for (k = 0; k < NTRK; k++)
+    for (k = 0; k < NTRK; k++) {
         mp_chan[k] = mp_inst[k] = mp_k4[k] = MP_NONE;
-    while (n < (mp_stat[9].notes ? NTRK - 1u : NTRK)) {
+        if ((mp_files >> k) & 1u)
+            to[slots++] = (uint8_t)k;
+    }
+    kit = slots && !mp_nodrums && mp_stat[9].notes;
+    while (n < slots - kit) {
         best = 16;
         for (ch = 0; ch < 16u; ch++)
             if (ch != 9u && mp_stat[ch].notes && !((used >> ch) & 1u) &&
@@ -700,18 +817,19 @@ static void mp_choose(void)
     for (n = 0, ch = 0; ch < 16u; ch++)
         if ((used >> ch) & 1u)
             pick[n++] = (uint8_t)ch;
-    if (mp_stat[9].notes)
+    if (kit)
         pick[n++] = 9;
     for (k = 0; k < n; k++) {
         uint8_t id, k4;
+        uint32_t t = to[k];
         ch = pick[k];
         mp_pick(&mp_stat[ch], ch == 9u, order, &id, &k4);
         if (ch != 9u && mp_stat[ch].program == MP_NONE)
             order++;
-        mp_chan[k] = (uint8_t)ch;
-        mp_ch_trk[ch] = (int8_t)k;
-        mp_inst[k] = (uint8_t)mp_index(id);
-        mp_k4[k] = k4;
+        mp_chan[t] = (uint8_t)ch;
+        mp_ch_trk[ch] = (int8_t)t;
+        mp_inst[t] = (uint8_t)mp_index(id);
+        mp_k4[t] = k4;
     }
 }
 
@@ -856,6 +974,7 @@ static void mp_rewind(uint32_t base)            /* the file from its start, its 
     mp_base = base;
     mp_end = base;
     mp_eof = 0;
+    mp_btick = 0;                               /* (the sequencer it leads: from its first step at the file's) */
     mp_controls();
 }
 
@@ -873,6 +992,19 @@ static int mp_put(uint32_t t, uint32_t k, uint32_t op, uint32_t a, uint32_t b)  
     RING_PUBLISH();
     mp_qw++;
     return 0;
+}
+
+static uint32_t mp_rate_now(void)               /* the sequencer's grid rate at the reader's tempo: units a sample, Q16 */
+{
+    uint32_t q = mp_muldiv(mp_tempo, FS, 1000u), r;   /* a quarter in 1/1000 samples */
+    r = mp_muldiv(MIDI_CLOCK_GRID << 16, 1000u, q ? q : 1u);
+    return r > 0xFFFFFu ? 0xFFFFFu : r ? r : 1u;
+}
+
+static void mp_put_rate(uint32_t t, uint32_t op)   /* a beat or a tempo change for the sequencer the file leads */
+{
+    uint32_t r = mp_rate_now();
+    mp_put(t, r & 0xFFu, op, (r >> 8) & 0xFFu, r >> 16);
 }
 
 static mp_trk_t *mp_first(void)                 /* the track whose event comes next (the lowest first on a tie) */
@@ -943,6 +1075,14 @@ static void mp_fill(void)
             mp_eof = 1;
             break;
         }
+        if (mp_lead && mp_btick < r->tick) {    /* a beat before the next event (after the events of its tick) */
+            t = mp_base + mp_time(mp_btick);
+            if ((int32_t)(t - horizon) > 0)
+                break;
+            mp_put_rate(t, mp_btick ? MPO_BEAT : MPO_TOP);
+            mp_btick += mp_ppq;
+            continue;
+        }
         t = mp_base + mp_time(r->tick);
         if ((int32_t)(t - horizon) > 0)
             break;
@@ -956,6 +1096,8 @@ static void mp_fill(void)
             mp_t0 = mp_time(r->tick);
             mp_tick0 = r->tick;
             mp_tempo = a;
+            if (mp_lead)
+                mp_put_rate(t, MPO_TEMPO);
         } else if (e == 3) {
             mp_meter(r->tick, a, b);
         }
@@ -967,20 +1109,27 @@ static void mp_fill(void)
             return;
     }
     r = mp_first();
-    mp_until = r ? mp_base + mp_time(r->tick) : mp_end + 1u;
+    mp_until = !r ? mp_end + 1u : mp_base + mp_time(mp_lead && mp_btick < r->tick ? mp_btick : r->tick);
 }
 
 /* ---- starting and stopping */
 
-static void mp_cut(void)                        /* the ISR stops, the player's notes let go, the queue emptied */
+/* the ISR stops, the player's notes let go, the queue emptied; the sequencer the file leads stops with it, in the
+ * same pass (its FILE tracks' steps must never play) and before the tracks' sounds go back */
+static void mp_cut(void)
 {
     uint32_t k;
     fm1_irq_off();
     if (mp_isr_on)
         for (k = 0; k < NTRK; k++)
             mp_release(k);
+    if (LEAD_ON() && song.playing)
+        seq_stop();
+    lead_beat = 0;
+    seq_skip = 0;
     mp_isr_on = 0;
     mp_free = 0;
+    mp_gnew = 0;
     mp_qr = mp_qw = 0;
     fm1_irq_on();
 }
@@ -1017,6 +1166,8 @@ static int mp_load(uint32_t base)
         return r;
     }
     mp_share();
+    mp_lead = (uint8_t)((mp_pat & 15u) && !song.g[G_CLOCK]);   /* a PATTERN track: the file leads the sequencer */
+    mp_files = (uint8_t)(mp_lead ? ~mp_pat & 15u : 15u);      /* (an external clock: every track the file's) */
     mp_choose();
     mp_set_sounds();
     mp_rewind(base);
@@ -1115,9 +1266,10 @@ static void mp_poll(void)
     mp_poll_ms = fm1_ms;
     if (gap > mp_gap_ms)
         mp_gap_ms = gap;
-    if (mp_seq_cut) {
+    if (mp_seq_cut) {                           /* the ISR stopped it (the sequencer started or stopped elsewhere) */
+        int why = mp_seq_cut;
         mp_seq_cut = 0;
-        mp_stop(MPE_SEQ);
+        mp_stop(why);
         return;
     }
     if (stick_state() != STK_READY) {
@@ -1185,5 +1337,9 @@ static uint32_t mp_bar_now(void)                /* the bar the ISR's clock is in
     return mp_on ? bar : 0u;
 }
 static int mp_take_why(void) { int w = mp_why; mp_why = MPE_NONE; return w; }
+static uint32_t mp_bpm_now(void)                /* the file's tempo now, while it leads (the header's, ui_draw.c) */
+{
+    return (mp_muldiv(mp_rate, FS * 120u, MIDI_CLOCK_GRID << 16) + 1u) / 2u;
+}
 
 #endif

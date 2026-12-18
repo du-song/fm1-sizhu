@@ -204,6 +204,9 @@ static void ui_power_on(void)
 #if FELUCCA_SLICE
     memset(&sp, 0, sizeof sp);                    /* (SLICES' pick, as at power-on: a test before may leave it) */
 #endif
+#if SIZHU_STICK_TEST
+    mp_pat = mp_nodrums = 0;                      /* (USB STICK's TRACKS and DRUMS: RAM only, as at power-on) */
+#endif
     page_over = 0;                                /* (no layer's knobs; roll_settle's test page gone) */
     cin_left = cin_total = 0;                     /* (no count-in) */
     memset(&nm, 0, sizeof nm);                    /* NAME closed, no project name */
@@ -10224,9 +10227,10 @@ static int test_stick_page(void)
     drive_ready = 1;
     host_msg = UH_MSG_DRIVE;
     sframe();
-    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 3u && su_rows() == 13u &&
-         su_kind(1, &e) == SUR_REPEAT && su_kind(2, &e) == SUR_DETAILS;
-    bad += check("stick: a stick: mounted, its top listed, the first entry picked", ok);
+    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 5u && su_rows() == 15u &&
+         su_kind(1, &e) == SUR_REPEAT && su_kind(2, &e) == SUR_DETAILS && su_kind(3, &e) == SUR_TRACKS &&
+         su_kind(4, &e) == SUR_DRUMS && su_kind(5, &e) == SUR_DIR;
+    bad += check("stick: a stick: mounted, its top listed (after TRACKS and DRUMS), the first entry picked", ok);
     screen_save(dir, "4-top");
     stick_show("\xE8\x8C\x89\xE8\x8E\x89\xE8\x8A\xB1.mid", b, sizeof b);
     ok = str_eq(b, "???.mid");
@@ -10234,36 +10238,36 @@ static int test_stick_page(void)
     ok &= str_eq(b, "Caf? ?t?.mid");
     bad += check("stick: names in ASCII, any other character a ?", ok);
     turn(EN_PRESET, 1);
-    ok = su.cur == 4u && song.octave == 0;
-    su.cur = 12;                                      /* the last row: the Chinese name (a file with no notes) */
+    ok = su.cur == 6u && song.octave == 0;
+    su.cur = 14;                                      /* the last row: the Chinese name (a file with no notes) */
     spress(B_OCTUP);
     ok &= str_eq(su.result, "NO NOTES IN THE FILE") && !mp_busy();
     bad += check("stick: PRESETS moves; OCT+ on a file with no notes: said, nothing plays", ok);
     screen_save(dir, "5-read");
-    su.cur = 3;                                       /* alpha */
+    su.cur = 5;                                       /* alpha */
     spress(B_OCTUP);
-    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 3u && (oct_leds() & 1u);
+    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 5u && (oct_leds() & 1u);
     screen_save(dir, "6-folder");
     spress(B_OCTDN);
-    ok &= str_eq(stick_folder(), "") && su.cur == 3u && str_eq(stick_name(0), "alpha");
+    ok &= str_eq(stick_folder(), "") && su.cur == 5u && str_eq(stick_name(0), "alpha");
     bad += check("stick: OCT+ opens a folder; OCT- goes up, that folder picked", ok);
-    su.cur = 5;                                       /* many: 140 files */
+    su.cur = 7;                                       /* many: 140 files */
     spress(B_OCTUP);
-    ok = str_eq(stick_folder(), "many") && su_rows() == 132u;
-    su.cur = 131;
+    ok = str_eq(stick_folder(), "many") && su_rows() == 134u;
+    su.cur = 133;
     ok &= su_kind(su.cur, &e) == SUR_NEXT;
     spress(B_OCTUP);
-    ok &= stick_page() == 1u && su_rows() == 16u && su.cur == 4u && str_eq(stick_name(0), "f128.mid") &&
-          su_kind(3, &e) == SUR_FIRST;
+    ok &= stick_page() == 1u && su_rows() == 18u && su.cur == 6u && str_eq(stick_name(0), "f128.mid") &&
+          su_kind(5, &e) == SUR_FIRST;
     screen_save(dir, "7-next-page");
-    su.cur = 3;
+    su.cur = 5;
     spress(B_OCTUP);
-    ok &= stick_page() == 0 && su_rows() == 132u;
+    ok &= stick_page() == 0 && su_rows() == 134u;
     bad += check("stick: a folder of 140: the first 128 by name, NEXT PAGE, FIRST PAGE", ok);
     spress(B_OCTDN);
     su.cur = 2;                                       /* DETAILS: the BSP's counters, timing and the start's trace */
     spress(B_OCTUP);
-    ok = su.diag && su_rows() == 3u && su_diag_n() == SU_DIAG_HEAD + 12u;
+    ok = su.diag && su_rows() == 3u && su_diag_n() == SU_DIAG_HEAD + 12u;   /* (TRACKS, DRUMS hidden: its lines) */
     su_diag_line(3, b, sizeof b);
     ok &= str_eq(b, "STALLS 3  TIMEOUTS 4  SENSE 052400");
     su_diag_line(4, b, sizeof b);
@@ -10275,7 +10279,7 @@ static int test_stick_page(void)
     ok &= su.scroll == SU_DIAG_HEAD + 12u - SU_DIAG_N;
     screen_save(dir, "8b-details-end");
     spress(B_OCTDN);
-    ok &= !su.diag && su_rows() == 13u && stick_here();        /* (the top again: OCT- above) */
+    ok &= !su.diag && su_rows() == 15u && stick_here();        /* (the top again: OCT- above) */
     bad += check("stick: DETAILS: the counters, the packets' timing, the trace; PRESETS scrolls, OCT- closes", ok);
     drive_ready = 0;
     host_msg = UH_MSG_LOST;
@@ -10618,6 +10622,267 @@ static int test_stick_player(void)
     mp_pick_cases("build/mp_pick_cases.txt");
     return bad;
 }
+
+/* the patterns with a file (midi_player.c: TRACKS, DRUMS, the file leading the sequencer) over Zeta/lead: track 4's
+ * steps (the ISR's clock at the start of the block each came in) against the file's beats (its notes on track 1) */
+static struct { uint32_t now; uint16_t idx; } lsq[2048];
+static uint32_t lsq_n;
+static void lead_blocks(uint32_t ms, int read)  /* as mp_run, track 4's steps kept */
+{
+    int32_t o[2u * CTL];
+    uint32_t b, n = ms * 441u / 10u / CTL;
+    for (b = 0; b < n; b++) {
+        uint32_t was = trk[3].seq_idx, now = mp_now, on = song.playing;
+        memset(o, 0, sizeof o);
+        mix_block(o, CTL);
+        if (song.playing && (trk[3].seq_idx != was || !on) && lsq_n < NELEM(lsq)) {
+            lsq[lsq_n].now = now;
+            lsq[lsq_n++].idx = trk[3].seq_idx;
+        }
+        if ((b & 15u) == 15u) {
+            fm1_ms += 12u;
+            if (read) {
+                stick_poll(fm1_ms);
+                mp_poll();
+                stick_ui_tick();
+            }
+        }
+    }
+}
+static int lead_until_stop(uint32_t ms)
+{
+    uint32_t i;
+    for (i = 0; i < ms / 500u && mp_busy(); i++)
+        lead_blocks(500, 1);
+    return !mp_busy();
+}
+/* a lead file's tempo map (tests/stick_img.c: 96 a quarter): [tick, us a quarter from it] */
+typedef struct { uint32_t tick, us; } ltempo_t;
+static const ltempo_t LT_A[] = {{0, 468750}}, LT_B[] = {{0, 600000}, {768, 400000}, {1200, 666667}, {1560, 500000}},
+                      LT_C[] = {{0, 500000}};
+static uint32_t lead_time(const ltempo_t *m, uint32_t n, uint32_t tick)   /* a tick's time from the file's start (us) */
+{
+    double us = 0;
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        uint32_t to = i + 1u < n && m[i + 1u].tick < tick ? m[i + 1u].tick : tick;
+        if (to > m[i].tick)
+            us += (double)(to - m[i].tick) * m[i].us / 96.0;
+    }
+    return (uint32_t)(us * 0.0441 + 0.5);
+}
+/* the file's beat q (its q-th note on track 1) in the very block of track 4's step per * q (step (per * q) % len);
+ * every step in the block of its time by the tempo map (or the next). quarters: the beats */
+static int lead_on_beats(uint32_t per, uint32_t len, uint32_t quarters, const ltempo_t *m, uint32_t nm)
+{
+    uint32_t q = 0, i, at[256], j;
+    for (i = 0; i < mpl_n && q < 256u; i++)
+        if (mpl[i].k == 0 && mpl[i].op == MPO_ON)
+            at[q++] = mpl[i].now;
+    if (q != quarters || lsq_n < per * (quarters - 1u) + 1u) {
+        if (getenv("LEAD_DBG"))
+            printf("beats %u of %u, steps %u\n", q, quarters, lsq_n);
+        return 0;
+    }
+    for (q = 0; q < quarters; q++)
+        if (lsq[per * q].now != at[q] || lsq[per * q].idx != (per * q) % len) {
+            if (getenv("LEAD_DBG"))
+                printf("beat %u: the note's block %u, step %u's %u (idx %u)\n", q, at[q], per * q, lsq[per * q].now,
+                       lsq[per * q].idx);
+            return 0;
+        }
+    for (j = 0; j < per * (quarters - 1u); j++) {
+        uint32_t t = MP_LEAD + lead_time(m, nm, j * 96u / per), now = lsq[j].now;
+        if (now + CTL + 2u < t || now > t + 2u) {
+            if (getenv("LEAD_DBG"))
+                printf("step %u: at %u, its block %u\n", j, t, now);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int test_stick_lead(void)
+{
+    int bad = 0, ok;
+    uint32_t i, k, sig, round[3], nr = 0;
+    int16_t bpm0, m3;
+    char b[64];
+    ui_power_on();
+    stick_port(1);
+    host_msg = UH_MSG_ON;
+    sframe();
+    drive_ready = 1;
+    host_msg = UH_MSG_DRIVE;
+    sframe();
+    go_title("USB STICK");
+    sframe();
+    su_open_row("Zeta");
+    su_open_row("lead");
+    su_tracks(b, sizeof b);
+    ok = str_eq(stick_folder(), "Zeta/lead") && stick_count() == 3u && mp_pat == 0 && !mp_nodrums &&
+         str_eq(b, "FILE 1 2 3 4") && su_kind(3, &i) == SUR_TRACKS && su_kind(4, &i) == SUR_DRUMS;
+    turn(EN_K1 + 3, 1);                           /* KNOB 4 right: track 4 PATTERN */
+    su_tracks(b, sizeof b);
+    ok &= mp_pat == 8u && str_eq(b, "FILE 1 2 3  PATTERN 4") && str_eq(ui.msg, "TRACK 4: PATTERN");
+    turn(EN_K1 + 3, 1);                           /* (right again, KNOB 1 left: as they are) */
+    turn(EN_K1, -1);
+    ok &= mp_pat == 8u;
+    su.cur = 3;
+    sframe();
+    ok &= su_kind(su.cur, &i) == SUR_TRACKS;
+    screen_save("build/stick_screens", "13-tracks");
+    ui_style = ST_LINE;
+    ui.force = 1;
+    sframe();
+    screen_save("build/stick_screens", "13b-tracks-line");
+    ui_style = ST_FLAT;
+    ui.force = 1;
+    sframe();
+    bad += check("lead: TRACKS (KNOB 1..4: right PATTERN, left FILE), DRUMS ON at power-on", ok);
+
+    trk[3].p[P_SLEN] = 16;                        /* track 4: 16 steps of a 16th, MOTION on step 1; track 1 (FILE): */
+    trk[3].p[P_SDIV] = 2;                         /* notes on its steps, MOTION on its INST */
+    for (i = 0; i < 16u; i++) {
+        trk[3].step[i] = (step_t){.note = {72}, .n = 1, .time = ST_NOTE};
+        trk[0].step[i] = (step_t){.note = {60}, .n = 1, .time = ST_NOTE};
+    }
+    m3 = (int16_t)(trk[3].p[P_E1] == 40 ? 41 : 40);
+    motion_set_event(&trk[3], 0, P_E1, m3);
+    motion_set_enabled(&trk[3], 1);
+    motion_set_event(&trk[0], 0, P_E0, 5);
+    motion_set_enabled(&trk[0], 1);
+    mp_keep_test();
+    sig = autosave_sig();
+    bpm0 = song.g[G_BPM];
+
+    mpl_n = lsq_n = 0;                            /* a: 128 BPM (a quarter of 20671.875 samples), the reader stalls */
+    su_open_row("a steady.mid");
+    ok = mp_busy() && mp_lead && mp_files == 7u && mp_chan[0] == 0u && mp_chan[1] == 9u && mp_chan[2] == MP_NONE &&
+         mp_chan[3] == MP_NONE && mp_same(3) && mp_same(2) && !LEAD_ON() && !song.playing;
+    lead_blocks(12000, 1);
+    sframe();
+    screen_save("build/stick_screens", "14-lead");
+    ok &= LEAD_ON() && song.playing && seq_skip == 7u && mp_bpm_now() == 128u && song.g[G_BPM] == bpm0 &&
+          ui.roll_bpm == 128 && mp_is_inst(0, 97) && trk[3].p[P_E1] == m3 && trk[0].seq_n == 0 &&
+          trk[0].seq_idx + 1u == (uint32_t)trk[0].p[P_SLEN] && lead_beat - 20671u <= 1u;   /* (the rate's rounding) */
+    song.rec = 8;                                 /* (REC armed: nothing records while the file leads) */
+    ok &= !rec_on(&trk[3]);
+    song.rec = 0;
+    turn(EN_K1, 1);                               /* TRACKS, DRUMS: not while a file plays */
+    ok &= mp_pat == 8u && str_eq(ui.msg, "STOP THE FILE TO CHANGE");
+    su.cur = 4;
+    spress(B_OCTUP);
+    ok &= !mp_nodrums && str_eq(su.result, "STOP THE FILE TO CHANGE");
+    k = mp_under;
+    lead_blocks(3000, 0);                         /* the reader stalls: the file and the steps wait */
+    ok &= mp_under > k;
+    ok &= lead_until_stop(60000) && !song.playing && !LEAD_ON() && seq_skip == 0 && str_eq(su.result, "END OF THE FILE");
+    ok &= mp_all_same() && mp_silent() && autosave_sig() == sig && song.g[G_BPM] == bpm0;
+    ok &= lead_on_beats(4, 16, 64, LT_A, NELEM(LT_A));
+    bad += check("lead: a 16th's steps on the file's beats (64 at 128 BPM, a stall), only the PATTERN track's; "
+                 "the file's tempo shown; the end stops both, the sounds back", ok);
+
+    trk[3].p[P_SDIV] = 5;                         /* b: 1/16T steps; 100 BPM, 150, 90 and 120 in a beat's middle */
+    mp_keep_test();
+    sig = autosave_sig();
+    mpl_n = lsq_n = 0;
+    su_open_row("b tempo.mid");
+    lead_blocks(5500, 1);
+    ok = mp_bpm_now() == 150u;
+    ok &= lead_until_stop(30000) && lead_on_beats(6, 16, 24, LT_B, NELEM(LT_B)) && mp_all_same() && mp_silent();
+    bad += check("lead: 1/16T steps on the beats through tempo changes (on a beat and in one)", ok);
+
+    trk[3].p[P_SDIV] = 2;                         /* c with REPEAT FILE: each round from step 1 (12 steps, rounds of 32) */
+    trk[3].p[P_SLEN] = 12;
+    mp_keep_test();
+    sig = autosave_sig();
+    su.cur = 1;
+    spress(B_OCTUP);
+    mpl_n = lsq_n = 0;
+    su_open_row("c short.mid");
+    lead_blocks(9500, 1);
+    for (i = 0, k = 0; i < mpl_n && nr < 3u; i++)
+        if (mpl[i].k == 0 && mpl[i].op == MPO_ON && k++ % 8u == 0u)
+            round[nr++] = mpl[i].now;
+    ok = mp_repeat == MPR_FILE && mp_busy() && song.playing && nr == 3u && lsq_n > 64u;
+    for (k = 0; k < nr && 32u * k + 31u < lsq_n; k++)
+        if (lsq[32u * k].now != round[k] || lsq[32u * k].idx != 0 || lsq[32u * k + 31u].idx != 7u) {
+            if (getenv("LEAD_DBG"))
+                printf("round %u: its note's block %u, step %u's %u idx %u, step %u idx %u\n", k, round[k], 32u * k,
+                       lsq[32u * k].now, lsq[32u * k].idx, 32u * k + 31u, lsq[32u * k + 31u].idx);
+            ok = 0;
+        }
+    press(B_PLAY);                                /* PLAY: both stop */
+    ok &= !mp_busy() && !song.playing && !LEAD_ON() && mp_all_same() && mp_silent();
+    su.cur = 1;
+    spress(B_OCTUP);
+    spress(B_OCTUP);                              /* (REPEAT OFF) */
+    bad += check("lead: REPEAT FILE: the pattern from its first step each round; PLAY stops both", ok);
+
+    su_open_row("c short.mid");                   /* stopped elsewhere (the editor, a project load): the file too */
+    lead_blocks(1000, 1);
+    ok = LEAD_ON() && song.playing;
+    transport_req = 2;
+    lead_blocks(100, 1);
+    ok &= !mp_busy() && !song.playing && !LEAD_ON() && str_eq(su.result, "THE SEQUENCER STOPPED") && mp_all_same();
+    su_open_row("c short.mid");                   /* started elsewhere (GLO + PLAY): the file stops, the sequencer */
+    lead_blocks(1000, 1);                         /* plays every track with its own sound */
+    k = trk[0].seq_idx;
+    transport_req = 3;
+    lead_blocks(500, 1);
+    ok &= !mp_busy() && song.playing && !LEAD_ON() && seq_skip == 0 && str_eq(su.result, "THE SEQUENCER STARTED") &&
+          mp_same(0) == 0 && trk[0].p[P_E0] == 5 && trk[0].seq_idx != k && mp_same(1);
+    transport_req = 2;
+    lead_blocks(100, 1);
+    ok &= !song.playing && mp_all_same() && autosave_sig() == sig;
+    bad += check("lead: the sequencer stopped or started elsewhere: the file stops, said", ok);
+
+    song.g[G_CLOCK] = 1;                          /* an external clock: the file plays alone, on every track */
+    su_tracks(b, sizeof b);
+    ok = str_eq(b, "ALL FILE (CLK IS EXT)");
+    turn(EN_K1, 1);
+    ok &= mp_pat == 8u && str_eq(ui.msg, "CLK IS EXT: ALL FILE");
+    su_open_row("a steady.mid");
+    lead_blocks(500, 1);
+    ok &= mp_busy() && !mp_lead && mp_files == 15u && !LEAD_ON() && !song.playing && mp_chan[0] == 0u;
+    press(B_PLAY);
+    song.g[G_CLOCK] = 0;
+    lead_blocks(100, 1);
+    ok &= !mp_busy() && mp_all_same();
+    bad += check("lead: CLK EXT: the file alone on every track (TRACKS kept)", ok);
+
+    su.cur = 4;                                   /* DRUMS OFF: never channel 10 */
+    spress(B_OCTUP);
+    ok = mp_nodrums == 1u && su_kind(4, &i) == SUR_DRUMS;
+    turn(EN_K1 + 3, -1);
+    su_open_row("a steady.mid");
+    ok &= mp_pat == 0 && mp_chan[0] == 0u && mp_chan[1] == MP_NONE && !mp_lead;
+    press(B_PLAY);
+    su.cur = 4;
+    spress(B_OCTUP);                              /* (DRUMS ON again) */
+    ok &= !mp_nodrums;
+    mp_pat = 14;                                  /* one FILE track, DRUMS ON: the kit takes it */
+    su_open_row("a steady.mid");
+    ok &= mp_lead && mp_files == 1u && mp_chan[0] == 9u && mp_chan[1] == MP_NONE;
+    press(B_PLAY);
+    mp_pat = 15;                                  /* no FILE track: the patterns at the file's tempo, nothing of it */
+    su_open_row("c short.mid");
+    lead_blocks(1000, 1);
+    ok &= mp_busy() && LEAD_ON() && song.playing && seq_skip == 0 && mp_chan[0] == MP_NONE && mp_chan[3] == MP_NONE;
+    press(B_PLAY);
+    ok &= !mp_busy() && !song.playing && mp_all_same() && autosave_sig() == sig;
+    bad += check("lead: DRUMS OFF; one FILE track with drums: the kit; none: the patterns at the file's tempo", ok);
+    motion_clear(&trk[0]);
+    motion_clear(&trk[3]);
+    mp_pat = 0;
+    stick_port(0);
+    sframe();
+    rev_clear();                                  /* (the next tests from quiet effects: not this test's tails) */
+    memset(dly_buf, 0, sizeof dly_buf);
+    lead_blocks(2000, 0);
+    return bad;
+}
 #endif
 
 int main(void)
@@ -10627,6 +10892,7 @@ int main(void)
 #if SIZHU_STICK_TEST
     bad += test_stick_page();                       /* (then every suite, with SAVE > USB STICK there) */
     bad += test_stick_player();
+    bad += test_stick_lead();
 #endif
     bad += test_large_face();
     bad += test_sound_loads();
