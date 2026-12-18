@@ -9,5 +9,5 @@
   "cheat": "https://sizhu.rollingcode.org/catalog/",
   "image": "doc/media/fmhub.png",
   "color": "#59ECAC",
-  "sounds": "licensed: Felucca presets and FM6 patches, GPL-3.0-only. Felucca Engines presets, MIT. The Hügelton Sample Pack, CC0 1.0. SiZhu instruments, soundscapes and the SAMPLE sets are synthesized in code."
+  "sounds": "licensed: Felucca presets and FM6 patches, GPL-3.0-only. Felucca Engines presets, MIT. SiZhu instruments, soundscapes and the SAMPLE sets are synthesized in code. SiZhu code, AGPL-3.0-only."
 }
