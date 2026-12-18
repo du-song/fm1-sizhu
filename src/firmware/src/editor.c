@@ -940,6 +940,7 @@ static int ed_service(void)
     if (n < 4u || p[0] != ED_HDR0 || p[1] != ED_HDR1 || p[2] != ED_HDR2)
         return 1;                                         /* sx_ready holds this frame for OTA */
     ed_w.last_ms = fm1_ms;                                 /* any request keeps WATCH alive */
+    loan_end();                                            /* SiZhu: before it reads or writes a track (ui.c) */
     if (p[3] >= ED_SMP_BEGIN) {                            /* large frames: handled in place, then freed */
         ed_handle(p, n);
         ota_frame_done();

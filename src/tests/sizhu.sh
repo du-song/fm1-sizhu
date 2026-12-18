@@ -15,7 +15,7 @@ compile -O1 -fsanitize=address,undefined -fno-sanitize-recover=all tests/sizhu.c
 ASAN_OPTIONS=detect_leaks=0 build/san
 compile -O1 -fsanitize=address,undefined -fno-sanitize-recover=all tests/fx_test.c -o build/fx_test
 ASAN_OPTIONS=detect_leaks=0 build/fx_test
-for name in sizhu_ui sizhu_visual midi_control_test ui_test; do
+for name in sizhu_ui sizhu_visual midi_control_test ui_test boot_tone_test; do
     compile -O1 tests/$name.c -o build/$name
     build/$name >build/$name.log 2>&1 || { grep FAIL build/$name.log; exit 1; }
     tail -n 1 build/$name.log

@@ -88,16 +88,22 @@ static void felucca_init(void)
  * reset), a hang (a WDT reset) or a failed boot (bootguard: the last one died within its first 30 s): straight to the
  * UI. The UBOOT paths never get here. */
 static uint32_t crash_seen __attribute__((section(".noinit")));   /* fm1_crash.count at the last boot */
-static uint8_t boot_clean;                    /* no crash, hang (WDT) or failed boot before this one (boot_leds):
+static uint8_t boot_clean;                    /* no crash, hang (WDT) or failed boot before this one (boot_check):
                                                * the sweep runs and the autosave is restored (project.c autosave_boot) */
-static void boot_leds(void)
+/* the kind of boot, before the splash (the settings read): clean, and with motion (boot_tone.c boot_motion: the LED
+ * sweep, SiZhu's power-on sound and its letters; MENU > ANIM OFF: none of them) */
+static void boot_check(void)
 {
     uint32_t crashed = fm1_crash.magic == FM1_CRASH_MAGIC && fm1_crash.count != crash_seen;   /* (a fault of the
                                                    * second core's leaves no record: it is retired, core 0 plays on) */
     crash_seen = fm1_crash.count;
     boot_clean = !crashed && !bootguard.failed && !(fm1_boot.p3_rst & 4u);
+    boot_motion = boot_clean && !(ui_prefs & PREF_ANIM_OFF);
+}
+static void boot_leds(void)
+{
     fm1_led_dim_level(settings_leds == LEDS_DIM_LO);
-    if (boot_clean && !(ui_prefs & PREF_ANIM_OFF))
+    if (boot_motion)
         fm1_led_anim_start(settings_leds == LEDS_DIM || settings_leds == LEDS_DIM_LO);
 }
 
@@ -115,7 +121,8 @@ static void fm1_main(void)
     settings_init();
     usb_serial_apply();                                 /* (#67: the saved USB SERIAL before usb_start) */
     lcd_init();
-    draw_splash();                                      /* ui_draw.c (1.1.5) */
+    boot_check();
+    draw_splash(!boot_tone_wanted());                   /* ui_draw.c (1.1.5); SiZhu: the name with the sound */
     if (felucca_dbg.magic != DBG_MAGIC) {
         memset(&felucca_dbg, 0, sizeof felucca_dbg);
         felucca_dbg.magic = DBG_MAGIC;
@@ -157,11 +164,14 @@ static void fm1_main(void)
     if ((fm1_in.buttons & 3u) == 3u) {
         panel_setup();                        /* OCT- + OCT+ held at power-on */
         settings_save();
+        boot_motion = 0;                      /* (its screen, not the splash: no power-on sound) */
     }
     autosave_boot(boot_clean);                /* (1.2) the last session's music, under the splash */
+    boot_tone_start();                        /* SiZhu: the power-on sound (boot_tone.c) */
     for (ms = 0; ms < 400u; ms += 10u) {      /* the splash; the pot followed (MIDI IN plays under it) */
         fm1_delay_ms(10);
         master_poll();
+        boot_letters();                       /* SiZhu: the name, a letter for each string */
     }
     kb_boot_hold = 0;
     lcd_fill(0, 0, 240, 240, T_BG);
@@ -264,6 +274,7 @@ static void fm1_main(void)
         felucca_dbg.page = ui.page;
         felucca_dbg.home = ui.home;
         felucca_dbg.stage = 1;
+        boot_tone_tick();                     /* SiZhu: the power-on sound's track back (boot_tone.c) */
         ui_input();
         settings_poll();                              /* queued settings save: only while stopped */
         autosave_poll();                              /* (1.2) the music, stopped and idle: project.c */

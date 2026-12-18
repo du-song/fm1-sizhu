@@ -30,9 +30,19 @@ static void sz_draw_bank(const uint8_t *points, int count, int water, uint16_t i
     }
 }
 
+/* One letter of SIZHU in its own cell, as draw_splash draws it (boot_tone.c: each string of the power-on sound). */
+static void splash_letter(uint32_t i, uint16_t c)
+{
+    char s[2] = {"SIZHU"[i % 5u], 0};
+    cv_begin(20, 24, T_BG);
+    cv_text_in(0, 0, 20, &AF_M, s, c, T_BG);
+    cv_blit(70 + 20 * i, 96);
+}
+
 /* Two canvas bands, one transfer per pixel. All coordinates below the
- * wordmark are relative to the start of the lower half of the LCD. */
-static void draw_splash(void)
+ * wordmark are relative to the start of the lower half of the LCD.
+ * letters 0: the name comes letter by letter with the power-on sound (splash_letter). */
+static void draw_splash(int letters)
 {
     static const uint8_t far[] = {0,38,13,37,31,24,41,29,46,28,66,39,81,31,93,36,106,27,111,30,115,29,123,35,
         144,42,158,40,169,37,175,38,189,33,198,36,219,26,240,29};
@@ -48,7 +58,7 @@ static void draw_splash(void)
     };
     cv_begin(240,120,T_BG);
     sz_draw_mark(sz_wordmark,sizeof sz_wordmark,48,20,144,T_TEXT);
-    for (int i=0;i<5;i++) {
+    for (int i=0;i<5 && letters;i++) {
         char s[2] = {"SIZHU"[i],0};
         cv_text_in(70+20*i,96,20,&AF_M,s,T_THEME,T_BG);
     }

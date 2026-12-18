@@ -1485,8 +1485,11 @@ static void events_block(uint32_t n)
                 else
                     midi_clock_transport(status, ms);
             }
-        } else
+        } else {
+            if (status < 0xF0u)
+                loan_return();                       /* SiZhu: MIDI IN ends the power-on sound (voice.c loan) */
             midi_event(st, ch, d1, d2);
+        }
     }
     if (lost)
         midi_usb_release();

@@ -392,9 +392,21 @@ static void mono_remove(track_t *t, uint32_t note)
     t->nmono = (uint8_t)k;
 }
 
+/* SiZhu: a track lent to the power-on sound (boot_tone.c). k: the track (0xFF: none); eng, preset, user, p: its sound
+ * and mix as they were; self: the power-on sound's own notes. It goes back (loan_return) when the sound has rung out,
+ * or at once on the first input of any kind: a note on that track from elsewhere (below), MIDI IN (seq.c), the panel
+ * (ui.c scr_input), the editor (editor.c), PLAY, a project load (project.c). With the IRQ off or in the audio ISR */
+static struct {
+    uint8_t k, self, eng, preset, user;
+    int16_t p[P_COUNT];
+} loan = {0xFFu};
+static void loan_return(void);
+
 static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
 {
     uint32_t any = 0, i, mode = trk_vmode(t);
+    if (loan.k < NTRK && t == &trk[loan.k] && !loan.self)
+        loan_return();                                  /* a note from elsewhere: the track's own sound first */
     if (t->p[P_MUTE])
         return;
     if (t->xf_on || t->eng_req != t->engine) {          /* engine switch under way: after the fade */
@@ -529,6 +541,30 @@ static void engine_block(track_t *t)
         fm6_eff_drop(t);
     for (i = 0; i < 8u; i++)                            /* the engine's own values, for a later fade */
         t->pe_old[i] = t->p[P_E0 + i];
+}
+
+/* the lent track back (loan, above trk_note_on). The power-on note fades out as at an engine switch, on its own values
+ * (pe_old, kept by engine_block every block), so it never sounds with the track's sound; a note meanwhile waits for the
+ * fade (trk_note_on). A power-on note still waiting for its engine (xp) is dropped */
+static void loan_return(void)
+{
+    track_t *t;
+    uint32_t i;
+    if (loan.k >= NTRK)
+        return;
+    t = &trk[loan.k];
+    loan.k = 0xFFu;
+    t->xp_n = 0;
+    for (i = 0; i < NVOICE; i++)
+        if (t->v[i].active && !t->xf_on) {
+            t->xf_on = 1;
+            t->xf = XF_BLOCKS;
+        }
+    t->eng_req = loan.eng;
+    t->preset = loan.preset;
+    t->user = loan.user;
+    for (i = 0; i < P_COUNT; i++)
+        t->p[i] = loan.p[i];
 }
 
 /* ENV SYNC (1.5, #175; P_ESYNC, params.c ESYNC_NAMES): ATK DEC REL as note values of the tempo (BPM, or the external

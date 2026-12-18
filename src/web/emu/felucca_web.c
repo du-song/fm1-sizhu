@@ -252,6 +252,7 @@ static void cdc_task(void) {}
 #define stick_poll(ms) ((void)(ms))      /* the USB host and its stick (usb_stick.c): none here */
 #define usb_detach() ((void)0)
 #include "../../firmware/src/master.c"
+#include "../../firmware/src/boot_tone.c"     /* SiZhu: the power-on sound (off here unless web_boot_tone) */
 #include "../../firmware/src/main.c"
 #undef usb_poll
 #undef usb_start
@@ -261,6 +262,9 @@ static void cdc_task(void) {}
 
 /* --------------------------------------------------------- the device --- */
 static uint32_t web_booted, web_boot_ms, web_last_frame;
+static uint8_t web_tone;                  /* SiZhu's power-on sound in this boot (web_boot_tone): the page and Studio boot
+                                           * at once and discard the first 0.49 s, and the site reads the project right
+                                           * after the boot (web/sim/bridge.c), so not by default */
 
 /* main.c fm1_main's boot, up to the main loop (no USB, no UART, no panel setup) */
 static void web_power_on(void)
@@ -269,7 +273,9 @@ static void web_power_on(void)
     settings_init();
     usb_serial_apply();
     lcd_init();
-    draw_splash();                        /* main.c: the splash (ui_draw.c) */
+    boot_tone_off = !web_tone;
+    boot_check();                         /* main.c: the kind of boot */
+    draw_splash(!boot_tone_wanted());     /* main.c: the splash (ui_draw.c) */
     memset(&felucca_dbg, 0, sizeof felucca_dbg);
     felucca_dbg.magic = DBG_MAGIC;
     fm1_input_init();
@@ -281,6 +287,7 @@ static void web_power_on(void)
     audio_init();
     boot_leds();                          /* main.c: the power-on LED sweep, from the scan's start */
     autosave_boot(boot_clean);            /* main.c: the last session's music (1.2, project.c) */
+    boot_tone_start();                    /* main.c: SiZhu's power-on sound */
     web_boot_ms = fm1_ms + 430u;         /* main.c: 30 + 400 ms before the first frame */
     web_booted = 1;
 }
@@ -293,6 +300,7 @@ static void web_frame(void)
         song.batt_raw = song.batt_raw ? song.batt_raw + (b - song.batt_raw) / 32 : b;
     master_poll();
     felucca_dbg.ui_frames++;
+    boot_tone_tick();
     ui_input();
     settings_poll();
     autosave_poll();
@@ -323,8 +331,11 @@ static void web_ms(void)
         }
         web_half ^= 1u;
     }
-    if (!web_booted || (int32_t)(fm1_ms - web_boot_ms) < 0)
+    if (!web_booted || (int32_t)(fm1_ms - web_boot_ms) < 0) {
+        if (web_booted && fm1_ms % 10u == 0)
+            boot_letters();                               /* main.c's splash loop: every 10 ms */
         return;
+    }
     if (web_boot_ms) {                                    /* main.c: the splash goes, the loop starts */
         web_boot_ms = 0;
         kb_boot_hold = 0;
@@ -399,6 +410,8 @@ EXPORT void web_enc(uint32_t role, int32_t n)
         web_enc_steps[panel.enc[role] % 7u] += n * panel.dir[role];
 }
 EXPORT void web_master(uint32_t v) { web_master_adc = v > 1023u ? 1023u : v; }
+/* SiZhu's power-on sound in the next boot (before web_boot): 1 as on the FM-1, 0 (the default) none */
+EXPORT void web_boot_tone(uint32_t on) { web_tone = on != 0; }
 /* a channel message from Web MIDI, as a USB-MIDI packet arrives (usb.c midi_enqueue): 0 = the ring was full */
 EXPORT uint32_t web_midi(uint32_t status, uint32_t d1, uint32_t d2)
 {

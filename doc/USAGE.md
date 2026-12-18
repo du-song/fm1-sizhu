@@ -30,6 +30,10 @@ On the FM-1, the USB STICK page plays a MIDI file from a USB stick. Tap SAVE unt
 
 Keep the FM-1 powered on. On each SiZhu track, check all four **MOD** slots (K1 selects a slot) and **VOICE 3**. If **DST** or **ATDST** shows **INST**, turn K3 to **OFF**. Save the project and retry the backup before updating or powering off. To switch instruments on particular steps, use INST automation or parameter locks.
 
+## Power-on
+
+Under the splash, a guzheng plays a short rise: D4, E4, F#4, A4 and B4, then D5 as HOME appears. The name SIZHU comes letter by letter with the strings. The MASTER knob sets the level. MENU > ANIM OFF turns the sound off together with the LED sweep. After a crash, the sound does not play. A key, a knob, a button, MIDI IN or PLAY stops it at once. It does not change your project.
+
 ## Play from HOME
 
 **SOLO is the default.** All 27 keys play one part. Turn ALGORITHM to select T1–T4. Hold EDIT and turn K2 to change its instrument.

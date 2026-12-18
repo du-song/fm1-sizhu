@@ -1,0 +1,276 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* SiZhu's power-on sound (firmware/src/boot_tone.c) through the web emulator's boot, which follows main.c: the note,
+ * the letters, HOME, the lent track given back unchanged, every early end, the gates. Each case runs in its own
+ * process (a fresh device). */
+#include "../web/emu/felucca_web.c"
+#include <sys/wait.h>
+
+static int fails;
+#define CHECK(c, ...) do { if (!(c)) { printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); \
+    printf("\n"); fails++; } } while (0)
+
+static float peak;
+static void run_ms(uint32_t ms)                 /* the device for ms milliseconds, its audio rendered */
+{
+    uint32_t n = ms * 441u / 10u, k, i;
+    while (n) {
+        k = n > 441u ? 441u : n;
+        web_render(k);
+        for (i = 0; i < k; i++) {
+            float a = out_l[i] < 0 ? -out_l[i] : out_l[i];
+            if (a > peak) peak = a;
+        }
+        n -= k;
+    }
+}
+
+static uint32_t since;                          /* fm1_ms at power-on */
+static void boot(int tone)
+{
+    web_nor_erase();
+    web_master(820);
+    web_boot_tone((uint32_t)tone);
+    web_boot();
+    since = fm1_ms;
+}
+static uint32_t now(void) { return fm1_ms - since; }
+static void run_to(uint32_t ms) { if (now() < ms) run_ms(ms - now()); }
+
+static int voice_on(const track_t *t, uint32_t note)
+{
+    for (unsigned i = 0; i < NVOICE; i++)
+        if (t->v[i].active && t->v[i].gate && t->v[i].note == note) return 1;
+    return 0;
+}
+static int voice_act(const track_t *t, uint32_t note)
+{
+    for (unsigned i = 0; i < NVOICE; i++)
+        if (t->v[i].active && t->v[i].note == note) return 1;
+    return 0;
+}
+static int voices(const track_t *t)
+{
+    int n = 0;
+    for (unsigned i = 0; i < NVOICE; i++) n += t->v[i].active != 0;
+    return n;
+}
+static int letter_shown(unsigned i)             /* a pixel of letter i's cell that is not the background */
+{
+    uint16_t bg = web_fb[100 * 240 + 5];
+    for (unsigned y = 96; y < 120; y++)
+        for (unsigned x = 70 + 20 * i; x < 90 + 20 * i; x++)
+            if (web_fb[y * 240 + x] != bg) return 1;
+    return 0;
+}
+
+static int16_t own[P_COUNT];
+static uint8_t own_eng, own_preset, own_user;
+static void keep_own(void)                      /* the lent track's own sound, as the loan keeps it */
+{
+    memcpy(own, loan.p, sizeof own);
+    own_eng = loan.eng; own_preset = loan.preset; own_user = loan.user;
+}
+static int is_own(const track_t *t)
+{
+    return !memcmp(t->p, own, sizeof own) && t->eng_req == own_eng && t->preset == own_preset && t->user == own_user;
+}
+
+/* a clean boot: the note, the letters with the strings, HOME without the lent track, the track back as it was */
+static void clean_boot(void)
+{
+    boot(1);
+    CHECK(boot_motion && loan.k == 3u, "the loan: motion %u, track %u", boot_motion, loan.k);
+    keep_own();
+    track_t *t = &trk[3];
+    CHECK(t->eng_req == ENGI_SIZHU && t->preset == BT_PRESET && t->p[P_E6] == BT_GLIS && !t->p[P_MUTE] &&
+          t->p[P_LEVEL] == TP[P_LEVEL].def, "the power-on sound's values");
+    for (unsigned i = 0; i < 5u; i++) CHECK(!letter_shown(i), "letter %u before its string", i);
+    run_to(10);
+    CHECK(voice_on(t, BT_NOTE), "D5 on track 4 at 10 ms");
+    run_to(60);
+    CHECK(letter_shown(0) && !letter_shown(1), "S only at 60 ms");
+    run_to(100);
+    CHECK(letter_shown(1) && !letter_shown(2), "S I at 100 ms");
+    run_to(360);
+    for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "letter %u at 360 ms", i);
+    run_to(500);
+    {
+        int lead = -1;
+        CHECK(ui.home && sz_focus(&trk[song.sel], &lead) != t, "HOME shows the lent track");
+    }
+    CHECK(loan.k == 3u && voice_on(t, BT_NOTE), "still ringing at 0.5 s");
+    run_to(1300);
+    CHECK(peak > 0.02f, "the sound is heard: peak %.3f", peak);
+    run_to(BT_END_MS + 100u);
+    CHECK(loan.k == 0xFFu && !bt.on, "given back by %u ms", BT_END_MS + 100u);
+    CHECK(is_own(t), "track 4's sound and mix as before");
+    CHECK(!voices(t), "no voice left on track 4");
+}
+
+/* the project after the sound, as after a boot without it: the same signature and flash writes at 15 s */
+static void project_same(int tone, uint32_t *sig, uint32_t *writes)
+{
+    boot(tone);
+    run_to(15000);
+    *sig = autosave_sig();
+    *writes = web_flash_writes_count();
+}
+
+/* a key on track 1 during the ring: the panel's first input gives the track back before the UI acts */
+static void key_ends(void)
+{
+    boot(1);
+    keep_own();
+    run_to(600);
+    web_keys(1u << 12);                                 /* F4, on the selected track 1 */
+    run_ms(20);
+    CHECK(loan.k == 0xFFu, "a key gives the track back");
+    CHECK(is_own(&trk[3]), "track 4 as before after a key");
+    run_ms(10);
+    CHECK(!voice_act(&trk[3], BT_NOTE), "the power-on note faded after a key");
+    CHECK(voices(&trk[0]) > 0, "the key plays track 1");
+    web_keys(0);
+}
+
+/* a MIDI note on the lent track: its own sound plays it, the power-on note fades first */
+static void midi_ends(void)
+{
+    boot(1);
+    keep_own();
+    run_to(600);
+    web_midi(0x93, 62, 100);                            /* track 4 hears channel 4 */
+    run_ms(6);
+    CHECK(loan.k == 0xFFu, "MIDI IN gives the track back");
+    CHECK(is_own(&trk[3]), "track 4 as before after MIDI IN");
+    run_ms(15);
+    CHECK(!voice_act(&trk[3], BT_NOTE), "the power-on note faded after MIDI IN");
+    CHECK(voice_act(&trk[3], 62) && trk[3].engine == own_eng && trk[3].p[P_E0] == own[P_E0],
+          "the MIDI note plays with track 4's own sound");
+}
+
+/* MIDI IN under the splash, before the note: the track back, the name still shown */
+static void midi_first(void)
+{
+    boot(1);
+    keep_own();
+    web_midi(0x90, 60, 90);                             /* track 1, at once */
+    run_to(400);
+    CHECK(loan.k == 0xFFu && !bt.wait, "MIDI IN before the note gives the track back");
+    CHECK(is_own(&trk[3]) && !voice_act(&trk[3], BT_NOTE), "no power-on note after an early MIDI IN");
+    for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "early MIDI IN: letter %u", i);
+}
+
+/* PLAY (here the transport, as an external start) during the ring: the note let go, the track back */
+static void play_ends(void)
+{
+    boot(1);
+    keep_own();
+    run_to(800);
+    transport_req = 1;
+    run_ms(40);
+    CHECK(song.playing && loan.k == 0xFFu, "PLAY gives the track back");
+    CHECK(is_own(&trk[3]), "track 4 as before after PLAY");
+}
+
+/* a project load during the ring: the loaded sound stays (no later give-back over it) */
+static void load_ends(void)
+{
+    boot(1);
+    run_to(200);
+    project_capture(&proj_scratch);
+    memcpy(proj_scratch.t[3].p, loan.p, sizeof loan.p);  /* the track's own sound, with one change */
+    proj_scratch.t[3].engine = loan.eng;
+    proj_scratch.t[3].preset = loan.preset;
+    proj_scratch.t[3].p[P_LEVEL] = 77;
+    proj_scratch.sum = proj_sum(&proj_scratch);
+    CHECK(!project_restore_runtime(&proj_scratch), "the load");
+    CHECK(loan.k == 0xFFu, "a load gives the track back");
+    run_to(BT_END_MS + 500u);
+    CHECK(trk[3].p[P_LEVEL] == 77 && trk[3].p[P_E6] != BT_GLIS, "the loaded track 4 stays: level %d", trk[3].p[P_LEVEL]);
+}
+
+/* the gates: MENU > ANIM OFF, a crash, the panel setup, the simulator's default */
+static void gates(void)
+{
+    boot(0);                                            /* the simulator's default: no sound, the name at once */
+    CHECK(loan.k == 0xFFu && !bt.on, "web_boot_tone(0): no sound");
+    for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "web_boot_tone(0): letter %u at once", i);
+    run_to(500);
+    boot_tone_off = 0;
+    ui_prefs |= PREF_ANIM_OFF;
+    boot_check();
+    CHECK(boot_clean && !boot_motion && !boot_tone_wanted(), "ANIM OFF: no motion");
+    boot_tone_start();
+    CHECK(loan.k == 0xFFu, "ANIM OFF: no sound");
+    ui_prefs &= ~PREF_ANIM_OFF;
+    fm1_crash.magic = FM1_CRASH_MAGIC;
+    fm1_crash.count = crash_seen + 1u;
+    boot_check();
+    CHECK(!boot_clean && !boot_motion, "after a crash: no motion");
+    boot_tone_start();
+    CHECK(loan.k == 0xFFu, "after a crash: no sound");
+}
+
+/* the letters drawn one by one end as the splash draws them all */
+static void letters_exact(void)
+{
+    static uint16_t full[240 * 24];
+    boot(0);
+    draw_splash(1);
+    memcpy(full, web_fb + 96 * 240, sizeof full);
+    draw_splash(0);
+    for (unsigned i = 0; i < 5u; i++) CHECK(!letter_shown(i), "draw_splash(0): letter %u", i);
+    for (unsigned i = 0; i < 5u; i++) splash_letter(i, T_THEME);
+    CHECK(!memcmp(full, web_fb + 96 * 240, sizeof full), "splash_letter: the splash's own pixels");
+}
+
+static int child(void (*f)(void))
+{
+    fflush(stdout);
+    pid_t pid = fork();
+    if (!pid) {
+        f();
+        fflush(stdout);
+        _exit(fails ? 1 : 0);
+    }
+    int st = 0;
+    waitpid(pid, &st, 0);
+    return WIFEXITED(st) && !WEXITSTATUS(st);
+}
+
+int main(void)
+{
+    static void (*const cases[])(void) = {clean_boot, key_ends, midi_ends, midi_first, play_ends, load_ends, gates,
+                                                letters_exact};
+    static const char *const names[] = {"clean boot", "a key", "MIDI IN", "MIDI IN first", "PLAY", "a load",
+                                                "the gates", "the letters"};
+    int bad = 0;
+    for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++)
+        if (!child(cases[i])) { printf("FAIL boot tone: %s\n", names[i]); bad++; }
+    {
+        int fd[2];
+        uint32_t r[2][2];
+        for (int tone = 0; tone < 2; tone++) {
+            if (pipe(fd)) return 1;
+            fflush(stdout);
+            pid_t pid = fork();
+            if (!pid) {
+                uint32_t v[2];
+                project_same(tone, &v[0], &v[1]);
+                if (write(fd[1], v, sizeof v) != (ssize_t)sizeof v) _exit(1);
+                _exit(0);
+            }
+            close(fd[1]);
+            if (read(fd[0], r[tone], sizeof r[tone]) != (ssize_t)sizeof r[tone]) r[tone][0] = r[tone][1] = 1u;
+            close(fd[0]);
+            waitpid(pid, 0, 0);
+        }
+        if (r[0][0] != r[1][0] || r[0][1] != r[1][1]) {
+            printf("FAIL boot tone: the project at 15 s differs (sig %08x/%08x, flash writes %u/%u)\n",
+                   r[0][0], r[1][0], r[0][1], r[1][1]);
+            bad++;
+        }
+    }
+    printf("boot tone: %s\n", bad ? "FAIL" : "all passed");
+    return bad != 0;
+}

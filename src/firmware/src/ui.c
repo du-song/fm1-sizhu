@@ -294,13 +294,25 @@ static void scr_wake_now(void)                         /* main.c: the crash scre
 }
 static uint8_t mf_seen;          /* 1.5.5 (#208): the MIDI IN notes of this pass (seq.c midi_seen, taken at every pass's
                                   * start: ui_input.c midi_take), bit per track; AUTO SELECT's (midi_follow) */
+/* SiZhu: the track lent to the power-on sound back (voice.c loan), from the main loop */
+static void loan_end(void)
+{
+    if (loan.k >= NTRK)
+        return;
+    fm1_irq_off();
+    loan_return();
+    fm1_irq_on();
+}
+
 /* ui_input, every pass: 1 = the pass is swallowed (the screen dark or waking, or the wake gesture going on) */
 static int scr_input(uint32_t pressed, uint32_t notes)
 {
     uint32_t held = fm1_in.buttons | fm1_in.notes, k;
     int32_t moved = 0;
-    if (pressed | notes | held | panel_moved)
+    if (pressed | notes | held | panel_moved) {
         scrn.idle = fm1_ms;
+        loan_end();                                     /* any input, before it acts: the power-on sound ends */
+    }
     panel_moved = 0;
     if (mf_seen && !(ui_prefs2 & (PREF_WAKE_PANEL >> 16))) {     /* +MIDI: a note-on since the last pass keeps it on,
                                                                  * wakes it; nothing swallowed (the note has played) */

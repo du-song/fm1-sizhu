@@ -1112,6 +1112,7 @@ static int project_restore_runtime(const project_t *input)
     transport_req = 2;
     panic_req = (1u << NTRK) - 1u;
     fm1_irq_off();                                      /* the audio ISR must not see half a project */
+    loan_return();                                      /* SiZhu: a track lent to the power-on sound back first */
     seq_stop();
     transport_req = 0;
     chain_config = p->chain;
