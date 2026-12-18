@@ -67,7 +67,7 @@ static int16_t own[P_COUNT];
 static uint8_t own_eng, own_preset, own_user;
 static void keep_own(void)                      /* the lent track's own sound, as the loan keeps it */
 {
-    memcpy(own, loan.p, sizeof own);
+    memcpy(own, loan_p, sizeof own);
     own_eng = loan.eng; own_preset = loan.preset; own_user = loan.user;
 }
 static int is_own(const track_t *t)
@@ -213,7 +213,7 @@ static void load_ends(void)
     boot(1);
     run_to(200);
     project_capture(&proj_scratch);
-    memcpy(proj_scratch.t[3].p, loan.p, sizeof loan.p);  /* the track's own sound, with one change */
+    memcpy(proj_scratch.t[3].p, loan_p, sizeof loan_p);  /* the track's own sound, with one change */
     proj_scratch.t[3].engine = loan.eng;
     proj_scratch.t[3].preset = loan.preset;
     proj_scratch.t[3].p[P_LEVEL] = 77;

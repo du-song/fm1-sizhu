@@ -68,7 +68,7 @@ static void boot_tone_start(void)
     loan.eng = t->eng_req;
     loan.preset = t->preset;
     loan.user = t->user;
-    memcpy(loan.p, t->p, sizeof loan.p);
+    memcpy(loan_p, t->p, sizeof loan_p);
     for (i = 0; i < P_COUNT; i++)
         t->p[i] = TP[i].def;                            /* all of them: no slicer, arp, mute or level of the track's */
     t->eng_req = ENGI_SIZHU;

@@ -392,15 +392,15 @@ static void mono_remove(track_t *t, uint32_t note)
     t->nmono = (uint8_t)k;
 }
 
-/* SiZhu: a track lent to the power-on sound (boot_tone.c). k: the track (0xFF: none); eng, preset, user, p: its sound
- * and mix as they were; self: the power-on sound's own notes. It goes back (loan_return) when the sound has rung out,
+/* SiZhu: a track lent to the power-on sound (boot_tone.c). k: the track (0xFF: none); eng, preset, user and loan_p: its
+ * sound and mix as they were; self: the power-on sound's own notes. It goes back (loan_return) when the sound has rung out,
  * or at once on the first input of any kind: a note on that track from elsewhere (below), MIDI IN (seq.c), the panel
  * (ui.c scr_input), the editor (editor.c), PLAY, a project load (project.c). With the IRQ off or in the audio ISR */
 static struct {
     uint8_t k, self, eng, preset, user;
-    int16_t p[P_COUNT];
-} loan __attribute__((section(".data.sizhu_boot"))) = {0xFFu};   /* (a section of its own: LLVM's global merge leaves
-                                                 * it alone, so the other globals' blocks and their code stay as they were) */
+} loan __attribute__((section(".data.sizhu_boot"))) = {0xFFu};   /* (sections of their own: LLVM's global merge leaves
+                                                 * them alone, so the other globals' blocks and their code stay as they were) */
+static int16_t loan_p[P_COUNT] __attribute__((section(".bss.sizhu_boot")));   /* (zeros: no copy in the flash) */
 static void loan_return(void) __attribute__((noinline));   /* (rare: one call at each hook, ISRs included) */
 
 static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
@@ -564,7 +564,7 @@ static void loan_return(void)
     t->eng_req = loan.eng;
     t->preset = loan.preset;
     t->user = loan.user;
-    memcpy(t->p, loan.p, sizeof loan.p);
+    memcpy(t->p, loan_p, sizeof loan_p);
 }
 
 /* ENV SYNC (1.5, #175; P_ESYNC, params.c ESYNC_NAMES): ATK DEC REL as note values of the tempo (BPM, or the external
