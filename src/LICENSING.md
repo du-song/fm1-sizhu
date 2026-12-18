@@ -42,7 +42,7 @@ Public License 2.0 (`SPDX-License-Identifier: MPL-2.0`, `firmware/bsp/LICENSE`, 
 `firmware/bsp/chip/` and `firmware/bsp/boards/fm1/` with its own code; `firmware/hal/fm1_uart.h` (GPL-3.0-only) is
 Felucca's own and is used instead of the BSP's. AFTERTOUCH's key readings, `firmware/src/keytouch.{c,h}`, are
 MPL-2.0 too: a port of charlesvestal's fm1-base (<https://github.com/charlesvestal/fm1-base>, `lib/sense.c`,
-`lib/touch.c`, MPL-2.0). The USB stick (a USB mass-storage device while the port is a host) is felucca-bsp's
+`lib/touch.c`, MPL-2.0). The USB disk (a USB mass-storage device while the port is a host) is felucca-bsp's
 `chip/usb_host.c` with flutter's patch (<https://github.com/substatica/flutter-fm1>, `patches/bsp/0001-usb-host-msc.patch`,
 MPL-2.0, as the file). Its files are read with FatFs R0.16 by ChaN, `firmware/fatfs/` as fm1-base has it (FatFs
 licence, a 1-clause BSD licence: `firmware/fatfs/LICENSE.txt`, also `LICENSES/BSD-1-Clause-FatFs.txt`;

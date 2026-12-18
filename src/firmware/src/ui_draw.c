@@ -1609,7 +1609,7 @@ static void ui_draw(void)
     scr_shown();
 }
 #if SIZHU_STICK
-static int stick_here(void);                    /* (ui_stick.c: the USB STICK page, SAVE's after PROJECT) */
+static int stick_here(void);                    /* (ui_stick.c: the USB DISK page, SAVE's after PROJECT) */
 static void stick_page_body(void);
 #endif
 static void ui_draw_page(uint32_t counting)
@@ -1665,7 +1665,7 @@ static void ui_draw_page(uint32_t counting)
     }
     cursor_fix();
 #if SIZHU_STICK
-    if (stick_here()) {                                 /* USB STICK: its band between the header and the footer */
+    if (stick_here()) {                                 /* USB DISK: its band between the header and the footer */
         uint32_t k;
         for (k = 0; k < ROLL_BPM; k++)                  /* (no cards: their rolls end, as a page change snaps them) */
             ui.roll[k].from[0] = 0;

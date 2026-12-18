@@ -24,7 +24,7 @@
 #define FELUCCA_CPU2 1           /* the second core (src/felucca.c): 1 = built in, MENU > 2ND CORE ON lets it render
                                   * some parts; 0 = none of it */
 #endif
-/* SiZhu: SAVE > USB STICK, a page (ui_stick.c), in a build with a USB stick on the host (felucca.c
+/* SiZhu: SAVE > USB DISK, a page (ui_stick.c), in a build with a USB stick on the host (felucca.c
  * FELUCCA_USB_HOST and FELUCCA_USB_HOST_MSC: usb_stick.c). The web emulator and the host tests have neither */
 #ifndef SIZHU_STICK                             /* (tests/ui_test.c's stick build: 1, over stand-ins) */
 #if defined FELUCCA_USB_HOST && defined FELUCCA_USB_HOST_MSC

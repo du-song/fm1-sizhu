@@ -152,7 +152,7 @@ static void sel_play(uint32_t m, int32_t s)
 }
 
 #if SIZHU_STICK
-#define STICK_HERE() stick_here()               /* the USB STICK page (ui_stick.c): PRESETS, OCT+ and OCT- are its */
+#define STICK_HERE() stick_here()               /* the USB DISK page (ui_stick.c): PRESETS, OCT+ and OCT- are its */
 #else
 #define STICK_HERE() 0
 #endif
@@ -170,7 +170,7 @@ static uint32_t oct_leds(void)
                (menu_step(ui.menu_sel, -1) != menu_get(ui.menu_sel) ? OCT_BREATH_DN : 0u) |   /* a value: each */
                (menu_step(ui.menu_sel, 1) != menu_get(ui.menu_sel) ? OCT_BREATH : 0u);         /* way it can go */
 #if SIZHU_STICK
-    if (STICK_HERE() && !ui.confirm)                    /* USB STICK: OCT+ acts; OCT- lit in a folder or DETAILS */
+    if (STICK_HERE() && !ui.confirm)                    /* USB DISK: OCT+ acts; OCT- lit in a folder or DETAILS */
         return (su.diag || stick_folder()[0] ? 1u : 0u) | OCT_BREATH;
 #endif
     if (ui.confirm || act_cols())
@@ -1827,7 +1827,7 @@ static void ui_input(void)
         case B_OCTUP: {
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
             if (act_cols() || layer_set_open() || ui.ml.on || STICK_HERE())   /* action pages: enter / back (below); */
-                break;                                  /* SET layers: OCT-; MIDI LEARN: clear / done; USB STICK (below) */
+                break;                                  /* SET layers: OCT-; MIDI LEARN: clear / done; USB DISK (below) */
             if ((fm1_in.buttons & both) == both)
                 song.octave = 0;
             else
@@ -1856,7 +1856,7 @@ static void ui_input(void)
         ml_oct(oct);
     }
 #if SIZHU_STICK
-    if (STICK_HERE() && !lay)                           /* USB STICK (ui_stick.c): PRESETS moves, OCT+ / OCT- act */
+    if (STICK_HERE() && !lay)                           /* USB DISK (ui_stick.c): PRESETS moves, OCT+ / OCT- act */
         stick_page_input((oct >> 1) & 1u, oct & 1u);
 #endif
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
