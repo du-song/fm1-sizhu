@@ -151,6 +151,12 @@ static void sel_play(uint32_t m, int32_t s)
     }
 }
 
+#if SIZHU_STICK
+#define STICK_HERE() stick_here()               /* the USB STICK page (ui_stick.c): PRESETS, OCT+ and OCT- are its */
+#else
+#define STICK_HERE() 0
+#endif
+
 static uint32_t oct_leds(void)
 {
     if (name_on() && !ui.confirm && !ui.menu)           /* NAME: OCT- cancels, OCT+ (breathing) writes */
@@ -158,13 +164,15 @@ static uint32_t oct_leds(void)
     if (layer_set_open())                               /* a SET layer: OCT- puts back (UNDO), OCT+ nothing */
         return 1u;
     if (ui.menu && !ui.confirm)
-        return ui.menu == 4u ? 1u | OCT_BREATH :       /* (USB STICK's page: OCT- back, OCT+ opens / reads) */
-               ui.menu >= 2u ? 1u :                    /* (INFO, ABOUT: OCT- back, lit) */
-               MI_IS_STICK(ui.menu_sel) ? OCT_BREATH :  /* (USB STICK: OCT+ opens its page) */
+        return ui.menu >= 2u ? 1u :                    /* (INFO, ABOUT: OCT- back, lit) */
                ui.menu_sel == MI_LCLEAR ? (ml_count() ? OCT_BREATH : 0u) :   /* LEARN CLEAR: while CCs are learned */
                ui.menu_sel >= MI_VALUES ? OCT_BREATH :  /* CLEAR ALL / CALIBRATION / INFO / ABOUT: OCT+ opens */
                (menu_step(ui.menu_sel, -1) != menu_get(ui.menu_sel) ? OCT_BREATH_DN : 0u) |   /* a value: each */
                (menu_step(ui.menu_sel, 1) != menu_get(ui.menu_sel) ? OCT_BREATH : 0u);         /* way it can go */
+#if SIZHU_STICK
+    if (STICK_HERE() && !ui.confirm)                    /* USB STICK: OCT+ acts; OCT- lit in a folder or DETAILS */
+        return (su.diag || stick_folder()[0] ? 1u : 0u) | OCT_BREATH;
+#endif
     if (ui.confirm || act_cols())
         return 1u | (ui.confirm || act_ready() ? OCT_BREATH : 0u);
     if (mom.n && mom_down())                            /* MOMENTARY: OCT+ keeps the changes */
@@ -1605,7 +1613,8 @@ static void ui_input(void)
     if (((pressed >> panel.btn[B_REC]) & 1u) && ui.ly == LAYER_REC)
         ui.rec_t0 |= 2u;                                /* (REC is its layer's button now: its tap is layer_tap's) */
     layer_oct_open(pressed);                            /* (OCT± with a SET layer's button down: it opens now) */
-    oct = oct_taps(pressed, ui.menu || ui.confirm || act_cols() || name_on() || layer_set_open() || ui.ml.on);
+    oct = oct_taps(pressed, ui.menu || ui.confirm || act_cols() || name_on() || layer_set_open() || ui.ml.on ||
+                            STICK_HERE());
     oct = layer_oct(pressed, oct);                      /* (a SET layer's OCT-: put back) */
     layer_masks();                                      /* seq.c: keys pressed with a layer's button are its own */
     lay = layer_held();
@@ -1811,8 +1820,8 @@ static void ui_input(void)
         case B_OCTDN:
         case B_OCTUP: {
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
-            if (act_cols() || layer_set_open() || ui.ml.on)   /* action pages: enter / back (below); SET layers: OCT-; */
-                break;                                  /* MIDI LEARN: clear / done (below) */
+            if (act_cols() || layer_set_open() || ui.ml.on || STICK_HERE())   /* action pages: enter / back (below); */
+                break;                                  /* SET layers: OCT-; MIDI LEARN: clear / done; USB STICK (below) */
             if ((fm1_in.buttons & both) == both)
                 song.octave = 0;
             else
@@ -1840,6 +1849,10 @@ static void ui_input(void)
     } else if (ui.ml.on && oct) {                          /* MIDI LEARN: OCT- clears the picked CC, OCT+ done */
         ml_oct(oct);
     }
+#if SIZHU_STICK
+    if (STICK_HERE() && !lay)                           /* USB STICK (ui_stick.c): PRESETS moves, OCT+ / OCT- act */
+        stick_page_input((oct >> 1) & 1u, oct & 1u);
+#endif
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
 #if FELUCCA_SLICE
     if (notes && slice_page_on())                       /* SLICES: a key picks the slice it plays */

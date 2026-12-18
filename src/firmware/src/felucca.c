@@ -125,7 +125,7 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #include "ui_graph.c"
 #include "ui_draw.c"
 #if SIZHU_STICK
-#include "ui_stick.c"             /* MENU > AUDIO > USB STICK's page (SiZhu), before ui_menu.c draws it */
+#include "ui_stick.c"             /* SAVE > USB STICK's page (SiZhu): after ui_draw.c, before ui_input.c */
 #endif
 #include "ui_menu.c"
 #include "ui_input.c"

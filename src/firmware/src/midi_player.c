@@ -110,7 +110,8 @@ static uint8_t mp_inst[NTRK], mp_k4[NTRK];      /* the instruments set: sz_ids' 
 static uint32_t mp_mtick, mp_mbar, mp_bar_ticks;
 static struct { uint32_t t, bar; } mp_mark[MP_MARKS] STK_POOL;
 static uint32_t mp_marks;                       /* marks written (the last MP_MARKS kept) */
-static uint8_t mp_chan[NTRK];                   /* the channel each track plays (MP_NONE: none) */
+static uint8_t mp_chan[NTRK] = {MP_NONE, MP_NONE, MP_NONE, MP_NONE};   /* the channel each track plays (MP_NONE:
+                                                 * none; DETAILS before the first file: "CH -,-,-,-") */
 /* DETAILS (ui_stick.c): the reader's margin, for a report from the FM-1 itself */
 static volatile uint32_t mp_under;              /* the ISR waited for the reader (blocks) */
 static uint32_t mp_low_ms = 0xFFFFFFFFu;       /* the least lead (ms) */

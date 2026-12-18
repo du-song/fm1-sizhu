@@ -177,7 +177,7 @@ static void menu_head(void)
     GFX_HOOK_ALIGN(0, HEAD_MY + AF_M_CAP_Y, 0, HEAD_MY + AF_M_CAP_Y + AF_M_CAP_H, AL_V, "header icon on its title's line");
     cv_icon_mid(8, H_HEAD / 2, 16, ui.menu >= 2 ? ICON_X_INFO : ICON_X_COG, T_THEME, T_BG);   /* (as draw_head's) */
     GFX_HOOK_ALIGN(0, 0, 0, H_HEAD, AL_V, "header text on its middle");
-    cv_text(30, HEAD_MY, &AF_M, ui.menu == 4 ? "USB STICK" : ui.menu == 3 ? "INFO" : ui.menu == 2 ? "ABOUT / CREDITS" : "MENU", T_TEXT);
+    cv_text(30, HEAD_MY, &AF_M, ui.menu == 3 ? "INFO" : ui.menu == 2 ? "ABOUT / CREDITS" : "MENU", T_TEXT);
     if (ui.menu >= 2) {                               /* the way back at the right, the REC mark before it (then */
         const char *w = song.rec ? 0 : "BACK";        /* the keycap goes without its word: no room for both) */
         int32_t x = 232 - kh_w(KC_OCTDN, w);
@@ -338,13 +338,6 @@ static void menu_row(uint32_t k, uint32_t row)
         cv_text_r(MR_VR, vy, &AF_M, b, val, bg);
         return;
     }
-#if SIZHU_STICK
-    if (row == MI_STICK) {                             /* USB STICK (SiZhu): the stick's state; OCT+ opens its page */
-        GFX_HOOK_ALIGN(0, y, 0, y + h, AL_V, "menu row value centred up/down");
-        cv_text_r(MR_VR, vy, &AF_M, stick_word(), val, bg);
-        return;
-    }
-#endif
     if (row >= MI_VALUES) {                            /* CLEAR ALL, CALIBRATION, ABOUT: OCT+ opens them */
         GFX_HOOK_ALIGN(0, y, 0, y + h, AL_V, "menu row chevron centred up/down");
         cv_icon_in(MR_VR - 12, y, 0, h, 12, ICON_X_RIGHT, sel ? T_INK : T_MID, bg);
@@ -453,9 +446,6 @@ static void draw_menu(void)
           (song.mch[0] | (uint32_t)song.mch[1] << 8 | (uint32_t)song.mch[2] << 16 | (uint32_t)song.mch[3] << 24) *
           2246822519u +                                   /* (1.5.5: T1..T4 CHANNEL) */
           (ui.menu == 2 ? ui.menu_scroll * 48611u : 0u) + (ui.menu == 3 ? info_sig() * 2654435761u : 0u);
-#if SIZHU_STICK
-    sig += (uint32_t)stick_state() * 104729u + (ui.menu == 4 ? stick_page_sig() * 2246822519u : 0u);   /* (USB STICK) */
-#endif
     if (!ui.force && sig == ui.menu_sig) {
         if (ui.menu == 1 && mt.pos != pos0) {          /* only the tabs slid: their strip */
             cv_begin(240, MP_Y - H_HEAD, T_BG);
@@ -468,12 +458,6 @@ static void draw_menu(void)
     }
     ui.menu_sig = sig;
     menu_head();
-#if SIZHU_STICK
-    if (ui.menu == 4) {                                /* USB STICK (SiZhu, ui_stick.c) */
-        stick_page_draw();
-        return;
-    }
-#endif
     if (ui.menu == 3) {                                /* INFO: its rows in the first band, the second clear */
         for (pass = 0; pass < 2u; pass++) {
             uint32_t top_y = pass ? 132u : (uint32_t)H_HEAD;
@@ -563,13 +547,6 @@ static void menu_input(uint32_t oct)                  /* oct: ui_input.c oct_tap
 {
     int32_t s;
     uint32_t k, up = (oct >> 1) & 1u, dn = oct & 1u;
-#if SIZHU_STICK
-    if (ui.menu == 4) {                                /* USB STICK (SiZhu, ui_stick.c) */
-        stick_page_input(up, dn);
-        enc_drop();
-        return;
-    }
-#endif
     if (ui.menu >= 2) {                                /* ABOUT: PRESETS scrolls (bounded); INFO, ABOUT: OCT- back to
                                                         * the tabs */
         if (dn)
@@ -599,10 +576,6 @@ static void menu_input(uint32_t oct)                  /* oct: ui_input.c oct_tap
             } else {
                 ui_message("NOTHING LEARNED");
             }
-#if SIZHU_STICK
-        } else if (ui.menu_sel == MI_STICK) {           /* USB STICK (SiZhu): its page */
-            stick_page_open();
-#endif
         } else if (ui.menu_sel == MI_CLRALL) {          /* CLEAR ALL (1.8, #266): the dialog, out of the menu */
             menu_close();
             confirm_open(CF_CLEAR_ALL, 0);

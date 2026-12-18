@@ -1,22 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * MENU > AUDIO > USB STICK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c). A page of the menu
- * (ui.menu 4, as ABOUT's 2 and INFO's 3): ui_menu.c draws its header and calls stick_page_draw / stick_page_input.
+ * USB STICK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c), played live (midi_player.c). A page
+ * of SAVE's, after PROJECT (params.c PAGES, GR_STICK): the page's header and footer as any page's (ui_draw.c), its
+ * band between them drawn here (stick_page_body); ui_input.c gives it PRESETS, OCT+ and OCT- (stick_here).
  *   row 0     USB PORT: COMPUTER or STICK (OCT+ switches; never saved: every power-on is COMPUTER)
  *   row 1     REPEAT, while the port is STICK: OFF, FILE, FOLDER (midi_player.c; RAM only: OFF at power-on)
  *   row 2     DETAILS, while the port is STICK: the BSP's counters, packet timing and the stick's last start, step by
  *             step (usb_drive_counts, _timing, _trace), and the player's reader, for a report from the FM-1 itself
  *   then      FIRST PAGE (on a later page), the folder's folders and MIDI files, NEXT PAGE (more after this page)
  * PRESETS moves, OCT+ switches the port / REPEAT, opens a folder or a page, plays a MIDI file (midi_player.c; OCT+
- * on the file playing stops it), OCT- goes up a folder, or back to the tabs at the top. HOME closes the menu; the
- * port stays as it is and the file plays on (PLAY stops it).
+ * on the file playing stops it), OCT- goes up a folder (at the top: nothing). Another page or HOME: the port stays
+ * as it is and the file plays on (PLAY stops it).
  * Names are drawn in ASCII: the screen's bytes 0x80 and up are SiZhu's Han glyphs (gfx.c sz_han), so each other
  * character of a UTF-8 name shows as "?" (stick_show).
- * Messages do not show while the menu is up (ui_draw.c), so the page has its own status line and notes; out of the
- * menu, the stick's news is a message (stick_ui_tick). Included by felucca.c with SIZHU_STICK, before ui_menu.c. */
+ * The page has its own status line (a play's time and bar, a file that did not play); the stick's news is a message
+ * too (stick_ui_tick), as on any page. Included by felucca.c with SIZHU_STICK, after ui_draw.c, before ui_input.c. */
 #define SU_ROW0 46                              /* the first list row's y */
-#define SU_ROWS 10u                             /* list rows shown */
-#define SU_SPLIT 148                            /* the two canvas bands: 24..148, 148..240 */
-#define SU_KEYS_Y 224                           /* the key hints (ui_menu.c MK_Y) */
+#define SU_ROWS 8u                              /* list rows shown */
+#define SU_SPLIT 148                            /* the two canvas bands: 24..148, 148..Y_FOOT (the footer's) */
+#define SU_KEYS_Y 185                           /* the key hints, above the footer */
 
 enum { SUR_PORT, SUR_REPEAT, SUR_DETAILS, SUR_FIRST, SUR_DIR, SUR_FILE, SUR_NEXT };
 #define SU_DIAG_HEAD 10u                        /* DETAILS: its lines before the trace's */
@@ -53,6 +54,7 @@ static void stick_show(const char *s, char *d, uint32_t cap)   /* a name as the 
 }
 
 static uint32_t su_top(void) { return stick_port_on() ? 3u : 1u; }   /* USB PORT; REPEAT, DETAILS on STICK */
+static int stick_here(void) { return !ui.home && !ui.menu && cur_page()->graph == GR_STICK; }   /* the page is shown */
 static uint32_t su_first_entry(void) { return su_top() + (stick_page() ? 1u : 0u); }
 static int su_listing(void) { return !su.diag && stick_state() == STK_READY && stick_listed(); }
 static uint32_t su_rows(void)                   /* the page's rows */
@@ -80,7 +82,7 @@ static uint32_t su_kind(uint32_t k, uint32_t *entry)
     return SUR_NEXT;
 }
 
-static const char *stick_word(void)             /* the MENU row's value */
+static const char *stick_word(void)             /* the stick's state in a word (DETAILS) */
 {
     switch (stick_state()) {
     case STK_LOOKING: return "LOOKING";
@@ -244,8 +246,19 @@ static void stick_ui_tick(void)
             ui_message(SAY[n]);
         ui.force = 1;
     }
-    if (ui.menu == 4u && su.want && stick_state() == STK_READY)
-        su_list(0);
+    {
+        static uint8_t was;                     /* the page shown at the last tick */
+        uint8_t here = (uint8_t)stick_here();
+        if (here && !was) {                     /* the page entered: a stick ready and not listed is listed */
+            su.result[0] = 0;
+            su.diag = 0;
+            if (stick_state() == STK_READY && !stick_listed())
+                su.want = 1;
+        }
+        was = here;
+        if (here && su.want && stick_state() == STK_READY)
+            su_list(0);
+    }
     if (mp_moved) {                              /* the player set or gave back the tracks' sounds */
         mp_moved = 0;
         sync_reload = 1;
@@ -253,22 +266,12 @@ static void stick_ui_tick(void)
     }
     if (!mp_busy() && mp_why != MPE_NONE) {    /* a file stopped by itself: the end, the stick, an error */
         const char *w = su_why(mp_take_why());
-        if (w && ui.menu == 4u)
+        if (w && stick_here())
             str_cpy(su.result, w, sizeof su.result);
         else if (w && !ui.menu)
             ui_message(w);
         ui.force = 1;
     }
-}
-
-static void stick_page_open(void)               /* MENU > USB STICK, OCT+ */
-{
-    ui.menu = 4;
-    su.cur = 0;
-    su.result[0] = 0;
-    if (stick_state() == STK_READY && !stick_listed())
-        su.want = 1;
-    ui.force = 1;
 }
 
 static const char *const SU_REPEAT[MPR_N] = {"OFF", "FILE", "FOLDER"};
@@ -326,14 +329,12 @@ static void stick_page_input(uint32_t up, uint32_t dn)
         const char *f = stick_folder();
         uint32_t a = str_len(f), i = a;
         su.result[0] = 0;
-        if (stick_state() == STK_READY && a) {
+        if (stick_state() == STK_READY && a) {  /* (at the top: nothing) */
             while (i && f[i - 1u] != '/')
                 i--;
             str_cpy(su_from, f + i, sizeof su_from);
             stick_up();
             su_list(1);
-        } else {
-            ui.menu = 1;
         }
         ui.force = 1;
         return;
@@ -375,7 +376,7 @@ static void stick_page_input(uint32_t up, uint32_t dn)
     ui.force = 1;
 }
 
-static uint32_t stick_page_sig(void)            /* draw_menu: redraw when it changes */
+static uint32_t stick_page_sig(void)            /* stick_page_body: redraw when it changes */
 {
     uint32_t h = stick_state() * 7u + stick_port_on() * 3u + su.cur * 131u + stick_count() * 8191u + stick_more() * 127u +
                  stick_page() * 524287u + su.news * 31u + (uint32_t)stick_listed() * 65537u + su.diag * 92821u +
@@ -444,8 +445,8 @@ static void su_status(char *b, uint32_t cap)    /* the line under the header */
 
 static void su_notes(int32_t y)                 /* below the port row while there is no list */
 {
-    static const char *const OFF[] = {"SET THE PORT TO STICK TO READ", "MIDI FILES ON A USB STICK.", "",
-                                      "WHILE IT IS SET, THE COMPUTER", "CANNOT SEE THE FM-1.", "",
+    static const char *const OFF[] = {"SET THE PORT TO STICK TO PLAY", "MIDI FILES FROM A USB STICK.",
+                                      "THE COMPUTER CANNOT SEE THE", "FM-1 WHILE IT IS SET.",
                                       "THE STICK NEEDS POWER: AN OTG", "Y CABLE WITH A CHARGER, OR A", "POWERED HUB.", 0};
     static const char *const LOOK[] = {"PLUG IN A STICK (FAT32 OR EXFAT)", "WITH POWER: AN OTG Y CABLE WITH",
                                        "A CHARGER, OR A POWERED HUB.", 0};
@@ -477,7 +478,8 @@ static void su_notes(int32_t y)                 /* below the port row while ther
     }
 }
 
-static void stick_page_draw(void)               /* under menu_head's header: the status line, the rows, the keys */
+static void stick_page_draw(void)               /* between the page's header and footer: the status line, the rows,
+                                                 * the keys */
 {
     uint32_t n = su_rows(), first, row, pass, entry;
     int32_t top;
@@ -486,7 +488,7 @@ static void stick_page_draw(void)               /* under menu_head's header: the
     su_status(status, sizeof status);
     for (pass = 0; pass < 2u; pass++) {
         top = pass ? SU_SPLIT : H_HEAD;
-        cv_begin(240, pass ? 240u - SU_SPLIT : (uint32_t)(SU_SPLIT - H_HEAD), T_BG);
+        cv_begin(240, pass ? (uint32_t)(Y_FOOT - SU_SPLIT) : (uint32_t)(SU_SPLIT - H_HEAD), T_BG);
         cv_oy = -top;
         if (!pass) {
             cv_free_text(14, 28, &AF_S, status, su.result[0] ? T_TEXT : T_MID, T_BG, 218);
@@ -558,4 +560,14 @@ static void stick_page_draw(void)               /* under menu_head's header: the
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
     }
+}
+
+static void stick_page_body(void)               /* ui_draw.c, the page shown: its band, drawn again when it changed */
+{
+    static uint32_t last;
+    uint32_t sig = stick_page_sig() + (uint32_t)ux.style * 7u;
+    if (!ui.force && sig == last)
+        return;
+    last = sig;
+    stick_page_draw();
 }

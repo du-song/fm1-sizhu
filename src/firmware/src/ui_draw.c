@@ -1603,6 +1603,10 @@ static void ui_draw(void)
     ui_draw_page(counting);
     scr_shown();
 }
+#if SIZHU_STICK
+static int stick_here(void);                    /* (ui_stick.c: the USB STICK page, SAVE's after PROJECT) */
+static void stick_page_body(void);
+#endif
 static void ui_draw_page(uint32_t counting)
 {
     if (ui.uboot) {
@@ -1655,14 +1659,25 @@ static void ui_draw_page(uint32_t counting)
         page_entered();
     }
     cursor_fix();
-    if (ui.force)
-        draw_frame();
-    felucca_dbg.stage = 3;
-    draw_head();
-    felucca_dbg.stage = 4;
-    draw_columns();
-    felucca_dbg.stage = 5;
-    draw_graph();
+#if SIZHU_STICK
+    if (stick_here()) {                                 /* USB STICK: its band between the header and the footer */
+        uint32_t k;
+        for (k = 0; k < ROLL_BPM; k++)                  /* (no cards: their rolls end, as a page change snaps them) */
+            ui.roll[k].from[0] = 0;
+        draw_head();
+        stick_page_body();
+    } else
+#endif
+    {
+        if (ui.force)
+            draw_frame();
+        felucca_dbg.stage = 3;
+        draw_head();
+        felucca_dbg.stage = 4;
+        draw_columns();
+        felucca_dbg.stage = 5;
+        draw_graph();
+    }
     if (ui.msg_t && !--ui.msg_t && ui.msg2[0]) {     /* the second message (ui_notices) */
         str_cpy(ui.msg, ui.msg2, sizeof ui.msg);
         ui.msg2[0] = 0;

@@ -147,7 +147,7 @@ static struct { uint32_t stage; } felucca_dbg;
 #ifndef FELUCCA_VERSION
 #define FELUCCA_VERSION "TEST"
 #endif
-#if SIZHU_STICK_TEST                                     /* tests/usb_stick.sh: MENU > AUDIO > USB STICK (SiZhu) over a */
+#if SIZHU_STICK_TEST                                     /* tests/usb_stick.sh: SAVE > USB STICK (SiZhu) over a */
 #include "stick_stubs.h"                                 /* stick image, built with -DSIZHU_STICK=1 */
 #include "../firmware/src/usb_stick.c"
 static struct { uint32_t t, now; uint8_t k, op, a, b; } mpl[4096];   /* what the player played (test_stick_player) */
@@ -201,6 +201,9 @@ static void ui_power_on(void)
     step_record_mask = 0;
     chain_defaults(&chain_config);
     memset(&ui, 0, sizeof ui);
+#if FELUCCA_SLICE
+    memset(&sp, 0, sizeof sp);                    /* (SLICES' pick, as at power-on: a test before may leave it) */
+#endif
     page_over = 0;                                /* (no layer's knobs; roll_settle's test page gone) */
     cin_left = cin_total = 0;                     /* (no count-in) */
     memset(&nm, 0, sizeof nm);                    /* NAME closed, no project name */
@@ -1709,7 +1712,7 @@ static int test_menu_tabs(void)
     bad += check("MENU tabs: DISPLAY CONTROL AUDIO TUNING MIDI SYSTEM (8 8 7 3 8 7 rows: SiZhu: no console, so SYSTEM has no USB SERIAL; TUNING with TUNE, TEMPERAMENT, TONIC; 1.6.1 2ND CORE, a FELUCCA_CPU2=0 build SYSTEM 7; 1.8: CLEAR ALL; 1.5.5: SELECT, T1..T4 CHANNEL, AUTO SELECT, SCREEN WAKE), 1..8 each in a run, fit the page; tab gaps "
                  "constant (S, LARGE)",
                  ok && MTAB_COUNT == 6u && str_eq(MTAB_NAME[0], "DISPLAY") && str_eq(MTAB_NAME[MTAB_TUNING], "TUNING") && str_eq(MTAB_NAME[MTAB_MIDI], "MIDI") &&
-                 mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_SELECT] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 7u + SIZHU_STICK && mtab_rows(MTAB_TUNING) == 3u && MI_TAB[MI_SCENE] == MTAB_AUDIO && MI_TAB[MI_AMLEVEL] == MTAB_AUDIO &&
+                 mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_SELECT] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 7u && mtab_rows(MTAB_TUNING) == 3u && MI_TAB[MI_SCENE] == MTAB_AUDIO && MI_TAB[MI_AMLEVEL] == MTAB_AUDIO &&
                  mtab_rows(MTAB_MIDI) == 8u && MI_TAB[MI_MFOLLOW] == MTAB_MIDI && MI_TAB[MI_SCRWAKE] == MTAB_MIDI && MI_SCRWAKE + 1u == MI_LCLEAR && MI_TAB[MI_LCLEAR] == MTAB_MIDI && MI_TAB[MI_TCH4] == MTAB_MIDI && mtab_rows(MTAB_SYSTEM) == 6u + FELUCCA_CDC + FELUCCA_CPU2 && MI_TAB[MI_CLRALL] == MTAB_SYSTEM && !menu_valued(MI_CLRALL) &&
 #if FELUCCA_CPU2
                  MI_TAB[MI_CPU2] == MTAB_SYSTEM &&
@@ -2791,6 +2794,10 @@ static int test_presets_knob(void)
                 sel_ok &= same_snd && same_steps && ui.page == i && ui.ev_row == 1u;
             } else if (g == GR_TOOLS) {
                 tools_ok &= same_snd && same_steps && !ui.confirm;
+#if SIZHU_STICK
+            } else if (g == GR_STICK) {                /* (USB STICK: its rows, test_stick_page) */
+                tools_ok &= same_snd && same_steps;
+#endif
             } else {
                 snd_ok &= !same_snd && same_steps && ui.page == i && !ui.home;
                 hold(B_SAVE);
@@ -2839,7 +2846,11 @@ static int steps_but(const track_t *t, const step_t *ref, uint32_t at, const ste
 static uint32_t auto_cur(void) { uint16_t rw[EV_ROWS]; return ev_cur(rw, 0); }
 static int test_page_cycles(void)
 {
-    static const char *const SAVE_CYC[6] = {"USER", "PRESETS", "PHRASES", "PROJECT", "TOOLS", "USER"};   /* (1.5, #173) */
+    static const char *const SAVE_CYC[] = {"USER", "PRESETS", "PHRASES", "PROJECT",   /* (1.5, #173) */
+#if SIZHU_STICK
+                                           "USB STICK",          /* (SiZhu: the USB STICK page, ui_stick.c) */
+#endif
+                                           "TOOLS", "USER"};
     int bad = 0, ok = 1;
     uint32_t i, n0;
     step_t ref[NSTEP], want;
@@ -2847,11 +2858,11 @@ static int test_page_cycles(void)
     uint16_t rw[EV_ROWS];
     /* the cycles: each button's taps, in order */
     ui_power_on();
-    for (i = 0; i < 6u; i++) {
+    for (i = 0; i < NELEM(SAVE_CYC); i++) {
         press(B_SAVE); frames(320);
         ok &= !ui.home && cur_page()->fam == FAM_SAVE && str_eq(cur_page()->title, SAVE_CYC[i]);
     }
-    bad += check("1.5 (#173): SAVE cycles USER > PRESETS > PHRASES > PROJECT > TOOLS > USER", ok);
+    bad += check("1.5 (#173): SAVE cycles USER > PRESETS > PHRASES > PROJECT > (USB STICK >) TOOLS > USER", ok);
     ok = 1;
     for (i = 0; i < NPAGES; i++) {                       /* every page in a family its button reaches, and its LED */
         uint32_t f = PAGES[i].fam;
@@ -8149,9 +8160,6 @@ static int test_click_menu(void)
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_AMLEVEL && menu_get(MI_AMLEVEL) == 1;
     press(B_OCTUP); ok &= am_level == 2;
     press(B_OCTDN); ok &= am_level == 1;
-#if SIZHU_STICK
-    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_STICK;    /* (SiZhu: USB STICK, AUDIO's last row) */
-#endif
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_LOWCUT;   /* (wraps within AUDIO) */
     press(B_HOME);
     ok &= !ui.menu;
@@ -10176,7 +10184,7 @@ static int test_ux18(void)
 }
 
 #if SIZHU_STICK_TEST
-/* MENU > AUDIO > USB STICK's page (ui_stick.c) over build/stick_fat32.img (STICK_IMAGE): the main loop's stick calls
+/* SAVE > USB STICK's page (ui_stick.c) over build/stick_fat32.img (STICK_IMAGE): the main loop's stick calls
  * (main.c: stick_poll, stick_ui_tick) before each frame; its screens into build/stick_screens */
 static void sframe(void) { stick_poll(fm1_ms); mp_poll(); stick_ui_tick(); frame(); }
 static void spress(uint32_t label)
@@ -10198,17 +10206,14 @@ static int test_stick_page(void)
     if (stick_image_load(path))
         return check("stick: the stick image", 0);
     ui_power_on();
-    ok = MI_TAB[MI_STICK] == MTAB_AUDIO && mtab_rows(MTAB_AUDIO) == 8u && !menu_valued(MI_STICK) &&
-         str_eq(MI_NAME[MI_STICK], "USB STICK") && MI_STICK + 1u == MI_TUNE;
-    bad += check("stick: MENU > AUDIO > USB STICK: AUDIO's eighth row, no value", ok);
-    hold(B_HOME);
-    ui.menu_sel = MI_STICK;
-    ui.force = 1;
-    sframe();
-    screen_save(dir, "1-menu-audio");
+    ok = mtab_rows(MTAB_AUDIO) == 7u;
+    for (e = 0; e < 4u; e++)                          /* SAVE: USER, PRESETS, PHRASES, PROJECT, then USB STICK */
+        spress(B_SAVE);
+    ok &= str_eq(cur_page()->title, "PROJECT");
+    spress(B_SAVE);
+    ok &= stick_here() && cur_page()->fam == FAM_SAVE && su.cur == 0 && oct_leds() == OCT_BREATH;
+    bad += check("stick: SAVE's page after PROJECT (MENU > AUDIO has seven rows), USB PORT picked", ok);
     bad += check("stick: OFF at power-on, the port the computer's", str_eq(stick_word(), "OFF") && !stick_port_on());
-    spress(B_OCTUP);
-    bad += check("stick: OCT+ opens its page, USB PORT picked", ui.menu == 4u && su.cur == 0);
     screen_save(dir, "2-computer");
     spress(B_OCTUP);
     ok = stick_port_on() && host_on == 1u && stick_state() == STK_LOOKING && str_eq(stick_word(), "LOOKING");
@@ -10229,7 +10234,7 @@ static int test_stick_page(void)
     ok &= str_eq(b, "Caf? ?t?.mid");
     bad += check("stick: names in ASCII, any other character a ?", ok);
     turn(EN_PRESET, 1);
-    ok = su.cur == 4u;
+    ok = su.cur == 4u && song.octave == 0;
     su.cur = 12;                                      /* the last row: the Chinese name (a file with no notes) */
     spress(B_OCTUP);
     ok &= str_eq(su.result, "NO NOTES IN THE FILE") && !mp_busy();
@@ -10237,7 +10242,7 @@ static int test_stick_page(void)
     screen_save(dir, "5-read");
     su.cur = 3;                                       /* alpha */
     spress(B_OCTUP);
-    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 3u;
+    ok = str_eq(stick_folder(), "alpha") && stick_count() == 2u && su.cur == 3u && (oct_leds() & 1u);
     screen_save(dir, "6-folder");
     spress(B_OCTDN);
     ok &= str_eq(stick_folder(), "") && su.cur == 3u && str_eq(stick_name(0), "alpha");
@@ -10270,7 +10275,7 @@ static int test_stick_page(void)
     ok &= su.scroll == SU_DIAG_HEAD + 12u - SU_DIAG_N;
     screen_save(dir, "8b-details-end");
     spress(B_OCTDN);
-    ok &= !su.diag && su_rows() == 13u && ui.menu == 4u;       /* (the top again: OCT- above) */
+    ok &= !su.diag && su_rows() == 13u && stick_here();        /* (the top again: OCT- above) */
     bad += check("stick: DETAILS: the counters, the packets' timing, the trace; PRESETS scrolls, OCT- closes", ok);
     drive_ready = 0;
     host_msg = UH_MSG_LOST;
@@ -10295,14 +10300,16 @@ static int test_stick_page(void)
     spress(B_OCTUP);
     ok = !stick_port_on() && host_on == 0 && stick_state() == STK_OFF;
     spress(B_OCTDN);
-    ok &= ui.menu == 1u;
-    bad += check("stick: USB PORT back to COMPUTER; OCT- back to the tabs", ok);
+    ok &= stick_here() && song.octave == 0;
+    spress(B_SAVE);
+    ok &= str_eq(cur_page()->title, "TOOLS");
+    bad += check("stick: USB PORT back to COMPUTER; OCT- at the top: nothing; SAVE: TOOLS", ok);
     press(B_HOME);
     stick_port(1);
     drive_ready = 1;
     sframe();
-    ok = ui.menu == 0 && str_eq(ui.msg, "STICK READY");
-    bad += check("stick: out of the menu, a stick found is a message", ok);
+    ok = ui.home && str_eq(ui.msg, "STICK READY");
+    bad += check("stick: on another page, a stick found is a message", ok);
     stick_port(0);
     drive_ready = 0;
     return bad;
@@ -10441,7 +10448,7 @@ static int test_stick_player(void)
     drive_ready = 1;
     host_msg = UH_MSG_DRIVE;
     sframe();
-    stick_page_open();
+    go_title("USB STICK");
     sframe();
     su_open_row("Zeta");
     su_open_row("play");
@@ -10490,7 +10497,7 @@ static int test_stick_player(void)
     screen_save("build/stick_screens", "11-playing-bar");
     press(B_PLAY);
     ok &= !mp_busy() && transport_req == 0 && !song.playing && mp_all_same() && mp_silent() && !su.result[0];
-    bad += check("player: no programs: by texture (erhu, daruan, guzheng), the kit; PLAY in the menu stops it", ok);
+    bad += check("player: no programs: by texture (erhu, daruan, guzheng), the kit; PLAY on its page stops it", ok);
 
     su_open_row("e format2.mid");
     ok = !mp_busy() && str_eq(su.result, "MIDI FORMAT 2: NOT PLAYED");
@@ -10531,11 +10538,11 @@ static int test_stick_player(void)
     for (i = 0; i < 40u && !str_eq(mp_name, "a tempo.mid"); i++)
         mp_run(100, 1);
     ok &= mpl_n == NELEM(A) && mpl[0].t == MP_GAP && str_eq(mp_name, "a tempo.mid");   /* i: a in RIFF; then a */
-    ui.menu = 0;
+    go_home();
     press(B_PLAY);                                /* PLAY on HOME stops it */
     ok &= !mp_busy() && transport_req == 0 && mp_all_same() && mp_silent();
     bad += check("player: REPEAT FOLDER: the next that plays (format 2 .. no notes passed over), RIFF, then the first", ok);
-    stick_page_open();
+    go_title("USB STICK");
     sframe();
     su.cur = 1;
     spress(B_OCTUP);                              /* REPEAT: OFF */
@@ -10618,7 +10625,7 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     int bad = 0;
 #if SIZHU_STICK_TEST
-    bad += test_stick_page();                       /* (then every suite, with MENU > AUDIO > USB STICK there) */
+    bad += test_stick_page();                       /* (then every suite, with SAVE > USB STICK there) */
     bad += test_stick_player();
 #endif
     bad += test_large_face();

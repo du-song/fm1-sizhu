@@ -12,7 +12,7 @@ cc -O1 -g -w $SANITIZE -o build/usb_stick_test tests/usb_stick_test.c
 build/stick_img fat32 build/stick_fat32.img
 build/stick_img exfat build/stick_exfat.img
 build/usb_stick_test build/stick_fat32.img build/stick_exfat.img
-# tests/ui_test.c's stick build: MENU > AUDIO > USB STICK's page (ui_stick.c; its screens in build/stick_screens),
+# tests/ui_test.c's stick build: SAVE > USB STICK's page (ui_stick.c; its screens in build/stick_screens),
 # then every suite with the row there
 mkdir -p build/stick_screens
 cc -O1 -g -w $SANITIZE -DSIZHU_STICK=1 -DSIZHU_STICK_TEST=1 -Ibuild/gen -Ifirmware/src -Ifirmware/hal \

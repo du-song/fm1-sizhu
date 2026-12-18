@@ -24,7 +24,7 @@
 
 A project holds 64 steps, so one file gives a maximum of four projects, one for each slot. A step holds four notes. Pitch bend, controllers, and later changes of tempo or time signature are not imported. The [website notes](../web/README.md#midi-import) give the full rules.
 
-On the FM-1, MENU → AUDIO → USB STICK plays a MIDI file from a USB stick. Set USB PORT to STICK, select a file and push OCT+. The four tracks play channel 10 on the percussion kit and the three busiest other channels, each with the instrument that Studio would choose. Notes, velocity, the sustain pedal and pitch bend play. The sequencer stops while a file plays, and saves wait until the file stops. PLAY stops the file, and the tracks get their sounds back. REPEAT plays the file again (FILE) or the next file of the folder (FOLDER). At power-on, REPEAT is OFF.
+On the FM-1, the USB STICK page plays a MIDI file from a USB stick. Tap SAVE until USB STICK shows (the page after PROJECT). Set PORT to STICK, select a file and push OCT+. The four tracks play channel 10 on the percussion kit and the three busiest other channels, each with the instrument that Studio would choose. Notes, velocity, the sustain pedal and pitch bend play. The sequencer stops while a file plays, and saves wait until the file stops. PLAY stops the file, and the tracks get their sounds back. REPEAT plays the file again (FILE) or the next file of the folder (FOLDER). At power-on, REPEAT is OFF.
 
 ### If a SiZhu project fails to save on SZ48
 
