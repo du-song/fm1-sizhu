@@ -102,6 +102,9 @@ static void tp_render(float *x, unsigned engine, unsigned preset, int note, int 
 {
     for (int i=0;i<tp_settle;i++) mix_block(audio,CTL);
     vage=0;
+    /* The master DC blocker's remainder (fx.c dc_block) stays after silence, at a value that depends on what played
+     * before: one render could then differ from the next by 1 LSB near silence (SLICE: 14 of 48 note orders). */
+    dc_l=dc_r=dce_l=dce_r=0;
     memset(trk,0,sizeof(trk[0]));
     memset(ENG_MEM(0),0,sizeof(sz_voice)*NVOICE);
     host_tracks_init();

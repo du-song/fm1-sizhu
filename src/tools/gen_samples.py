@@ -89,6 +89,7 @@ class Builder:
         self.zones, self.sets, self.blob, self.kinds = [], [], bytearray(), {}
         self.alias = {}                         # set index -> the set index it aliases
         self.pno = None
+        self.tables = gen_sets.piano_tables(unison)   # SAMPLE's PIANO, played live (eng_sample.c pno_*)
 
     def slice_piano(self):
         """SLICE's PIANO: the PIANO set's SLC_PIANO_NOTE zone (its data, no copy); its slice table: decoder states
@@ -100,7 +101,7 @@ class Builder:
         off, n = z["off"], z["n"]
         data = self.blob[off:off + (n + 1) // 2]
         grid = ima_states(data, [k * n // SLC_GRID for k in range(SLC_GRID)])
-        self.pno = dict(off=off, n=n, grid=grid, apos=[0], ast=ima_states(data, [0]))
+        self.pno = dict(off=off, n=n, rate=z["sr"], grid=grid, apos=[0], ast=ima_states(data, [0]))
 
     def add(self, s, loop_start):
         """ADPCM-encode s into the blob (each sample starts on an even offset) -> (offset, state at loop_start)"""
@@ -191,13 +192,40 @@ class Builder:
         names = ", ".join(f'"{n}"' for n, _, _ in named)
         L.append("#define SMP_SET_NAMES_INIT " + names)
         L.append("static const char *const SMP_SET_NAMES[] = {" + names + "};")
+        L += self.live_header()
         L += self.piano_header()
         return "\n".join(L) + "\n"
+
+    def live_header(self):
+        """SAMPLE's PIANO, played live (eng_sample.c pno_*): the partial tables of gen_sets.piano_tables()"""
+        u, G = self.unison, gen_sets
+        first = lambda m: next((n for n in range(128) if len(G.piano_strings(n, u)) >= m), 128)
+        det = lambda m: round((2 ** (abs(G.UNISON_CENTS[m][-1]) * u / 1200) - 1) * 65536)
+        starts = [0]
+        for tb in self.tables:
+            starts.append(starts[-1] + len(tb))
+        L = ["", "/* SAMPLE's PIANO, played live (eng_sample.c pno_*): a table of partials every PNO_TAB_STEP semitones",
+             " * (tools/gen_sets.py piano_tables), each {stretch Q16, level Q15, fast and slow decay per PNO_BLK samples",
+             " * Q16, partial number}, strongest first. A note plays the nearest table, transposed */",
+             f"#define PNO_SET {next(i for i, (n, _, _) in enumerate(self.sets) if n == 'PIANO')}",
+             f"#define PNO_TAB_FIRST {G.PIANO_TABLE_FIRST}", f"#define PNO_TAB_STEP {G.PIANO_TABLE_STEP}",
+             f"#define PNO_NTAB {G.PIANO_TABLES}", f"#define PNO_SPLIT {G.PIANO_SPLIT}   /* tables up to this note: 11025 Hz */",
+             f"#define PNO_BLK {G.PIANO_BLOCK}", f"#define PNO_UNISON_K {G.PIANO_UNISON_K}",
+             f"#define PNO_STR2 {first(2)}   /* first note with 2 strings */", f"#define PNO_STR3 {first(3)}",
+             f"#define PNO_DET2 {det(2)}   /* the strings' detune, (2^(cents / 1200) - 1) Q16 */",
+             f"#define PNO_DET3 {det(3)}", f"#define PNO_PH_SPAN {G.PIANO_PH_SPAN}u",
+             "static const uint16_t PNO_TAB[PNO_NTAB + 1] = {" + ", ".join(map(str, starts)) + "};",
+             "static const pno_partial_t PNO_PARTIALS[] = {"]
+        for j, tb in enumerate(self.tables):
+            L.append(f"    /* note {G.PIANO_TABLE_FIRST + j * G.PIANO_TABLE_STEP} */ " +
+                     " ".join(f"{{{s}, {a}, {mf}, {ms}, {k}}}," for k, s, a, mf, ms in tb))
+        L.append("};")
+        return L
 
     @staticmethod
     def slc_init(name, b):
         """an eng_slice.c slc_src_t initializer (len, rate, nseg, nauto, seg[], grid[], apos[], ast[])"""
-        rate = int(round(TR / 44100 * 65536))
+        rate = int(round(b.get("rate", TR) / 44100 * 65536))
 
         def lst(v, k):
             v = list(v) + [0] * (k - len(v))
@@ -217,7 +245,9 @@ class Builder:
     def summary(self):
         own = self.pno and not any(z["off"] == self.pno["off"] for z in self.zones)
         brk = f", SLICE PIANO ({'own copy' if own else 'shared'}) {self.pno['n']} samples" if self.pno else ""
-        return f"samples: {len(self.sets)} sets, {len(self.zones)} zones, {len(self.blob)} B ADPCM{brk}"
+        live = sum(map(len, self.tables))
+        return (f"samples: {len(self.sets)} sets, {len(self.zones)} zones, {len(self.blob)} B ADPCM{brk}; "
+                f"live PIANO {len(self.tables)} tables, {live} partials ({live * 10} B)")
 
 
 def slice_on():

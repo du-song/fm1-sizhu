@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
-/* SAMPLE: IMA ADPCM sample sets. */
+/* SAMPLE: IMA ADPCM sample sets, and PIANO played live (pno_*). */
 static const char *const N_ONOFF_E[] = {"OFF", "ON"};
 /* IMA ADPCM sample sets (tools/gen_samples.py), native rates, zones across
  * the keyboard, loops with the ADPCM state stored at the loop start.
@@ -17,6 +17,12 @@ typedef struct {
     const char *name;
     uint16_t z0, nz;
 } smp_set_t;
+typedef struct {                 /* a partial of the live PIANO (tools/gen_sets.py piano_tables) */
+    uint16_t s;                  /* stretch Q16: the partial is k * (1 + s / 65536) times the note */
+    uint16_t amp;                /* level Q15 (all its strings together) */
+    uint16_t mf, ms;             /* the fast and the slow part's decay per PNO_BLK samples, Q16 */
+    uint8_t k;                   /* partial number */
+} pno_partial_t;
 #include "felucca_samples.h"
 #if defined(SMP_PERC_SLOT) && SMP_PERC_SLOT != SMP_SET_PERC
 #error "tools/gen_samples.py PERC_SLOT != core.h SMP_SET_PERC"
@@ -134,8 +140,174 @@ static inline const smp_zone_t *smp_zone(uint32_t zi)
     return zi < 0x8000u ? &SMP_ZONES[zi] : &usr_zone[(zi >> 5) & 3u][zi & 31u];
 }
 
+/* ---- PIANO, played live (SZ50): until SZ49 it was 5 zones of ADPCM (20,949 B). The model is the one those zones
+ * were made with (tools/gen_sets.py piano): stretched partials, each in 2 parts that decay at different rates (both
+ * faster for a higher partial), 2 or 3 unison strings, and a hammer thump of low-passed noise. A note plays the
+ * partials of the nearest table (PNO_PARTIALS, one every PNO_TAB_STEP semitones), transposed, as sine oscillators
+ * (32-bit phase, SINE without interpolation) at 11025 or 22050 Hz, with each partial's amplitude a ramp over blocks
+ * of PNO_BLK samples. SAMPLE's resampler takes it from there as it takes a zone (pitch, CUT, BITS, DRV, ADSR): the
+ * voice's zone is pno_voice_t.z, its root the note. A note rings while its key is held, until every partial is
+ * below PNO_FLOOR. The recorded PIANO zone (middle C) is still there for GRAIN, SLICE and the waveform view.
+ * State: the part's engine memory, a pno_voice_t per voice. Only 32-bit multiplies (bsp/docs/CPU.md). */
+#define PNO_MAXP 36u                 /* partials a voice (a table has up to 33) */
+#define PNO_MAXO 80u                 /* oscillators a voice (up to 72 with 3 strings) */
+#define PNO_LIM 0x73333333u          /* a partial's phase step below 0.45 turns: no alias */
+#define PNO_FLOOR 1                  /* a string's amplitude (Q15) at which its partial stops */
+#define SMP_ZI_PNO 0x7FFF            /* s[4] of a live PIANO voice */
+typedef struct {
+    int32_t lf, ls;                  /* a string's fast and slow part, Q30 */
+    int32_t a;                       /* a string's amplitude at the end of the last block, Q15 */
+    uint8_t idx, nstr, o;            /* its table entry, strings (0: stopped), first oscillator */
+} pno_part_t;
+typedef struct {
+    smp_zone_t z;                    /* rate and root for sample_render */
+    int32_t buf[PNO_BLK];
+    pno_part_t p[PNO_MAXP];
+    uint32_t ph[PNO_MAXO], inc[PNO_MAXO];
+    int32_t ny, ng, nz;              /* the thump: low-pass state, gain Q15, noise */
+    uint16_t age, thump, ed, rq;     /* samples made, the thump's length, its decay a sample Q16, 1 / rise Q16 */
+    uint8_t tab, np, pos, rise, ready, done;
+} pno_voice_t;
+ENG_MEM_FITS("SAMPLE", sizeof(pno_voice_t) * NVOICE);
+
+/* the voice's state; 0 for a track outside trk[] (no engine memory): that voice plays the recorded zone */
+static pno_voice_t *pno_of(track_t *t, voice_t *v)
+{
+    return t >= &trk[0] && t < &trk[NPART] ? (pno_voice_t *)ENG_MEM(t - trk) + (v - t->v) : 0;
+}
+/* the start phase of string s of partial k: tools/gen_sets.py piano_phase, bit for bit */
+static uint32_t pno_phase(uint32_t k, uint32_t s)
+{
+    return (((k * 0x9E3779B1u) ^ (s * 0x85EBCA77u)) >> 16) * (PNO_PH_SPAN >> 16);
+}
+
+/* the note's oscillators, from the table nearest to it (pitch at the note's first block, as the zone's root) */
+static __attribute__((noinline)) void pno_start(track_t *t, voice_t *v, pno_voice_t *pv, const vmod_t *m)
+{
+    int32_t r = clamp((m->pitch16 + t->p[P_E1] * 16 + 8) >> 4, 0, 127);
+    uint32_t j = (uint32_t)clamp((r - PNO_TAB_FIRST + PNO_TAB_STEP / 2 - 1) / PNO_TAB_STEP, 0, PNO_NTAB - 1);
+    uint32_t low = PNO_TAB_FIRST + j * PNO_TAB_STEP <= PNO_SPLIT, i, s, no = 0;
+    uint32_t inc0 = pitch_inc((uint32_t)r * 16u) << (low ? 2 : 1);
+    uint32_t nstr = r >= PNO_STR3 ? 3u : r >= PNO_STR2 ? 2u : 1u, det = nstr == 3u ? PNO_DET3 : PNO_DET2;
+    const pno_partial_t *e = &PNO_PARTIALS[PNO_TAB[j]];
+    pv->z = (smp_zone_t){0, 0xFFFFFFFFu, 0, 0, low ? 16384u : 32768u, (int16_t)(r * 16), 0, 0, 0, 127, 0};
+    pv->tab = (uint8_t)j;
+    pv->np = 0;
+    for (i = 0; i < PNO_TAB[j + 1] - PNO_TAB[j] && pv->np < PNO_MAXP && no < PNO_MAXO; i++) {
+        uint32_t k = e[i].k, ns = k <= PNO_UNISON_K ? nstr : 1u, inc, d;
+        pno_part_t *q = &pv->p[pv->np];
+        if (inc0 > PNO_LIM / k)
+            continue;                                   /* above 0.45 turns a sample after the transposition */
+        inc = inc0 * k;
+        inc += (uint32_t)mulq16((int32_t)inc, e[i].s);
+        if (inc > PNO_LIM - (inc >> 9))                 /* (room for the strings' detune) */
+            continue;
+        if (no + ns > PNO_MAXO)
+            ns = 1u;
+        d = (uint32_t)mulq16((int32_t)inc, det);
+        for (s = 0; s < ns; s++) {                       /* gen_sets.py UNISON_CENTS: (-, +) or (0, -, +) */
+            pv->inc[no + s] = ns == 1u ? inc : s == (ns == 3u ? 1u : 0u) ? inc - d : s == ns - 1u ? inc + d : inc;
+            pv->ph[no + s] = pno_phase(k, s);
+        }
+        q->lf = (int32_t)(e[i].amp / ns) * 21299;       /* 0.65 Q15: the fast part */
+        q->ls = (int32_t)(e[i].amp / ns) * 11469;       /* 0.35: the slow part */
+        q->a = (q->lf + q->ls) >> 15;
+        q->idx = (uint8_t)i;
+        q->nstr = (uint8_t)ns;
+        q->o = (uint8_t)no;
+        no += ns;
+        pv->np++;
+    }
+    pv->ny = 0;
+    pv->ng = 3000;                                      /* the thump: 0.1 x the partials' peak (30000) */
+    pv->nz = (int32_t)(0x2545F491u ^ (uint32_t)r);
+    pv->age = 0;
+    pv->thump = low ? 551u : 1102u;                     /* 50 ms */
+    pv->ed = low ? 64797u : 65166u;                     /* e^(-1 / 8 ms) a sample */
+    pv->rise = low ? 22u : 44u;                         /* 2 ms from 0 (no click at the start) */
+    pv->rq = low ? 2979u : 1489u;                       /* 65536 / rise */
+    pv->pos = PNO_BLK;
+    pv->done = 0;
+    pv->ready = 1;
+}
+
+/* the next PNO_BLK samples into pv->buf */
+static __attribute__((noinline)) void pno_block(pno_voice_t *pv)
+{
+    int32_t *b = pv->buf;
+    const pno_partial_t *tab = &PNO_PARTIALS[PNO_TAB[pv->tab]];
+    uint32_t i, j, alive = 0;
+    for (i = 0; i < PNO_BLK; i++)
+        b[i] = 0;
+    for (j = 0; j < pv->np; j++) {
+        pno_part_t *q = &pv->p[j];
+        const pno_partial_t *e = &tab[q->idx];
+        uint32_t o = q->o, p0, p1, p2, i0, i1, i2;
+        int32_t a1, A, dA;
+        if (!q->nstr)
+            continue;
+        q->lf = mulq16(q->lf, e->mf);
+        q->ls = mulq16(q->ls, e->ms);
+        a1 = (q->lf + q->ls) >> 15;
+        if (a1 < PNO_FLOOR && q->a < PNO_FLOOR) {
+            q->nstr = 0;                                /* inaudible: this partial stops */
+            continue;
+        }
+        alive++;
+        A = q->a << 5;                                  /* the amplitude, a ramp from q->a to a1 over the block */
+        dA = a1 - q->a;
+        q->a = a1;
+        p0 = pv->ph[o];
+        i0 = pv->inc[o];
+        if (q->nstr == 1u) {
+            for (i = 0; i < PNO_BLK; i++, p0 += i0, A += dA)
+                b[i] += (SINE[p0 >> 22] * (A >> 5)) >> 15;
+        } else if (q->nstr == 2u) {
+            p1 = pv->ph[o + 1];
+            i1 = pv->inc[o + 1];
+            for (i = 0; i < PNO_BLK; i++, p0 += i0, p1 += i1, A += dA)
+                b[i] += ((SINE[p0 >> 22] + SINE[p1 >> 22]) * (A >> 5)) >> 15;
+            pv->ph[o + 1] = p1;
+        } else {
+            p1 = pv->ph[o + 1];
+            i1 = pv->inc[o + 1];
+            p2 = pv->ph[o + 2];
+            i2 = pv->inc[o + 2];
+            for (i = 0; i < PNO_BLK; i++, p0 += i0, p1 += i1, p2 += i2, A += dA)
+                b[i] += ((SINE[p0 >> 22] + SINE[p1 >> 22] + SINE[p2 >> 22]) * (A >> 5)) >> 15;
+            pv->ph[o + 1] = p1;
+            pv->ph[o + 2] = p2;
+        }
+        pv->ph[o] = p0;
+    }
+    for (i = 0; i < PNO_BLK && pv->age + i < pv->thump; i++) {   /* the thump: noise through a one-pole low-pass */
+        pv->ny += mulq15(((int32_t)noise32(&pv->nz) >> 16) - pv->ny, 11469);
+        b[i] += mulq15(pv->ny, pv->ng);
+        pv->ng = mulq16(pv->ng, pv->ed);
+    }
+    for (i = 0; i < PNO_BLK && pv->age + i < pv->rise; i++)
+        b[i] = mulq16(b[i], (pv->age + i) * pv->rq);
+    pv->age = (uint16_t)(pv->age + PNO_BLK < 60000u ? pv->age + PNO_BLK : 60000u);
+    pv->done = !alive && pv->age >= pv->thump;
+    pv->pos = 0;
+}
+
+/* the next sample of a live PIANO voice; at its end the voice's position reaches its zone's end (one-shot end).
+ * Out of line: sample_render's loop for the recorded zones stays as it was (tests/target_budget.py) */
+static __attribute__((noinline)) int32_t pno_next(pno_voice_t *pv, voice_t *v)
+{
+    if (pv->pos >= PNO_BLK) {
+        if (pv->done) {
+            v->ph[0] = pv->z.n;
+            return 0;
+        }
+        pno_block(pv);
+    }
+    return clamp(pv->buf[pv->pos++], -32768, 32767);
+}
+
 /* voice: ph[0] position (samples), ph[1] fraction Q16, s[0] predictor, s[1] step
- * index, s[2] previous sample, s[3] current sample, s[4] zone, s[5] step Q16 */
+ * index, s[2] previous sample, s[3] current sample, s[4] zone (SMP_ZI_PNO: PIANO live), s[5] step Q16 */
 static inline int32_t sample_next(const smp_zone_t *z, voice_t *v, int loop)
 {
     uint32_t pos = v->ph[0], b = SMP_DATA[z->off + (pos >> 1)];
@@ -170,6 +342,10 @@ static void sample_note_on(track_t *t, voice_t *v)
                 break;
             }
         v->s[4] = (int32_t)(zi == 0xFFFFu ? set->z0 : zi);
+        if (SMP_SET_ORIG[si] == PNO_SET && zi != 0xFFFFu && pno_of(t, v)) {
+            v->s[4] = SMP_ZI_PNO;                       /* PIANO plays live (pno_start at its first block) */
+            pno_of(t, v)->ready = 0;
+        }
     } else {                                        /* user slot: silent if empty; the narrowest zone plays */
         uint32_t k = si - SMP_NSETS;
         for (i = 0; i < usr_nz[k]; i++) {
@@ -195,8 +371,14 @@ static void sample_note_on(track_t *t, voice_t *v)
 static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
-    const smp_zone_t *z = smp_zone((uint32_t)v->s[4]);
-    uint32_t i, frac = v->ph[1];
+    pno_voice_t *pv = v->s[4] == SMP_ZI_PNO ? pno_of(t, v) : 0;
+    const smp_zone_t *z = pv ? &pv->z : smp_zone((uint32_t)v->s[4]);
+    uint32_t i, frac;
+    if (pv && !pv->ready && !v->s[6]) {
+        pno_start(t, v, pv, m);
+        v->s[3] = pno_next(pv, v);                      /* prime the interpolator */
+    }
+    frac = v->ph[1];
     int32_t d16 = clamp(m->pitch16 + p[P_E1] * 16 - z->root16, -1536, 576);   /* <= 3 octaves up: bounded decode load */
     uint32_t r = pow2_q16(d16), stepq = (r >> 8) * (z->rate >> 8);   /* Q16 samples per output */
     int32_t bits = p[P_E2], lp = 4000 + ((clamp((p[P_E4] << 8) + m->cutoff, 0, 127 << 8) * 28767) >> 15);
@@ -209,7 +391,7 @@ static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         v->active = 0;
         return;
     }
-    if (v->ph[0] == 0 && v->ph[1] == 0 && v->s[3] == 0)
+    if (!pv && v->ph[0] == 0 && v->ph[1] == 0 && v->s[3] == 0)
         v->s[3] = sample_next(z, v, p[P_E3]);         /* prime the interpolator */
     for (i = 0; i < n; i++) {
         int32_t s;
@@ -226,7 +408,7 @@ static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
                 }
                 break;
             }
-            v->s[3] = sample_next(z, v, p[P_E3]);
+            v->s[3] = pv ? pno_next(pv, v) : sample_next(z, v, p[P_E3]);
         }
         s = v->s[2] + (((v->s[3] - v->s[2]) * (int32_t)(frac >> 1)) >> 15);
         if (sh)                                       /* BITS: 0 = clean, up to 12 bits removed */
@@ -260,4 +442,5 @@ static const engine_t ENG_SAMPLE = {
     .render = sample_render,
     .knob = {P_E0, P_E4, P_ATK, P_REL},
     .sampled = 1,
+    .mem = sizeof(pno_voice_t) * NVOICE,
 };

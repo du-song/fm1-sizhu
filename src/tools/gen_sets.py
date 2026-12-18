@@ -8,8 +8,10 @@ the same output.
 
   gen_sets.py OUTDIR [--unison X]    write each zone as a WAV file, to listen to it (X: PIANO_UNISON)
 
-PIANO is a one-shot. Saved PIANO sounds have LOOP on and full sustain, so a looped
-zone would not stop. FLUTE and SAX are an attack and one loop. All parts of a looped
+SAMPLE plays PIANO live (eng_sample.c pno_*): piano_tables() gives the partials of the model
+below in PIANO_TABLES tables, one every PIANO_TABLE_STEP semitones, and the engine runs them as
+sine oscillators. PIANO keeps one recorded zone, piano() at middle C (PIANO_ZONES): GRAIN, SLICE
+and the waveform view play it. FLUTE and SAX are an attack and one loop. All parts of a looped
 zone repeat exactly over the loop: harmonics, vibrato, tremolo and noise.
 
 A PIANO note has 2 or 3 unison strings, tuned PIANO_UNISON times UNISON_CENTS apart
@@ -24,8 +26,20 @@ from pathlib import Path
 
 TAU = 2 * math.pi
 
-# set: [(root MIDI note, stored rate in Hz, seconds)]. PIANO must keep a zone at note 60 for SLICE.
-PIANO_ZONES = [(36, 11025, 0.60), (48, 11025, 0.60), (60, 22050, 0.55), (72, 22050, 0.45), (84, 22050, 0.30)]
+# set: [(root MIDI note, stored rate in Hz, seconds)]. PIANO keeps one zone, at note 60, for GRAIN, SLICE and the
+# waveform view (SAMPLE plays PIANO live from PIANO_TABLES). Until SZ49 there were 5 zones (36 and 48 at 11025 Hz,
+# 60, 72 and 84 at 22050 Hz: 20,949 B of ADPCM)
+PIANO_ZONES = [(60, 11025, 0.55)]
+# the live PIANO (eng_sample.c pno_*): a table of partials every PIANO_TABLE_STEP semitones from PIANO_TABLE_FIRST;
+# a note plays the nearest table, transposed. A table up to PIANO_SPLIT runs at 11025 Hz, above it at 22050 Hz.
+# A table keeps the partials down to PIANO_CUT_DB below its strongest. PIANO_UNISON_K: the partials 1..K get the
+# unison strings, the higher ones one string (40: all, the shipped samples' rule; 3 costs about half the CPU)
+PIANO_TABLE_FIRST, PIANO_TABLE_STEP, PIANO_TABLES = 24, 6, 15
+PIANO_SPLIT = 54
+PIANO_CUT_DB = -30
+PIANO_UNISON_K = 40
+PIANO_BLOCK = 32                     # samples per envelope step (eng_sample.c PNO_BLK)
+PIANO_PH_SPAN = round(0.6 / (2 * math.pi) * 2 ** 32)   # string phases 0 .. 0.6 rad, as piano()
 # set: [(root MIDI note, stored rate in Hz)]
 WIND_ZONES = {"FLUTE": [(72, 22050), (84, 22050)], "SAX": [(58, 22050), (70, 22050)]}
 ATTACK, LOOP = 0.15, 0.20            # seconds before the loop, loop length (rounded to whole cycles)
@@ -54,26 +68,38 @@ def smooth(x):
     return 0.0 if x <= 0 else 1.0 if x >= 1 else x * x * (3 - 2 * x)
 
 
-def piano(note, sr, secs, unison=PIANO_UNISON):
-    """a struck string: stretched partials that decay faster when they are higher, and a hammer thump.
-    unison > 0: 2 or 3 strings (piano_strings). unison 0 gives the one-string samples, the PIANO before the unison"""
-    f0, n = hz(note), int(secs * sr)
+def piano_note(note):
+    """-> the model's constants for a note: f0, stretch, slope, tone, fast, slow"""
+    f0 = hz(note)
     stretch = 1.0e-4 * 2 ** (max(0, note - 48) / 12 * 1.15)
     slope = 1.05 + 0.5 * (note - 36) / 48           # higher notes have fewer strong partials
     tone = 2400 + 40 * (note - 36)                  # hammer low-pass, Hz
     fast, slow = 0.22 * 2 ** (-(note - 60) / 24), 1.6 * 2 ** (-(note - 60) / 18)
+    return f0, stretch, slope, tone, fast, slow
+
+
+def piano_partial(k, f0, stretch, slope, tone):
+    """-> partial k: its frequency in Hz, its level, its decay factor (1 for the fundamental, more above)"""
+    f = k * f0 * math.sqrt(1 + stretch * k * k)
+    amp = abs(math.sin(k * math.pi / 8.2)) * k ** -slope * math.exp(-f / tone * 0.35)
+    return f, amp, 1 + 0.12 * (k - 1)
+
+
+def piano(note, sr, secs, unison=PIANO_UNISON):
+    """a struck string: stretched partials that decay faster when they are higher, and a hammer thump.
+    unison > 0: 2 or 3 strings (piano_strings). unison 0 gives the one-string samples, the PIANO before the unison"""
+    n = int(secs * sr)
+    f0, stretch, slope, tone, fast, slow = piano_note(note)
     rng = random.Random(note)
     ratio = [2 ** (c / 1200) for c in piano_strings(note, unison)]
     added = [random.Random(1000 * s + note) for s in range(1, len(ratio))]   # phases of strings 1 and 2
     out = [0.0] * n
     for k in range(1, 41):
-        f = k * f0 * math.sqrt(1 + stretch * k * k)
+        f, amp, kd = piano_partial(k, f0, stretch, slope, tone)
         if f > 0.45 * sr:
             break
-        amp = abs(math.sin(k * math.pi / 8.2)) * k ** -slope * math.exp(-f / tone * 0.35)
         if amp < 1e-4:
             continue
-        kd = 1 + 0.12 * (k - 1)
         da, db = math.exp(-kd / (fast * sr)), math.exp(-kd / (slow * sr))
         for s, r in enumerate(ratio):               # one hammer hits all strings: phases in the same small range
             w, ph = TAU * f * r / sr, (added[s - 1] if s else rng).uniform(0, 0.6)
@@ -92,6 +118,56 @@ def piano(note, sr, secs, unison=PIANO_UNISON):
     for i in range(fade):                           # the cut: a raised-cosine fade
         out[n - fade + i] *= 0.5 + 0.5 * math.cos(math.pi * (i + 1) / fade)
     return out, None
+
+
+def piano_rate(note):
+    """the rate a live PIANO table runs at"""
+    return 11025 if note <= PIANO_SPLIT else 22050
+
+
+def piano_phase(k, s):
+    """the start phase (2^32 a turn) of string s of partial k: eng_sample.c pno_phase, bit for bit"""
+    h = ((k * 0x9E3779B1) ^ (s * 0x85EBCA77)) & 0xFFFFFFFF
+    return (h >> 16) * (PIANO_PH_SPAN >> 16)
+
+
+def piano_tables(unison=PIANO_UNISON):
+    """-> [[(k, stretch Q16, level Q15, fast and slow decay per PIANO_BLOCK samples Q16)]] for the live PIANO, one list a
+    table, strongest partial first. The model is piano()'s; the levels put the first 0.15 s of the table's own note
+    (strings, phases and decays as the engine plays them, no thump) at a peak of 30000"""
+    tables = []
+    for j in range(PIANO_TABLES):
+        note = PIANO_TABLE_FIRST + j * PIANO_TABLE_STEP
+        sr = piano_rate(note)
+        f0, stretch, slope, tone, fast, slow = piano_note(note)
+        parts = []
+        for k in range(1, 41):
+            f, amp, kd = piano_partial(k, f0, stretch, slope, tone)
+            if f > 0.45 * sr:
+                break
+            if amp >= 1e-4:
+                parts.append((k, f, amp, fast / kd, slow / kd))
+        top = max(p[2] for p in parts)
+        parts = sorted((p for p in parts if p[2] >= top * 10 ** (PIANO_CUT_DB / 20)), key=lambda p: -p[2])
+        cents = piano_strings(note, unison)
+        n = int(0.15 * sr)
+        out = [0.0] * n
+        for k, f, amp, tf, ts in parts:
+            strings = cents if k <= PIANO_UNISON_K else [0.0]
+            da, db = math.exp(-1 / (tf * sr)), math.exp(-1 / (ts * sr))
+            for s, c in enumerate(strings):
+                w, ph = TAU * f * 2 ** (c / 1200) / sr, TAU * piano_phase(k, s) / 2 ** 32
+                a, b = 0.65 * amp / len(strings), 0.35 * amp / len(strings)
+                for i in range(n):
+                    out[i] += (a + b) * math.sin(w * i + ph)
+                    a *= da
+                    b *= db
+        gain = 30000 / 32768 / max(abs(v) for v in out)
+        blk = PIANO_BLOCK / sr
+        tables.append([(k, round((f / (k * f0) - 1) * 65536), round(amp * gain * 32768),
+                        min(65535, round(65536 * math.exp(-blk / tf))), min(65535, round(65536 * math.exp(-blk / ts))))
+                       for k, f, amp, tf, ts in parts])
+    return tables
 
 
 def loop_noise(length, sr, lo, hi, seed):

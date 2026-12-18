@@ -117,11 +117,15 @@ Set these environment variables to `0` or `1`. Defaults are defined in
 ## Samples
 
 `tools/gen_sets.py` synthesizes the SAMPLE sets PIANO, FLUTE and SAX at build time, with no audio input.
-The SLICE engine's PIANO is the PIANO set's middle C. To listen to the zones, write them as WAV files:
+SAMPLE plays PIANO live: `piano_tables()` writes the partials of the PIANO model (15 tables, one every
+6 semitones, about 2.2 KB) and `eng_sample.c` (`pno_*`) runs them as sine oscillators. Until SZ49 the PIANO
+was 5 recorded zones (20,949 B of ADPCM). One recorded zone stays, middle C at 11,025 Hz: GRAIN, the SLICE
+engine's PIANO and the waveform view play it. To listen to the zones, write them as WAV files:
 `python3 tools/gen_sets.py build/sets`. Releases up to SZ48 used CC0 recordings from Versilian Studios
 (`LICENSES/ATTRIBUTION-samples-to-SZ48.txt`).
 A PIANO note has 2 or 3 unison strings, 2.5 times the nominal detune (`PIANO_UNISON` in `tools/gen_sets.py`),
-chosen by ear against one string and the nominal detune.
+chosen by ear against one string and the nominal detune. `PIANO_UNISON_K` gives the strings to the partials
+1 to K only (40: all of them; 3 costs less CPU).
 To compare the three by ear after the ADPCM encode and decode: `python3 tools/piano_ab.py build/piano-ab`.
 To compare them in music, played by the firmware's SAMPLE engine (Bach, Satie and 茉莉花, dry and with the ROOM
 reverb): `python3 tools/piano_music.py build/piano-music`.
