@@ -99,10 +99,7 @@ static void clean_boot(void)
         if (i) CHECK(!held_velocity(t, notes[i - 1]), "previous note released at pluck %u", i);
     }
     run_to(700);                                        /* (the splash ends BT_SPLASH_MS after the note) */
-    {
-        int lead = -1;
-        CHECK(ui.home && sz_focus(&trk[song.sel], &lead) != t, "HOME shows the lent track");
-    }
+    CHECK(ui.home && sz_lead(t) < 0 && !sz_sounding(), "HOME shows the lent track");
     CHECK(loan.k == 3u && held_velocity(t, 74), "still ringing at 0.7 s");
     run_to(870);
     CHECK(!held_velocity(t, 74), "last D5 released");

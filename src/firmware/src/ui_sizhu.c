@@ -54,32 +54,45 @@ static void sz_plate(unsigned id)
     }
 }
 
-/* Prefer the newest held note, then its release. HOME follows split parts
- * without changing the editor selection. EDIT always shows its own track. */
-static const track_t *sz_focus(const track_t *selected, int *lead)
+/* HOME and EDIT draw the selected part only, as K1..K4 and the name at the bottom: the notes of the other parts
+ * (the keys of a split layout, the sequencer, MIDI IN, a MIDI file) never change the drawing. The lead: the part's
+ * newest held note, then its release; -1 when it is silent (or the power-on sound's lent track, voice.c loan). */
+static int sz_lead(const track_t *t)
 {
-    const track_t *focus=selected;
+    int lead=-1;
     uint32_t best=0, now=vage;
-    for (unsigned j=0;j<NPART;j++) {
-        const track_t *t=&trk[j];
-        /* (j==loan.k: the power-on sound's lent track, voice.c loan: not the music) */
-        if ((!ui.home && t!=selected) || t->engine!=ENGI_SIZHU || t->eng_req!=ENGI_SIZHU || j==loan.k) continue;
-        for (unsigned i=0;i<NVOICE;i++) {
-            const voice_t *v=t->v+i;
-            uint32_t rank=((uint32_t)v->gate<<31) | (0x7fffffff-((now-v->age)&0x7fffffff));
-            if (v->active && rank>best) { best=rank; focus=t; *lead=i; }
-        }
+    if (t->engine!=ENGI_SIZHU || t->eng_req!=ENGI_SIZHU || (uint32_t)(t-trk)==loan.k) return -1;
+    for (unsigned i=0;i<NVOICE;i++) {
+        const voice_t *v=t->v+i;
+        uint32_t rank=((uint32_t)v->gate<<31) | (0x7fffffff-((now-v->age)&0x7fffffff));
+        if (v->active && rank>best) { best=rank; lead=i; }
     }
-    return focus;
+    return lead;
 }
+
+/* a SiZhu part sounds: the landscape (MENU > SCENE) waits until all four are silent, not only the selected one */
+static int sz_sounding(void)
+{
+    for (unsigned j=0;j<NPART;j++)
+        if (sz_lead(&trk[j])>=0) return 1;
+    return 0;
+}
+
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+/* The kit keeps its own drawing (大鼓 板鼓 木鱼 大锣 钹, left to right). A pad rings the drum nearest to it:
+ * 堂鼓 手鼓 on the 大鼓, 排鼓 on the 板鼓, 南梆子 on the 木鱼, 小锣 编钟 on the 大锣, 碰铃 on the 钹. */
+static const uint8_t sz_kit_drum[12]={0,1,2,3,4,0,2,1,3,0,4,3};
+#define SZ_KIT_DRUM(note) sz_kit_drum[(note)%12u]
+#else
+#define SZ_KIT_DRUM(note) ((note)%5u)
+#endif
 
 #include "ui_landscape.c"
 
-static void graph_sizhu(const track_t *selected)
+static void graph_sizhu(const track_t *t)
 {
-    int lead=-1;
-    const track_t *t=sz_focus(selected,&lead);
-    if (ui.home && am_scene && lead<0) {
+    int lead=sz_lead(t);
+    if (ui.home && am_scene && !sz_sounding()) {
         graph_landscape(am_scene);
         return;
     }
@@ -91,16 +104,22 @@ static void graph_sizhu(const track_t *selected)
 
     sz_small=cv_h==LG_H_GRAPH;
     cv_oy=0;
-    unsigned plate=id;
-#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
-    /* A chord keeps every key marker, with one drawing for the lead pad. */
-    if (id==3 && lead>=0) plate=sz_kit_pad(t->v[lead].note)->model;
-#endif
-    sz_plate((ui_prefs & PREF_ANIM_OFF) ? id : plate);
+    sz_plate(id);
     int base=sz_small?23:99;
-    cv_text(13,base,&AF_S,plate!=id ? sz_zh[plate] : sz_active_name(t),T_TEXT);
-    if (!sz_small)
+    cv_text(13,base,&AF_S,sz_active_name(t),T_TEXT);
+    if (!sz_small) {
         for (int k=0;k<25;k++) cv_rect(64+5*k,k%12?106:104,1,k%12?3:7,k%12?T_DIM:T_MID);
+        /* HOME: the other parts' notes, dim, under the selected part's */
+        for (unsigned j=0;ui.home && j<NPART;j++) {
+            const track_t *o=&trk[j];
+            if (o==t || j==loan.k) continue;
+            for (int i=0;i<NVOICE;i++) {
+                const voice_t *v=o->v+i;
+                int power=clamp(v->env_out,0,32767)>>10;
+                if (v->active) cv_rect(63+(v->note+12)%24*5,110-(power>>1),3,3+(power>>1),T_DIM);
+            }
+        }
+    }
 
     for (int i=0;i<NVOICE;i++) {
         const voice_t *v=t->v+i;
@@ -132,19 +151,11 @@ static void graph_sizhu(const track_t *selected)
         int x=60+key*5, y=sz_sin(phase,vib>>4);
         uint16_t ink=ux_mix(T_DIM,T_ACCENT,clamp(30+power*3,0,100));
         if (hit) {
-            /* Draw ripples only on the instrument currently pictured. */
-            if (plate!=id && i!=lead) continue;
             static const uint8_t drums[]={51,84,125,174};
-#if defined(SIZHU_SZ40) || defined(SIZHU_SZ41)
-            if (plate==3) x=40+40*(note%5);
-            else
-#else
-            if (id==3) note=sz_kit_pad(note)->pitch;
-#endif
-            x=plate==38?drums[note%4]:plate==31?77+86*(note%2):plate==50?87+66*(note%2):
-                plate==45?92+28*(note%3):
-                plate==36?83+74*(note%2):plate==12 || plate==13?56+32*(note%5):120;
-            x+=(plate==12?s->strike:vib)>>4; y=0;
+            x=id==3?40+40*SZ_KIT_DRUM(note):id==38?drums[note%4]:id==31?77+86*(note%2):id==50?87+66*(note%2):
+                id==45?92+28*(note%3):
+                id==36?83+74*(note%2):id==12 || id==13?56+32*(note%5):120;
+            x+=(id==12?s->strike:vib)>>4; y=0;
             for (int j=0;j<3;j++) {
                 int r=3+((clock/370+j*9)%26)*(128-depth)/128;
                 sz_oval(x,y,r,r,j?ink:T_TEXT);

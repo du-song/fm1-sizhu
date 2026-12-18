@@ -1217,11 +1217,8 @@ static uint32_t graph_signature(void)
     uint32_t h = 2166136261u, i;
     /* Only landscapes can wait four ticks. Change the signature immediately
      * when a key is pressed or the last release ends. */
-    if (ui.home && am_scene && t->eng_req==ENGI_SIZHU && menu_get(MI_HOME)==HV_AUTO) {
-        int lead=-1;
-        sz_focus(t,&lead);
-        if (lead<0) return h ^ 0x80000000u ^ (ui_prefs&PREF_ANIM_OFF ? 0u : ui.frame/4u);
-    }
+    if (ui.home && am_scene && t->eng_req==ENGI_SIZHU && menu_get(MI_HOME)==HV_AUTO && !sz_sounding())
+        return h ^ 0x80000000u ^ (ui_prefs&PREF_ANIM_OFF ? 0u : ui.frame/4u);
     if (ui.home)
         return h ^ (ui.frame / 2u);                  /* scope: redraw every other frame */
     h ^= (uint32_t)pg->graph * 131u + TSEL->eng_req + song.sel * 7777u + ui.page * 1291u;
