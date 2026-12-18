@@ -62,8 +62,8 @@ static const track_t *sz_focus(const track_t *selected, int *lead)
     uint32_t best=0, now=vage;
     for (unsigned j=0;j<NPART;j++) {
         const track_t *t=&trk[j];
-        if ((!ui.home && t!=selected) || t->engine!=ENGI_SIZHU || t->eng_req!=ENGI_SIZHU) continue;
-        if (j==loan.k) continue;    /* the power-on sound's lent track (voice.c loan): not the music */
+        /* (j==loan.k: the power-on sound's lent track, voice.c loan: not the music) */
+        if ((!ui.home && t!=selected) || t->engine!=ENGI_SIZHU || t->eng_req!=ENGI_SIZHU || j==loan.k) continue;
         for (unsigned i=0;i<NVOICE;i++) {
             const voice_t *v=t->v+i;
             uint32_t rank=((uint32_t)v->gate<<31) | (0x7fffffff-((now-v->age)&0x7fffffff));

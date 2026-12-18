@@ -80,6 +80,8 @@ static void clean_boot(void)
 {
     boot(1);
     CHECK(boot_motion && loan.k == 3u, "the loan: motion %u, track %u", boot_motion, loan.k);
+    for (unsigned i = 0; i < 5u; i++)
+        CHECK(BT_AT[i] == (i * sz_zheng_gap(BT_GLIS, 0) * 1000u + FS / 2u) / FS, "BT_AT[%u] is string %u's time", i, i);
     keep_own();
     track_t *t = &trk[3];
     CHECK(t->eng_req == ENGI_SIZHU && t->preset == BT_PRESET && t->p[P_E6] == BT_GLIS && !t->p[P_MUTE] &&

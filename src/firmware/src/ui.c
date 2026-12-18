@@ -295,6 +295,7 @@ static void scr_wake_now(void)                         /* main.c: the crash scre
 static uint8_t mf_seen;          /* 1.5.5 (#208): the MIDI IN notes of this pass (seq.c midi_seen, taken at every pass's
                                   * start: ui_input.c midi_take), bit per track; AUTO SELECT's (midi_follow) */
 /* SiZhu: the track lent to the power-on sound back (voice.c loan), from the main loop */
+static void loan_end(void) __attribute__((noinline));
 static void loan_end(void)
 {
     if (loan.k >= NTRK)

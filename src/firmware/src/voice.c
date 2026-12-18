@@ -400,7 +400,7 @@ static struct {
     uint8_t k, self, eng, preset, user;
     int16_t p[P_COUNT];
 } loan = {0xFFu};
-static void loan_return(void);
+static void loan_return(void) __attribute__((noinline));   /* (rare: one call at each hook, ISRs included) */
 
 static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
 {
@@ -563,8 +563,7 @@ static void loan_return(void)
     t->eng_req = loan.eng;
     t->preset = loan.preset;
     t->user = loan.user;
-    for (i = 0; i < P_COUNT; i++)
-        t->p[i] = loan.p[i];
+    memcpy(t->p, loan.p, sizeof loan.p);
 }
 
 /* ENV SYNC (1.5, #175; P_ESYNC, params.c ESYNC_NAMES): ATK DEC REL as note values of the tempo (BPM, or the external

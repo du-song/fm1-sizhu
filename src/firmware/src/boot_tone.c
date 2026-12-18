@@ -13,15 +13,21 @@
 #define BT_HOLD_MS 1400u                /* the key let go */
 #define BT_END_MS 3000u                 /* given back at the latest (the tail is below -60 dB) */
 #define BT_FLASH_MS 180u                /* a letter: T_TEXT, then T_THEME */
+/* each letter's time after the note (ms): string i of the rake, i * sz_zheng_gap(BT_GLIS, 0) samples (tests check it) */
+static const uint16_t BT_AT[5] = {0, 83, 166, 249, 332};
 
 static uint8_t boot_motion;             /* main.c boot_check: the LED sweep, the letters and the sound run */
 static uint8_t boot_tone_off;           /* the web simulator's boot (felucca_web.c): no sound, the name at once */
 static struct {
     uint32_t t0;                        /* fm1_ms at the note */
-    uint8_t on, wait, held, letters, lit;   /* the track lent; the note not yet started; D5 held; the letters running;
-                                         * the letters at rest (bits) */
-    uint8_t step[5];                    /* each letter's flash step drawn (0: none yet) */
+    uint8_t on, wait, held, letters;    /* the track lent; the note not yet started; D5 held; the letters running */
+    uint8_t step[5];                    /* each letter drawn: 0 not yet, 1 bright, 2 at rest */
 } bt;
+
+/* (out of line: main.c's fm1_main keeps its own inlining, and so its size) */
+static void boot_tone_start(void) __attribute__((noinline));
+static void boot_letters(void) __attribute__((noinline));
+static void boot_tone_tick(void) __attribute__((noinline));
 
 /* the note, once the project's load has released its tracks (autosave_boot leaves panic_req for the next block, which
  * would let go of a note started before it, still silent) */
@@ -60,10 +66,9 @@ static void boot_tone_start(void)
     loan.eng = t->eng_req;
     loan.preset = t->preset;
     loan.user = t->user;
-    for (i = 0; i < P_COUNT; i++) {
-        loan.p[i] = t->p[i];
+    memcpy(loan.p, t->p, sizeof loan.p);
+    for (i = 0; i < P_COUNT; i++)
         t->p[i] = TP[i].def;                            /* all of them: no slicer, arp, mute or level of the track's */
-    }
     t->eng_req = ENGI_SIZHU;
     t->preset = (uint8_t)BT_PRESET;
     t->user = 0;
@@ -81,33 +86,26 @@ static void boot_tone_start(void)
     loan.k = (uint8_t)k;
     fm1_irq_on();
     bt.on = bt.wait = 1;
-    bt.held = bt.letters = bt.lit = 0;
-    for (i = 0; i < 5u; i++)
-        bt.step[i] = 0;
+    bt.held = bt.letters = 0;
+    memset(bt.step, 0, sizeof bt.step);
     boot_tone_note();
 }
 
-/* the splash loop (main.c, every 10 ms): each letter as its string sounds, a short flash in five steps, then the
- * splash's colour; a letter is drawn again only at its next step */
+/* the splash loop (main.c, every 10 ms): each letter as its string sounds, bright (T_TEXT) for BT_FLASH_MS, then in
+ * the splash's colour; each drawn twice */
 static void boot_letters(void)
 {
-    uint32_t i, ms, gap = sz_zheng_gap(BT_GLIS, 0);
+    uint32_t i, ms, st;
     boot_tone_note();
     if (!bt.letters)
         return;
     ms = fm1_ms - bt.t0;
     for (i = 0; i < 5u; i++) {
-        uint32_t at = (i * gap * 1000u + FS / 2u) / FS, dt, step;
-        if (ms < at || ((bt.lit >> i) & 1u))
-            continue;
-        dt = ms - at;
-        step = dt >= BT_FLASH_MS ? 6u : 1u + dt * 5u / BT_FLASH_MS;   /* 1..5 the flash, 6 at rest */
-        if (step == bt.step[i])
-            continue;
-        bt.step[i] = (uint8_t)step;
-        if (step == 6u)
-            bt.lit |= (uint8_t)(1u << i);
-        splash_letter(i, step == 6u ? T_THEME : ux_mix(T_TEXT, T_THEME, (int32_t)((step - 1u) * 20u)));
+        st = ms < BT_AT[i] ? 0u : ms < BT_AT[i] + BT_FLASH_MS ? 1u : 2u;
+        if (st != bt.step[i]) {
+            bt.step[i] = (uint8_t)st;
+            splash_letter(i, st == 1u ? T_TEXT : T_THEME);
+        }
     }
 }
 
@@ -131,9 +129,7 @@ static void boot_tone_tick(void)
     ms = fm1_ms - bt.t0;
     if (bt.held && (ms >= BT_HOLD_MS || song.playing)) {
         fm1_irq_off();
-        loan.self = 1;
         trk_note_off(t, BT_NOTE);
-        loan.self = 0;
         fm1_irq_on();
         bt.held = 0;
     }
