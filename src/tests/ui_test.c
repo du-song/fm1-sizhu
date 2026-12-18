@@ -188,6 +188,7 @@ static void ui_power_on(void)
     sz_parts=1;
 #endif
     am_scene = AMB_OFF; am_level = 1;
+    perf_shim = 0;                                /* (SPACE > SHIMMER off, as felucca_init) */
     memset(trk, 0, sizeof trk);
     memset(&song, 0, sizeof song);
     memset(midi_lit_ms, 0, sizeof midi_lit_ms); midi_seen = 0;   /* (1.5.5: no MIDI IN light) */
@@ -217,6 +218,7 @@ static void ui_power_on(void)
         track_defaults(t);
         set_engine_of(t, UI_FIXTURE[i][0]);
         apply_preset_to(t, UI_FIXTURE[i][1]);
+        sz_play_defaults(t);
         t->engine = t->eng_req;
         track_defaults_steps(t);
         if (UI_FIXTURE[i][2])
@@ -3242,10 +3244,14 @@ static int test_layer(void)
     btn_down(B_FX); frame();
     ok = ui.home;
     frames(64); btn_up(B_FX); frame();
-    bad += check("FX tap: nothing on press, the FX page when let go", ok && !ui.home && cur_page()->fam == FAM_FX);
+    bad += check("FX tap: nothing on press, the family's first page (SPACE) when let go",
+                 ok && !ui.home && cur_page()->fam == FAM_FX && str_eq(cur_page()->title, "SPACE"));
     frames(320);                                       /* (not a double tap: #83) */
     press(B_FX);
-    bad += check("  a second tap: the next page of the family (SLICER)", str_eq(cur_page()->title, "SLICER"));
+    ok = str_eq(cur_page()->title, "FX");
+    frames(320);
+    press(B_FX);
+    bad += check("  a second tap: the next page of the family (FX), a third: SLICER", ok && str_eq(cur_page()->title, "SLICER"));
     ui_power_on();
     btn_down(B_FX);
     for (flash = 0, i = 0; i < 22u; i++) { frame(); flash |= ui.layer; }      /* 0.35 s */

@@ -1187,6 +1187,15 @@ static void draw_columns(void)
         return;
     }
 #endif
+    if (cur_page()->graph == GR_SPACE) {                 /* SPACE SIZE ECHO SHIMMER (ui.c sp_card) */
+        for (c = 0; c < 4u; c++) {
+            const char *lb, *u;
+            int32_t r;
+            lb = sp_card(c, val, &u, &r);
+            draw_column(c, lb, val, u, r ? VAL(c) : T_DIM, r, ICON_AUTO);
+        }
+        return;
+    }
     if (fop_page(cur_page()->graph)) {                   /* FM6: OP, then three of its bytes (ui_fm6op.c) */
         for (c = 0; c < 4u; c++) {
             const char *lb, *u;

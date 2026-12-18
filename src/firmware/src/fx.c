@@ -494,6 +494,21 @@ static __attribute__((noinline)) void rev_hall(const int32_t *rev_in, int32_t *o
 }
 
 /* the reverb's buffers and states to silence (the model changed) */
+/* SPACE > SIZE (ui.c sp_set): position v (0..127) of one sweep over two models, a longer tail (RT60) at every step
+ * (tests/fx_test.c space_size). 0..31: ROOM, its SIZE 0..46 (0.56 .. 0.84 s). 32..127: HALL, its SIZE the same
+ * number (0.86 .. 6.9 s at DAMP 60). DAMP 60 (the default), darker above 104: 92 at 127 */
+static void rev_sweep(int32_t v, int16_t *type, int16_t *size, int16_t *damp)
+{
+    *type = v < 32 ? 0 : 2;
+    *size = (int16_t)(v < 32 ? v * 3 / 2 : v);
+    *damp = (int16_t)(v <= 104 ? 60 : 60 + (v - 104) * 32 / 23);
+}
+/* .. and the position of what the reverb page has (SPRING: as HALL) */
+static int32_t rev_sweep_pos(int32_t type, int32_t size)
+{
+    return type == 0 ? clamp((2 * size + 2) / 3, 0, 31) : clamp(size, 32, 127);
+}
+
 static void rev_clear(void)
 {
     uint32_t i;

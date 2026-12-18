@@ -696,6 +696,36 @@ static void master_silence(void)
           "exact silence after %.3f s (bound 1.2 s)", z);
 }
 
+/* SPACE > SIZE (fx.c rev_sweep): one sweep over ROOM and HALL. Every position reads back; the tail is longer at
+ * every 4th position and across the change of model (31 -> 32); the ends are where they were measured */
+static void space_size(void)
+{
+    double r[34], last = 0;
+    int v, k = 0, ok = 1, back = 1, at = -1;
+    int16_t ty, sz, dm;
+    for (v = 0; v <= 127; v++) {
+        rev_sweep(v, &ty, &sz, &dm);
+        back &= rev_sweep_pos(ty, sz) == v && (ty == ROOM) == (v < 32) && ty != SPRING && sz >= 0 && sz <= 127 &&
+                dm >= 60 && dm <= 92;
+    }
+    check(back, "SPACE > SIZE: each of the 128 positions gives ROOM (below 32) or HALL and reads back as itself");
+    for (v = 0; v <= 127; v = v == 124 ? 127 : v + (v == 28 ? 3 : v == 31 ? 1 : 4)) {   /* 0 4 .. 28 31 32 36 .. 124 127 */
+        uint32_t n = SECS(20);
+        rev_sweep(v, &ty, &sz, &dm);
+        bus_burst(ty, sz, dm, n, LOUD);
+        r[k] = rt60(bl, br, BURST, n);
+        if (r[k] <= last && ok) {
+            ok = 0;
+            at = v;
+        }
+        last = r[k++];
+    }
+    /* measured: 0.563 s at 0, 0.841 s at 31 (ROOM), 0.858 s at 32 (HALL), 6.611 s at 127 */
+    check(ok && k == 34 && fabs(r[0] / 0.563 - 1.0) <= 0.2 && fabs(r[33] / 6.611 - 1.0) <= 0.2,
+          "SPACE > SIZE: RT60 rises at each of %d positions: %.3f s (0) .. %.3f, %.3f s (31, 32) .. %.3f s (127); "
+          "first not longer at %d (bound: none; the ends 0.563, 6.611 s +-20%%)", k, r[0], r[8], r[9], r[33], at);
+}
+
 int main(void)
 {
     int t;
@@ -718,6 +748,7 @@ int main(void)
         rev_stable(t, 1);
     }
     hall_design();
+    space_size();
     rev_room_floor();
     rev_change(ROOM, SPRING);
     rev_change(SPRING, HALL);

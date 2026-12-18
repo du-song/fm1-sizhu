@@ -446,6 +446,32 @@ static void graph_fx(const track_t *t, uint16_t c)
         cv_rrect(x - 4, 85 - h, 12, 6, 3, c, T_SURF);
     }
 }
+/* SPACE (ui.c sp_*): a note and what the room does with it. The bar at the left is the note. The hatched tail is the
+ * reverb: as high as SPACE, as long as SIZE. The solid bars are ECHO's repeats, each lower by the feedback. The dots
+ * are SHIMMER: level with the tail's top at first, lifted away from it past half (its feedback) */
+static void graph_space(uint16_t c)
+{
+    int32_t sp = sp_pos(SP_SPACE), sz = sp_pos(SP_SIZE), ec = sp_pos(SP_ECHO), sh = sp_pos(SP_SHIM);
+    int32_t base = graph_ht - 8, H = graph_ht - 16, x0 = PANEL_X0 + 10, span = PANEL_W - 30;
+    int32_t len = 10 + span * sz * sz / (127 * 127), h0 = H * sp / 127, dx, n, e;
+    cv_rect(PANEL_X0 + 6, base + 1, PANEL_W - 12, 1, T_RAISE);
+    for (dx = 0; dx < len && dx < span; dx += 3) {                       /* the tail */
+        int32_t r = (len - dx) * 256 / len, h = h0 * r / 256 * r / 256;
+        if (h > 0)
+            cv_rect(x0 + 10 + dx, base - h, 1, h, c);
+        if (sh && dx % 6 == 0) {                                           /* the octave above it */
+            int32_t up = h + 5 + (sh > 64 ? (sh - 64) * (H - h - 8) / 63 * dx / span : 0);
+            if (sh >= 64 || dx * 64 < len * sh)
+                cv_rect(x0 + 10 + dx, base - clamp(up, 0, H), 2, 2, T_KEY);
+        }
+    }
+    for (n = 1, e = H * ec / 127; n <= 6 && ec; n++) {                   /* the repeats */
+        e = e * (40 + ec * 26 / 127) / 100;
+        if (e > 1 && 10 + n * 30 < span)
+            cv_rect(x0 + 10 + n * 30, base - e, 3, e, T_KEY);
+    }
+    cv_rrect(x0, base - H, 5, H, 2, c, T_SURF);                           /* the note */
+}
 /* INSERT pages (1.5, fx.c track_insert): the drives and CRUSH as their curve, input (-1.5 .. +1.5 of a voice's full
  * scale) across, output up, dry and wet blended by MIX (fx.c ins_shape: the same shape; the dry diagonal RAISE); the
  * swept ones as two cycles of their sweep, as deep as DEPTH (FLANG the squared triangle, CHOR a sine, PHASR a
@@ -1228,6 +1254,9 @@ static uint32_t graph_signature(void)
     }
     if (pg->graph == GR_MOD)
         h ^= (mod_ui_slot + 1u) * 40503u;
+    if (pg->graph == GR_SPACE)                       /* the four macros (read back from the values) */
+        h ^= (uint32_t)(sp_pos(0) + 1) * 40503u + (uint32_t)(sp_pos(1) + 1) * 7919u + (uint32_t)(sp_pos(2) + 1) * 65537u +
+             (uint32_t)(sp_pos(3) + 1) * 2246822519u;
     if (pg->graph == GR_SLCR && t->p[P_SLCR])        /* the SLICER's step playing */
         h ^= (sl[song.sel].idx + 1u) * 2654435761u;
     if (pg->graph == GR_SLOTS) {                     /* (a checksum over each slot) */
@@ -2304,6 +2333,9 @@ static void draw_graph(void)
             break;
         case GR_FX:
             graph_fx(t, c);
+            break;
+        case GR_SPACE:
+            graph_space(c);
             break;
         case GR_SLCR:
             graph_slicer(t, c);

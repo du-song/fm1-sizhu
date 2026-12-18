@@ -2133,6 +2133,6 @@ static const engine_t ENG_SIZHU = {
         {"AIR",F_PCT,0,127,78,0,0}, {"MORPH",F_PCT,0,127,0,0,0}
     },
     .presets=sz_bank, .npresets=NELEM(sz_bank),
-    .desc=sz_desc, .note_on=sz_start, .render=sz_render, .knob={P_E1,P_E2,P_E3,P_E7},
+    .desc=sz_desc, .note_on=sz_start, .render=sz_render, .knob={P_E4,P_E5,P_E6,P_E7},
     .mem=sizeof(sz_voice)*NVOICE
 };

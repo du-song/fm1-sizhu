@@ -658,7 +658,8 @@ static int lock_ui(void)
         !motion_lock_get(t, 4, P_E1, &v) && motion_lock_get(t, 0, P_E4, &v) && (t->step[4].hit & 1u) &&
         str_eq(ui.msg, "LOCKS CLEARED"));
     bad += check("the steps with a lock (the grid marks them): step 1", motion_lock_steps(3) == 1u);
-    open_family(FAM_FX);                                 /* the lock's knobs: the sound page shown last */
+    do open_family(FAM_FX); while (!str_eq(cur_page()->title, "FX"));   /* the lock's knobs: the sound page shown last
+                                                          * (past SPACE, the family's first: all parts', it locks nothing) */
     open_family(FAM_SEQ);
     frame();
     bad += check("from FX: the knobs lock DIST CHO DLY REV", lock_id(0) == P_DIST && lock_id(3) == P_REV);

@@ -21,6 +21,22 @@ Keep the FM-1 powered on. On each SiZhu track, check all four **MOD** slots (K1 
 
 **SOLO is the default.** All 27 keys play one part. Turn ALGORITHM to select T1–T4. Hold EDIT and turn K2 to change its instrument.
 
+On HOME, K1–K4 are the four playing techniques of the selected part. Their labels change with the instrument. The [technique table](#playing-techniques) lists them.
+
+An instrument from the PRESETS list or from EDIT + K2 arrives ready to play. The parts at power-on and after CLEAR ALL are set the same way.
+
+| Instrument | Voice | Key pressure |
+|---|---|---|
+| Bowed strings | LEG, one note at a time, with a short slide between notes (GLIDE 30, TIME) | Adds vibrato (K2) |
+| Flutes and reed pipes | LEG, one note at a time | Adds vibrato (K2) |
+| Sheng family | POLY | Adds vibrato (K2) |
+| Plucked strings | POLY | Adds vibrato (K2) |
+| Yangqin and percussion | POLY | Off |
+
+Press a held key harder for more vibrato. The FM-1 senses pressure on the 20 keys from F3 to C5 only. A part has one pressure value: the hardest held key sets it. For chords on a bowed or wind part, set VCE to POLY on the VOICE page. To change or stop the pressure response, use AT, ATDST and ATAMT on VOICE 3. While AT is on for the selected part, the lights of a held key's column can flicker, and the part sends its pressure to MIDI OUT as channel pressure.
+
+A project and a user preset keep the values saved in them. A MIDI Program Change and the editor load a factory sound as POLY and without the pressure settings, so written chords stay chords.
+
 Hold GLO and tap one of the four keys below. G4 is the ninth white key from the left. The selected key stays lit. Release GLO to save the layout. Positions count all keys, including black keys, from the left. Pitches assume the normal octave and no transposition.
 
 | GLO + | Parts | Key positions and destinations |
@@ -49,10 +65,34 @@ With the factory sounds, select T4 in SOLO to play all 12 sounds. On another par
 
 In the four-part layout, the last five keys (D♯5–G5) play 大锣, 钹, 堂鼓, 南梆子 and 排鼓 on T4. Transpose and scale snapping can change which sound a key triggers. For a pitched drum line, select an individual drum.
 
+## Set the space
+
+Tap FX for the SPACE page. It is the first page of FX: after power-on, one tap opens it. Its four knobs set one space for all four parts. Tap HOME to go back: K1–K4 are the playing techniques again, and the space stays as you set it.
+
+| Knob | Range | Function |
+|---|---|---|
+| K1 SPACE | OFF to 100 % | The quantity of reverb. It sets the reverb send (REV) of all four parts to the same value. |
+| K2 SIZE | ROOM, HALL, TEMPLE | One sweep from a small room to a long, dark hall. The tail becomes longer at each step, from 0.6 s to more than 6 s. |
+| K3 ECHO | OFF to 100 % | Repeats of each note. It sets the delay send (DLY) of all four parts to the same value and sets the feedback of the delay. |
+| K4 SHIM | OFF to 100 % | SHIMMER, a copy of the sound one octave higher. Up to 50 % the copy becomes louder. Above 50 % the copy also feeds back and climbs higher. |
+
+The picture on the page shows the result. The bar at the left is the note. The hatched tail is the reverb. The solid bars are the echoes. The dots are the shimmer.
+
+- **One value for all parts.** SPACE and ECHO show the highest send of the four parts. One turn replaces a balance that you set on the FX page.
+- **Shared with the effect pages.** SIZE sets TYPE, SIZE and DAMP of the REVERB page. ECHO sets FDBK of the DLY page, and TIME, COLR and MIX stay. An edit on those pages moves the knobs of SPACE. A SPRING reverb stays until you turn SIZE.
+- **ROOM to HALL.** At the change from ROOM to HALL (25 %), the tail is longer but the reverb is approximately 4 dB quieter.
+- **Instrument changes.** An instrument from the PRESETS list or from EDIT + K2 keeps the reverb and delay sends of its part. A MIDI Program Change and the editor load the factory sends (REV 15, DLY 0).
+- **Storage.** A project saves SPACE, SIZE and ECHO. SHIMMER is not saved. It is off at power-on and stays as you set it until power-off, also when you load a project.
+- **SHIMMER and the FX hold layer.** SHIMMER uses the OCT UP effect of the layer. While SHIMMER is on, the direct sound is as much as 5 dB quieter, and a part with SLICER in STUT mode plays without its repeats. A held REPEAT, REVERSE, TAPE, FREEZE, OCT UP or OCT DN replaces SHIMMER until you release it. The MENU does not stop SHIMMER.
+- **Automation.** While AUTOMATION records, the selected part records the moves of SPACE and ECHO. The other parts take the value without a record. At stop, the send of the selected part goes back to its value from before the recording, and the other parts keep the new value. The feedback that ECHO sets is not recorded. A held step on the SEQ page does not lock the knobs of SPACE.
+- **More FX pages.** Tap FX again for FX, SLICER, INSERT, INSERT 2, DLY, REVERB and CHORUS, then SPACE again. If you go to a different button and come back, FX opens the FX page that you used last.
+
+A large space makes tremolo and other fast techniques less clear. For a clear tremolo, turn SPACE or SHIMMER down.
+
 ## Shape a sound
 
 1. Turn ALGORITHM to choose T1–T4. Hold EDIT and tap E5 (14th white key) for SIZHU. Its cell on the screen reads SZ. F5 and G5 are INIT and CLEAN dialogs. While holding EDIT, turn knob 2 to browse the engine’s sounds. The PRESETS browser also lists the SiZhu sounds, with the tag SZ. For a SiZhu factory sound, the bottom line of the screen shows the instrument name without the engine name. Use LIST ALL if a category or favourites filter hides it. SiZhu factory favourites have no dedicated storage. Save edited sounds as user presets or projects.
-2. Tap EDIT to reach BODY and PLAY. BODY knobs select INST, POS, TONE, RING. POS shifts the noise band and harmonic balance or the relative strike weights. TONE sets harmonic brightness. RING lengthens resonances or raises the sustained portion of a wind or bow. ENV release separately controls damping at key-up.
+2. Tap EDIT to reach BODY and PLAY. BODY knobs select INST, POS, TONE, RING. POS, TONE and RING are on the BODY page only, not on HOME. POS shifts the noise band and harmonic balance or the relative strike weights. TONE sets harmonic brightness. RING lengthens resonances or raises the sustained portion of a wind or bow. ENV release separately controls damping at key-up.
 3. See the technique table below for the instrument-specific PLAY controls.
 4. GLO + knobs 1–4 set part levels. The first four black keys with GLO toggle mutes. Use the existing FX, sequencer, motion and modulation pages. Default MIDI IN CH1–4 addresses T1–T4 independently of splits. CC74 moves TONE, CC64 sustains, and pitch bend, CC1 and pressure use Felucca’s expression and modulation paths. Use the matrix to assign expression. MIN KIT has fixed base pitches. The existing DRUM engine retains its own grid and GM kit. ADPCM is enabled and can be costly at high polyphony. DIGITAL remains available via upstream FM6 conversion.
 
@@ -62,12 +102,12 @@ MENU → TUNING holds the tuning of the project. TUNE moves all parts by −50 t
 
 ## Playing techniques
 
-From HOME, tap EDIT twice for PLAY. HOME also exposes K4. The four labels below come from the firmware’s PLAY descriptors. Operational labels stay in English. The MIDI editor uses ASCII names. INST numbers in this table start at 00. The device list starts at 1.
+K1–K4 on HOME are the four PLAY controls. From HOME, tap EDIT twice for the PLAY page with the same four. The four labels below come from the firmware’s PLAY descriptors. Operational labels stay in English. The MIDI editor uses ASCII names. INST numbers in this table start at 00. The device list starts at 1.
 
 * For 古筝, try holding a note with K1 near 70% for 摇指. Add K4 for 泛音 or raise K3 before a new note for 刮奏.
 * On 竹笛, K4 笛型 blends 梆笛 at 0% through to 曲笛 at 100%. On 阮, K4 琴型 blends 中阮 at 0% through to 大阮 at 100%.
 * For 巴乌, keep K2 low and raise K4 to hear a trill. Set K3 before a fresh press to hear the slide.
-* Changing INST directly keeps the knob positions. Choose a factory preset again to recall its starting values.
+* Changing INST directly keeps the knob positions, the voice mode and the pressure settings. Choose a factory preset again to recall its starting values.
 
 <!-- PLAY TABLE -->
 | ID | INST | Instrument | K1 | K2 | K3 | K4 | Listening cue |
@@ -139,4 +179,4 @@ Look for the `.fwsc` package in the release directory under `src/build/`. The te
 
 ## Hardware checks
 
-Simulator, host storage and simulated MIDI tests do not verify physical USB timing, audio output or power-cycle behavior on a real FM-1.
+Simulator, host storage and simulated MIDI tests do not verify physical USB timing, audio output or power-cycle behavior on a real FM-1. SHIMMER on the SPACE page keeps the effects of the FX hold layer in operation all the time: its processor load with eight voices and a long reverb has no test on a real FM-1.

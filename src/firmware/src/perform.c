@@ -90,6 +90,10 @@ static volatile uint32_t perf_mask;   /* main: the FX button's bit while its lay
 static volatile uint32_t kb_mask;     /* main: the button bits whose hold makes keys a layer's (ui_layer.c), 0 = none */
 static volatile uint8_t kb_lock;      /* main: a layer locked open (#83, no button held): 1 keys are the layer's, 2 FX's */
 static volatile uint8_t perf_solo;    /* main: tracks soloed in the GLO layer (the others muted as by a black key) */
+static volatile uint8_t perf_shim;    /* main: SPACE > SHIMMER 0..127 (ui.c sp_set): OCT UP while the layer plays no buffer
+                                       * effect of its own. 1..64 its level, above 64 its feedback too; the menu and
+                                       * FX + OCT- leave it. Not stored: 0 at power-on */
+static volatile uint8_t perf_shim_on; /* ISR: OCT UP runs for SPACE > SHIMMER alone (the layer's KNOB 4 stays DEPTH) */
 static volatile uint8_t perf_kill;    /* main: every effect off (the menu, a dialog, UBOOT) */
 static volatile int8_t perf_k[4];     /* main: the knob macros, 0 = untouched: FILTER -100..100 (- LPF, + HPF),
                                        * CRUSH 0..100, THROW 0..100, DEPTH cut 0..100 (the buffer effects' level) */
@@ -130,6 +134,8 @@ static struct {
     uint32_t gp[2], gs[2];             /* FREEZE: grain positions (samples), starts (frames) */
     uint32_t hph, hinc;                /* OCT UP / DN: tap A's place in the sweep (Q32), its step a sample */
     int32_t hfb;                       /* .. the shimmer now, Q15 (glides to KNOB 4's a block at a time) */
+    int32_t hw;                        /* .. its share when it plays, Q15: full for the layer's key, SPACE > SHIMMER's level */
+    uint8_t shim;                      /* .. it plays for SPACE > SHIMMER alone this block */
     int32_t w, tw, hl, hr;             /* the buffer's share and its target, Q15; the first of a pair */
     /* the filters, CRUSH, THROW, mutes */
     int32_t lc, hc, la, ha;            /* cutoffs (Q8 index) and shares (Q15) of LPF and HPF */
@@ -303,6 +309,10 @@ static __attribute__((noinline)) int perf_begin(uint32_t n)
     uint32_t held = perf_kill ? 0u : (perf_held | perf_latched | (perf_solo ? (~(uint32_t)perf_solo & 15u) << PF_M1 : 0u)) & perf_avail();
     uint32_t q, k, ph0, bnd;
     int32_t m;
+    pf.shim = perf_shim && !(held & PF_BUF);        /* SPACE > SHIMMER: OCT UP, unless the layer plays the buffer itself */
+    if (pf.shim)
+        held |= PF_BIT(PF_OUP);
+    perf_shim_on = pf.shim;
     if (!held && !pf.busy && !(perf_k[0] | perf_k[1] | perf_k[2])) {   /* idle: the clock only */
         pf.ph += n;
         pf.sync = 0;
@@ -618,7 +628,7 @@ static inline void perf_buf(int32_t *pl, int32_t *pr)
         perf_harm(l, r, &yl, &yr);
         on = 2;                                     /* (KNOB 4 is the shimmer: the level stays full) */
     }
-    pf.tw = on && pf.src != PF_N ? on == 2 ? 32768 : 32768 - perf_k[3] * 327 : 0;
+    pf.tw = on && pf.src != PF_N ? on == 2 ? pf.hw : 32768 - perf_k[3] * 327 : 0;
     pf.w += clamp(pf.tw - pf.w, -SL_SLOPE, SL_SLOPE);
     if (pf.w) {
         *pl = pf_mix(l, yl, pf.w);
@@ -640,7 +650,7 @@ static inline int32_t pf_svf(int32_t x, int32_t *z, const int16_t *c, int hp)
 static __attribute__((noinline)) void perf_switch(uint32_t a) { perf_buf_select(perf_pick(a)); }
 
 /* the UI: OCT UP / DN is the buffer effect playing (KNOB 4 is its shimmer, the card says so) */
-static int perf_harm_on(void) { return (PF_HARM >> perf_pick(perf_act)) & 1u; }
+static int perf_harm_on(void) { return !perf_shim_on && ((PF_HARM >> perf_pick(perf_act)) & 1u); }
 
 /* FLANGER / PHASER: the sweep's place at this block's first sample, a cycle every `s` 1/16s of the transport's clock
  * (pf.ph: in time with the bars while playing), and its step a sample (*inc) */
@@ -657,7 +667,7 @@ static inline uint32_t pf_tri(uint32_t q)
     return t < 32768u ? t << 1 : (65535u - t) << 1;
 }
 /* the share a FLANGER / PHASER fades to: KNOB 4 DEPTH (its shimmer while OCT UP / DN plays: full) */
-static int32_t perf_mod_depth(void) { return (PF_HARM >> perf_pick(perf_act)) & 1u ? 32768 : 32768 - perf_k[3] * 327; }
+static int32_t perf_mod_depth(void) { return perf_harm_on() ? 32768 : 32768 - perf_k[3] * 327; }
 
 /* FLANGER on one side c: x in, the line read at the sweep's place q (see the top) */
 static inline int32_t fl_side(uint32_t c, int32_t x, uint32_t q)
@@ -752,7 +762,13 @@ static __attribute__((noinline)) void perf_block(int32_t *bl, int32_t *br, uint3
     hold = sh - 3u;
     if (pf.split)
         perf_switch(a);
-    pf.hfb += clamp(perf_k[3] * HB_FB - pf.hfb, -512, 512);   /* OCT UP / DN's shimmer glides (~40 ms) */
+    {   /* OCT UP / DN: the layer's key plays it in full with KNOB 4 its shimmer; SPACE > SHIMMER alone: its own level
+         * and, past half, its own shimmer */
+        int own = !pf.shim, s = perf_shim;
+        int32_t fb = own ? perf_k[3] * HB_FB : s > 64 ? (s - 64) * (100 * HB_FB) / 63 : 0;
+        pf.hw = own || s >= 64 ? 32768 : s * 512;
+        pf.hfb += clamp(fb - pf.hfb, -512, 512);        /* the shimmer glides (~40 ms) */
+    }
     for (i = 0; i < n; i++) {
         int32_t l = bl[i], r = br[i];
         if (i == pf.split) {

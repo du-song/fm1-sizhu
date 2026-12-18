@@ -1413,6 +1413,103 @@ static void set_engine_of(track_t *t, uint32_t ei)
 }
 
 static void apply_preset(uint32_t pi) { apply_preset_to(TSEL, pi); }
+
+/* SiZhu: how a part plays its instrument, set after a sound load at the panel (the PRESETS list, EDIT + KNOB 2,
+ * power-on, CLEAR ALL). A bow or a pipe has one voice: LEG, and a bow slides between its notes (GLIDE 30, TIME).
+ * A sheng plays chords and stays POLY, as the plucked and struck instruments do. The keys' pressure (VOICE 3) adds
+ * to E6, the vibrato of the instrument (not on the yangqin, where E6 is the bounce of the hammers, and not on
+ * percussion). A load that plays written notes (MIDI Program Change, the editor, Studio's metadata, a project's
+ * own values) does not call this: its chords stay chords. A part of another engine: nothing */
+static void sz_play_defaults(track_t *t)
+{
+    uint32_t id = (uint32_t)t->p[P_E0] % NELEM(sz_bodies), kind = sz_bodies[id].kind;
+    int pipe = (kind == SZ_AIR || kind == SZ_REED) &&
+               id != 22 && id != SZ_BASS_SHENG && id != SZ_LUSHENG && id != SZ_ZHONGSHENG;
+    if (t->eng_req % NENGINES != ENGI_SIZHU)
+        return;
+    if (kind == SZ_BOW) {
+        t->p[P_VOICE] = V_LEGATO;
+        t->p[P_GLMODE] = 1;
+        t->p[P_GLIDE] = 30;
+    } else if (pipe) {
+        t->p[P_VOICE] = V_LEGATO;
+    }
+    if (kind < SZ_HIT && id != 11) {
+        t->p[P_ATSNS] = 5;
+        t->p[P_ATDST] = MD_E1 + 5;
+        t->p[P_ATAMT] = pipe ? 46 : 42;
+    }
+}
+/* SPACE (FX's first page): four macros over what the buses already have, so a project keeps SPACE, SIZE and ECHO.
+ * SPACE: every part's reverb send. ECHO: every part's delay send, the delay's feedback with it (40 .. 66). SIZE: one
+ * sweep of the reverb, a longer tail at every step (fx.c rev_sweep: ROOM below 32, HALL from there, TEMPLE the dark
+ * end above 104). SHIMMER: perform.c perf_shim (not stored).
+ * A position is read back from the values, so an edit on FX, DLY or REVERB moves the knob; SPRING shows until SIZE
+ * turns. The sends go through motion_capture, as FX's own knobs: the selected part's records while AUTOMATION is
+ * armed, the others' become what their automation returns to */
+enum { SP_SPACE, SP_SIZE, SP_ECHO, SP_SHIM };
+static const param_desc_t SP_DESC = PD("", F_PCT, 0, 127, 0);
+static int32_t sp_pos(uint32_t k)
+{
+    int32_t v = 0;
+    uint32_t i, id = k == SP_SPACE ? P_REV : P_DLY;
+    if (k == SP_SHIM)
+        return perf_shim;
+    if (k == SP_SIZE)
+        return rev_sweep_pos(song.g[G_RTYPE], song.g[G_RSIZE]);
+    for (i = 0; i < NTRK; i++)
+        if (trk[i].p[id] > v)
+            v = trk[i].p[id];
+    return v;
+}
+static void sp_set(uint32_t k, int32_t v)
+{
+    uint32_t i, id = k == SP_SPACE ? P_REV : P_DLY;
+    v = clamp(v, 0, 127);
+    if (k == SP_SHIM) {
+        perf_shim = (uint8_t)v;
+    } else if (k == SP_SIZE) {
+        rev_sweep(v, &song.g[G_RTYPE], &song.g[G_RSIZE], &song.g[G_RDAMP]);
+    } else {
+        for (i = 0; i < NTRK; i++) {
+            trk[i].p[id] = (int16_t)v;
+            motion_capture(&trk[i], id, (int16_t)v);
+        }
+        if (k == SP_ECHO)
+            song.g[G_DFDBK] = (int16_t)(40 + v * 26 / 127);
+    }
+}
+static const char *sp_card(uint32_t k, char *val, const char **unit, int32_t *ratio)
+{
+    static const char *const LABEL[4] = {"SPACE", "SIZE", "ECHO", "SHIM"};
+    int32_t v = sp_pos(k);
+    *unit = "";
+    *ratio = v * 1000 / 127;
+    if (k == SP_SIZE)
+        str_cpy(val, song.g[G_RTYPE] == 1 ? "SPRING" : v < 32 ? "ROOM" : v <= 104 ? "HALL" : "TEMPLE", 8);
+    else if (!v)
+        str_cpy(val, "OFF", 8);
+    else
+        param_format(&SP_DESC, v, val, unit);
+    return LABEL[k & 3u];
+}
+
+/* a sound of the panel's lists into the selected track, with SiZhu's way to play it: one load, one undo. A SiZhu part
+ * keeps its reverb and delay sends (the SPACE page's) */
+static void apply_preset_played(uint32_t pi)
+{
+    track_t *t = TSEL;
+    int sz = t->eng_req % NENGINES == ENGI_SIZHU;
+    int16_t rev = t->p[P_REV], dly = t->p[P_DLY];
+    load_begin(t, UNDO_SOUND);
+    apply_preset_to(t, pi);
+    sz_play_defaults(t);
+    if (sz && t->eng_req % NENGINES == ENGI_SIZHU) {  /* the space is set for the session (SPACE), not by the */
+        t->p[P_REV] = rev;                            /* instrument: every sz_bank row has the same two sends */
+        t->p[P_DLY] = dly;
+    }
+    load_end(t);
+}
 static void set_engine(uint32_t ei) { set_engine_of(TSEL, ei); }
 
 /* CLEAN INIT (1.5.5, #190): the engine's basic sound, nothing added: E1..E8 at the engine's own defaults (not its first
@@ -1672,7 +1769,7 @@ static void preset_go(uint32_t n)                    /* load list index n into t
     } else {
         if (e != TSEL->eng_req)
             select_engine(e);
-        apply_preset(k);
+        apply_preset_played(k);
     }
     preset_hinted();
 }
@@ -1704,7 +1801,7 @@ static void eng_list_step(int32_t direction)         /* the next / previous soun
     if (n < np) {
         for (k = 0; preset_orig(ENGINES[e], k) != k || n--; k++)   /* the n-th shown preset */
             ;
-        apply_preset(k);
+        apply_preset_played(k);
     } else {
         n -= np;
         for (k = 0; k < UP_SLOTS; k++)
