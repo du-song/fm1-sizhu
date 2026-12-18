@@ -57,7 +57,7 @@
 </section>
 <section id="guide" hidden>
   <article class="demo" id="demo">
-    <h2 data-zh="看它演奏" data-zh-hant="看它演奏">Watch it played</h2>
+    <h2 data-zh="演奏示范" data-zh-hant="演奏示範">Playing demo</h2>
     <p data-zh="七个短场景，演示琴键和旋钮的用法；实时渲染。" data-zh-hant="七個短場景，示範琴鍵和旋鈕的用法；即時渲染。">Seven short scenes demonstrating keys and knobs in use; rendered realtime.</p>
     <div class="demoScenes" id="demoScenes" role="group" aria-label="Scenes"></div>
     <div class="demoHead"><strong id="demoTitle"></strong><span id="demoInst"></span></div>
@@ -93,7 +93,7 @@
     <p data-zh="转动 ALGORITHM 选择声部，按住 EDIT 转动 K2 更换乐器。按住 GLO 转动 K1–K4，分别调整四个声部的音量。" data-zh-hant="轉動 ALGORITHM 選擇聲部，按住 EDIT 轉動 K2 更換樂器。按住 GLO 轉動 K1–K4，分別調整四個聲部的音量。">Turn ALGORITHM to select a part. Hold EDIT and turn K2 to change instruments. Hold GLO and turn K1–K4 to adjust the four part levels.</p>
   </article>
   <article>
-    <h2 data-zh="播放 MIDI 文件" data-zh-hant="播放 MIDI 檔案">Play a MIDI file</h2>
+    <h2 data-zh="把 MIDI 文件转成工程" data-zh-hant="把 MIDI 檔案轉成專案">Turn a MIDI file into projects</h2>
     <p data-zh="编曲室可以把标准 MIDI 文件（.mid）转换成 FM-1 的工程。" data-zh-hant="編曲室可以把標準 MIDI 檔案（.mid）轉換成 FM-1 的專案。">Studio changes a Standard MIDI File (.mid) into projects for the FM-1.</p>
     <ol>
       <li data-zh="在编曲室点「导入文件」，选择 .mid 文件。" data-zh-hant="在編曲室點選「匯入檔案」，選擇 .mid 檔案。">In Studio, click “Import file” and select the .mid file.</li>
@@ -101,8 +101,19 @@
       <li data-zh="点「试听」听效果，需要时修改音符。" data-zh-hant="點「試聽」聽效果，需要時修改音符。">Click “Play” to listen. Change the notes if necessary.</li>
       <li data-zh="连接 FM-1，点「安装到 FM-1」，把工程写入槽位。" data-zh-hant="連接 FM-1，點選「安裝到 FM-1」，把專案寫入槽位。">Connect the FM-1 and click “Install on FM-1” to put the project into a slot.</li>
     </ol>
-    <p data-zh="一个工程有 64 步，所以一个文件最多变成四个工程，每个槽位一个。每一步最多四个音。弯音、控制器和中途的速度变化不会导入。FM-1 的 USB DISK 页面（连按 SAVE，PROJECT 之后的一页）可以直接播放 U 盘里的 MIDI 文件：第 10 通道用打击乐组，另外三个音符最多的通道用 Studio 会选的乐器。按 PLAY 停止，各轨道恢复原来的音色。REPEAT 可以重复这个文件，或接着播放文件夹里的下一个文件。在 TRKS 行用 KNOB 1 到 4 把轨道设为 PATTERN，这些轨道就和文件一起播放自己的步进序列：音序器从文件的第一拍开始，跟随文件的速度和速度变化。" data-zh-hant="一個專案有 64 步，所以一個檔案最多變成四個專案，每個槽位一個。每一步最多四個音。彎音、控制器和中途的速度變化不會匯入。FM-1 的 USB DISK 頁面（連按 SAVE，PROJECT 之後的一頁）可以直接播放隨身碟裡的 MIDI 檔案：第 10 通道用打擊樂組，另外三個音符最多的通道用 Studio 會選的樂器。按 PLAY 停止，各軌道恢復原來的音色。REPEAT 可以重複這個檔案，或接著播放資料夾裡的下一個檔案。在 TRKS 行用 KNOB 1 到 4 把軌道設為 PATTERN，這些軌道就和檔案一起播放自己的步進序列：音序器從檔案的第一拍開始，跟隨檔案的速度和速度變化。">A project holds 64 steps, so one file gives a maximum of four projects, one for each slot. A step holds four notes. Pitch bend, controllers and later tempo changes are not imported. On the FM-1, the USB DISK page (tap SAVE: the page after PROJECT) plays a MIDI file from a USB stick or another USB disk: channel 10 on the percussion kit and the three busiest other channels with the instruments that Studio would choose. PLAY stops it, and the tracks get their sounds back. REPEAT plays the file again or the next file of the folder. Set tracks to PATTERN with KNOB 1 to 4 on the TRKS row, and they play their own patterns with the file: the sequencer starts on the file's first beat and follows its tempo and tempo changes.</p>
+    <p data-zh="一个工程有 64 步，所以一个文件最多变成四个工程，每个槽位一个。每一步最多四个音。弯音、控制器和中途的速度变化不会导入。" data-zh-hant="一個專案有 64 步，所以一個檔案最多變成四個專案，每個槽位一個。每一步最多四個音。彎音、控制器和中途的速度變化不會匯入。">A project holds 64 steps, so one file gives a maximum of four projects, one for each slot. A step holds four notes. Pitch bend, controllers and later tempo changes are not imported.</p>
     <a href="/studio/"><span data-zh="打开编曲室" data-zh-hant="開啟編曲室">Open Studio</span> →</a>
+  </article>
+  <article>
+    <h2 data-zh="在 FM-1 上播放 MIDI" data-zh-hant="在 FM-1 上播放 MIDI">Play a MIDI file on the FM-1</h2>
+    <p data-zh="FM-1 可以直接播放 USB 磁盘里的 MIDI 文件，不需要转换。" data-zh-hant="FM-1 可以直接播放 USB 磁碟裡的 MIDI 檔案，不需要轉換。">The FM-1 can play a MIDI file from a USB disk directly, with no conversion.</p>
+    <ol>
+      <li data-zh="把 .mid 文件复制到 U 盘、读卡器或 SSD：FAT32 或 exFAT 格式，MBR 分区（不是 GPT）。" data-zh-hant="把 .mid 檔案複製到隨身碟、讀卡機或 SSD：FAT32 或 exFAT 格式，MBR 分割（不是 GPT）。">Copy .mid files to a USB stick, card reader or SSD: FAT32 or exFAT, with the MBR scheme (not GPT).</li>
+      <li data-zh="磁盘需要供电：用带充电口的 OTG Y 线，或带电源的 USB 集线器。" data-zh-hant="磁碟需要供電：用帶充電口的 OTG Y 線，或帶電源的 USB 集線器。">The disk needs power: an OTG Y cable with a charger, or a powered hub.</li>
+      <li data-zh="连按 SAVE，直到出现 USB DISK（PROJECT 之后的一页），把 PORT 设为 DISK。" data-zh-hant="連按 SAVE，直到出現 USB DISK（PROJECT 之後的一頁），把 PORT 設為 DISK。">Tap SAVE until USB DISK shows (the page after PROJECT). Set PORT to DISK.</li>
+      <li data-zh="选择文件，按 OCT+ 播放，按 PLAY 停止。" data-zh-hant="選擇檔案，按 OCT+ 播放，按 PLAY 停止。">Select a file and push OCT+. PLAY stops it.</li>
+    </ol>
+    <p data-zh="第 10 通道用打击乐组，另外三个音符最多的通道用编曲室会选的乐器。REPEAT 可以重复这个文件，或接着播放文件夹里的下一个文件。在 TRKS 行用 K1–K4 把轨道设为 PATTERN，这些轨道就和文件一起播放你自己的步进序列，跟随文件的速度。每次开机，PORT 都回到 COMPUTER，从网站安装照常可用。" data-zh-hant="第 10 通道用打擊樂組，另外三個音符最多的通道用編曲室會選的樂器。REPEAT 可以重複這個檔案，或接著播放資料夾裡的下一個檔案。在 TRKS 行用 K1–K4 把軌道設為 PATTERN，這些軌道就和檔案一起播放你自己的步進序列，跟隨檔案的速度。每次開機，PORT 都回到 COMPUTER，從網站安裝照常可用。">Channel 10 plays on the percussion kit, and the three busiest other channels play with the instruments that Studio would choose. REPEAT plays the file again, or the next file of the folder. On the TRKS row, turn K1–K4 to set a track to PATTERN: it plays your own pattern with the file, at the file's tempo. At each power-on, PORT is COMPUTER again, so installing from this website works as before.</p>
   </article>
   <article>
     <h2 data-zh="备份与工程兼容性" data-zh-hant="備份與專案相容性">Backups and compatibility</h2>
