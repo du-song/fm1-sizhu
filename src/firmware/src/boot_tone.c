@@ -20,6 +20,7 @@ static struct {
     uint32_t t0;                        /* fm1_ms at the note */
     uint8_t on, wait, held, letters, lit;   /* the track lent; the note not yet started; D5 held; the letters running;
                                          * the letters at rest (bits) */
+    uint8_t step[5];                    /* each letter's flash step drawn (0: none yet) */
 } bt;
 
 /* the note, once the project's load has released its tracks (autosave_boot leaves panic_req for the next block, which
@@ -81,10 +82,13 @@ static void boot_tone_start(void)
     fm1_irq_on();
     bt.on = bt.wait = 1;
     bt.held = bt.letters = bt.lit = 0;
+    for (i = 0; i < 5u; i++)
+        bt.step[i] = 0;
     boot_tone_note();
 }
 
-/* the splash loop (main.c, every 10 ms): each letter as its string sounds, a short flash, then the splash's colour */
+/* the splash loop (main.c, every 10 ms): each letter as its string sounds, a short flash in five steps, then the
+ * splash's colour; a letter is drawn again only at its next step */
 static void boot_letters(void)
 {
     uint32_t i, ms, gap = sz_zheng_gap(BT_GLIS, 0);
@@ -93,13 +97,17 @@ static void boot_letters(void)
         return;
     ms = fm1_ms - bt.t0;
     for (i = 0; i < 5u; i++) {
-        uint32_t at = (i * gap * 1000u + FS / 2u) / FS, dt;
+        uint32_t at = (i * gap * 1000u + FS / 2u) / FS, dt, step;
         if (ms < at || ((bt.lit >> i) & 1u))
             continue;
         dt = ms - at;
-        if (dt >= BT_FLASH_MS)
+        step = dt >= BT_FLASH_MS ? 6u : 1u + dt * 5u / BT_FLASH_MS;   /* 1..5 the flash, 6 at rest */
+        if (step == bt.step[i])
+            continue;
+        bt.step[i] = (uint8_t)step;
+        if (step == 6u)
             bt.lit |= (uint8_t)(1u << i);
-        splash_letter(i, dt < BT_FLASH_MS ? ux_mix(T_TEXT, T_THEME, (int32_t)(dt * 100u / BT_FLASH_MS)) : T_THEME);
+        splash_letter(i, step == 6u ? T_THEME : ux_mix(T_TEXT, T_THEME, (int32_t)((step - 1u) * 20u)));
     }
 }
 

@@ -912,6 +912,8 @@ static __attribute__((noinline)) void kt_block(void)
 static void seq_start(void)
 {
     uint32_t i;
+    loan_return();                                  /* SiZhu: the power-on sound's track back before motion_begin
+                                                     * copies the tracks (MOTION's base), as mp_seq_start does */
 #if SIZHU_STICK
     mp_seq_start();                                 /* (a MIDI file playing stops: MIDI Start, the editor's PLAY) */
 #endif
@@ -1482,8 +1484,10 @@ static void events_block(uint32_t n)
             if (clock_mode == source) {
                 if (status == 0xF8u)
                     midi_clock_pulse(ms);
-                else
+                else {
+                    loan_return();                   /* SiZhu: Start, Continue, Stop end the power-on sound */
                     midi_clock_transport(status, ms);
+                }
             }
         } else {
             if (status < 0xF0u)

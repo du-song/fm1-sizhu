@@ -168,7 +168,8 @@ static void fm1_main(void)
     }
     autosave_boot(boot_clean);                /* (1.2) the last session's music, under the splash */
     boot_tone_start();                        /* SiZhu: the power-on sound (boot_tone.c) */
-    for (ms = 0; ms < 400u; ms += 10u) {      /* the splash; the pot followed (MIDI IN plays under it) */
+    for (ms = fm1_ms; fm1_ms - ms < 400u;) {  /* the splash, 400 ms on the clock (SiZhu: the letters' drawing does not
+                                               * make it longer); the pot followed (MIDI IN plays under it) */
         fm1_delay_ms(10);
         master_poll();
         boot_letters();                       /* SiZhu: the name, a letter for each string */

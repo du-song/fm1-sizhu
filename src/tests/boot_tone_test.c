@@ -160,6 +160,39 @@ static void midi_first(void)
     for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "early MIDI IN: letter %u", i);
 }
 
+/* a knob during the ring: the loan ends before its turn acts (panel_enc) */
+static void knob_ends(void)
+{
+    boot(1);
+    keep_own();
+    run_to(700);
+    web_enc(EN_ALGO, 3);                                /* ALGORITHM: the track, T1 -> T4, the lent one */
+    run_ms(20);
+    CHECK(loan.k == 0xFFu, "a knob gives the track back");
+    CHECK(is_own(&trk[3]), "track 4 as before after a knob");
+}
+
+/* a sequencer start in the audio ISR (MIDI Start, the count-in): the track back before motion_begin copies it */
+static void start_ends(void)
+{
+    boot(1);
+    keep_own();
+    run_to(700);
+    seq_start();
+    CHECK(loan.k == 0xFFu && is_own(&trk[3]), "seq_start gives the track back first");
+    seq_stop();
+    boot_tone_off = 0;
+    boot_motion = 1;
+    song.sel = 3;                                       /* track 4 selected: track 3 is lent */
+    run_ms(20);
+    memcpy(own, trk[2].p, sizeof own);
+    own_eng = trk[2].eng_req; own_preset = trk[2].preset; own_user = trk[2].user;
+    boot_tone_start();
+    CHECK(loan.k == 2u, "track 4 selected: track 3 lent (%u)", loan.k);
+    run_ms(BT_END_MS + 200u);
+    CHECK(loan.k == 0xFFu && is_own(&trk[2]), "track 3 back as before");
+}
+
 /* PLAY (here the transport, as an external start) during the ring: the note let go, the track back */
 static void play_ends(void)
 {
@@ -240,10 +273,11 @@ static int child(void (*f)(void))
 
 int main(void)
 {
-    static void (*const cases[])(void) = {clean_boot, key_ends, midi_ends, midi_first, play_ends, load_ends, gates,
-                                                letters_exact};
-    static const char *const names[] = {"clean boot", "a key", "MIDI IN", "MIDI IN first", "PLAY", "a load",
-                                                "the gates", "the letters"};
+    static void (*const cases[])(void) = {clean_boot, key_ends, midi_ends, midi_first, knob_ends, start_ends,
+                                                play_ends, load_ends, gates, letters_exact};
+    static const char *const names[] = {"clean boot", "a key", "MIDI IN", "MIDI IN first", "a knob",
+                                                "a sequencer start, track 3", "PLAY", "a load", "the gates",
+                                                "the letters"};
     int bad = 0;
     for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++)
         if (!child(cases[i])) { printf("FAIL boot tone: %s\n", names[i]); bad++; }
