@@ -66,7 +66,7 @@ static void put(const char *path, const uint8_t *data, uint32_t n)
 }
 
 /* the player's files (firmware/src/midi_player.c; tests/ui_test.c test_stick_player): in Zeta, played in this order */
-static uint8_t smf[512];
+static uint8_t smf[4096];
 static uint32_t smf_n;
 static void smf_hdr(uint32_t fmt, uint32_t ntrk, uint32_t div)
 {
@@ -136,6 +136,68 @@ static void player_files(void)
     put("Zeta/play/h empty.mid", SMF, sizeof SMF);
 }
 
+/* the patterns with a file (tests/ui_test.c test_stick_lead): in Zeta/lead, format 0, 96 a quarter, channel 1 a note
+ * on each quarter (an eighth long); each event (tick, bytes) sorted by tick into one MTrk */
+static struct { uint32_t tick; uint8_t b[7], n; } lev[512];
+static uint32_t lev_n;
+static void lev_put(uint32_t tick, uint32_t n, uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3, uint8_t b4, uint8_t b5,
+                    uint8_t b6)
+{
+    const uint8_t b[7] = {b0, b1, b2, b3, b4, b5, b6};
+    lev[lev_n].tick = tick;
+    lev[lev_n].n = (uint8_t)n;
+    memcpy(lev[lev_n].b, b, n);
+    lev_n++;
+}
+static void lev_tempo(uint32_t tick, uint32_t us) { lev_put(tick, 6, 0xFF, 0x51, 3, (uint8_t)(us >> 16), (uint8_t)(us >> 8), (uint8_t)us, 0); }
+static void lev_file(const char *path, uint32_t quarters, int drums)
+{
+    static uint8_t ev[4000];
+    uint32_t q, i, j, n = 0, at = 0;
+    lev_put(0, 2, 0xC0, 73, 0, 0, 0, 0, 0);       /* (flute: dizi) */
+    for (q = 0; q < quarters; q++) {
+        lev_put(q * 96u, 3, 0x90, (uint8_t)(60u + q % 12u), 100, 0, 0, 0, 0);
+        lev_put(q * 96u + 48u, 3, 0x80, (uint8_t)(60u + q % 12u), 0, 0, 0, 0, 0);
+        if (drums)
+            lev_put(q * 96u, 3, 0x99, 36, 100, 0, 0, 0, 0);
+    }
+    lev_put(quarters * 96u, 3, 0xFF, 0x2F, 0, 0, 0, 0, 0);
+    for (i = 1; i < lev_n; i++)                 /* (by tick, in the order put on a tie) */
+        for (j = i; j && lev[j - 1u].tick > lev[j].tick; j--) {
+            lev[sizeof lev / sizeof lev[0] - 1u] = lev[j];
+            lev[j] = lev[j - 1u];
+            lev[j - 1u] = lev[sizeof lev / sizeof lev[0] - 1u];
+        }
+    for (i = 0; i < lev_n; i++) {
+        uint32_t d = lev[i].tick - at, k = 0;
+        uint8_t v[5];
+        at = lev[i].tick;
+        v[k++] = (uint8_t)(d & 0x7Fu);
+        while (d >>= 7)
+            v[k++] = (uint8_t)(0x80u | (d & 0x7Fu));
+        while (k)
+            ev[n++] = v[--k];
+        memcpy(ev + n, lev[i].b, lev[i].n);
+        n += lev[i].n;
+    }
+    smf_hdr(0, 1, 96), smf_trk(ev, n, 0);
+    put(path, smf, smf_n);
+    lev_n = 0;
+}
+static void lead_files(void)
+{
+    check(f_mkdir("Zeta/lead"), "mkdir");
+    lev_tempo(0, 468750);                       /* a: 128 BPM (a quarter of 20671.875 samples), 4/4, the drums */
+    lev_put(0, 7, 0xFF, 0x58, 4, 4, 2, 24, 8);
+    lev_file("Zeta/lead/a steady.mid", 64, 1);
+    lev_tempo(0, 600000);                       /* b: 100 BPM, 150 on beat 8, 90 in beat 12, 120 in beat 16 */
+    lev_tempo(8u * 96u, 400000);
+    lev_tempo(12u * 96u + 48u, 666667);
+    lev_tempo(16u * 96u + 24u, 500000);
+    lev_file("Zeta/lead/b tempo.mid", 24, 0);
+    lev_file("Zeta/lead/c short.mid", 8, 0);    /* c: two bars at 120 BPM (no tempo: the default) */
+}
+
 int main(int argc, char **argv)
 {
     static FATFS fs;
@@ -166,6 +228,7 @@ int main(int argc, char **argv)
     check(f_chmod("System Volume Information", AM_HID | AM_SYS, AM_HID | AM_SYS), "chmod");
     check(f_mkdir("Zeta"), "mkdir");
     player_files();
+    lead_files();
     check(f_mkdir("alpha"), "mkdir");
     check(f_mkdir("alpha/deep"), "mkdir");
     put("alpha/Inner.midi", SMF, sizeof SMF);

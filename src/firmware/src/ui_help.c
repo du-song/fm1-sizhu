@@ -48,7 +48,7 @@ static const struct { const char *title, *hint; } HELP_PAGE[] = {
     {"PHRASES", "[K1]PHRASE[OCT+]LOAD[SAVE]PROJECT"},
     {"PROJECT", "[K2]ERASE[K3]LOAD[K4]SAVE"},   /* (1.5.5, #199: ERASE; 1.8: LOAD) */
 #if SIZHU_STICK
-    {"USB STICK", "[PRESETS]ROW[OCT+]PLAY[PLAY]STOP"},   /* (SiZhu: ui_stick.c) */
+    {"USB STICK", "[PRESETS]ROW[OCT+]PLAY[K1-4]TRACKS"},   /* (SiZhu: ui_stick.c) */
 #endif
     {"TOOLS", "[K1]CLEAR[K2]INIT, CLEAN[OCT+]DO"},   /* (1.5.5, #190: KNOB 2 on, CLEAN INIT) */
     {"ARP", "[K1]MODE[KEYS]CHORD[ARP]ARP 2"},

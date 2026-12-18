@@ -50,8 +50,11 @@ static volatile uint8_t kb_asleep;       /* MENU > SCREEN OFF (ui.c): the screen
 static uint8_t last_note = 60;
 static volatile uint8_t transport_req;   /* 1 start, 2 stop, 3 restart (from the UI) */
 #if SIZHU_STICK
-static void mp_block(uint32_t n);            /* SiZhu: a MIDI file from the USB stick plays (midi_player.c) */
-static void mp_seq_start(void);              /* .. and stops when the sequencer starts */
+static uint32_t mp_block(uint32_t n);        /* SiZhu: a MIDI file from the USB stick plays (midi_player.c): the grid
+                                              * units it moves the sequencer it leads (LEAD_ON, fx.c) */
+static void mp_seq_start(void);              /* .. it stops when the sequencer starts from elsewhere */
+static void mp_lead_cut(void);               /* .. or when the sequencer it leads stops from elsewhere */
+static uint8_t seq_skip;                     /* .. the tracks it plays while it leads: no steps, MOTION or recording */
 #endif
 static volatile uint8_t step_record_mask; /* transient per-track STEP REC; never live-write at the playhead */
 static volatile uint8_t panic_req;       /* bit per track: release every sounding note (preset / engine change) */
@@ -223,7 +226,10 @@ static void arp_remove(track_t *t, uint32_t note)
 
 static void rec_note(track_t *t, uint32_t note, uint32_t vel);
 static void rec_release(track_t *t, uint32_t note);
-static int rec_on(const track_t *t) { return (((song.rec & ~step_record_mask) >> trk_index(t)) & 1u) && song.playing && !chain.running; }
+static int rec_on(const track_t *t)          /* (SiZhu: not while a MIDI file leads the sequencer, midi_player.c) */
+{
+    return (((song.rec & ~step_record_mask) >> trk_index(t)) & 1u) && song.playing && !chain.running && !LEAD_ON();
+}
 
 #include "motion.c"
 
@@ -915,7 +921,8 @@ static void seq_start(void)
     loan_return();                                  /* SiZhu: the power-on sound's track back before motion_begin
                                                      * copies the tracks (MOTION's base), as mp_seq_start does */
 #if SIZHU_STICK
-    mp_seq_start();                                 /* (a MIDI file playing stops: MIDI Start, the editor's PLAY) */
+    mp_seq_start();                                 /* (a MIDI file playing stops: MIDI Start, the editor's PLAY; not
+                                                     * when the file itself starts the sequencer it leads) */
 #endif
     midi_grid_reset();
     motion_begin();
@@ -1254,7 +1261,11 @@ static __attribute__((noinline)) void seq_enter(track_t *t, uint32_t top, uint32
 static void seq_tick(track_t *t, uint32_t n)
 {
     uint32_t period, len, top;
-    if (song.g[G_CLOCK])
+#if SIZHU_STICK
+    if ((seq_skip >> trk_index(t)) & 1u)            /* (SiZhu: a MIDI file's track while the file leads: not the */
+        return;                                     /* sequencer's, midi_player.c) */
+#endif
+    if (song.g[G_CLOCK] || LEAD_ON())               /* (an external clock, a MIDI file leading: n in grid units) */
         n = midi_grid_advance(&midi_seq_grid[trk_index(t)], n, (uint32_t)t->p[P_SDIV]);
     if (t->seq_n && !t->seq_hold) {
         if (t->seq_off <= n)
@@ -1362,7 +1373,7 @@ static __attribute__((noinline)) void cin_record(void)
 /* the metronome's beat: adv samples on while the transport runs (click.c sounds it in this block) */
 static void click_tick(uint32_t adv)
 {
-    if (song.g[G_CLOCK]) adv = midi_grid_advance(&midi_click_grid, adv, 2u);
+    if (song.g[G_CLOCK] || LEAD_ON()) adv = midi_grid_advance(&midi_click_grid, adv, 2u);
     uint32_t p = div_samples(2), beat = 0;
     if (clk_pos == CLK_START) {
         clk_pos = 0;
@@ -1397,8 +1408,14 @@ static void events_block(uint32_t n)
 {
     uint32_t i, pr, seq_n = n, lost;
     uint32_t clock_mode = (uint32_t)song.g[G_CLOCK];
+#if SIZHU_STICK
+    uint32_t lead_n;
+#endif
     if (midi_clock.mode != clock_mode) {
         seq_stop();
+#if SIZHU_STICK
+        mp_lead_cut();                              /* (a MIDI file leading the sequencer stops with it) */
+#endif
         memset(&midi_clock, 0, sizeof midi_clock);
         midi_clock.mode = (uint8_t)clock_mode;
         midi_beat_samples = 0;
@@ -1417,6 +1434,9 @@ static void events_block(uint32_t n)
         transport_req = 0;
     } else if (transport_req == 2u) {
         seq_stop();
+#if SIZHU_STICK
+        mp_lead_cut();                              /* (the editor, a project load, PLAY on SONG: the file it leads too) */
+#endif
         transport_req = 0;
     } else if (transport_req == 3u) {                 /* GLO + PLAY: from the top without stopping (INT clock) */
         if (!clock_mode) {
@@ -1498,7 +1518,7 @@ static void events_block(uint32_t n)
     if (lost)
         midi_usb_release();
 #if SIZHU_STICK
-    mp_block(n);                                      /* a MIDI file from the USB stick: what is due (midi_player.c) */
+    lead_n = mp_block(n);                             /* a MIDI file from the USB stick: what is due (midi_player.c) */
 #endif
     if (clock_mode) {
         seq_n = 0;
@@ -1512,6 +1532,11 @@ static void events_block(uint32_t n)
                 seq_n = midi_clock_advance(fm1_ms);
         }
     }
+#if SIZHU_STICK
+    else if (LEAD_ON()) {
+        seq_n = lead_n;                               /* the file's beats: grid units, as an external clock's */
+    }
+#endif
     if (aud_req)
         seq_audition();                               /* (STEP PREVIEW: a step sounds, stopped) */
     chain_tick(clock_mode && chain.running ? midi_seq_preview(&trk[chain.clk], seq_n) : seq_n);
