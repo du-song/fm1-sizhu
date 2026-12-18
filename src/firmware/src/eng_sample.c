@@ -181,10 +181,11 @@ static uint32_t pno_phase(uint32_t k, uint32_t s)
     return (((k * 0x9E3779B1u) ^ (s * 0x85EBCA77u)) >> 16) * (PNO_PH_SPAN >> 16);
 }
 
-/* the note's oscillators, from the table nearest to it (pitch at the note's first block, as the zone's root) */
+/* the note's oscillators, from the table nearest to it. The root: the pitch at the note's first block without the
+ * glide (a glide starts at the last note's pitch: voice.c), so SAMPLE's resampler only bends, glides and tunes */
 static __attribute__((noinline)) void pno_start(track_t *t, voice_t *v, pno_voice_t *pv, const vmod_t *m)
 {
-    int32_t r = clamp((m->pitch16 + t->p[P_E1] * 16 + 8) >> 4, 0, 127);
+    int32_t r = clamp((m->pitch16 - (v->pitch_cur - v->pitch16) + t->p[P_E1] * 16 + 8) >> 4, 0, 127);
     uint32_t j = (uint32_t)clamp((r - PNO_TAB_FIRST + PNO_TAB_STEP / 2 - 1) / PNO_TAB_STEP, 0, PNO_NTAB - 1);
     uint32_t low = PNO_TAB_FIRST + j * PNO_TAB_STEP <= PNO_SPLIT, i, s, no = 0;
     uint32_t inc0 = pitch_inc((uint32_t)r * 16u) << (low ? 2 : 1);
