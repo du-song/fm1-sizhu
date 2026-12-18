@@ -376,6 +376,12 @@ static void glo_tap(void)
         ui_message("TAP: CLK IS EXT");
         return;
     }
+#if SIZHU_STICK
+    if (LEAD_ON()) {                                    /* (a MIDI file leads the tempo, midi_player.c) */
+        ui_message("BPM: THE FILE LEADS");
+        return;
+    }
+#endif
     if (n && fm1_ms - lys.tap[n - 1u] > 2000u)
         n = 0;
     if (n == 4u) {

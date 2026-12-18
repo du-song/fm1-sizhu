@@ -10766,6 +10766,7 @@ static int test_stick_lead(void)
     ok &= LEAD_ON() && song.playing && seq_skip == 7u && mp_bpm_now() == 128u && song.g[G_BPM] == bpm0 &&
           ui.roll_bpm == 128 && mp_is_inst(0, 97) && trk[3].p[P_E1] == m3 && trk[0].seq_n == 0 &&
           trk[0].seq_idx + 1u == (uint32_t)trk[0].p[P_SLEN] && lead_beat - 20671u <= 1u;   /* (the rate's rounding) */
+    ok &= !trk_running(&trk[0]) && trk_running(&trk[3]);   /* (track 1's playhead not shown: not its steps) */
     song.rec = 8;                                 /* (REC armed: nothing records while the file leads) */
     ok &= !rec_on(&trk[3]);
     song.rec = 0;
@@ -10837,6 +10838,65 @@ static int test_stick_lead(void)
     lead_blocks(100, 1);
     ok &= !song.playing && mp_all_same() && autosave_sig() == sig;
     bad += check("lead: the sequencer stopped or started elsewhere: the file stops, said", ok);
+
+    {                                             /* while a file leads: the BPM stays, no automation recorded; */
+        static project_t pj;                      /* a project load stops it */
+        uint32_t mc = motion.count;
+        project_capture(&pj);
+        su_open_row("c short.mid");
+        lead_blocks(1000, 1);
+        ok = LEAD_ON() && song.playing;
+        turn(EN_SELECT, 2);
+        ok &= song.g[G_BPM] == bpm0 && str_eq(ui.msg, "BPM: THE FILE LEADS");
+        glo_tap();
+        glo_tap();
+        glo_tap();
+        ok &= song.g[G_BPM] == bpm0;
+        turn(EN_K2, 1);                           /* (TRACKS while it plays: said) */
+        sframe();
+        ok &= str_eq(ui.msg, "STOP THE FILE TO CHANGE");
+        screen_save("build/stick_screens", "15-locked");
+        go_title("CLOCK");
+        turn(EN_K1, 3);
+        ok &= song.g[G_BPM] == bpm0 && str_eq(ui.msg, "BPM: THE FILE LEADS");
+        song.rec = 9;                             /* REC on tracks 1 (FILE) and 4 (PATTERN), knobs turned */
+        go_home();
+        track_select(0);
+        turn(EN_K1, 3);
+        track_select(3);
+        turn(EN_K1, 3);
+        ok &= motion.count == mc && LEAD_ON();
+        song.rec = 0;
+        track_select(0);
+        go_title("USB STICK");
+        sframe();
+        project_restore_runtime(&pj);
+        lead_blocks(100, 1);
+        ok &= !mp_busy() && !song.playing && !LEAD_ON() && str_eq(su.result, "THE SEQUENCER STOPPED") && mp_all_same();
+        bad += check("lead: while a file leads: the BPM stays (SELECT, TAP, CLOCK), nothing recorded; a project load "
+                     "stops it", ok);
+    }
+    mp_keep_test();                               /* (the project as that load left it, from here) */
+    sig = autosave_sig();
+
+    su.cur = 1;                                   /* REPEAT FOLDER: each file from the first step again */
+    spress(B_OCTUP);
+    spress(B_OCTUP);
+    mpl_n = lsq_n = 0;
+    su_open_row("c short.mid");
+    lead_blocks(5500, 1);
+    ok = mp_repeat == MPR_FOLDER && str_eq(mp_name, "a steady.mid") && LEAD_ON() && song.playing;
+    for (i = 0; i < mpl_n && !(mpl[i].k == 0 && mpl[i].op == MPO_ON && mpl[i].t == MP_GAP); i++)
+        ;
+    for (k = 0; i < mpl_n && k < lsq_n && !(lsq[k].now == mpl[i].now && lsq[k].idx == 0); k++)
+        ;
+    ok &= i < mpl_n && k < lsq_n && k > 0;
+    press(B_PLAY);
+    ok &= !mp_busy() && !song.playing && mp_all_same();
+    su.cur = 1;
+    spress(B_OCTUP);                              /* (REPEAT OFF) */
+    ok &= mp_repeat == MPR_OFF;
+    bad += check("lead: REPEAT FOLDER: the next file starts the patterns again from step 1", ok);
 
     song.g[G_CLOCK] = 1;                          /* an external clock: the file plays alone, on every track */
     su_tracks(b, sizeof b);
