@@ -194,6 +194,92 @@ async function sampleTests(p){
   await click('#refresh');await idle();
   assert.match(await p.innerText('#sampleSlots'),/TONE F#3\s+7\.00 s/);
   await click('nav [data-view="projects"]');
+  // Start a mixed project without modifying the sketch, attach the same
+  // sample by USB and by file, then make sure a text export is portable.
+  const choose=(id,value)=>p.selectOption('#'+id,String(value));
+  const change=async(id,value)=>{
+    await p.fill('#'+id,String(value));await p.press('#'+id,'Tab');
+    assert.equal(await p.inputValue('#'+id),String(value));
+  };
+  await click('#draftNew');
+  assert.equal(await p.locator('#draftEngine option').count(),15);
+  await choose('draftEngine',4);await click('#pitchUp');
+  await click('#advanced summary');await click('#adv-samples');
+  await click('#adv-read2');await idle();await click('#adv-use2');
+  await click('#adv-attach1');await load();await click('#accept');await idle();
+  await click('#draftUndo');assert.equal(await p.locator('#adv-remove1').count(),0);
+  await click('#draftRedo');await click('#adv-upload1');await click('#cancel');await idle();
+  assert.equal(await p.evaluate(()=>fake.sampleBegins),1);
+  await click('#adv-fx');
+  for(let i=1;i<=8;i++)await choose('adv-value96',i);
+  await change('adv-value97',71);await choose('adv-global24',1);
+  await click('#adv-stepScope');await choose('adv-value96',5);
+  await change('adv-value97',38);await choose('adv-mode97','automation');
+  await click('#adv-project');await choose('adv-temper',2);await choose('adv-tonic',7);
+  await click('#draftGrid [data-track="1"][data-step="0"]');
+  await choose('draftEngine',12);await choose('draftInstrument',1);
+  await click('#adv-voice');await click('#adv-op1');await change('adv-fm-output',87);
+  await click('#adv-sounds');await click('#adv-bank-local');await click('#adv-saveLocal');await click('#accept');await idle();
+  await choose('draftInstrument',3);await click('#adv-useLocal');await click('#adv-deleteLocal');await click('#accept');await idle();
+  await click('#draftGrid [data-track="2"][data-step="0"]');
+  await choose('draftEngine',10);await click('#adv-step');await choose('adv-drum7',2);
+  await click('#adv-pad0-1');await click('#adv-pad0-1');
+  await click('#adv-copy');await click('#draftGrid [data-track="2"][data-step="2"]');await click('#adv-paste');
+  assert.deepEqual(await p.evaluate(()=>[1,2].map(i=>studio.bytes()[Project.offset(2,i)+7])),[1,128]);
+  await click('#adv-clear');
+  await click('#adv-play');await click('#adv-trackScope');await change('adv-value90',90);
+  await click('#draftGrid [data-track="3"][data-step="0"]');
+  await choose('draftEngine',0);await choose('adv-value106',5);
+  assert.match(await p.innerText('#advancedPanel'),/SYNC/i);
+  await click('#adv-track');await choose('adv-group',2);await choose('adv-param101',2);
+  const [saved]=await Promise.all([p.waitForEvent('download'),click('#draftSave')]);
+  const file=JSON.parse(fs.readFileSync(await saved.path()));
+  assert.equal(file.format,'sizhu-project');
+  assert.deepEqual(file.tracks.map(t=>t.engineId),[4,12,10,0]);
+  assert.deepEqual(file.tuning,{temperament:'just',tonic:7});
+  assert.equal(file.tracks[0].parameters.engine1,6);
+  assert.equal(file.tracks[0].parameters.insert,8);
+  assert.equal(file.tracks[1].fm6.operators[5].output,87);
+  assert.equal(file.tracks[2].steps[0].drumAccents,128);
+  assert.equal(file.tracks[2].parameters.drum8Level,90);
+  assert.equal(file.tracks[3].parameters.filterType,2);
+  assert.ok(file.motion.some(e=>e.parameter==='insertA'&&e.value===38&&e.mode==='automation'));
+  assert.equal(file.samples.length,2);
+  assert.equal(file.samples.find(s=>s.slot===2).crc32,0xf047969b);
+  await click('#draftReset');
+  await p.setInputFiles('#files',{name:'mixed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
+  await idle();
+  assert.deepEqual(await p.evaluate(()=>Project.readProject(studio.bytes())),await p.evaluate(f=>Project.readProject(parseProject(f)),file));
+  assert.deepEqual(await p.evaluate(()=>Project.readProject(studio.bytes()).samples),file.samples);
+  assert.deepEqual(await p.evaluate(samples=>Project.readProject(Score.encode({
+    format:'sizhu-score',version:1,bpm:90,samples,tracks:[{engine:'SLICE',sample:'USR2',notes:'C4'}]
+  })).samples,file.samples),file.samples);
+  await p.evaluate(()=>{fake.slots[2]=studio.bytes().slice();});
+  await click('#refresh');await idle();
+  const [slotExport]=await Promise.all([p.waitForEvent('download'),click('[data-export="0"]')]);
+  await idle();
+  assert.deepEqual(JSON.parse(fs.readFileSync(await slotExport.path())).samples,file.samples.filter(s=>s.slot===2));
+  assert.equal(await p.evaluate(()=>fake.sampleBegins),1);
+  assert.ok(await p.evaluate(f=>{
+    for(const change of [s=>s[0].crc32++,s=>s[0].zones[0].frames=999999,s=>s[0].slot=s[1].slot,s=>s[0].ima='!']){
+      const copy=structuredClone(f);change(copy.samples);
+      try{parseProject(copy);return false;}catch{}
+    }
+    return true;
+  },file));
+  await p.setViewportSize({width:360,height:800});
+  for(const t of [0,1,2,3]){
+    await click('#draftGrid [data-track="'+t+'"][data-step="0"]');
+    for(const tab of ['play','step','track','fx','samples',...(t===1?['voice']:[])]){
+      await click('#adv-'+tab);
+      assert.ok(await p.evaluate(()=>$('studio').scrollWidth<=$('studio').clientWidth),t+' '+tab);
+    }
+  }
+  await p.setViewportSize({width:1320,height:900});
+  await click('#draftPlay');await p.waitForSelector('#draftGrid .sounding');
+  await click('#draftPlay');
+  await click('#advanced summary');
+  console.log('PASS: Studio engines, FM6, drum lanes, FX, and sample JSON round trip.');
   const review=async()=>{
     await click(button);await load();await p.fill('#sampleName','Voice');
     const [file]=await Promise.all([p.waitForEvent('download'),click('#accept')]);

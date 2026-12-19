@@ -78,10 +78,12 @@ function parseProject(file) {
   const b=from64(file.object.data);
   requireOK(b.length===file.object.size && bkCrc(b)===file.object.crc,'Project file checksum mismatch.');
   projectFormat(b);
+  if(file.samples!==undefined)Project.setSamples(b,Samples.fromJSON(file.samples));
   return b;
 }
 function legacyFile(bytes,slot,firmware) {
   return {format:'felucca-project',version:1,firmware,created:new Date().toISOString(),slot,
+    ...(Project.samples(bytes).length?{samples:Project.samples(bytes).map(Samples.toJSON)}:{}),
     object:{size:bytes.length,crc:bkCrc(bytes),data:to64(bytes)}};
 }
 function checkPorts(access) {

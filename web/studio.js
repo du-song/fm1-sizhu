@@ -9,13 +9,16 @@ function createStudio(){
   const notes=Array.from({length:128},(_,i)=>'<option value="'+i+'">'+pitch(i)+'</option>').join('');
   const songMenu=$('draftSong'),grid=$('draftGrid'),pages=$('draftPages');
   const loop=$('draftLoop'),pageOnly=$('draftPageOnly');
+  const engineMenu=$('draftEngine'),{engines}=catalogData.panel,sz=catalogData.engine.engine_id;
+  const bank=t=>engines[Project.engine(bytes(),t)];
   const instrument=$('draftInstrument'),mute=$('draftMute'),bpm=$('draftBpm');
   const down=$('pitchDown'),up=$('pitchUp');
   const note=$('draftPitch'),velocity=$('draftVelocity'),voice=$('draftVoice');
   let dragging,song,draft,track,step,part,engine,original=false,heads=[];
   const bytes=()=>draft.bytes;
   const length=t=>Math.max(1,Math.min(64,bytes()[base(t)+29]-64));
-  const editable=t=>bytes()[base(t)+114]===catalogData.engine.engine_id && !bytes()[base(t)+115];
+  const editable=t=>bytes()[base(t)+115]<254;
+  const engineName=id=>id===sz?local('SiZhu','丝竹','絲竹'):engines[id]?.name||'DIGITAL';
   const muted=t=>bytes()[base(t)+40]===65;
   const model=t=>models.find(m=>m.id===view(bytes()).getUint16(3760+t*4,true));
   const start=()=>step-step%8;
@@ -23,7 +26,7 @@ function createStudio(){
   const kind=pos=>(bytes()[pos+4]>>3)&3;
   const hearing=()=>original?draft.source:bytes();
 
-  const advanced=createAdvanced(()=>({b:bytes(),track,step,part,editable:editable(track)}),edit,pitch);
+  const advanced=createAdvanced(()=>({b:bytes(),track,step,part,playing:!!engine,editable:editable(track)}),edit,pitch);
   function syncPage(){
     const allowed=tracks.every(t=>editable(t)&&length(t)===length(0)&&bytes()[base(t)+30]===bytes()[base(0)+30]);
     pageOnly.parentElement.hidden=!allowed;
@@ -37,12 +40,12 @@ function createStudio(){
     song=s;
     if(!drafts.has(s)){
       const source=songBytes(s);
-      drafts.set(s,{source,bytes:source.slice(),history:[]});
+      drafts.set(s,{source,bytes:Project.copy(source),history:[],redo:[]});
     }
     draft=drafts.get(s);
     pageOnly.checked=false;
 
-    track=s.snapshot?bytes()[62]:tracks.find(editable)??0;
+    track=s.snapshot&&bytes()[62]<4?bytes()[62]:tracks.find(editable)??0;
     step=part=0;
     for(let i=0;i<Math.min(8,length(track));i++){
       if(count(offset(track,i))){step=i;break;}
@@ -72,12 +75,12 @@ function createStudio(){
     let html='<span></span>';
     for(let i=start();i<start()+8;i++)html+='<small>'+(i<total?i+1:'')+'</small>';
     for(const t of tracks){
-      const name=model(t),label=name?local(name.en,name.zh):'SZP1';
+      const name=model(t),label=name?local(name.en,name.zh):engineName(Project.engine(bytes(),t));
       html+='<button class="lane part'+t+'" data-track="'+t+'" aria-pressed="'+(track===t)+'" title="'+esc(label)+'">T'+(t+1)+'<span>'+esc(label)+'</span>'+(muted(t)?' ×':'')+'</button>';
       for(let i=start();i<start()+8;i++){
-        const pos=offset(t,i),tie=kind(pos)===1,hit=kind(pos)===0&&count(pos)>0;
+        const pos=offset(t,i),tie=kind(pos)===1,hit=kind(pos)===0&&(count(pos)>0||bytes()[pos+6]);
         const off=i>=length(t),active=t===track&&i===step;
-        const text=off?'':hit?pitch(bytes()[pos]&127)+(count(pos)>1?'+':''):tie?'—':'·';
+        const text=off?'':hit?(count(pos)?pitch(bytes()[pos]&127)+(count(pos)>1?'+':''):'●'):tie?'—':'·';
         const marked=marks.has(t*64+i)&&!off;
         const desc=(hit?text:tie?local('Tie','延音'):local('Rest','休止'))+(marked?local(' · Events',' · 有事件'):'');
         html+='<button class="cell part'+t+(marked?' marked':'')+(hit?' hit':'')+(muted(t)?' silent':'')+'" data-track="'+t+'" data-step="'+i+
@@ -89,27 +92,44 @@ function createStudio(){
   }
   function inspector(){
     const pos=offset(track,step),canEdit=editable(track),hit=!kind(pos)&&count(pos)>0;
-    $('draftTrack').textContent='T'+(track+1)+' · '+local('Instrument','乐器','樂器');
+    const id=Project.engine(bytes(),track),isSz=id===sz,presets=bank(track)?.presets;
+    $('draftEngineLabel').textContent='T'+(track+1)+' · '+local('Engine','引擎');
+    $('draftTrack').textContent=isSz?local('Instrument','乐器','樂器'):local('Factory sound','出厂音色','出廠音色');
     $('draftStep').textContent=local('Step '+(step+1)+' · Pitch','第 '+(step+1)+' 步 · 音高');
-    instrument.disabled=note.disabled=!canEdit;
-    instrument.innerHTML=canEdit?models.map(m=>'<option value="'+m.id+'">'+esc(local(m.en,m.zh))+'</option>').join(''):'<option>SZP1</option>';
-    if(canEdit)instrument.value=model(track).id;
+    const option=(v,text)=>'<option value="'+v+'">'+esc(text)+'</option>';
+    engineMenu.innerHTML=[sz,...Object.keys(engines).map(Number)].map(k=>option(k,engineName(k))).join('');
+    if(!isSz&&!presets)engineMenu.innerHTML+=option(id,engineName(id));
+    engineMenu.value=id;
+    engineMenu.disabled=live.active;
+    note.disabled=!canEdit;
+    instrument.disabled=(!isSz&&!presets)||live.active&&(!isSz||!canEdit);
+    instrument.innerHTML=isSz?models.map(m=>option(m.id,local(m.en,m.zh))).join(''):
+      presets?.map(p=>option(p.slot,p.name)).join('')||option(0,'DIGITAL');
+    instrument.value=isSz?model(track).id:bytes()[base(track)+115];
+    if(instrument.selectedIndex<0||!canEdit){
+      instrument.insertAdjacentHTML('afterbegin',option('',local('Choose a sound','选择音色','選擇音色')));
+      instrument.value='';
+      instrument.options[0].disabled=true;
+    }
     mute.setAttribute('aria-pressed',muted(track));
     if(!hit||part>=count(pos))part=0;
     $('chord').hidden=!canEdit||!hit||count(pos)<2;
     voice.innerHTML=Array.from({length:count(pos)},(_,i)=>'<option value="'+i+'">'+pitch(bytes()[pos+i]&127)+'</option>').join('');
     voice.value=part;
-    note.innerHTML='<option value="rest">'+local('Rest','休止')+'</option><option value="tie">'+local('Tie','延音')+'</option>'+notes;
-    note.value=hit?bytes()[pos+part]&127:kind(pos)===1?'tie':'rest';
+    const drums=!kind(pos)&&!hit&&bytes()[pos+6];
+    note.innerHTML=(drums?'<option value="drums" disabled>'+local('Drums','鼓组','鼓組')+'</option>':'')+'<option value="rest">'+local('Rest','休止')+'</option><option value="tie">'+local('Tie','延音')+'</option>'+notes;
+    note.value=drums?'drums':hit?bytes()[pos+part]&127:kind(pos)===1?'tie':'rest';
     down.disabled=!canEdit||note.value==='0';
     up.disabled=!canEdit||note.value==='127';
     down.title=hit?local('Down a semitone','降低半音'):local('Add C4','添加 C4','新增 C4');
     up.title=hit?local('Up a semitone','升高半音'):local('Add C4','添加 C4','新增 C4');
-    velocity.disabled=!canEdit||!hit;
+    velocity.disabled=!canEdit||!(hit||!kind(pos)&&bytes()[pos+6]);
     velocity.value=(bytes()[pos+4]&32)?127:(bytes()[pos+5]&127)||96;
     $('draftValue').value=velocity.disabled?'–':velocity.value;
     advanced();
-    $('draftHint').textContent=!canEdit?local('Only regular SiZhu tracks support note and instrument edits.','仅普通丝竹音轨支持修改音符和乐器。','只有一般的絲竹音軌可以修改音符和樂器。'):
+    $('draftHint').textContent=!canEdit?local('Choose a factory sound to edit this legacy track.','选择出厂音色即可编辑旧版音轨。','選擇出廠音色即可編輯舊版音軌。'):
+      live.active?local('End sync to switch engines or load Felucca sounds.','结束同步后可切换引擎或载入 Felucca 音色。','結束同步後即可切換引擎或載入 Felucca 音色。'):
+      !isSz?local('Factory sounds replace sound settings. Undo restores your edits.','出厂音色会替换音色设置，可撤销。','出廠音色會取代音色設定，可復原。'):
       original?local('Playing the original. Edit a step to return to your draft.','正在播放原稿。编辑任意一步即可切回草稿。','正在播放原稿。編輯任意一步即可切回草稿。'):
       local('Select a cell to edit it. Save a copy before reloading this page.','点格子改音符。草稿仅在当前页面保留，刷新前请下载。','點選格子即可修改音符。草稿只保留在目前頁面，重新整理前請先下載。');
   }
@@ -123,27 +143,31 @@ function createStudio(){
     if(!song)return select(songs[0]);
     songMenu.innerHTML=library.map(s=>{
       const d=drafts.get(s);
-      const mark=d&&!equal(d.bytes,d.source)?local(' · Edited',' · 已修改'):'';
+      const mark=d&&!Project.same(d.bytes,d.source)?local(' · Edited',' · 已修改'):'';
       return '<option value="'+s.id+'">'+esc(s.bytes?s.en:local(s.en,s.title))+mark+'</option>';
     }).join('');
     songMenu.value=song.id;
     bpm.value=view(bytes()).getUint16(8,true);
+    $('draftRedo').disabled=!draft.redo.length;
+    $('draftNew').disabled=live.active;
     $('draftUndo').disabled=!draft.history.length;
-    $('draftCompare').disabled=$('draftReset').disabled=equal(bytes(),draft.source);
+    $('draftCompare').disabled=$('draftReset').disabled=Project.same(bytes(),draft.source);
     if(live.active)$('draftReset').disabled=true;
     syncPage();sequence();inspector();transport();
   }
   function audition(previous){
     if(!engine)return;
-    const timing=tracks.some(t=>[29,30].some(i=>previous[base(t)+i]!==hearing()[base(t)+i]));
-    if(timing || engine.options.page!==(pageOnly.checked?start():-1)){
+    const timing=tracks.some(t=>[29,30,114].some(i=>previous[base(t)+i]!==hearing()[base(t)+i]));
+    const legacy=tracks.some(t=>previous[base(t)+115]>=254||hearing()[base(t)+115]>=254);
+    if(timing || legacy || !Project.sameSamples(previous,hearing()) || engine.options.page!==(pageOnly.checked?start():-1)){
       closeEngine(engine);markPlayback([]);play();
     }else engine.node?.port.postMessage({project:hearing()});
   }
   function receive(next){
     view(next).setUint32(3836,projectHash(next),true);
-    if(equal(next,bytes()))return;
+    if(Project.same(next,bytes()))return;
     projectFormat(next);
+    draft.redo.length=0;
     draft.history.length=0; // Undo must never revert the panel's edits.
     update(next,false);
   }
@@ -161,7 +185,7 @@ function createStudio(){
     if(!drag)render();
   }
   function edit(change,drag=null){
-    const next=bytes().slice();
+    const next=Project.copy(bytes());
     change(next,offset(track,step));
     // Live TRACK_PARAM can change INST but cannot move the panel's preset cursor.
     if(live.active)for(const t of tracks){
@@ -169,11 +193,12 @@ function createStudio(){
       view(next).setUint16(cursor,view(bytes()).getUint16(cursor,true),true);
     }
     view(next).setUint32(3836,projectHash(next),true);
-    if(equal(next,bytes())){
+    if(Project.same(next,bytes())){
       if(dragging&&!drag)render();
       return;
     }
     projectFormat(next);
+    draft.redo.length=0;
     if(!dragging||dragging!==drag)draft.history.push(bytes());
     if(draft.history.length>64)draft.history.shift();
     update(next,true,drag);
@@ -232,9 +257,17 @@ function createStudio(){
     if(!bpm.validity.valid){bpm.value=view(bytes()).getUint16(8,true);return;}
     edit(b=>view(b).setUint16(8,bpm.valueAsNumber,true));
   };
+  engineMenu.onchange=()=>{
+    const id=Number(engineMenu.value),slot=id===sz?catalogData.engine.slots[track]:engines[id].presets[0].slot;
+    const removed=Project.events(bytes()).filter(e=>Project.privateEvent(e,track)).length;
+    edit(b=>Project.applySound(b,track,Project.factorySound(id,slot)));
+    if(removed)$('draftHint').textContent=local('Removed '+removed+' events specific to the previous engine. Undo restores them.',
+      '已移除原引擎专属的 '+removed+' 条事件，可撤销。','已移除原引擎專屬的 '+removed+' 個事件，可復原。');
+  };
   instrument.onchange=()=>edit(b=>{
-    const id=Number(instrument.value);
-    for(const pos of [3760,3762])view(b).setUint16(pos+4*track,id,true);
+    const slot=Number(instrument.value),id=Project.engine(b,track);
+    if(id!==sz||!editable(track))Project.applySound(b,track,Project.factorySound(id,slot));
+    else for(const pos of [3760,3762])view(b).setUint16(pos+4*track,slot,true);
   });
   mute.onclick=()=>edit(b=>b[base(track)+40]=muted(track)?64:65);
   voice.onchange=()=>{part=Number(voice.value);inspector();};
@@ -256,15 +289,21 @@ function createStudio(){
   up.onclick=()=>adjustPitch(1);
   velocity.oninput=()=>{
     $('draftValue').value=velocity.value;
-    if(live.active)setVelocity(velocity);
+    if(live.active||engine)setVelocity(velocity);
   };
   velocity.onchange=()=>setVelocity(null);
   const setVelocity=drag=>edit((b,pos)=>{
     b[pos+4]&=~32; // An accent overrides the stored velocity.
     b[pos+5]=(b[pos+5]&128)|Number(velocity.value);
   },drag);
-  $('draftUndo').onclick=()=>update(draft.history.pop());
-  $('draftReset').onclick=()=>edit(b=>b.set(draft.source));
+  $('draftUndo').onclick=()=>{draft.redo.push(bytes());update(draft.history.pop());};
+  $('draftRedo').onclick=()=>{draft.history.push(bytes());update(draft.redo.pop());};
+  $('draftNew').onclick=()=>{
+    const title=local('Untitled','未命名')+' '+(1+library.filter(s=>s.blank).length);
+    const s=imported({bytes:from64(catalogData.panel.blank),title,en:title});
+    s.id=library.length;s.blank=true;library.push(s);draw();select(s,true);
+  };
+  $('draftReset').onclick=()=>edit(b=>{b.set(draft.source);Project.setSamples(b,Project.samples(draft.source));});
   $('draftPlay').onclick=()=>engine?stop():play();
   $('draftCompare').onclick=()=>{
     if(busy)return;

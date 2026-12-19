@@ -2,7 +2,7 @@
 // Isolated virtual hardware. Each dialog gets a new RAM and flash image.
 function registerSimulator(){
   class SiZhu extends AudioWorkletProcessor {
-    constructor({processorOptions:{module,project,studio,seed}}){
+    constructor({processorOptions:{module,project,studio,seed,samples}}){
       super();
       const ex=new WebAssembly.Instance(module,{wasi_snapshot_preview1:{
         random_get(ptr,n){
@@ -14,6 +14,11 @@ function registerSimulator(){
       ex._initialize();
       const mem=ex.memory.buffer;
       new Uint8Array(mem,ex.sim_bytes(),3840).set(project);
+      for(const {slot,bytes} of samples){
+        const ptr=ex.sim_sample(slot-1);
+        if(!ptr)throw Error('Invalid sample slot');
+        new Uint8Array(mem,ptr,0x14000).set(bytes);
+      }
       if((studio?ex.sim_studio(studio.page):ex.sim_init())!==sampleRate)throw Error('FM-1 initialization failed');
       this.studio=studio;
       this.ex=ex;
@@ -161,9 +166,10 @@ async function startEngine(sim,project,studio,volume,onFrame,fail){
       .catch(err=>{simModule=null;throw err;});
     await Promise.all([audio.resume(),audio.audioWorklet.addModule(url),simModule]);
     if(sim.closed)return;
+    const bytes=project();
     const node=sim.node=new AudioWorkletNode(audio,'sizhu-fm1',{
       numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],
-      processorOptions:{project:project(),studio,module:await simModule,seed:crypto.getRandomValues(new Uint8Array(64))}
+      processorOptions:{project:bytes,samples:Project.samples(bytes),studio,module:await simModule,seed:crypto.getRandomValues(new Uint8Array(64))}
     });
     node.onprocessorerror=fail;
     node.port.onmessage=({data})=>{

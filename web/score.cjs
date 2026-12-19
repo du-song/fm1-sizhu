@@ -88,6 +88,29 @@ const refuses=(file,pattern)=>assert.throws(()=>Score.encode(file),pattern);
   Score.encode({...one('G4 | C5 C5 C5 | E5 E5 E5 | G5 |'),bar:3});
   assert.equal(read(Score.encode(one(Array(64).fill('C4').join(',')))).tracks[0].parameters.length,64);
 }
+{
+  const mixed=score([{engine:'ANALOG',preset:'SAW LEAD',notes:'C3 -',parameters:{insert:'Crush',insertMix:60}},
+    {engine:10,notes:'C2 D2'},{engine:'grain',sample:'USR2',notes:'C4'},
+    {engine:'SLICE',sample:'USR2',notes:'C4'}],{globals:{reverbType:'Spring'}});
+  const raw=Score.encode(mixed),file=read(raw);
+  assert.deepEqual(file.tracks.map(t=>t.engineId),[0,10,8,13]);
+  assert.deepEqual(file.tracks.map(t=>t.parameters.engine1),[0,0,6,2]);
+  assert.equal(file.tracks[0].parameters.insert,5);
+  assert.equal(file.globals.reverbType,1);
+  same(raw,Project.encode(file));
+  file.tracks[0].preset='Saw Lead';
+  file.tracks[2].engineId='GRAIN';
+  file.tracks[2].parameters.engine1='USR2';
+  file.tracks[0].parameters.insert='Crush';
+  file.globals.reverbType='Spring';
+  same(raw,Project.encode(file));
+  file.tracks[2].parameters.engine1=99;
+  assert.throws(()=>Project.encode(file),/engine1/);
+  for(const [track,pattern] of [[{engine:'DIGITAL'},/unknown engine/],[{engine:4,preset:'wrong'},/preset/],
+    [{engine:4,sample:'USR4'},/engine1/],[{engine:'FM6',sample:1},/sample requires/],
+    [{engine:'ANALOG',parameters:{engine1:99}},/engine1/],[{engine:4,instrument:2},/either engine/]])
+    refuses(score([{...track,notes:'C4'}]),pattern);
+}
 // The examples in the documents are the ones that an LLM copies.
 const published=[];
 for(const [name,scores,links] of [['web/llms.txt',1,1],['doc/SCORE-FORMAT.md',3,2]]){

@@ -131,7 +131,7 @@ async function backup(d) {
   return archive;
 }
 $('backup').onclick=()=>task(async()=>{await backup(device);notice('Complete backup verified. Check your browser downloads.');});
-function exportSlot(d,k) {
+async function exportSlot(d,k) {
   const b=d.slots[k];
   let file;
   try{
@@ -145,6 +145,11 @@ function exportSlot(d,k) {
     notice(()=>local('Unrecognized slot. Saved an exact Felucca archive.','无法解析槽位，已保存原始 Felucca 归档。','無法解析此槽位，已儲存原始 Felucca 封存檔。'));
     return;
   }
+  const clips=[];
+  for(const slot of Samples.referenced(b)){
+    if(d.samples?.[slot-1]?.size)clips.push(Samples.toJSON(await Samples.read(d,slot)));
+  }
+  if(clips.length)file.samples=clips;
   download('SiZhu-'+slotName(k)+'-'+projectName(b)+'-'+stamp(),file);
   notice(()=>local('Exported slot '+slotName(k)+' as text JSON.','已导出槽位 '+slotName(k)+' 的文本 JSON。','已匯出槽位 '+slotName(k)+' 的文字格式 JSON。'));
 }
@@ -183,7 +188,7 @@ function draw() {
     const wave=s.bytes?'':'<div class="listen">'+button(local('Seek in','跳转播放位置','調整播放位置'),'wave',s.bars.map(h=>'<i style="height:'+h+'px"></i>').join(''))+'<time>'+time(s.seconds)+'</time></div>';
     const url=s.ref?.includes('www.youtube.com/')?s.ref+'&t='+Math.floor(s.start)+'s':s.ref;
     const source=s.bytes?'':' · <a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+local('Source','参考','參考')+' ↗</a>';
-    const id=s.trackIds?' · ID '+s.trackIds[0]:'';
+    const id=s.trackIds?.[0]?' · ID '+s.trackIds[0]:'';
     const gestures=s.techniques?'<small class="gestures" title="'+local(s.locks+' step locks · '+(s.motion-s.locks)+' automation events',s.locks+' 个参数锁 · '+(s.motion-s.locks)+' 个自动化事件',s.locks+' 個參數鎖 · '+(s.motion-s.locks)+' 個自動化事件')+'">'+esc(s.techniques.map(k=>local(englishTechnique(k),k)).join(' · '))+'</small>':'';
     const edit=button(local('Edit','编辑','編輯'),'edit',local('Edit','编辑','編輯'));
     const sim=s.bytes?'':'<button class="simulate" '+(busy?'disabled':'')+' aria-label="'+local('Play in simulator','在模拟器中播放','在模擬器中播放')+' '+label+'">'+local('Play in simulator','在模拟器中播放','在模擬器中播放')+'</button>';
@@ -255,14 +260,14 @@ function downloadSong(s){
 function imported({bytes,title,en,slot=0,firmware}){
   projectFormat(bytes);
   const trackIds=[0,1,2,3].map(t=>Project.instrument(bytes,t)),lead=models.find(m=>m.id===trackIds[0]);
-  return {title,en,inst:lead?.en||'SZP1',zhInst:lead?.zh,trackIds,bpm:bytes[8]|bytes[9]<<8,group:'Imported',bytes,slot,firmware};
+  return {title,en,inst:lead?.en||catalogData.panel.engines[Project.engine(bytes,0)]?.name||'SZP1',zhInst:lead?.zh,trackIds,bpm:bytes[8]|bytes[9]<<8,group:'Imported',bytes,slot,firmware};
 }
 // A #score= link opens as a sketch. The same link does not add the sketch a second time.
 function openScore(text){
   try{
     let first;
     for(const row of Score.entries(Score.fromLink(text),'sizhu-score').map(imported)){
-      let s=library.find(x=>x.bytes&&equal(x.bytes,row.bytes));
+      let s=library.find(x=>x.bytes&&Project.same(x.bytes,row.bytes));
       if(!s){
         s=row;s.id=library.length;
         library.push(s);
@@ -399,7 +404,8 @@ async function installSong(s) {
     const label=x.length?esc(projectName(x))+' · '+(equal(x,b)?local('Already installed','已安装','已安裝'):local('Replace','替换','取代')):tr('Empty');
     return '<label><input type="radio" name="slot" value="'+k+'" '+(k===k0?'checked':'')+'><b class="letter">'+slotName(k)+'</b>'+label+'</label>';
   }).join('');
-  const custom=s.group==='Imported'?'<p>'+local('Imported project. Check the original instrument mapping and user samples.','导入的项目。请核对原乐器映射和用户采样。','這是匯入的專案。請核對原本的樂器對應和使用者取樣。')+'</p>':'';
+  const custom=Project.samples(b).length?'<p class="warning">'+local('Installation writes the project only. Upload the attached samples to the matching USR slots separately.',
+    '安装仅写入工程。请将附带的采样另行上传到对应 USR 槽位。','安裝只寫入專案。請將附帶的取樣另行上傳到對應的 USR 槽位。')+'</p>':s.group==='Imported'?'<p>'+local('Imported project. Check the original instrument mapping and user samples.','导入的项目。请核对原乐器映射和用户采样。','這是匯入的專案。請核對原本的樂器對應和使用者取樣。')+'</p>':'';
   const selected=()=>Number(document.querySelector('[name=slot]:checked')?.value??-1);
   if(!await ask('Choose a project slot','<p>'+esc(songLabel(s))+' · '+'SZP1'+'</p>'+custom+buttons+'<p id="effect"></p>','Install',()=>{
     const choice=()=>{

@@ -46,8 +46,18 @@ static int studio_page(project_t *p,unsigned first) {
     first_step=first;
     return 1;
 }
+/* A Studio preview can preload up to three user samples before the
+ * firmware scans flash. Each fresh boot starts with empty sample slots. */
+static int prepared;
+EXPORT uint8_t *sim_sample(unsigned slot){
+    if(slot>=SMP_USER_SLOTS)return 0;
+    if(!prepared)web_nor_erase();
+    prepared=1;
+    return nor+SMP_USER_BASE+slot*SMP_USER_SIZE;
+}
 static int sim_boot(int page) {
-    web_nor_erase();
+    if(!prepared)web_nor_erase();
+    prepared=0;
     web_master(900);
     web_boot();
     for(int i=0;i<21;i++)web_render(1024);
@@ -106,6 +116,8 @@ EXPORT int sim_edit(void) {
     for(unsigned k=0;k<G_COUNT;k++)
         if(k!=G_CLOCK && k!=G_SLOT && k!=G_LOAD && k!=G_SAVE)
             song.g[k]=clamp(proj_scratch.g[k],GP[k].min,GP[k].max);
+    song.temper=proj_scratch.temper;
+    song.tonic=proj_scratch.tonic;
     /* Reconstruct held values when records change, including deleted ones.
      * Keep active locks without rerolling the current step's chance. */
     int changed=memcmp(&motion,&proj_scratch.motion,sizeof motion)!=0;
@@ -113,8 +125,20 @@ EXPORT int sim_edit(void) {
     for(unsigned i=0;i<NTRK;i++){
         track_t *t=&trk[i];
         const proj_trk_t *source=&proj_scratch.t[i];
-        t->p[P_MUTE]=source->p[P_MUTE];
-        if(source->engine!=ENGI_SIZHU || source->preset==PROJ_DEF_SOUND)continue;
+        /* Studio restarts on engine changes. Imported legacy defaults are
+         * resolved at boot and do not have editable sound bytes. */
+        if(source->preset>=PROJ_DEF_KEEP){
+            t->p[P_MUTE]=source->p[P_MUTE];
+            continue;
+        }
+        if(source->engine==ENGI_FM6){
+            uint8_t voice[FP_SIZE+1u];
+            fm6_unpack(proj_scratch.fm6[i],voice);
+            if(memcmp(voice,fm6_patch[i],FP_SIZE)){
+                fm6_set_patch(i,voice);
+                fm6_adopt(i);
+            }
+        }
         memcpy(t->step,source->step,sizeof t->step);
         unsigned locked=0;
         if(changed){
@@ -136,17 +160,47 @@ EXPORT int sim_edit(void) {
 
 /* Build-time Studio metadata. Run on a separate simulator instance so the
  * factory sound, retained settings and display values use the panel code. */
+EXPORT unsigned sim_engine(unsigned id){
+    if(!eng_ok(id))return 0;
+    str_cpy((char*)raw.raw,ENGINES[id]->name,24);
+    trk[0].eng_req=trk[0].engine=id;
+    return ENGINES[id]->npresets;
+}
 EXPORT unsigned sim_factory(unsigned slot){
-    if(slot>=NELEM(sz_ids))return 0;
     track_t *t=&trk[0];
-    t->eng_req=t->engine=ENGI_SIZHU;
+    const engine_t *e=ENGINES[t->engine];
+    if(slot>=e->npresets || preset_orig(e,slot)!=slot)return 0;
     apply_preset_to(t,slot);
     for(unsigned k=0;k<P_COUNT;k++){
         raw.raw[k]=param_kept(k)?255:t->p[k]+64;
         raw.raw[P_COUNT+k]=ev_id_ok(t,k);
     }
-    str_cpy((char*)raw.raw+2*P_COUNT,sz_bank[slot].name,13);
-    return sz_ids[slot];
+    str_cpy((char*)raw.raw+2*P_COUNT,e->presets[slot].name,16);
+    if(e==&ENG_FM6)fm6_pack(fm6_patch[0],raw.raw+2*P_COUNT+16);
+    return e==&ENG_SIZHU?sz_ids[slot]:1;
+}
+/* Descriptor hooks depend on the first two engine controls (e.g. LOFI
+ * chip and wave). Export only choices the hardware actually browses. */
+EXPORT int sim_control(unsigned k,int first,int second){
+    track_t *t=&trk[0];
+    if(k>=8)return 0;
+    t->p[P_E0]=first;
+    t->p[P_E1]=second;
+    const param_desc_t *d=track_desc(t,P_E0+k);
+    if(d->min>=d->max)return 0;
+    raw.raw[0]=d->min+64;
+    raw.raw[1]=d->max+64;
+    raw.raw[2]=d->fmt==F_ENUM || d->names==N_FM6_PATCH || d->names==N_FM6_ALG;
+    str_cpy((char*)raw.raw+3,d->label,16);
+    return (int)(uintptr_t)d;
+}
+EXPORT int sim_choice(unsigned k,int value){
+    const param_desc_t *d=track_desc(&trk[0],P_E0+k);
+    if(enum_skip(d,value))return 0;
+    str_cpy((char*)raw.raw,d->names[value],24);
+    if(d->unit)str_cpy((char*)raw.raw+24,d->unit,12);
+    else raw.raw[24]=0;
+    return 1;
 }
 /* The project of a new device, as stored bytes: the base of a compact score. */
 EXPORT int sim_blank(void){

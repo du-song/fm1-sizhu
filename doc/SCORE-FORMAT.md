@@ -2,7 +2,7 @@
 
 [Studio](https://sizhu.rollingcode.org/studio/) · [Instrument IDs](INSTRUMENT-IDS.md) · [Full project JSON](PROJECT-JSON.en.md) · [Index for LLM tools](https://sizhu.rollingcode.org/llms.txt)
 
-A SiZhu score is a short text that holds one phrase of music for one to four Chinese instruments. Studio changes it into a full [SiZhu project](PROJECT-JSON.en.md) and plays it in the browser with the same sound engine as the FM-1. The format is for a person or an LLM tool that reads a score sheet, in staff notation or in jianpu (numbered notation), and writes the notes as text.
+A SiZhu score is a short text that holds one phrase of music for one to four tracks. Studio changes it into a full [SiZhu project](PROJECT-JSON.en.md) and plays it in the browser with the same sound engine as the FM-1. The format is for a person or an LLM tool that reads a score sheet, in staff notation or in jianpu (numbered notation), and writes the notes as text.
 
 The root object has `"format": "sizhu-score"` and `"version": 1`. This is the opening of the folk song 茉莉花 (Mo Li Hua, Jasmine Flower) for guzheng, with a ruan below it.
 
@@ -40,6 +40,8 @@ After the import, the sketch is a normal project. You can change notes, instrume
 | `format` | Yes | `"sizhu-score"` |
 | `version` | Yes | `1` |
 | `bpm` | Yes | Tempo in quarter notes for each minute, 40 to 240 |
+| `samples` | No | Audio from the [project JSON](PROJECT-JSON.en.md#user-samples). Use a file when including audio |
+| `globals` | No | Shared effects, swing, clock or tune from the project JSON |
 | `tracks` | Yes | A list of one to four [tracks](#track-fields) |
 | `division` | No | The note value of one step: `"1/4"`, `"1/8"`, `"1/16"`, `"1/32"`, `"8T"`, `"16T"`, `"1/2"` or `"1/1"`. The default is `"1/16"` |
 | `bar` | No | The number of steps in one bar, 1 to 64. Studio then checks the count between the bar lines |
@@ -55,7 +57,11 @@ The first track is T1 on the FM-1, the second is T2, and so on.
 
 | Field | Necessary | Value |
 |---|---|---|
-| `instrument` | Yes | A permanent ID from the [instrument table](INSTRUMENT-IDS.md), for example `33` for the erhu |
+| `engine` | For Felucca | Engine name or number from the [engine table](PROJECT-JSON.en.md#engines) |
+| `preset` | No | Felucca factory preset name or stored number. Defaults to the first sound |
+| `sample` | No | SAMPLE and GRAIN take PIANO, FLUTE, SAX or USR1–3. SLICE takes PIANO or USR1–3 |
+| `parameters` | No | Track settings such as `insert`, `insertMix`, `delay` and `reverb`. Use the dedicated fields for level, pan, gate, notes, division, sample and SiZhu techniques. The FM6 preset supplies its patch |
+| `instrument` | For SiZhu | A permanent ID from the [instrument table](INSTRUMENT-IDS.md), for example `33` for the erhu |
 | `notes` | Yes | The steps as one text, or as a list of texts, one for each bar. Refer to [Notes](#notes) |
 | `velocity` | No | The loudness of the notes that have no `v` value, 1 to 127. The default is 96 |
 | `level` | No | The track volume, 0 to 127. The default is 104 |
@@ -64,6 +70,23 @@ The first track is T1 on the FM-1, the second is T2, and so on.
 | `techniques` | No | Start values for the playing techniques of the instrument. Refer to [Techniques](#techniques) |
 
 The track gets the factory sound of its instrument. A track without a line in the score has no notes.
+
+## Mixing engines
+
+Give each track either a SiZhu `instrument` or a Felucca `engine`. Named choices such as `"Phaser"` and numeric values such as `6` both work. This phrase combines a plucked instrument, flute sample, bass synth and drum kit.
+
+```json
+{
+  "format": "sizhu-score", "version": 1, "bpm": 100, "division": "1/8",
+  "globals": {"reverbType": "Hall", "delayFeedback": 42},
+  "tracks": [
+    {"instrument": 2, "notes": "C4 E4 G4 - E4 - D4 -"},
+    {"engine": "SAMPLE", "sample": "FLUTE", "notes": "0 0 G5 - A5 - G5 -"},
+    {"engine": "ANALOG", "notes": "C2 - 0 G2 C2 - 0 G2", "parameters": {"insert": "Phaser", "insertMix": 48}},
+    {"engine": "DRUM", "notes": "C2 F#2 D2 F#2 C2 F#2 D2 F#2"}
+  ]
+}
+```
 
 ## Notes
 

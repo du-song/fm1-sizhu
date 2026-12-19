@@ -9,8 +9,8 @@ const Score=(()=>{
   // A step of two or four bars is of no use in a phrase of 64 steps.
   const divisions=controls.track[index('division')].options.filter(x=>!x.endsWith('BAR'));
   const semitones={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-  const fields=['format','version','name','title','source','bpm','division','bar','tracks'];
-  const trackFields=['instrument','notes','level','pan','gate','velocity','techniques'];
+  const fields=['format','version','name','title','source','bpm','division','bar','tracks','globals','samples'];
+  const trackFields=['instrument','engine','preset','sample','parameters','notes','level','pan','gate','velocity','techniques'];
   const is=file=>[].concat(file).some(x=>x?.format==='sizhu-score');
   function int(v,min,max,key){
     need(Number.isInteger(v)&&v>=min&&v<=max,key+' ('+min+'…'+max+')');
@@ -71,6 +71,18 @@ const Score=(()=>{
     });
     return rows;
   }
+  // Compact scores may use either a choice label or the stored number.
+  function setting(d,value,where){
+    if(d.options&&typeof value==='string'){
+      const options=d.options.map((opt,i)=>Array.isArray(opt)?opt:[i,opt]);
+      const match=options.find(([,name])=>String(name).toLowerCase()===value.toLowerCase());
+      need(match,where+': '+d.key+' · '+options.map(([,name])=>name).join(', '));
+      return match[0];
+    }
+    const x=int(value,d.min,d.max,where+': '+d.key);
+    if(Array.isArray(d.options?.[0]))need(d.options.some(([v])=>v===x),where+': '+d.key);
+    return x;
+  }
   function encode(file){
     known(file,fields,'score');
     need(file.format==='sizhu-score'&&file.version===1,'format "sizhu-score", version 1');
@@ -82,6 +94,15 @@ const Score=(()=>{
     b.fill(0,3824,3836);
     b.set(new TextEncoder().encode(name),3824);
     v.setInt16(8,int(file.bpm,40,240,'bpm'),true);
+    if(file.samples!==undefined)Project.setSamples(b,Samples.fromJSON(file.samples));
+    if(file.globals!==undefined){
+      const ids=[1,2,3,4,5,6,7,8,9,10,11,24];
+      known(file.globals,ids.map(i=>controls.globals[i].key),'globals');
+      for(const i of ids){
+        const d=controls.globals[i],value=file.globals[d.key];
+        if(value!==undefined)v.setInt16(8+2*i,setting(d,value,'globals'),true);
+      }
+    }
     const division=divisions.indexOf(file.division??'1/16');
     need(division>=0,'division: use '+divisions.join(', '));
     const bar=file.bar===undefined?0:int(file.bar,1,64,'bar');
@@ -91,11 +112,35 @@ const Score=(()=>{
       const where='track '+(t+1),p=base(t);
       known(track,trackFields,where);
       const id=track.instrument,model=models.find(m=>m.id===id);
-      need(model&&factory[id],where+': unknown instrument '+JSON.stringify(id)+'. Use an ID from the instrument table');
-      // The factory sound, as Presets loads it: the firmware keeps the other values.
-      factory[id].forEach((x,i)=>{if(x!==null&&i!==106)b[p+i]=64+x;});
-      for(const pos of [3760,3762])v.setUint16(pos+4*t,id,true);
-      const defs=controls.forModel(id);
+      if(track.engine===undefined){
+        need(model&&factory[id],where+': unknown instrument '+JSON.stringify(id)+'. Use an ID from the instrument table');
+        need(track.preset===undefined&&track.sample===undefined,where+': preset and sample require a Felucca engine');
+        Project.applySound(b,t,Project.factorySound(catalogData.engine.engine_id,id));
+      }else{
+        need(id===undefined&&track.techniques===undefined,where+': choose either engine or instrument');
+        const entry=Object.entries(catalogData.panel.engines).find(([key,bank])=>
+          Number(key)===track.engine||bank.name===String(track.engine).toUpperCase());
+        need(entry,where+': unknown engine '+track.engine);
+        const [key,bank]=entry;
+        const sound=track.preset===undefined?bank.presets[0]:bank.presets.find(p=>
+          p.slot===track.preset||p.name.toUpperCase()===String(track.preset).toUpperCase());
+        need(sound,where+': unknown preset for '+bank.name);
+        Project.applySound(b,t,Project.factorySound(Number(key),sound.slot));
+      }
+      const defs=trackControls(b,t);
+      if(track.sample!==undefined){
+        need([4,8,13].includes(Project.engine(b,t)),where+': sample requires SAMPLE, GRAIN or SLICE');
+        b[p+106]=64+setting(defs[106],track.sample,where);
+      }
+      if(track.parameters!==undefined){
+        const allowed=defs.filter((d,k)=>![0,29,30,32,39].includes(k)&&
+          (k<106||!id&&d.label&&!(track.sample!==undefined&&k===106)&&!(Project.engine(b,t)===12&&k===113)));
+        known(track.parameters,allowed.map(d=>d.key),where+' parameters');
+        for(const [key,value] of Object.entries(track.parameters)){
+          const i=index(key);
+          b[p+i]=64+setting(defs[i],value,where);
+        }
+      }
       // A new project has level 104 and pan 0. Its gate of 64 would halve each note.
       for(const [key,value] of [['level',track.level],['pan',track.pan],['gate',track.gate??127]]){
         const i=index(key),d=defs[i];

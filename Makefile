@@ -37,6 +37,7 @@ test: test-simulator
 
 test-simulator:
 	node web/sim/test.cjs
+	node web/sim/studio.cjs
 	node web/sim/compare.cjs
 	node web/score.cjs
 

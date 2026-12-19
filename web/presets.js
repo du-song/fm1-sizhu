@@ -2,8 +2,8 @@
 // Both banks load only the sound. Firmware param_kept() supplies the mask.
 function createPresets({state,edit,render,select,button,field,hint}){
   const storageKey='sizhu.studio.presets.v1';
-  const {factory}=catalogData.panel;
-  const {base,instrument,view}=Project;
+  const {factory,engines}=catalogData.panel;
+  const {base,instrument,engine}=Project;
   const sz=catalogData.engine.engine_id;
   const slots=catalogData.engine.slots;
   let bank='factory',choice=null,selected=0,usb=null,localBank=[],unavailable=false;
@@ -13,9 +13,10 @@ function createPresets({state,edit,render,select,button,field,hint}){
     const m=models.find(m=>m.id===id);
     return m?local(m.en,m.zh):'?';
   };
+  const soundName=row=>row.instrumentId?modelName(row.instrumentId):engines[row.engineId].name;
   function readLocal(){
     const data=JSON.parse(localStorage.getItem(storageKey)||'[]');
-    requireOK(Array.isArray(data)&&data.every(x=>typeof x?.name==='string'&&slots.includes(x.instrumentId)&&x.values),
+    requireOK(Array.isArray(data)&&data.every(x=>typeof x?.name==='string'&&(slots.includes(x.instrumentId)||!x.instrumentId&&engines[x.engineId])&&x.values),
       local('Invalid browser preset library.','浏览器音色库格式有误。','瀏覽器音色庫格式有誤。'));
     return data;
   }
@@ -26,27 +27,20 @@ function createPresets({state,edit,render,select,button,field,hint}){
     localBank=rows;
   }
   function sound(b,t){
-    const id=instrument(b,t),defs=controls.forModel(id);
-    const values={};
-    factory[id].forEach((v,i)=>{if(v!==null&&i!==106)values[defs[i].key]=b[base(t)+i]-64;});
-    return {instrumentId:id,values};
+    const id=instrument(b,t),defs=controls.forModel(id),engineId=engine(b,t);
+    const values={},mask=id?factory[id]:engines[engineId].defaults;
+    mask.forEach((v,i)=>{if(v!==null&&(!id||i!==106))values[defs[i].key]=b[base(t)+i]-64;});
+    if(id)return {instrumentId:id,values};
+    return {engineId,slot:b[base(t)+115],values,...(engineId===12?{patch:to64(Project.patch(b,t))}:{})};
   }
-  function apply(values){
-    const {track:t}=state(),id=values[106],defs=controls.forModel(id);
-    requireOK(slots.includes(id),local('Unknown instrument.','未知乐器。','未知樂器。'));
-    edit(next=>{
-      factory[id].forEach((v,i)=>{
-        if(v===null||i===106)return;
-        const x=values[i],d=defs[i];
-        requireOK(Number.isInteger(x)&&x>=d.min&&x<=d.max,local('Invalid preset.','预设数值无效。','預設音色數值無效。'));
-        next[base(t)+i]=64+x;
-      });
-      view(next).setUint16(3760+t*4,id,true);
-      view(next).setUint16(3762+t*4,id,true);
-    });
+  function apply(sound){
+    const {track:t,b}=state();
+    requireOK(sound.id===engine(b,t),local('Choose the matching engine first.','请先选择相应引擎。','請先選擇對應的引擎。'));
+    edit(next=>Project.applySound(next,t,sound));
   }
   function loadLocal(row){
-    apply(controls.forModel(row.instrumentId).map((d,i)=>i===106?row.instrumentId:row.values[d.key]));
+    const values=controls.forModel(row.instrumentId).map(d=>row.values[d.key]);
+    apply({id:row.instrumentId?sz:row.engineId,slot:row.instrumentId||row.slot,values,patch:row.patch});
   }
   async function nameDialog(name,deviceSlot=false,replace=false){
     const intro=deviceSlot?local('Saving stops playback. The FM-1 also stores a 16-step phrase with the sound.',
@@ -70,7 +64,7 @@ function createPresets({state,edit,render,select,button,field,hint}){
     const selectedRow=localBank[selected];
     const save=replace=>manage(async()=>{
       const data=sound(b,t);
-      const name=await nameDialog(replace?selectedRow.name:modelName(data.instrumentId),false,replace);
+      const name=await nameDialog(replace?selectedRow.name:soundName(data),false,replace);
       if(!name)return;
       const rows=localBank.slice(),at=replace?selected:rows.length;
       rows[at]={...data,name,favorite:replace&&!!selectedRow.favorite};
@@ -78,9 +72,11 @@ function createPresets({state,edit,render,select,button,field,hint}){
     });
     let html=button('saveLocal',local('Save as new','另存音色'),save(false));
     if(!selectedRow)return html+hint(local('Save a sound to reuse it in another sketch.','保存当前音色，即可在其它草稿中使用。','儲存目前的音色，即可在其他草稿中使用。'));
-    const options=localBank.map((x,i)=>[i,favorite(x.favorite)+x.name+' · '+modelName(x.instrumentId)]);
+    const options=localBank.map((x,i)=>[i,favorite(x.favorite)+x.name+' · '+soundName(x)]);
+    const matching=(selectedRow.instrumentId?sz:selectedRow.engineId)===engine(b,t);
+    if(!matching)html+=hint(local('Choose the matching engine to apply this sound.','请切换到相应引擎后载入音色。','請切換到對應的引擎後載入音色。'));
     return field(local('Saved in this browser','浏览器音色','瀏覽器音色'),select('localSound',selected,options,v=>{selected=Number(v);render();}))+
-      '<div class="scope">'+button('useLocal',local('Apply','载入','載入'),()=>loadLocal(selectedRow))+html+
+      '<div class="scope">'+button('useLocal',local('Apply','载入','載入'),()=>loadLocal(selectedRow),undefined,!matching)+html+
       button('replaceLocal',local('Overwrite','覆盖','覆寫'),save(true))+
       button('starLocal',local('Favorite','收藏'),()=>{saveLocal(localBank.map(x=>x===selectedRow?{...x,favorite:!x.favorite}:x));render();},!!selectedRow.favorite)+
       button('deleteLocal',local('Delete','删除','刪除'),manage(async()=>{
@@ -155,7 +151,7 @@ function createPresets({state,edit,render,select,button,field,hint}){
       const a=await readUSB(d,i,row),start=a.indexOf(0,3)+1;
       const values=Array.from({length:114},(_,k)=>read14(a,start+2*k));
       values[106]=slots[values[106]];
-      apply(values);
+      apply({id:sz,slot:values[106],values});
     }),undefined,!row.used)+button('storeUSB',local('Save to ','保存到 ','儲存到 ')+code(i),write(false))+
     button('starUSB',local('Favorite','收藏'),manage(async()=>{
       await readUSB(d,i,row);
@@ -168,17 +164,25 @@ function createPresets({state,edit,render,select,button,field,hint}){
     }),row.favorite,!row.used)+button('eraseUSB',local('Erase','清除'),write(true),undefined,!row.used)+refresh+'</div>';
   }
   function html(b,t){
-    const id=instrument(b,t);
-    const tabs=[['factory',local('Factory','出厂','出廠')],['local',local('Browser','浏览器','瀏覽器')],['usb','FM-1']];
-    const top='<div class="scope"><strong>T'+(t+1)+' · '+esc(modelName(id))+'</strong>'+tabs.map(([key,text])=>
+    const id=instrument(b,t),eid=engine(b,t),group=engines[eid];
+    if(!id&&!group)return hint(local('Choose an engine above to replace this legacy sound.','请先选择引擎以替换旧版音色。','請先選擇引擎以取代舊版音色。'));
+    const name=id?modelName(id):group.name;
+    if(!id&&live.active)return hint(local('End sync to load a sound.','请结束同步后再载入音色。','請結束同步後再載入音色。'));
+    const tabs=[['factory',local('Factory','出厂','出廠')],['local',local('Browser','浏览器','瀏覽器')]];
+    if(id)tabs.push(['usb','FM-1']);
+    if(!id&&bank==='usb')bank='factory';
+    const top='<div class="scope"><strong>T'+(t+1)+' · '+esc(name)+'</strong>'+tabs.map(([key,text])=>
       button('bank-'+key,text,()=>{bank=key;choice=null;selected=0;render();},bank===key)).join('')+'</div>'+
       hint(local('Loading a sound keeps the notes, pattern, mix and automation.','载入音色保留音符、节奏、音量、声像、静音和自动化。','載入音色保留音符、節奏、音量、聲相、靜音和自動化。'));
     if(bank==='local')return top+browserBank(b,t);
     if(bank==='usb')return top+deviceBank(b,t);
-    return top+field(local('Factory sound','出厂音色','出廠音色'),select('factorySound',choice??id,
-      models.map(m=>[m.id,modelName(m.id)+' · '+m.id]),v=>choice=Number(v)))+
-      '<div class="scope">'+button('useFactory',local('Apply sound','载入音色','載入音色'),()=>apply(factory[choice??id]))+
-      button('restoreFactory',local('Restore ','恢复 ','還原 ')+modelName(id)+local(' defaults',' 出厂音色',' 出廠音色'),()=>{choice=null;apply(factory[id]);render();})+'</div>';
+    const options=id?models.map(m=>[m.id,modelName(m.id)+' · '+m.id]):group.presets.map(p=>[p.slot,p.name]);
+    const slot=id||group.presets.find(p=>p.slot===b[base(t)+115])?.slot||options[0][0];
+    if(choice?.eid!==eid||choice.track!==t)choice=null;
+    return top+field(local('Factory sound','出厂音色','出廠音色'),select('factorySound',choice?.slot??slot,
+      options,v=>choice={eid,track:t,slot:Number(v)}))+
+      '<div class="scope">'+button('useFactory',local('Apply sound','载入音色','載入音色'),()=>apply(Project.factorySound(eid,choice?.slot??slot)))+
+      button('restoreFactory',local('Restore defaults','恢复出厂音色','還原出廠音色'),()=>{choice=null;apply(Project.factorySound(eid,slot));render();})+'</div>';
   }
   return {html};
 }

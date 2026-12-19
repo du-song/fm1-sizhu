@@ -75,3 +75,20 @@ const controls=(()=>{
     i>=61&&i<=80 || i>=83&&i<=90 || i>=95&&i<=100 || i>=106&&i<=113);
   return {track,globals,forModel,automatable};
 })();
+
+// The project JSON always uses engine1…engine8 for Felucca. Only the
+// inspector needs the current panel labels, ranges and display scales.
+function trackControls(b,t,rows=[],step=0){
+  const p=Project.base(t),id=Project.instrument(b,t);
+  const value=k=>Project.effective(rows,t,step,k,b[p+k]-64);
+  if(id)return controls.forModel(Project.effective(rows,t,step,106,id));
+  const engine=catalogData.panel.engines[b[p+114]];
+  if(!engine)return controls.track;
+  const slots=engine.controls.slice();
+  for(const [selector,mode,k,d] of engine.variants)
+    if(value(106+selector)===mode)slots[k]=d;
+  return controls.track.map((d,k)=>{
+    const slot=slots[k-106];
+    return slot?{...d,...slot,table:catalogData.panel.tables[slot.scale]}:d;
+  });
+}

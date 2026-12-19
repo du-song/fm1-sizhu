@@ -8,7 +8,7 @@ Use this format to change a project that Studio saved: step events, automation, 
 
 The root object has `"format": "sizhu-project"` and `"version": 1`. A file is about 56,000 characters without spaces. Do not write one from nothing. Start from a file that Studio saved, and change only the values that you need. The importer refuses an object that has a missing key or an unknown key in `globals`, `parameters`, `body`, `techniques`, `tuning` or a step event.
 
-Studio also imports the older `felucca-project` JSON and the 3,840-byte SZP1 `.fun` file. A project file does not contain user samples.
+Studio also imports the older `felucca-project` JSON and the 3,840-byte SZP1 `.fun` file. An SZP1 slot stores references to user samples. A text project can include [audio](#user-samples).
 
 ## Structure
 
@@ -49,7 +49,7 @@ Studio also imports the older `felucca-project` JSON and the 3,840-byte SZP1 `.f
 }
 ```
 
-This example is not a complete file. `"…"` shows where the other keys are. A real file has 27 keys in `globals`, 106 keys in `parameters`, 4 tracks, 64 steps in each track and 16 rows in `chain`.
+This example is not a complete file. `"…"` shows where the other keys are. A real file has 27 keys in `globals`, 106 or 114 keys in `parameters`, 4 tracks, 64 steps in each track and 16 rows in `chain`.
 
 ## Fields
 
@@ -57,6 +57,7 @@ This example is not a complete file. `"…"` shows where the other keys are. A r
 |---|---|
 | `name` | The project name on the FM-1: a maximum of 12 printable ASCII characters |
 | `selectedTrack` | The selected track, 1 to 4 |
+| `samples` | Optional array of up to three [user samples](#user-samples) |
 | `physRevision` | The revision of the PHYS engine layout. Do not change it |
 | `globals` | The project settings as signed numbers: `bpm` (40 to 240), `swing`, `clock`, `tune` in cents (−50 to 50), the delay, reverb and chorus settings, and `midiRoute`. Some keys are there only for compatibility. Keep all of them |
 | `tuning` | Not necessary. `temperament` is `"pythagorean"` or `"just"`, and `tonic` is 0 to 11 for C to B. A project in equal temperament has no `tuning`. Firmware SZ48 and earlier cannot load a project with `tuning` |
@@ -72,7 +73,7 @@ This example is not a complete file. `"…"` shows where the other keys are. A r
 |---|---|
 | `engineId` | The sound engine. SiZhu is 15. A track of a different engine has `instrumentId` 0 and no `body` or `techniques` |
 | `controlRevision` | The revision of the control layout. It is 1 |
-| `preset` | The preset position that the FM-1 shows. Do not change it |
+| `preset` | The preset position that the FM-1 shows. A Felucca factory name also works on import. Changing this cursor leaves the sound parameters intact |
 | `instrumentId` | The permanent ID of the instrument that sounds. Refer to the [instrument table](INSTRUMENT-IDS.md) |
 | `browseId` | The position of the instrument browser. Set it to the same value as `instrumentId` |
 | `body` | Three sound values, 0 to 127: `position`, `tone` and `ring` |
@@ -144,6 +145,38 @@ In this example, track 1 is an erhu. Vibrato increases from step 3. Step 5 plays
 - `"lock"` applies to its step only, and only when the step passes its `chance`. The next step goes back to the automation value or to the track value.
 - An instrument change is read first. A technique event uses the technique IDs of the instrument that plays at its step: the track instrument, an instrument automation at or before that step, or an instrument lock at that step.
 - Not all parameters can have events. `motion_param()` in the firmware and `automatable` in [controls.js](../web/controls.js) give the list. Level, envelope, the effect sends, pan, `body` and the techniques are in it.
+
+## Engines
+
+A Felucca track has `instrumentId` and `browseId` set to 0. Its `parameters.engine1` through `engine8` follow the panel order below. Use the same keys in `motion`. Studio exports numeric values. On input, `engineId` also accepts the Felucca name, and choices accept their names. For example, `"engineId": "GRAIN"` and `"engine1": "USR2"` export as 8 and 6. Use **Engine** in Studio to change an existing track's engine and initialize the whole sound.
+
+| ID | Engine | Controls in order |
+|---|---|---|
+| 0 | ANALOG | WAVE, DTN, MIX, NOIS, CUT, RES, DRV, KTR |
+| 2 | PHASE | WAVE, WAVE2, DCW, ENV, DTN, LINE, SUB, FOLD |
+| 3 | LOFI | CHIP, WAVE, DUTY, CRSH, SWP, VIB, ARP, TONE |
+| 4 | SAMPLE | SET, TUNE, BITS, LOOP, CUT, unused, DRV, unused |
+| 5 | VOICE | VOWL, VOWL2, TALK, SHIFT, BUZZ, BRTH, Q, RAND |
+| 6 | TRIO | WAVE, INT2, INT3, DTN, MODE, CUT, RES, PW |
+| 7 | WHEEL | REG, SUB, BODY, TOP, PERC, CLICK, DRV, ROTR |
+| 8 | GRAIN | SRC, POS, SIZE, DENS, PTCH, SPRD, RAND, TONE |
+| 9 | PHYS | MODEL, STRC, BRIT, DAMP, POS, ACC, BOW, EXC |
+| 10 | DRUM | KIT, TUNE, TONE, DECY, SNAP, ACC, KICK, DRV |
+| 11 | NOISE | MODE, COLR, FREQ, RES, TRK, DENS, DRFT, CRSH |
+| 12 | FM6 | ALG, FB, MLVL, MRAT, MEG, VMOD, DTUN, SLOT |
+| 13 | SLICE | SRC, DIV, START, PTCH, MODE, REV, DCAY, TONE |
+| 14 | ADPCM | INST, TUNE, SR, NOISE, ECHO, DELAY, FDBK, FIR |
+| 15 | SiZhu | Permanent instrument ID, three body settings and four named techniques |
+
+DIGITAL (1) is retired. Firmware converts old sounds to FM6. FM6 stores the voice in `fm6`, with operators in order 6 through 1, algorithm 0–31 and detune 0–14. The UI shows algorithm 1–32 and detune −7 to +7. Some control names change with the selected model or wave.
+
+## User samples
+
+SAMPLE and GRAIN select PIANO (0), FLUTE (2), SAX (3) or USR1–3 (5–7) with `engine1`. SLICE uses PIANO (4) or USR1–3 (1–3). A slot is shared across engines and tracks. An empty user slot plays a sine tone in preview.
+
+**Samples** attaches local audio or reads a device slot. **Save JSON** includes all attached clips. Exporting a recognized FM-1 project slot includes audio available for its USR references, including step events. Installing a project writes only the project. Use **Upload to FM-1** for each sample to replace a shared slot.
+
+Each entry in `samples` holds `slot` (1–3, unique), `name` (up to eight printable ASCII characters), `zones` (1–16), `ima` (base64 of the low-nibble-first IMA ADPCM stream, up to 81,408 decoded bytes) and `crc32` (unsigned CRC32 of those bytes). Each zone holds the byte `offset`, `frames`, inclusive `loopStart` and `loopEnd`, `rateQ16` relative to 44,100 Hz, `root16` in sixteenths of a MIDI note, loop decoder `predictor` and `index`, MIDI range `low` and `high`, and `loop` (0 or 1). See [sampleio.py](../src/tools/sampleio.py).
 
 ## For a different engine or new firmware
 

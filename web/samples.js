@@ -40,6 +40,84 @@ const Samples=(()=>{
     header[58]=127;
     return {header,data,preview};
   }
+  // Project JSON keeps zone metadata editable. Only the IMA audio is base64.
+  // Offsets are relative to the start of the audio, as in smp_user_hdr_t.
+  const zoneFields=[
+    ['offset',0,'Uint32'],['frames',4,'Uint32'],['loopStart',8,'Uint32'],['loopEnd',12,'Uint32'],
+    ['rateQ16',16,'Uint32'],['root16',20,'Int16'],['predictor',22,'Int16'],['index',24,'Uint8'],
+    ['low',25,'Uint8'],['high',26,'Uint8'],['loop',27,'Uint8']
+  ];
+  const check=ok=>requireOK(ok,local('Invalid sample data or zone.','采样数据或音区无效。','取樣資料或音域無效。'));
+  function unpack(slot,bytes){
+    check(Number.isInteger(slot)&&slot>=1&&slot<=3&&bytes.length>offset&&bytes.length<=0x14000);
+    const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length),data=bytes.subarray(offset);
+    check(v.getUint32(0,true)===0x504d5346&&v.getUint16(4,true)===1&&bytes[6]>=1&&bytes[6]<=16&&
+      v.getUint32(16,true)===data.length&&v.getUint32(20,true)===bkCrc(data));
+    const zones=Array.from({length:bytes[6]},(_,i)=>{
+      const z=Object.fromEntries(zoneFields.map(([key,pos,type])=>[key,v['get'+type](32+28*i+pos,true)]));
+      check(z.offset+Math.ceil(z.frames/2)<=data.length&&z.loopStart<=z.loopEnd&&z.loopEnd<z.frames&&
+        z.rateQ16>0&&z.rateQ16<=4*65536&&z.index<=88&&z.low<=z.high&&z.high<=127&&z.loop<=1);
+      return z;
+    });
+    const name=bytesText(bytes.slice(8,16));
+    check(/^[ -~]{0,8}$/.test(name));
+    return {slot,name,zones,bytes};
+  }
+  function toJSON({slot,name,zones,bytes}){
+    const data=bytes.subarray(offset);
+    // Encode in multiples of three so only the last chunk needs padding.
+    let ima='';
+    for(let i=0;i<data.length;i+=24576)ima+=to64(data.subarray(i,i+24576));
+    return {slot,name,zones,crc32:bkCrc(data),ima};
+  }
+  function fromJSON(list){
+    check(Array.isArray(list)&&list.length<=3&&new Set(list.map(s=>s?.slot)).size===list.length);
+    return list.map(s=>{
+      check(s&&typeof s.name==='string'&&/^[ -~]{0,8}$/.test(s.name)&&Array.isArray(s.zones)&&
+        s.zones.length>=1&&s.zones.length<=16&&typeof s.ima==='string'&&s.ima.length<=108544);
+      let data;
+      try{data=from64(s.ima);}catch{check(false);}
+      check(s.crc32===bkCrc(data));
+      const bytes=new Uint8Array(offset+data.length),v=new DataView(bytes.buffer);
+      bytes.set([70,83,77,80,1,0,s.zones.length,0]);
+      bytes.set(new TextEncoder().encode(s.name),8);
+      v.setUint32(16,data.length,true);v.setUint32(20,s.crc32,true);
+      s.zones.forEach((zone,i)=>zoneFields.forEach(([key,pos,type])=>{
+        const value=zone?.[key],at=32+28*i+pos;
+        check(Number.isInteger(value));
+        v['set'+type](at,value,true);
+        check(v['get'+type](at,true)===value);
+      }));
+      bytes.set(data,offset);
+      return unpack(s.slot,bytes);
+    });
+  }
+  async function attach(slot){
+    const clip=await edit(slot-1,null);
+    if(!clip)return;
+    const bytes=new Uint8Array(offset+clip.data.length);
+    bytes.set(clip.header);bytes.set(clip.data,offset);
+    return unpack(slot,bytes);
+  }
+  function referenced(b){
+    const slots=new Set();
+    const source=(t,value)=>{
+      const options=catalogData.panel.engines[Project.engine(b,t)]?.controls[0]?.options;
+      const name=options?.find(([v])=>v===value)?.[1];
+      if(/^USR[1-3]$/.test(name))slots.add(Number(name[3]));
+    };
+    for(let t=0;t<4;t++)source(t,b[Project.base(t)+106]-64);
+    for(const e of Project.events(b))if(e.param===106)source(e.track,e.value);
+    return slots;
+  }
+  async function read(d,slot){
+    const o=d?.samples?.[slot-1];
+    check(o?.size&&o.id===31+slot);
+    const bytes=await getObject(d,o,p=>notice('USR'+slot,false,p));
+    requireOK(device===d,'Device changed. Reconnect first.');
+    notice();
+    return unpack(slot,bytes);
+  }
   function describe(o,header){
     if(!o.size)return o;
     const v=new DataView(header.buffer,header.byteOffset,header.length);
@@ -109,11 +187,18 @@ const Samples=(()=>{
         ' 未能通过校验。请重新连接并刷新槽位。',' 未通過驗證。請重新連線並重新整理槽位。')+tr(e.message));
     }
   }
-  async function open(d,k){
+  async function open(d,k,attachment){
     const before=d?.samples?.[k];
     requireOK(d?.format && before?.id===32+k,'Device changed. Reconnect first.');
     player.pause();
-    const clip=await edit(k,before);
+    if(attachment){
+      check(attachment.slot===k+1);
+      if(!await ask(local('Upload to ','上传到 ','上傳到 ')+'USR'+(k+1)+'?',
+        '<p>'+esc(attachment.name)+local(' · This writes to the FM-1 sample slot. Stop playback first.',
+        ' · 将写入真机采样槽位，请先停止播放。',' · 將寫入實機取樣槽位，請先停止播放。')+'</p>',
+        before.size?local('Back up & review','备份并检查','備份並檢查'):local('Upload','上传','上傳')))return;
+    }
+    const clip=attachment?{header:attachment.bytes.slice(0,480),data:attachment.bytes.slice(offset)}:await edit(k,before);
     if(!clip)return;
     requireOK(d===device,'Device changed. Reconnect first.');
     if(before.size){
@@ -151,8 +236,8 @@ const Samples=(()=>{
       Array.from({length:128},(_,i)=>'<option value="'+i+'">'+pitchName(i)+'</option>').join('')+'</select></label></div>'+
       '<div class="samplePair"><button id="samplePreview"></button><div><output id="sampleLength"></output>'+
       '<progress id="sampleMeter" max="7" aria-label="'+local('Slot usage','槽位用量','槽位用量')+'"></progress></div></div></div>'+
-      '<p>'+local('Mono · 22.05 kHz · Stop playback on the FM-1 first.','单声道 · 22.05 kHz · 请先停止 FM-1 播放。','單聲道 · 22.05 kHz · 請先停止 FM-1 播放。')+'</p>'+
-      (before.size?'<p class="warning">'+local('A backup will download before you confirm replacement of ','确认替换前会先下载备份。当前采样为 ','確認取代前會先下載備份。目前取樣為 ')+esc(label(before))+'</p>':'')+'</div>';
+      '<p>'+(before?local('Mono · 22.05 kHz · Stop playback on the FM-1 first.','单声道 · 22.05 kHz · 请先停止 FM-1 播放。','單聲道 · 22.05 kHz · 請先停止 FM-1 播放。'):local('Mono · 22.05 kHz · Saved with this draft only.','单声道 · 22.05 kHz · 只保存到草稿。','單聲道 · 22.05 kHz · 只儲存到草稿。'))+'</p>'+
+      (before?.size?'<p class="warning">'+local('A backup will download before you confirm replacement of ','确认替换前会先下载备份。当前采样为 ','確認取代前會先下載備份。目前取樣為 ')+esc(label(before))+'</p>':'')+'</div>';
   }
   async function edit(k,before){
     let pcm,start,end,peaks,source,context,revision=0;
@@ -283,12 +368,12 @@ const Samples=(()=>{
       };
     }
     try{
-      const accepted=await ask(local('Upload sample','上传采样','上傳取樣')+' · '+sampleNumber(k),editorHTML(before),
-        before.size?local('Back up & review','备份并检查','備份並檢查'):local('Upload to slot ','上传到槽位 ','上傳到槽位 ')+sampleNumber(k),setup);
+      const accepted=await ask((before?local('Upload sample','上传采样','上傳取樣'):local('Draft sample','草稿采样','草稿取樣'))+' · '+sampleNumber(k),editorHTML(before),
+        !before?local('Attach to draft','添加到草稿','加入草稿'):before.size?local('Back up & review','备份并检查','備份並檢查'):local('Upload to slot ','上传到槽位 ','上傳到槽位 ')+sampleNumber(k),setup);
       return accepted?selection():null;
     }finally{
       revision++;stop();context?.close();$('body').replaceChildren();
     }
   }
-  return {list,paint,open};
+  return {list,paint,open,attach,read,referenced,toJSON,fromJSON};
 })();

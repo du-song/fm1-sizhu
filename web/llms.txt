@@ -7,7 +7,7 @@ Read this section before you write a score for a person.
 - You write the score. The browser of the person makes the sound. You cannot hear the result, so check your step counts before you answer.
 - Give the person one link, as a Markdown link. Tell them to open it and to click **Play** in Studio. Studio does not start to play without a click.
 - One score holds one phrase: 1 to 4 tracks, and a maximum of 64 steps for each track. Divide a longer piece into phrases and give one link for each phrase.
-- Use only the instrument IDs in this file. SiZhu has Chinese instruments only. If the sheet names an instrument that is not in the list, select the nearest one and tell the person.
+- For Chinese instruments use the permanent IDs in this file. For synths, drums and samples use an `engine` track in the [JSON score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md), for example `{"engine":"SAMPLE","sample":"FLUTE","notes":"C4 - G4 -"}`. Use a file for embedded audio.
 - If Studio shows `Invalid score`, the message names the track and the step. Correct that place and give a new link.
 
 ## Score
@@ -34,7 +34,7 @@ A score is a JSON object. This is the opening of the folk song 茉莉花 (Mo Li 
 - `division`: the note value of one step. `"1/16"` is the default. Also `"1/4"`, `"1/8"`, `"1/32"`, `"8T"` and `"16T"` (triplets), `"1/2"`, `"1/1"`. A quarter note is 1 step in `"1/4"`, 2 steps in `"1/8"`, 4 steps in `"1/16"`, 3 steps in `"8T"`.
 - `bar`: the steps in one bar. Not necessary. Studio then checks the count between the `|` bar lines. It is the number of quarter notes in the bar, multiplied by the steps in a quarter note: 4/4 in `"1/8"` steps is 8, 4/4 in `"1/16"` steps is 16, 2/4 in `"1/16"` steps is 8, 3/4 in `"1/16"` steps is 12.
 - `name`: the project name, 1 to 12 printable ASCII characters. `title`: the title in Studio, in any language. The two are not necessary.
-- `tracks`: one to four tracks. Each has an `instrument` ID and `notes`.
+- `tracks`: one to four tracks. Each has `notes` and either an `instrument` ID or an `engine`.
 
 `notes` has one token for each step, with spaces or commas between the tokens.
 

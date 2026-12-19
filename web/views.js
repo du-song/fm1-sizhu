@@ -87,7 +87,7 @@ function viewText(view,model){
         '古筝、二胡、竹笛、琵琶等 '+n+' 种中国乐器，可在 M-VAVE FM-1 上演奏。查看每件乐器的四种演奏技法并试听。',
         '古箏、二胡、竹笛、琵琶等 '+n+' 種中國樂器，可在 M-VAVE FM-1 上演奏。查看每件樂器的四種演奏技法並試聽。')},
     projects:{kicker:local('SiZhu · '+s+' sketches','丝竹 · '+s+' 份草稿','絲竹 · '+s+' 份草稿'),heading:local('Studio','编曲室','編曲室'),
-      subtitle:local('Start with a sketch or import your own. Play it back as you change notes, instruments and tempo.','从示例或自己的工程开始，边听边改音符、乐器和速度。','從範例或自己的專案開始，邊聽邊改音符、樂器和速度。'),
+      subtitle:local('Start a blank project, edit a sketch or import your own. Mix instruments, synths, drums and samples across four tracks.','新建、导入或改编乐曲。在四条音轨上搭配民族乐器、合成器、鼓组和采样。','新增、匯入或改編樂曲。在四條音軌上搭配民族樂器、合成器、鼓組和取樣。'),
       title:local('Studio for Chinese instruments · SiZhu','编曲室 · 在线编配中国乐曲 · 丝竹','編曲室 · 線上編配中國樂曲 · 絲竹'),
       description:local('Edit '+s+' sketches of Chinese music in your browser. Change notes, instruments and tempo, hear the result on a simulated FM-1 and install it on your own device.',
         '在浏览器中编辑 '+s+' 份中国乐曲草稿：修改音符、乐器和速度，用 FM-1 模拟器试听，再安装到自己的设备。',

@@ -152,6 +152,66 @@ const Project=(()=>{
       ...array(10,i=>f.name.charCodeAt(i)||0));
     return data;
   }
+  function patch(b,t){
+    const v=view(b);
+    return array(128,i=>v.getUint16(3312+t*112+(7*i>>3),true)>>(7*i%8)&127);
+  }
+  function writePatch(b,t,data){
+    const start=3312+t*112;
+    b.fill(0,start,start+112);
+    list(data,128,'fm6').forEach((x,i)=>{
+      const pos=start+(7*i>>3),value=int(x,0,127,'fm6')<<(7*i%8);
+      b[pos]|=value;b[pos+1]|=value>>8;
+    });
+  }
+  const engine=(b,t)=>b[base(t)+114];
+  // Match motion_sound_loaded in motion.c. Only the old engine's private
+  // parameters lose their meaning. Repack direct IDs and lock bits together.
+  function privateEvent(e,t){
+    const k=e.param;
+    return e.track===t&&(k>=106||k>=61&&k<=80||k>=83&&k<=90);
+  }
+  function factorySound(id,slot){
+    const {factory,engines}=catalogData.panel;
+    if(id===catalogData.engine.engine_id)return {id,slot,values:factory[slot]};
+    const bank=engines[id],preset=bank.presets.find(x=>x.slot===slot);
+    const values=bank.defaults.slice();
+    for(let i=0;i<preset.changes.length;i+=2)values[preset.changes[i]]=preset.changes[i+1];
+    return {id,slot,values,patch:preset.patch};
+  }
+  function applySound(b,t,{id,slot,values,patch}){
+    const sz=id===catalogData.engine.engine_id,p=base(t);
+    const {control_revisions,slots}=catalogData.engine;
+    const mask=sz?catalogData.panel.factory[slot]:catalogData.panel.engines[id]?.defaults;
+    valid(mask&&(sz?slots.includes(slot):Number.isInteger(slot)&&slot>=0&&slot<254),'sound');
+    const keep=engine(b,t)===id?null:events(b).filter(e=>!privateEvent(e,t));
+    b[p+114]=id;b[p+115]=sz?0:slot;b[3808+t]=control_revisions[id];
+    for(const pos of [3760,3762])view(b).setUint16(pos+4*t,sz?slot:0,true);
+    const defs=trackControls(b,t);
+    mask.forEach((v,k)=>{
+      if(v===null)return;
+      const d=defs[k];
+      b[p+k]=sz&&k===106?64:64+int(values[k],d.min,d.max,d.key);
+    });
+    if(patch)writePatch(b,t,Array.from(from64(patch)));
+    if(keep)writeEvents(b,keep);
+  }
+  // SZP1 has references only. Associate the optional audio with each
+  // immutable draft snapshot so undo can share large, unchanged clips.
+  const attachments=new WeakMap(),empty=[];
+  const samples=b=>attachments.get(b)||empty;
+  function setSamples(b,clips){
+    if(clips.length)attachments.set(b,clips);
+    else attachments.delete(b);
+  }
+  function copy(b){
+    const next=b.slice();
+    setSamples(next,samples(b));
+    return next;
+  }
+  const sameSamples=(a,b)=>samples(a)===samples(b)||samples(a).length===samples(b).length&&
+    samples(a).every(({slot,bytes})=>samples(b).some(s=>s.slot===slot&&equal(bytes,s.bytes)));
+  const same=(a,b)=>equal(a,b)&&sameSamples(a,b);
   const temperaments=['equal','pythagorean','just'];
   function readProject(b){
     projectFormat(b);
@@ -161,15 +221,11 @@ const Project=(()=>{
     const tracks=array(4,t=>{
       const p=base(t),instrumentId=instrument(b,t),defs=controls.forModel(instrumentId);
       const params=(start,end)=>Object.fromEntries(defs.slice(start,end).map(({key},i)=>[key,b[p+start+i]-64]));
-      const fm6=array(128,i=>{
-        const bit=7*i;
-        return v.getUint16(3312+t*112+(bit>>3),true)>>(bit%8)&127;
-      });
       return {engineId:b[p+114],controlRevision:b[3808+t],preset:b[p+115],
         instrumentId,browseId:v.getUint16(3762+t*4,true),
         ...(instrumentId?{body:params(107,110),techniques:params(110,114)}:{}),
         parameters:params(0,instrumentId?106:114),motionEnabled:!!(b[2921]&(1<<t)),
-        steps:array(64,i=>readStep(b,offset(t,i))),fm6:readVoice(fm6)};
+        steps:array(64,i=>readStep(b,offset(t,i))),fm6:readVoice(patch(b,t))};
     });
     const motion=rows.map(({track:t,step:s,param,value,lock})=>{
       const event={track:t+1,step:s+1,mode:lock?'lock':'automation'};
@@ -182,8 +238,17 @@ const Project=(()=>{
     // Equal temperament has no entry: files of earlier releases stay as they were.
     const tuning=b[3812]?{tuning:{temperament:temperaments[b[3812]],tonic:b[3813]}}:{};
     return {format:'sizhu-project',version:1,name:String.fromCharCode(...b.slice(3824,3836)).split('\0')[0],
+      ...(samples(b).length?{samples:samples(b).map(Samples.toJSON)}:{}),
       selectedTrack:b[62]+1,physRevision:b[64],globals,...tuning,midiChannels:midi(b),tracks,motion,
       chain:{length:b[2836],rows:readChain(b)}};
+  }
+  // Accept panel names on input, keep the original numeric v1 keys on export.
+  function parameter(d,value){
+    if(typeof value==='string'&&d.options){
+      const options=d.options.map((opt,i)=>Array.isArray(opt)?opt:[i,opt]);
+      value=options.find(([,text])=>String(text).toLowerCase()===value.toLowerCase())?.[0];
+    }
+    return int(value,d.min,d.max,d.key);
   }
   function encode(file){
     valid(file?.format==='sizhu-project'&&file.version===1,'version');
@@ -194,11 +259,11 @@ const Project=(()=>{
     b[62]=int(file.selectedTrack,1,4,'selectedTrack')-1;b[63]=4;
     b[64]=int(file.physRevision,0,2,'physRevision');b[66]=114;
     keys(file.globals,controls.globals.map(d=>d.key),'globals');
-    controls.globals.forEach(({key,min,max},i)=>{
+    controls.globals.forEach(({key},i)=>{
       const setting=i<12||i===14||i===24;
-      v.setInt16(8+2*i,int(file.globals[key],setting?min:-32768,setting?max:32767,key),true);
+      v.setInt16(8+2*i,setting?parameter(controls.globals[i],file.globals[key]):int(file.globals[key],-32768,32767,key),true);
     });
-    setMidi(b,file.globals.midiRoute,file.midiChannels);
+    setMidi(b,v.getInt16(36,true),file.midiChannels);
     if(file.tuning!==undefined){
       valid(file.tuning,'tuning');
       keys(file.tuning,['temperament','tonic'],'tuning');
@@ -209,25 +274,30 @@ const Project=(()=>{
     list(file.tracks,4,'tracks').forEach((a,t)=>{
       valid(a,'track');
       const p=base(t),id=int(a.instrumentId,0,65535,'instrumentId');
-      b[p+114]=int(a.engineId,0,15,'engineId');
-      valid(!!id===(a.engineId===catalogData.engine.engine_id),'instrumentId');
-      b[p+115]=int(a.preset,0,255,'preset');
+      let eid=a.engineId;
+      if(typeof eid==='string'){
+        const name=eid.toUpperCase();
+        eid=name==='SIZHU'?catalogData.engine.engine_id:
+          Number(Object.entries(catalogData.panel.engines).find(([,bank])=>bank.name===name)?.[0]);
+      }
+      b[p+114]=int(eid,0,15,'engineId');
+      valid(!!id===(b[p+114]===catalogData.engine.engine_id),'instrumentId');
+      const preset=typeof a.preset==='string'?catalogData.panel.engines[eid]?.presets.find(
+        sound=>sound.name.toUpperCase()===a.preset.toUpperCase())?.slot:a.preset;
+      b[p+115]=int(preset,0,255,'preset');
       b[3808+t]=int(a.controlRevision,1,255,'controlRevision');
       v.setUint16(3760+t*4,id,true);v.setUint16(3762+t*4,int(a.browseId,0,65535,'browseId'),true);
-      const defs=controls.forModel(id);
+      const defs=trackControls(b,t);
       function params(obj,start,end){
         const fields=defs.slice(start,end);
         keys(obj,fields.map(d=>d.key),'T'+(t+1)+' '+fields.map(d=>d.key).slice(0,4).join(', '));
-        fields.forEach(({key,min,max},i)=>b[p+start+i]=int(obj[key],min,max,key)+64);
+        fields.forEach((d,i)=>b[p+start+i]=parameter(d,obj[d.key])+64);
       }
       params(a.parameters,0,id?106:114);
       if(id){b[p+106]=64;params(a.body,107,110);params(a.techniques,110,114);}
       b[2921]|=flag(a.motionEnabled,'motionEnabled')<<t;
       list(a.steps,64,'steps').forEach((s,i)=>writeStep(b,offset(t,i),s));
-      voiceData(a.fm6).forEach((x,i)=>{
-        const pos=3312+t*112+(7*i>>3),value=int(x,0,127,'fm6')<<(7*i%8);
-        b[pos]|=value;b[pos+1]|=value>>8;
-      });
+      writePatch(b,t,voiceData(a.fm6));
     });
     valid(file.chain,'chain');
     writeChain(b,file.chain.rows,file.chain.length);
@@ -247,20 +317,20 @@ const Project=(()=>{
     rows.forEach((row,i)=>{
       if(row.param===106)return;
       const e=file.motion[i],id=instrument(b,row.track);
-      const active=id?effective(rows,row.track,row.step,106,id):0;
-      const defs=controls.forModel(active);
+      const defs=trackControls(b,row.track,rows,row.step);
       const field=Object.hasOwn(e,'techniqueId')?'techniqueId':'parameter';
       keys(e,['track','step','mode',field,'value'],'event');
       const k=defs.findIndex(d=>d.key===e[field]);
       valid(controls.automatable(k)&&!(id&&k===106)&&!!(id&&k>=110)===(field==='techniqueId'),field);
-      row.param=k;row.value=int(e.value,defs[k].min,defs[k].max,defs[k].key);
+      row.param=k;row.value=parameter(defs[k],e.value);
     });
     writeEvents(b,rows);
     v.setUint32(3836,projectHash(b),true);
     projectFormat(b);
+    if(file.samples!==undefined)setSamples(b,Samples.fromJSON(file.samples));
     return b;
   }
-  return {base,offset,view,instrument,readStep,writeStep,conditions,events,writeEvents,effective,
+  return {base,offset,view,samples,setSamples,copy,same,sameSamples,instrument,engine,privateEvent,factorySound,applySound,patch,writePatch,readVoice,voiceData,readStep,writeStep,conditions,events,writeEvents,effective,
     readChain,writeChain,midi,setMidi,readProject,encode};
 })();
 function exportFile(b,slot,firmware){

@@ -170,3 +170,41 @@
 .midiRange select{width:auto}
 .midiRange input{width:5em;background:#fff;border:1px solid #cfd8cf}
 #midiSummary{margin:8px 0 0;font-size:13px;color:var(--mid)}
+
+#draftNew{background:transparent;color:inherit;border-color:#ffffff52;padding-inline:12px}
+#draftNew:hover:enabled{background:#ffffff1c}
+#studio .inspector>label:first-child{flex:1.3 1 100px}
+#studio .inspector>label:nth-child(2){flex:2.2 1 135px}
+#advanced .subhead{font-size:13px;color:var(--green);margin:16px 0 5px;padding-top:10px;border-top:1px solid var(--line)}
+.advTabs{flex-wrap:wrap}
+.advTabs button{min-width:fit-content}
+#advanced .fields label{overflow-wrap:anywhere}
+#advanced .controlRow .fader{min-width:0}
+@container (max-width:600px){
+  #studio #draftSong{flex:1 1 calc(100% - 80px)}
+  #draftNew{padding-inline:8px}
+  #studio .inspector{display:grid;grid-template-columns:1fr 1.35fr auto}
+  .inspector .pitchControl{grid-column:span 2}
+  .inspector .velocity{grid-column:1/-1}
+  #draftMute{padding-inline:9px}
+  .advTabs button{flex:auto}
+}
+.sampleSlot{border-top:1px solid var(--line);padding-top:12px}
+.sampleSlot strong{margin-left:0}
+.sampleSlot small{color:var(--mid);margin-right:auto}
+.drumGrid{display:grid;grid-template-columns:minmax(70px,1.6fr) repeat(var(--steps),minmax(0,1fr));align-items:center;gap:4px}
+.drumGrid small{text-align:center;color:var(--mid)}
+.drumGrid button{padding:0;min-height:32px;border-radius:6px}
+.drumGrid button[aria-pressed=true]{background:var(--green);color:white}
+.drumGrid button[aria-pressed=true]:hover{background:#103b34}
+#advanced .controlRow label{overflow-wrap:anywhere}
+@container (max-width:600px){
+  .advTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  .advTabs button{min-width:0;font-size:12px;padding:4px 1px;overflow-wrap:anywhere}
+  .drumGrid{font-size:11px;gap:2px}
+  .sampleSlot strong{flex-basis:55%}
+}
+@container (max-width:365px){
+  .advTabs button{font-size:11px}
+  .advTabs:not(:has(>:nth-child(8))) button:first-child{grid-column:span 2}
+}

@@ -4,7 +4,15 @@
 
 在编曲室下载草稿、曲库原稿或可识别的 FM-1 槽位，可以得到 UTF-8 文本文件。根对象的 `format` 为 `"sizhu-project"`，`version` 为整数 `1`。编辑后直接导入即可，网页会校验数值、重建 [SZP1](SZP1.md) 并计算校验和。手工改文件时无需计算 CRC。每个文件最大 1 MiB。
 
-旧版 `felucca-project` JSON 和 3,840 字节的 SZP1 `.fun` 仍可导入。要迁移旧工程，导入后下载草稿。无法无损转换的槽位会按原始 Felucca 格式归档。整机备份继续使用 Felucca 备份格式，单个工程不包含外部用户采样。
+旧版 `felucca-project` JSON 和 3,840 字节的 SZP1 `.fun` 仍可导入。要迁移旧工程，导入后下载草稿。无法无损转换的槽位会按原始 Felucca 格式归档。整机备份继续使用 Felucca 备份格式，SZP1 槽位只保存采样编号，文本 JSON 可附带采样音频。
+
+## 引擎、效果与采样
+
+四轨可分别使用丝竹或 Felucca 引擎。[引擎表](PROJECT-JSON.en.md#engines)列出编号与八个参数的顺序。非丝竹轨的 `instrumentId` 和 `browseId` 都是 0，专属参数在 `parameters.engine1` 至 `engine8`，自动化也用这些键。导入时可用名称，例如 `"engineId": "GRAIN"` 和 `"engine1": "USR2"`，导出时为数字 8 和 6。插入效果和发送量保存在每轨的 `parameters` 中，共用效果保存在 `globals` 中。FM6 的六个算子按 6 到 1 的顺序保存在 `fm6.operators` 中。
+
+SAMPLE 和 GRAIN 的 `engine1` 可选钢琴 0、长笛 2、萨克斯 3、USR1 至 USR3（5 至 7）。SLICE 的钢琴为 4，USR1 至 USR3 为 1 至 3。三个采样槽位由四轨共用，空槽试听为正弦波。
+
+在“采样”中添加本地音频或读取真机槽位，再下载草稿，JSON 的 `samples` 数组会包含音频。每项有唯一的 `slot`（1 至 3）、`name`、`zones`（1 至 16 个音区）、`ima`（IMA ADPCM 音频的 Base64 文本）和 `crc32`（音频字节的无符号校验值）。[音区字段](PROJECT-JSON.en.md#user-samples)可单独编辑。导出可识别的真机工程槽位时也会读取引用的已有采样。导入文件不会写入设备。安装工程后，请将采样单独上传至相应槽位，替换采样会影响所有引用它的工程。
 
 ## 例子
 

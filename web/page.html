@@ -48,6 +48,7 @@
   <div class="draftTop">
     <label id="draftLabel" for="draftSong" data-zh="选一份草稿" data-zh-hant="選一份草稿">Choose a sketch</label>
     <select id="draftSong"></select>
+    <button id="draftNew" data-zh="新建" data-zh-hant="新增">New</button>
     <label class="bpm"><input id="draftBpm" type="number" min="40" max="240" required> BPM</label>
     <label class="playOption"><input id="draftPageOnly" type="checkbox"><span data-zh="只听本页" data-zh-hant="只聽本頁">This page only</span></label>
     <label class="playOption"><input id="draftLoop" type="checkbox"><span data-zh="循环" data-zh-hant="循環">Loop</span></label>
@@ -58,6 +59,7 @@
     <div id="draftGrid"></div>
   </div>
   <div class="inspector">
+    <label><span id="draftEngineLabel"></span><select id="draftEngine"></select></label>
     <label><span id="draftTrack"></span><select id="draftInstrument"></select></label>
     <button id="draftMute" data-zh="静音" data-zh-hant="靜音">Mute</button>
     <div class="pitchControl">
@@ -68,12 +70,13 @@
     <label class="velocity"><span><span data-zh="力度">Velocity</span> <output for="draftVelocity" id="draftValue"></output></span><input type="range" id="draftVelocity" min="1" max="127"></label>
   </div>
   <details id="advanced">
-    <summary><span data-zh="技法与更多参数" data-zh-hant="技法與更多參數">Techniques &amp; more</span><span id="eventSummary"></span></summary>
+    <summary><span data-zh="音色、效果与更多参数" data-zh-hant="音色、效果與更多參數">Sound, FX &amp; more</span><span id="eventSummary"></span></summary>
     <div id="advancedPanel"></div>
     <p role="status" id="editStatus"></p>
   </details>
   <div class="draftActions">
     <button id="draftUndo" data-zh="撤销" data-zh-hant="復原">Undo</button>
+    <button id="draftRedo" data-zh="重做" data-zh-hant="重做">Redo</button>
     <button id="draftReset" data-zh="恢复原稿" data-zh-hant="還原原稿">Reset</button>
     <button id="draftCompare" data-zh="听原稿" data-zh-hant="聽原稿">Hear original</button>
     <button id="draftSave"><span data-icon="download"></span><span data-zh="下载草稿" data-zh-hant="下載草稿">Save JSON</span></button>
@@ -137,7 +140,7 @@
 <ol><li data-zh="用 USB 数据线连接 FM-1，停止播放。" data-zh-hant="用 USB 傳輸線連接 FM-1，並停止播放。">Connect your FM-1 by USB and stop playback.</li><li data-zh="在 Chrome 或 Edge 中点击&lt;strong&gt;连接&lt;/strong&gt;，允许访问 MIDI 设备。" data-zh-hant="在 Chrome 或 Edge 中點選&lt;strong&gt;連線&lt;/strong&gt;，並允許存取 MIDI 裝置。">In Chrome or Edge, click <strong>Connect</strong> and allow MIDI access.</li><li data-zh="点击&lt;strong&gt;安装&lt;/strong&gt;并选择槽位，再点击&lt;strong&gt;载入&lt;/strong&gt;。" data-zh-hant="點選&lt;strong&gt;安裝&lt;/strong&gt;並選擇槽位，再點選&lt;strong&gt;載入&lt;/strong&gt;。">Choose <strong>Install</strong> and a slot, then click <strong>Load</strong>.</li><li data-zh="点击“我的 FM-1”中的&lt;strong&gt;播放&lt;/strong&gt;。若没有此按钮，请按机身 PLAY 键。" data-zh-hant="點選「我的 FM-1」中的&lt;strong&gt;播放&lt;/strong&gt;。若沒有此按鈕，請按機身 PLAY 鍵。">Click <strong>Play</strong> under Your FM-1. If the button is unavailable, press PLAY on the device.</li></ol>
 </details>
 <details class="guide"><summary data-zh="音色与双向同步" data-zh-hant="音色與雙向同步">Sounds and live editing</summary>
-<p data-zh="展开“技法与更多参数”，在“预设”中恢复出厂音色、保存浏览器音色或管理真机用户预设。载入音色会保留原有音符和自动化。" data-zh-hant="展開「技法與更多參數」，在「預設音色」中還原出廠音色、儲存瀏覽器音色，或管理實機的使用者預設音色。載入音色會保留原有的音符和自動化。">Under Techniques &amp; more, open Presets to restore a factory sound, save a browser sound or manage FM-1 user presets. Loading a sound keeps notes and automation.</p>
+<p data-zh="每轨可选独立引擎。切换引擎会移除旧引擎专属的事件，可撤销。展开“音色、效果与更多参数”编辑技法、效果和预设。在“采样”中添加的音频会随草稿 JSON 保存。安装工程后，需另行上传采样。" data-zh-hant="每軌可選擇獨立引擎。切換引擎會移除舊引擎專屬的事件，可復原。展開「音色、效果與更多參數」編輯技法、效果和預設音色。在「取樣」中加入的音訊會隨草稿 JSON 儲存。安裝專案後，需另外上傳取樣。">Choose an engine per track. Switching engines removes events specific to the old engine. Undo restores them. Open Sound, FX &amp; more for techniques, effects and presets. Audio added under Samples travels with the draft JSON. Upload each sample separately when installing on the FM-1.</p>
 <p data-zh="连接兼容的 FM-1，点击“与真机同步”。真机会停止播放并将当前工程读到新草稿。用真机播放键听调整效果。切换真机工程前请结束同步。" data-zh-hant="連接相容的 FM-1，點選「與實機同步」。實機會停止播放，並將目前的專案讀入新草稿。按實機的播放鍵即可聽到調整效果。切換實機上的專案前，請先結束同步。">Connect a compatible FM-1 and choose Sync with FM-1. Playback stops while Studio reads the current project into a new draft. Press PLAY on the FM-1 to hear edits. End sync before changing projects on the device.</p>
 </details>
 <details class="guide"><summary data-zh="文件与兼容性" data-zh-hant="檔案與相容性">Files and compatibility</summary>
