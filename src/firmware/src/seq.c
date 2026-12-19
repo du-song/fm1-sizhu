@@ -915,6 +915,20 @@ static __attribute__((noinline)) void kt_block(void)
 }
 
 /* -------------------------------------------------------- sequencer --- */
+/* Also used when a single track joins a MIDI file on a beat. */
+static void seq_track_start(track_t *t)
+{
+    t->seq_idx = (uint16_t)(t->p[P_SLEN] - 1);
+    t->seq_pos = 0x7FFFFFFF;                   /* step 0 fires on the first block */
+    t->rskip_n = 0;
+    t->rh_n = 0;
+    t->rat_left = 0;
+    t->nd_late = t->nd_early = ND_NONE;
+    t->nd_fired = 0;
+    if (t->p[P_LTRIG] && t->p[P_LSYNC])        /* LFO 2 FREE + SYNC: in time with the bars from PLAY */
+        t->lfo_ph = (uint32_t)t->p[P_LPHASE] << 25;
+}
+
 static void seq_start(void)
 {
     uint32_t i;
@@ -927,18 +941,8 @@ static void seq_start(void)
     midi_grid_reset();
     motion_begin();
     chain_start();
-    for (i = 0; i < NTRK; i++) {                   /* every track from its step 0, together */
-        track_t *t = &trk[i];
-        t->seq_idx = (uint16_t)(t->p[P_SLEN] - 1);
-        t->seq_pos = 0x7FFFFFFF;                   /* step 0 fires on the first block */
-        t->rskip_n = 0;
-        t->rh_n = 0;
-        t->rat_left = 0;
-        t->nd_late = t->nd_early = ND_NONE;
-        t->nd_fired = 0;
-        if (t->p[P_LTRIG] && t->p[P_LSYNC])        /* LFO 2 FREE + SYNC: in time with the bars from PLAY */
-            t->lfo_ph = (uint32_t)t->p[P_LPHASE] << 25;
-    }
+    for (i = 0; i < NTRK; i++)
+        seq_track_start(&trk[i]);
     song.tick = 0;
     beat_pos = 0; beat_n = 0;                      /* the ARP LED's beat from the top too */
     clk_pos = CLK_START;                           /* the metronome's first beat with step 0 */

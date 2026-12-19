@@ -2445,7 +2445,7 @@ static int test_soak_cards(void)
                  !old && !stale && cmp >= 500u);
 }
 
-static void screen_save(const char *dir, const char *name)
+static void screen_write(const char *dir, const char *name)
 {
     char path[512];
     uint32_t i;
@@ -2453,8 +2453,6 @@ static void screen_save(const char *dir, const char *name)
     snprintf(path, sizeof path, "%s/%s.ppm", dir, name);
     f = fopen(path, "wb");
     if (!f) return;
-    ui.msg_t = 0; ui.hot_t = 0; ui.force = 1;
-    ui_draw();
     fprintf(f, "P6\n240 240\n255\n");
     for (i = 0; i < 240u * 240u; i++) {
         uint16_t c = swap16(host_screen[i]);           /* canvas stores panel-order RGB565 */
@@ -2462,6 +2460,12 @@ static void screen_save(const char *dir, const char *name)
         fwrite(b, 1, 3, f);
     }
     fclose(f);
+}
+static void screen_save(const char *dir, const char *name)
+{
+    ui.msg_t = 0; ui.hot_t = 0; ui.force = 1;
+    ui_draw();
+    screen_write(dir, name);
 }
 static void chain_screens(const char *dir)
 {
@@ -2797,10 +2801,6 @@ static int test_presets_knob(void)
                 sel_ok &= same_snd && same_steps && ui.page == i && ui.ev_row == 1u;
             } else if (g == GR_TOOLS) {
                 tools_ok &= same_snd && same_steps && !ui.confirm;
-#if SIZHU_STICK
-            } else if (g == GR_STICK) {                /* (USB DISK: its rows, test_stick_page) */
-                tools_ok &= same_snd && same_steps;
-#endif
             } else {
                 snd_ok &= !same_snd && same_steps && ui.page == i && !ui.home;
                 hold(B_SAVE);
@@ -10237,12 +10237,26 @@ static int test_stick_page(void)
     stick_show("Caf\xC3\xA9 \xC3\xA9t\xC3\xA9.mid", b, sizeof b);
     ok &= str_eq(b, "Caf? ?t?.mid");
     bad += check("stick: names in ASCII, any other character a ?", ok);
-    turn(EN_PRESET, 1);
+    {
+        uint32_t mode, old = sel_mode(), vel = kb_vel, mw = TSEL->mw;
+        int16_t bpm = song.g[G_BPM];
+        ok = 1;
+        for (mode = 0; mode < SEL_N; mode++) {
+            menu_put(MI_SELECT, mode);
+            turn(EN_SELECT, 1);
+            ok &= stick_here() && su.cur == 6u && song.g[G_BPM] == bpm && kb_vel == vel && TSEL->mw == mw;
+            turn(EN_SELECT, -1);
+            ok &= su.cur == 5u;
+        }
+        menu_put(MI_SELECT, old);
+        bad += check("stick: SELECT scrolls in all four modes without changing tempo, page, velocity or modulation", ok);
+    }
+    turn(EN_SELECT, 1);
     ok = su.cur == 6u && song.octave == 0;
     su.cur = 14;                                      /* the last row: the Chinese name (a file with no notes) */
     spress(B_OCTUP);
     ok &= str_eq(su.result, "NO NOTES IN THE FILE") && !mp_busy();
-    bad += check("stick: PRESETS moves; OCT+ on a file with no notes: said, nothing plays", ok);
+    bad += check("stick: SELECT moves; OCT+ on a file with no notes: said, nothing plays", ok);
     screen_save(dir, "5-read");
     su.cur = 5;                                       /* alpha */
     spress(B_OCTUP);
@@ -10275,12 +10289,12 @@ static int test_stick_page(void)
     su_diag_line(SU_DIAG_HEAD + 1u, b, sizeof b);
     ok &= str_eq(b, "T1 20000002 12345678");
     screen_save(dir, "8-details");
-    turn(EN_PRESET, 30);
+    turn(EN_SELECT, 30);
     ok &= su.scroll == SU_DIAG_HEAD + 12u - SU_DIAG_N;
     screen_save(dir, "8b-details-end");
     spress(B_OCTDN);
     ok &= !su.diag && su_rows() == 15u && stick_here();        /* (the top again: OCT- above) */
-    bad += check("stick: DETAILS: the counters, the packets' timing, the trace; PRESETS scrolls, OCT- closes", ok);
+    bad += check("stick: DETAILS: the counters, the packets' timing, the trace; SELECT scrolls, OCT- closes", ok);
     drive_ready = 0;
     host_msg = UH_MSG_LOST;
     sframe();
@@ -10445,6 +10459,7 @@ static int test_stick_player(void)
     int bad = 0, ok;
     uint32_t sig, i;
     char b[64];
+    fm6_init();                                   /* as on the device, before the tracks load their sounds */
     ui_power_on();
     stick_port(1);
     host_msg = UH_MSG_ON;
@@ -10457,7 +10472,7 @@ static int test_stick_player(void)
     su_open_row("Zeta");
     su_open_row("play");
     ok = str_eq(stick_folder(), "Zeta/play") && stick_count() == 9u && su_kind(1, &i) == SUR_REPEAT && mp_repeat == MPR_OFF;
-    ok &= ENGINES[ENGI_SIZHU]->npresets == NELEM(sz_ids);   /* (a bank place is its preset: mp_sound) */
+    ok &= ENGINES[ENGI_SIZHU]->npresets == NELEM(sz_ids);   /* (a bank place is its preset: mp_prepare_sound) */
     for (i = 0; i < NELEM(sz_ids); i++)
         ok &= ENGINES[ENGI_SIZHU]->presets[i].e[0] == (int16_t)i;
     bad += check("player: the files listed; REPEAT OFF at power-on", ok);
@@ -10483,6 +10498,25 @@ static int test_stick_player(void)
     ok &= mp_until_stop(3000) && mpl_is(B, NELEM(B)) && midi_bend_target[0] == 0 && mp_all_same() && mp_silent();
     bad += check("player: format 1; the pedal holds a note; a bend, RPN 0's range; GM drums on the kit's pads", ok);
 
+    /* The file is read ahead. At 60 BPM the pedal is still down at 1.5 s. Switch before the bend and
+     * drum at 2.1 s. An already queued bend must not reach the new PATTERN, the drum must still play. */
+    su_open_row("b multi.mid");
+    mp_run(1500, 1);
+    su.cur = 2;
+    spress(B_OCTUP);                               /* even in DETAILS */
+    turn(EN_K1, 1);
+    ok = su.diag && mp_ped[0] && mp_sus[0][1] && midi_bend_target[0] == 256 && su_pending() == 1u;
+    mp_run(550, 1);
+    ok &= mp_files == 15u && !song.playing;
+    mp_run(100, 1);
+    ok &= mp_files == 14u && LEAD_ON() && song.playing && !mp_ped[0] && !mp_sus[0][1] &&
+          !midi_bend_target[0] && mp_hits && mp_hit_k == 1u && mp_same(0);
+    spress(B_OCTDN);
+    press(B_PLAY);
+    turn(EN_K1, -1);
+    bad += check("player: DETAILS live switch releases sustain and bend, keeps the other track's queued drum", ok &&
+                 mp_all_same() && !mp_pat && !mp_busy() && mp_silent());
+
     mpl_n = 0;                                    /* c: no programs; the busiest three and the drums; PLAY stops */
     su_open_row("c many.mid");
     ok = mp_chan[0] == 3u && mp_chan[1] == 4u && mp_chan[2] == 5u && mp_chan[3] == 9u && mp_is_inst(0, 33) &&
@@ -10499,9 +10533,29 @@ static int test_stick_player(void)
     ui.force = 1;
     frame();
     screen_save("build/stick_screens", "11-playing-bar");
+    bad += check("player: no programs: by texture (erhu, daruan, guzheng), the kit", ok);
+    {
+        uint32_t row = su.cur;
+        turn(EN_ALGO, 1);
+        ok = song.sel == 1u && !song.playing && mp_on;
+        turn(EN_K1 + 3, 1);
+        ok &= mp_pat == 8u && su_pending() == 8u && mp_files == 15u && su.cur == row;
+        screen_write("build/stick_screens", "11b-next-beat");
+        turn(EN_K1 + 3, -1);
+        ok &= !mp_pat && !su_pending();
+        turn(EN_SELECT, -1);
+        ok &= su.cur == row - 1u && mp_playing("Zeta/play", "c many.mid");
+        turn(EN_ALGO, -1);
+        turn(EN_PRESET, 1);
+        ok &= !mp_is_inst(0, 33) && su.cur == row - 1u && mp_on && stick_here();
+        mp_run(100, 1);
+        hold(B_SAVE);
+        ok &= mp_is_inst(0, 33) && mp_on;
+        bad += check("player: cancel a pending switch, SELECT browses, PRESETS changes sound", ok);
+    }
     press(B_PLAY);
-    ok &= !mp_busy() && transport_req == 0 && !song.playing && mp_all_same() && mp_silent() && !su.result[0];
-    bad += check("player: no programs: by texture (erhu, daruan, guzheng), the kit; PLAY on its page stops it", ok);
+    ok = !mp_busy() && transport_req == 0 && !song.playing && mp_all_same() && mp_silent() && !su.result[0];
+    bad += check("player: PLAY restores the original sounds after preset undo", ok && autosave_sig() == sig);
 
     su_open_row("e format2.mid");
     ok = !mp_busy() && str_eq(su.result, "MIDI FORMAT 2: NOT PLAYED");
@@ -10756,9 +10810,79 @@ static int test_stick_lead(void)
     sig = autosave_sig();
     bpm0 = song.g[G_BPM];
 
+    /* From all FILE to two PATTERN tracks and back. c has quarter notes at 100, 600, 1100, ... ms.
+     * Track 1's first step has automation. Track 4 joins without restarting it. */
+    turn(EN_K1 + 3, -1);
+    su_open_row("c short.mid");
+    mp_run(250, 1);
+    ok = mp_files == 15u && mp_is_inst(0, 97) && !LEAD_ON();
+    turn(EN_K1, 1);
+    su_status(b, sizeof b);
+    ok &= str_eq(b, "NEXT BEAT  FILE 2 3 4  PATTERN 1");
+    mp_run(340, 1);
+    ok &= !song.playing && mp_files == 15u;
+    mpl_n = 0;
+    mp_run(25, 1);
+    ok &= LEAD_ON() && song.playing && seq_skip == 14u && !su_pending() && trk[0].seq_idx == 0 &&
+          trk[0].p[P_E0] == 5 && !mpl_n && !mp_held[0][1];
+    su.cur = 0;                                  /* PORT */
+    turn(EN_K1 + 3, 1);
+    mp_run(500, 1);
+    ok &= seq_skip == 6u && trk[0].seq_idx == 4u && trk[3].seq_idx == 0 && trk[3].p[P_E1] == m3;
+    /* The file changes controllers while the pattern owns track 1. Only subsequent FILE notes hear them. */
+    mp_exec(&(mp_ev_t){mp_now, 0, MPO_BEND, 0, 1});
+    mp_exec(&(mp_ev_t){mp_now, 0, MPO_PED, 1, 0});
+    ok &= !midi_bend_target[0] && !mpl_n;
+    su.cur = 3;                                  /* TRKS */
+    turn(EN_K1, -1);
+    mp_run(500, 1);
+    ok &= seq_skip == 7u && trk[3].seq_idx == 4u && mp_is_inst(0, 97) && !trk[0].seq_n &&
+          mpl_n == 1u && mpl[0].op == MPO_ON && mpl[0].a == 63u && mp_held[0][1] && midi_bend_target[0] == 256;
+    turn(EN_K1 + 3, -1);
+    mp_run(500, 1);
+    ok &= mp_busy() && !song.playing && !LEAD_ON() && !seq_skip && mp_files == 15u && mp_same(3) &&
+          mpl_n == 3u && mpl[2].a == 64u && mp_sus[0][1] == (1u << 31);
+    press(B_PLAY);
+    bad += check("lead: flip before queued notes, resume file bend and pedal, restore automation on stop",
+                 ok && !mp_ped[0] && !midi_bend_target[0] && mp_all_same() && autosave_sig() == sig && mp_silent());
+
+    /* Both channels are reserved when playback starts with all four patterns. Switch the drum and
+     * melody back to FILE on the same beat. Their queued notes should both arrive, in time with T4. */
+    for (k = 0; k < 4u; k++)
+        turn(EN_K1 + k, 1);
+    su_open_row("a steady.mid");
+    mp_run(250, 1);
+    ok = LEAD_ON() && seq_skip == 0 && !mp_hits && !mp_held[0][1] && trk[0].p[P_E0] == 5;
+    turn(EN_K1, -1);
+    turn(EN_K2, -1);
+    ok &= su_pending() == 3u;
+    mp_run(340, 1);
+    ok &= seq_skip == 3u && trk[3].seq_idx == 4u && mp_is_inst(0, 97) && mp_is_inst(1, 248) &&
+          mp_hits && mp_held[0][1] == (1u << 29) && !su_pending();
+    turn(EN_K1 + 2, -1);
+    turn(EN_K1 + 3, -1);
+    mp_run(470, 1);
+    ok &= !LEAD_ON() && !song.playing && mp_files == 15u && mp_hits && mp_held[0][1] == (1u << 30);
+    press(B_PLAY);
+    bad += check("lead: all four knobs switch from PATTERN to FILE in pairs with drums and melody on time",
+                 ok && mp_all_same() && autosave_sig() == sig && mp_silent());
+
+    /* A file with one channel: the initial FILE track keeps it when a second track switches to FILE. */
+    turn(EN_K1, 1);
+    su_open_row("c short.mid");
+    mp_run(250, 1);
+    ok = seq_skip == 14u && mp_chan[0] == MP_NONE && mp_chan[1] == 0u;
+    turn(EN_K1, -1);
+    mp_run(400, 1);
+    ok &= mp_files == 15u && !song.playing && mp_held[1][1] && mp_same(0);
+    press(B_PLAY);
+    bad += check("lead: an unassigned track returning to FILE leaves the assigned channel on its track",
+                 ok && mp_all_same() && autosave_sig() == sig);
+    turn(EN_K1 + 3, 1);
+
     mpl_n = lsq_n = 0;                            /* a: 128 BPM (a quarter of 20671.875 samples), the reader stalls */
     su_open_row("a steady.mid");
-    ok = mp_busy() && mp_lead && mp_files == 7u && mp_chan[0] == 0u && mp_chan[1] == 9u && mp_chan[2] == MP_NONE &&
+    ok = mp_busy() && mp_clock && mp_files == 7u && mp_chan[0] == 0u && mp_chan[1] == 9u && mp_chan[2] == MP_NONE &&
          mp_chan[3] == MP_NONE && mp_same(3) && mp_same(2) && !LEAD_ON() && !song.playing;
     lead_blocks(12000, 1);
     sframe();
@@ -10770,8 +10894,10 @@ static int test_stick_lead(void)
     song.rec = 8;                                 /* (REC armed: nothing records while the file leads) */
     ok &= !rec_on(&trk[3]);
     song.rec = 0;
-    turn(EN_K1, 1);                               /* TRACKS, DRUMS: not while a file plays */
-    ok &= mp_pat == 8u && str_eq(ui.msg, "STOP THE FILE TO CHANGE");
+    turn(EN_K1, 1);
+    ok &= mp_pat == 9u && su_pending() == 1u && mp_files == 7u;
+    turn(EN_K1, -1);
+    ok &= !su_pending() && mp_pat == 8u;
     su.cur = 4;
     spress(B_OCTUP);
     ok &= !mp_nodrums && str_eq(su.result, "STOP THE FILE TO CHANGE");
@@ -10846,16 +10972,16 @@ static int test_stick_lead(void)
         su_open_row("c short.mid");
         lead_blocks(1000, 1);
         ok = LEAD_ON() && song.playing;
-        turn(EN_SELECT, 2);
-        ok &= song.g[G_BPM] == bpm0 && str_eq(ui.msg, "BPM: THE FILE LEADS");
+        k = su.cur;
+        turn(EN_SELECT, -2);
+        ok &= song.g[G_BPM] == bpm0 && su.cur == k - 2u && LEAD_ON();
         glo_tap();
         glo_tap();
         glo_tap();
         ok &= song.g[G_BPM] == bpm0;
-        turn(EN_K2, 1);                           /* (TRACKS while it plays: said) */
-        sframe();
-        ok &= str_eq(ui.msg, "STOP THE FILE TO CHANGE");
-        screen_save("build/stick_screens", "15-locked");
+        turn(EN_K2, 1);
+        ok &= mp_pat == 10u && su_pending() == 2u;
+        turn(EN_K2, -1);
         go_title("CLOCK");
         turn(EN_K1, 3);
         ok &= song.g[G_BPM] == bpm0 && str_eq(ui.msg, "BPM: THE FILE LEADS");
@@ -10905,31 +11031,52 @@ static int test_stick_lead(void)
     ok &= mp_pat == 8u && str_eq(ui.msg, "CLK IS EXT: ALL FILE");
     su_open_row("a steady.mid");
     lead_blocks(500, 1);
-    ok &= mp_busy() && !mp_lead && mp_files == 15u && !LEAD_ON() && !song.playing && mp_chan[0] == 0u;
-    press(B_PLAY);
+    ok &= mp_busy() && !mp_clock && mp_files == 15u && !LEAD_ON() && !song.playing && mp_chan[0] == 0u;
+    turn(EN_K1, 1);
+    ok &= mp_pat == 8u && !su_pending() && msg_is("CLK IS EXT: ALL FILE");
     song.g[G_CLOCK] = 0;
+    lead_blocks(100, 1);
+    su_tracks(b, sizeof b);
+    turn(EN_K1, 1);
+    ok &= mp_busy() && mp_pat == 8u && !su_pending() && str_eq(b, "ALL FILE (RESTART FILE)") &&
+          msg_is("RESTART FILE FOR TRKS");
+    press(B_PLAY);
     lead_blocks(100, 1);
     ok &= !mp_busy() && mp_all_same();
     bad += check("lead: CLK EXT: the file alone on every track (TRACKS kept)", ok);
+
+    turn(EN_K1 + 3, -1);
+    su_open_row("a steady.mid");
+    mp_run(250, 1);
+    turn(EN_K1 + 3, 1);
+    ok = su_pending() == 8u;
+    song.g[G_CLOCK] = 1;
+    mp_run(400, 1);
+    ok &= !su_pending() && mp_files == 15u && !song.playing;
+    press(B_PLAY);
+    song.g[G_CLOCK] = 0;
+    lead_blocks(100, 1);
+    bad += check("lead: switching to external clock hides a pending change and keeps all tracks on FILE",
+                 ok && !mp_busy() && mp_all_same());
 
     su.cur = 4;                                   /* DRUMS OFF: never channel 10 */
     spress(B_OCTUP);
     ok = mp_nodrums == 1u && su_kind(4, &i) == SUR_DRUMS;
     turn(EN_K1 + 3, -1);
     su_open_row("a steady.mid");
-    ok &= mp_pat == 0 && mp_chan[0] == 0u && mp_chan[1] == MP_NONE && !mp_lead;
+    ok &= mp_pat == 0 && mp_chan[0] == 0u && mp_chan[1] == MP_NONE && !LEAD_ON();
     press(B_PLAY);
     su.cur = 4;
     spress(B_OCTUP);                              /* (DRUMS ON again) */
     ok &= !mp_nodrums;
     mp_pat = 14;                                  /* one FILE track, DRUMS ON: the kit takes it */
     su_open_row("a steady.mid");
-    ok &= mp_lead && mp_files == 1u && mp_chan[0] == 9u && mp_chan[1] == MP_NONE;
+    ok &= mp_clock && mp_files == 1u && mp_chan[0] == 9u && mp_chan[1] == 0u && mp_same(1);
     press(B_PLAY);
     mp_pat = 15;                                  /* no FILE track: the patterns at the file's tempo, nothing of it */
     su_open_row("c short.mid");
     lead_blocks(1000, 1);
-    ok &= mp_busy() && LEAD_ON() && song.playing && seq_skip == 0 && mp_chan[0] == MP_NONE && mp_chan[3] == MP_NONE;
+    ok &= mp_busy() && LEAD_ON() && song.playing && seq_skip == 0 && mp_chan[0] == 0u && mp_chan[3] == MP_NONE;
     press(B_PLAY);
     ok &= !mp_busy() && !song.playing && mp_all_same() && autosave_sig() == sig;
     bad += check("lead: DRUMS OFF; one FILE track with drums: the kit; none: the patterns at the file's tempo", ok);

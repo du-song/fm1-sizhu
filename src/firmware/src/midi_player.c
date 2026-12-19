@@ -29,7 +29,9 @@
  * after the last, skipping files that do not play, and stops after a round with none.
  *
  * The patterns with the file (TRACKS, DRUMS; RAM only: every track FILE, DRUMS ON at power-on). The file's channels
- * go only to the FILE tracks (DRUMS OFF: never channel 10). With a PATTERN track and the internal clock the file
+ * stay assigned for the whole file. The reader queues notes even for tracks playing their patterns, and queues
+ * beats even with all tracks on FILE. The ISR takes the requested routing at each beat before that beat's notes,
+ * so a turn never has to wait out the read-ahead. With a PATTERN track and the internal clock the file
  * leads the sequencer: the reader queues the file's beats (MPO_TOP at tick 0, MPO_BEAT each quarter after, MPO_TEMPO
  * at a tempo change, each with the grid's rate), the ISR gives the sequencer grid units from them as an external
  * clock does (seq.c MIDI_CLOCK_GRID; mp_units): its steps fall on the file's beats, at its tempo, with no drift, and
@@ -71,9 +73,9 @@ typedef struct {
     uint8_t run, done;                          /* running status; 1: no more events */
 } mp_trk_t;
 
-typedef struct {                                /* a track's sound as it was (ui.c undo_swap's fields) */
+typedef struct {                                /* inactive source (ui.c undo_swap's fields) */
     int16_t p[P_COUNT];
-    uint8_t eng, preset, user, set;             /* set: 1 = taken; the player's own sound (eng, preset) */
+    uint8_t eng, preset, user, set;             /* set: 1 if the FILE sound is on the track */
     uint8_t my_preset;
 } mp_snd_t;
 
@@ -98,7 +100,8 @@ static volatile uint8_t mp_free;                /* 1: the file is read to its en
 static volatile uint8_t mp_seq_cut;             /* the ISR stopped the file (the sequencer started or stopped from
                                                  * elsewhere): MPE_*, the main loop's (mp_poll) */
 static uint32_t mp_held[NTRK][4], mp_sus[NTRK][4];   /* the notes the player holds: by key, by the pedal */
-static uint8_t mp_ped[NTRK];
+static uint8_t mp_ped[NTRK];                   /* file controllers keep following the file during PATTERN */
+static int16_t mp_bend[NTRK];
 static uint32_t mp_hit_at[12];                  /* the kit's pads (notes 60..71): when each gate closes */
 static uint16_t mp_hits;                        /* .. the pads whose gate is open */
 static uint8_t mp_hit_k;                        /* .. the kit's track */
@@ -108,16 +111,16 @@ static uint8_t mp_hit_k;                        /* .. the kit's track */
 static uint32_t mp_ga, mp_ta, mp_rate, mp_span, mp_gnext, mp_gout;
 static uint8_t mp_gnew;                         /* 1: the sequencer started in this block (no units this block) */
 static uint8_t mp_self;                         /* 1: the player starts the sequencer (mp_seq_start: not from elsewhere) */
-static uint8_t mp_lead;                         /* this file leads the sequencer (mp_load: a PATTERN track, INT clock) */
-static uint8_t mp_files = 15;                   /* .. the tracks the file plays (bit k: track k + 1) */
+static uint8_t mp_clock;                        /* internal clock: queue beats even before the first PATTERN joins */
+static volatile uint8_t mp_files = 15;          /* current FILE tracks (bit k: track k + 1) */
 
 /* the main loop's side */
 static uint8_t mp_on;                           /* 1: a file plays (transport_busy) */
 static volatile uint8_t mp_wait;                /* 1: a file waits for the sequencer to stop (mp_poll starts it) */
 static uint8_t mp_repeat;                       /* REPEAT: MPR_* */
-static uint8_t mp_pat;                          /* TRACKS: bit k, track k + 1 plays its pattern with the file (0: all FILE) */
+static volatile uint8_t mp_pat;                 /* requested PATTERN tracks, applied on the next beat */
 static uint8_t mp_nodrums;                      /* DRUMS OFF: the file's channel 10 is not played */
-static uint32_t mp_btick;                       /* the reader: the next beat's tick (mp_lead) */
+static uint32_t mp_btick, mp_first_tempo;       /* next quarter tick, tempo at tick 0 (from the scan) */
 static volatile uint8_t mp_why;                 /* MPE_*: why the last one stopped (the screen's, once) */
 static uint8_t mp_eof, mp_ntrk, mp_skipped;     /* mp_skipped: tracks past MP_TRK */
 static uint8_t mp_fopen;                        /* mp_file is open (the pool is not cleared at boot) */
@@ -153,21 +156,39 @@ static void mp_note_off(uint32_t k, uint32_t note)   /* a note the player lets g
         trk_note_off(t, note);
 }
 
-static void mp_release(uint32_t k)              /* every note the player holds on track k, and its bend */
+/* Pedal up releases sustained notes only. Leaving FILE and All Notes Off also release keys still down. */
+static void __attribute__((noinline)) mp_release_notes(uint32_t k, int all)
 {
     uint32_t w, b;
     for (w = 0; w < 4u; w++) {
-        uint32_t m = mp_held[k][w] | mp_sus[k][w];
-        mp_held[k][w] = mp_sus[k][w] = 0;
+        uint32_t m = mp_sus[k][w];
+        mp_sus[k][w] = 0;
+        if (all) {
+            m |= mp_held[k][w];
+            mp_held[k][w] = 0;
+        }
         for (b = 0; m; b++, m >>= 1)
             if (m & 1u)
                 mp_note_off(k, w * 32u + b);
     }
-    mp_ped[k] = 0;
+}
+
+static void mp_silence(uint32_t k)
+{
+    mp_release_notes(k, 1);
     midi_bend_target[k] = 0;
     if (k == mp_hit_k)
         mp_hits = 0;
 }
+
+static void mp_release(uint32_t k)
+{
+    mp_silence(k);
+    mp_ped[k] = 0;
+    mp_bend[k] = 0;
+}
+
+static void mp_route(uint32_t files);            /* ISR, before the notes at this beat */
 
 /* the file's first beat (MPO_TOP, the ISR): the sequencer it leads starts here, from its first step (REPEAT FILE:
  * again, without a stop). quarter: the file's first tempo. Not with an external clock or a song armed: the file
@@ -178,7 +199,7 @@ static void __attribute__((noinline)) mp_top(uint32_t quarter)
         seq_stop();
     lead_beat = 0;
     seq_skip = 0;
-    if (!mp_lead || song.g[G_CLOCK] || chain_busy())
+    if (mp_files == 15u || song.g[G_CLOCK] || chain_busy())
         return;
     lead_beat = quarter < FS * 60u / 300u ? FS * 60u / 300u : quarter > FS * 60u / 40u ? FS * 60u / 40u : quarter;
     seq_skip = mp_files;
@@ -201,7 +222,12 @@ static void __attribute__((noinline)) mp_beat(const mp_ev_t *e)
 {
     uint32_t rate = (uint32_t)e->k | (uint32_t)e->a << 8 | (uint32_t)e->b << 16, g;
     rate = rate ? rate : 1u;
-    if (e->op == MPO_TOP) {
+    if (e->op != MPO_TEMPO && !song.g[G_CLOCK]) {
+        uint32_t files = ~mp_pat & 15u;
+        if (files != mp_files)
+            mp_route(files);
+    }
+    if (e->op == MPO_TOP || (e->op == MPO_BEAT && !LEAD_ON() && mp_files != 15u)) {
         mp_top((MIDI_CLOCK_GRID << 16) / rate);
         g = 0;
         mp_gout = 0;
@@ -239,6 +265,19 @@ static uint32_t __attribute__((noinline)) mp_units(uint32_t end)
 static void mp_exec(const mp_ev_t *e)
 {
     uint32_t k = e->k % NTRK, w = (uint32_t)(e->a >> 5) & 3u, bit = 1u << (e->a & 31u);
+    if (e->op >= MPO_TOP) {
+        mp_beat(e);
+        return;
+    }
+    /* Keep controller state at playback time, even when the pattern owns the instrument. */
+    if (e->op == MPO_PED)
+        mp_ped[k] = e->a;
+    else if (e->op == MPO_BEND)
+        mp_bend[k] = (int16_t)(e->a | e->b << 8);
+    else if (e->op == MPO_ALLOFF)
+        mp_ped[k] = mp_bend[k] = 0;
+    if (!(mp_files & (1u << k)))
+        return;
 #ifdef MP_TEST_LOG
     MP_TEST_LOG(e);                             /* (tests/ui_test.c: what played, when) */
 #endif
@@ -269,24 +308,14 @@ static void mp_exec(const mp_ev_t *e)
             mp_note_off(k, e->a);
         break;
     case MPO_PED:
-        mp_ped[k] = e->a;
         if (!e->a)
-            for (w = 0; w < 4u; w++) {
-                uint32_t m = mp_sus[k][w], b;
-                mp_sus[k][w] = 0;
-                for (b = 0; m; b++, m >>= 1)
-                    if (m & 1u)
-                        mp_note_off(k, w * 32u + b);
-            }
+            mp_release_notes(k, 0);
         break;
     case MPO_BEND:
-        midi_bend_target[k] = (int16_t)(e->a | e->b << 8);
+        midi_bend_target[k] = mp_bend[k];
         break;
     case MPO_ALLOFF:
-        mp_release(k);
-        break;
-    default:                                    /* TOP, BEAT, TEMPO: the sequencer's */
-        mp_beat(e);
+        mp_silence(k);
         break;
     }
 }
@@ -757,6 +786,7 @@ static uint32_t mp_index(uint32_t id)           /* a model's place in the bank, 
 static int mp_scan(void)
 {
     uint32_t k, ch, st, a, b, total = 0;
+    mp_first_tempo = 500000u;
     memset(mp_stat, 0, sizeof mp_stat);
     for (ch = 0; ch < 16u; ch++)
         mp_stat[ch].program = MP_NONE;
@@ -771,6 +801,8 @@ static int mp_scan(void)
             int e = mp_event(r, &st, &a, &b);
             if (e < 0)
                 break;
+            if (e == 1 && !r->tick && a)
+                mp_first_tempo = a;
             if (!e) {
                 mp_stat_t *s = &mp_stat[st & 15u];
                 if ((st & 0xF0u) == 0x90u && b) {
@@ -791,22 +823,18 @@ static int mp_scan(void)
 
 /* the channels on the FILE tracks (mp_files, in track order): channel 10 on the kit (not with DRUMS OFF), the
  * busiest others; in channel order, the kit last */
-static void mp_choose(void)
+static void mp_assign(uint32_t mask)
 {
     uint32_t used = 0, n = 0, k, ch, order = 0, best, slots = 0, kit;
     uint8_t pick[NTRK], to[NTRK];
-    for (ch = 0; ch < 16u; ch++)
-        mp_ch_trk[ch] = -1;
-    for (k = 0; k < NTRK; k++) {
-        mp_chan[k] = mp_inst[k] = mp_k4[k] = MP_NONE;
-        if ((mp_files >> k) & 1u)
+    for (k = 0; k < NTRK; k++)
+        if ((mask >> k) & 1u)
             to[slots++] = (uint8_t)k;
-    }
-    kit = slots && !mp_nodrums && mp_stat[9].notes;
+    kit = slots && !mp_nodrums && mp_stat[9].notes && mp_ch_trk[9] < 0;
     while (n < slots - kit) {
         best = 16;
         for (ch = 0; ch < 16u; ch++)
-            if (ch != 9u && mp_stat[ch].notes && !((used >> ch) & 1u) &&
+            if (ch != 9u && mp_ch_trk[ch] < 0 && mp_stat[ch].notes && !((used >> ch) & 1u) &&
                 (best == 16u || mp_stat[ch].notes > mp_stat[best].notes))
                 best = ch;
         if (best == 16u)
@@ -833,74 +861,82 @@ static void mp_choose(void)
     }
 }
 
-/* ---- the four tracks' sounds */
-
-/* track k's sound: SiZhu's instrument pick (its preset: apply_preset_to's values), K4 (MP_NONE: the preset's).
- * As undo_swap: the ISR off, the track's notes released (panic_req), no undo copy, no automation change */
-static void mp_sound(uint32_t k, uint32_t pick)
-{
-    static const uint8_t FX_DEF[4] = {0, 24, 28, 36};
-    track_t *t = &trk[k];
-    const engine_t *e = ENGINES[ENGI_SIZHU];
-    const preset_t *pr = &e->presets[pick % e->npresets];
-    uint32_t i;
-    fm1_irq_off();
-    panic_req |= (uint8_t)(1u << k);
-    t->eng_req = ENGI_SIZHU;
-    t->preset = (uint8_t)(pick % e->npresets);
-    t->user = 0;
-    for (i = 0; i < P_E0; i++)
-        if (!param_kept(i))
-            t->p[i] = TP[i].def;
-    for (i = 0; i < 8u; i++)
-        t->p[P_E0 + i] = pr->e[i];
-    t->p[P_ATK] = pr->env[0];
-    t->p[P_DEC] = pr->env[1];
-    t->p[P_SUS] = pr->env[2];
-    t->p[P_REL] = pr->env[3];
-    t->p[P_ED_FLT] = pr->fenv;
-    t->p[P_VOICE] = pr->mono ? V_LEGATO : V_POLY;
-    for (i = 0; i < 4u; i++)
-        t->p[P_DIST + i] = (int16_t)(pr->fx[i] ? pr->fx[i] - 1 : FX_DEF[i]);
-    if (mp_k4[k] != MP_NONE)
-        t->p[P_E7] = mp_k4[k];
-    fm1_irq_on();
-    mp_snd[k].my_preset = t->preset;
-}
-
-static void mp_keep_sounds(void)                /* the tracks' sounds before the first file */
+/* Keep the initial FILE tracks' channel choices. Reserve any remaining channels for tracks that may join later. */
+static void mp_choose(void)
 {
     uint32_t k;
-    for (k = 0; k < NTRK; k++) {
-        mp_snd_t *s = &mp_snd[k];
-        memcpy(s->p, trk[k].p, sizeof s->p);
-        s->eng = trk[k].eng_req;
-        s->preset = trk[k].preset;
-        s->user = trk[k].user;
-        s->set = 0;
-    }
+    for (k = 0; k < 16u; k++)
+        mp_ch_trk[k] = -1;
+    for (k = 0; k < NTRK; k++)
+        mp_chan[k] = mp_inst[k] = mp_k4[k] = MP_NONE;
+    mp_assign(mp_files);
+    mp_assign(~mp_files & 15u);
 }
 
-/* track k's sound back, where the player's is still there (a load meanwhile: that sound stays). With the IRQ off,
- * or in the audio ISR (mp_seq_start) */
-static void mp_give_back(uint32_t k)
+/* ---- the four tracks' sounds */
+
+/* Build the file's sound in the inactive slot in the main loop. During playback that slot always holds
+ * the other source's sound. The mix, pattern settings and other param_kept values belong to both. */
+static void mp_prepare_sound(uint32_t k)
+{
+    static const uint8_t FX_DEF[4] = {0, 24, 28, 36};
+    mp_snd_t *s = &mp_snd[k];
+    const engine_t *e = ENGINES[ENGI_SIZHU];
+    uint32_t i, pick = mp_inst[k] % e->npresets;
+    const preset_t *pr = &e->presets[pick];
+    s->eng = ENGI_SIZHU;
+    s->preset = (uint8_t)pick;
+    s->user = 0;
+    for (i = 0; i < P_E0; i++)
+        if (!param_kept(i))
+            s->p[i] = TP[i].def;
+    for (i = 0; i < 8u; i++)
+        s->p[P_E0 + i] = pr->e[i];
+    s->p[P_ATK] = pr->env[0];
+    s->p[P_DEC] = pr->env[1];
+    s->p[P_SUS] = pr->env[2];
+    s->p[P_REL] = pr->env[3];
+    s->p[P_ED_FLT] = pr->fenv;
+    s->p[P_VOICE] = pr->mono ? V_LEGATO : V_POLY;
+    for (i = 0; i < 4u; i++)
+        s->p[P_DIST + i] = (int16_t)(pr->fx[i] ? pr->fx[i] - 1 : FX_DEF[i]);
+    if (mp_k4[k] != MP_NONE)
+        s->p[P_E7] = mp_k4[k];
+    s->my_preset = s->preset;
+}
+
+/* In the audio ISR or with interrupts off. Swap only the sound, including any edits since the last switch. */
+static void mp_swap_sound(uint32_t k)
 {
     mp_snd_t *s = &mp_snd[k];
     track_t *t = &trk[k];
+    uint8_t eng = t->eng_req, preset = t->preset, user = t->user;
     uint32_t i;
-    if (!s->set)
-        return;
-    s->set = 0;
-    if (t->eng_req != ENGI_SIZHU || t->preset != s->my_preset)
-        return;
-    panic_req |= (uint8_t)(1u << k);
     t->eng_req = s->eng;
     t->preset = s->preset;
     t->user = s->user;
+    s->eng = eng;
+    s->preset = preset;
+    s->user = user;
     for (i = 0; i < P_COUNT; i++)
-        if (!param_kept(i))
+        if (!param_kept(i)) {
+            int16_t v = t->p[i];
             t->p[i] = s->p[i];
+            s->p[i] = v;
+        }
+    s->set ^= 1u;
     mp_moved = 1;
+}
+
+/* The file's borrowed instrument goes back on stop. A different preset loaded by hand stays. */
+static void mp_give_back(uint32_t k)
+{
+    mp_snd_t *s = &mp_snd[k];
+    if (s->set && trk[k].eng_req == ENGI_SIZHU && trk[k].preset == s->my_preset) {
+        panic_req |= (uint8_t)(1u << k);
+        mp_swap_sound(k);
+    }
+    s->set = 0;
 }
 
 static void mp_back_sounds(void)                /* the sounds back (the main loop) */
@@ -913,15 +949,55 @@ static void mp_back_sounds(void)                /* the sounds back (the main loo
     }
 }
 
-static void mp_set_sounds(void)                 /* the tracks with a channel: its instrument */
+static void mp_set_sounds(void)
 {
     uint32_t k;
-    for (k = 0; k < NTRK; k++)
-        if (mp_chan[k] != MP_NONE) {
-            mp_sound(k, mp_inst[k]);
-            mp_snd[k].set = 1;
-            mp_moved = 1;
+    for (k = 0; k < NTRK; k++) {
+        mp_snd[k].set = 0;
+        if (mp_chan[k] == MP_NONE)
+            continue;
+        mp_prepare_sound(k);
+        if ((mp_files >> k) & 1u) {
+            fm1_irq_off();
+            panic_req |= (uint8_t)(1u << k);
+            mp_swap_sound(k);
+            fm1_irq_on();
         }
+    }
+}
+
+/* A live change at a quarter boundary. Stop only the outgoing source, before any new notes are played.
+ * mp_top starts the first PATTERN. Later tracks start at step 1 without restarting their neighbours. */
+static void __attribute__((noinline)) mp_route(uint32_t files)
+{
+    uint32_t changed = mp_files ^ files, k;
+    if (files == 15u && LEAD_ON()) {
+        seq_stop();
+        lead_beat = 0;
+    }
+    for (k = 0; k < NTRK; k++) {
+        track_t *t = &trk[k];
+        if (!((changed >> k) & 1u))
+            continue;
+        if ((files >> k) & 1u) {
+            seq_release(t);
+            motion_restore(t);
+            midi_bend_target[k] = mp_bend[k];
+        } else {
+            mp_silence(k);
+        }
+        if (mp_chan[k] != MP_NONE) {
+            mp_swap_sound(k);
+            engine_block(t);                    /* start a crossfade before this block renders a different engine */
+        }
+        if (LEAD_ON()) {
+            motion_rebase(t);
+            midi_seq_grid[k].remainder = 0;
+            seq_track_start(t);
+        }
+    }
+    mp_files = (uint8_t)files;
+    seq_skip = LEAD_ON() ? mp_files : 0;
 }
 
 /* ---- the reader: the queue filled ahead of the ISR's clock */
@@ -967,7 +1043,7 @@ static void mp_rewind(uint32_t base)            /* the file from its start, its 
     uint32_t k;
     for (k = 0; k < mp_ntrk; k++)
         mp_rewind_trk(&mp_trk[k]);
-    mp_tempo = 500000u;
+    mp_tempo = mp_first_tempo;
     mp_tick0 = mp_t0 = 0;
     mp_mtick = mp_mbar = 0;
     mp_bar_ticks = mp_ppq * 4u;                 /* 4/4 until the file says */
@@ -1075,7 +1151,7 @@ static void mp_fill(void)
             mp_eof = 1;
             break;
         }
-        if (mp_lead && mp_btick < r->tick) {    /* a beat before the next event (after the events of its tick) */
+        if (mp_clock && mp_btick <= r->tick) {   /* switch sources before any note at the same tick */
             t = mp_base + mp_time(mp_btick);
             if ((int32_t)(t - horizon) > 0)
                 break;
@@ -1096,7 +1172,7 @@ static void mp_fill(void)
             mp_t0 = mp_time(r->tick);
             mp_tick0 = r->tick;
             mp_tempo = a;
-            if (mp_lead)
+            if (mp_clock)
                 mp_put_rate(t, MPO_TEMPO);
         } else if (e == 3) {
             mp_meter(r->tick, a, b);
@@ -1109,7 +1185,7 @@ static void mp_fill(void)
             return;
     }
     r = mp_first();
-    mp_until = !r ? mp_end + 1u : mp_base + mp_time(mp_lead && mp_btick < r->tick ? mp_btick : r->tick);
+    mp_until = !r ? mp_end + 1u : mp_base + mp_time(mp_clock && mp_btick < r->tick ? mp_btick : r->tick);
 }
 
 /* ---- starting and stopping */
@@ -1166,8 +1242,8 @@ static int mp_load(uint32_t base)
         return r;
     }
     mp_share();
-    mp_lead = (uint8_t)((mp_pat & 15u) && !song.g[G_CLOCK]);   /* a PATTERN track: the file leads the sequencer */
-    mp_files = (uint8_t)(mp_lead ? ~mp_pat & 15u : 15u);      /* (an external clock: every track the file's) */
+    mp_clock = !song.g[G_CLOCK];
+    mp_files = (uint8_t)(mp_clock ? ~mp_pat & 15u : 15u);      /* (an external clock: every track the file's) */
     mp_choose();
     mp_set_sounds();
     mp_rewind(base);
@@ -1195,9 +1271,7 @@ static int mp_seq_busy(void) { return song.playing || chain_busy() || seq_counti
 static int mp_start(void)                       /* mp_folder / mp_name from its start: 0, or MPE_* (mp_why) */
 {
     int r;
-    mp_keep_sounds();
     if ((r = mp_load(MP_LEAD)) != MPE_NONE) {
-        mp_back_sounds();
         mp_why = (uint8_t)r;
         return r;
     }
@@ -1301,6 +1375,7 @@ static void mp_poll(void)
         static char first[256] STK_POOL;
         str_cpy(first, mp_name, sizeof first);
         mp_cut();
+        mp_back_sounds();
         for (tries = 0; tries <= STK_MAX && mp_next(); tries++) {
             if (mp_load(MP_GAP) == MPE_NONE) {
                 mp_go();

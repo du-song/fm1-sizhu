@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * USB DISK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c), played live (midi_player.c). A page
  * of SAVE's, after PROJECT (params.c PAGES, GR_STICK): the page's header and footer as any page's (ui_draw.c), its
- * band between them drawn here (stick_page_body); ui_input.c gives it PRESETS, OCT+ and OCT- (stick_here).
+ * band between them drawn here (stick_page_body); ui_input.c gives it SELECT, K1..4 and OCT+ / OCT- (stick_here).
  *   row 0     USB PORT: COMPUTER or STICK (OCT+ switches; never saved: every power-on is COMPUTER)
  *   row 1     REPEAT, while the port is STICK: OFF, FILE, FOLDER (midi_player.c; RAM only: OFF at power-on)
  *   row 2     DETAILS, while the port is STICK: the BSP's counters, packet timing and the stick's last start, step by
  *             step (usb_drive_counts, _timing, _trace), and the player's reader, for a report from the FM-1 itself
  *   row 3     TRACKS, while a stick is ready and DETAILS closed: each track FILE (the file's channels) or PATTERN
- *             (its own pattern, with the sequencer the file leads); KNOB 1..4 set them anywhere on the page (right:
- *             PATTERN, left: FILE). RAM only, as REPEAT
+ *             (its own pattern, with the sequencer the file leads); KNOB 1..4 set them from any row (right:
+ *             PATTERN, left: FILE). During playback the change takes effect on the next beat.
  *   row 4     DRUMS, likewise: ON plays the file's channel 10 on the kit, OFF never (OCT+ switches)
  *   then      FIRST PAGE (on a later page), the folder's folders and MIDI files, NEXT PAGE (more after this page)
- * PRESETS moves, OCT+ switches the port / REPEAT / DRUMS, opens a folder or a page, plays a MIDI file
- * (midi_player.c; OCT+ on the file playing stops it), OCT- goes up a folder (at the top: nothing). TRACKS and DRUMS
- * do not change while a file plays (it chose its channels at its start). Another page or HOME: the port stays as it
+ * SELECT moves, PRESETS changes the sound. OCT+ switches the port / REPEAT / DRUMS, opens a folder or plays a file
+ * (midi_player.c; OCT+ on the file playing stops it), OCT- goes up a folder (at the top: nothing). DRUMS
+ * stays fixed while a file plays (it chose its channels at its start). Another page or HOME: the port stays as it
  * is and the file plays on (PLAY stops it).
  * Names are drawn in ASCII: the screen's bytes 0x80 and up are SiZhu's Han glyphs (gfx.c sz_han), so each other
  * character of a UTF-8 name shows as "?" (stick_show).
@@ -321,8 +321,8 @@ static void su_tracks(char *b, uint32_t cap)     /* TRACKS' value: "FILE 1 2 3  
 {
     uint32_t pat, k;
     b[0] = 0;
-    if (song.g[G_CLOCK]) {                       /* (an external clock leads the sequencer: the file plays alone) */
-        str_cpy(b, "ALL FILE (CLK IS EXT)", cap);
+    if (song.g[G_CLOCK] || (mp_on && !mp_clock)) {
+        str_cpy(b, song.g[G_CLOCK] ? "ALL FILE (CLK IS EXT)" : "ALL FILE (RESTART FILE)", cap);
         return;
     }
     for (pat = 0; pat < 2u; pat++) {
@@ -338,40 +338,36 @@ static void su_tracks(char *b, uint32_t cap)     /* TRACKS' value: "FILE 1 2 3  
     }
 }
 
-static void su_knobs(void)                      /* KNOB 1..4: track k FILE (left) or PATTERN (right) */
+static void su_route(uint32_t k, int32_t s)     /* track k FILE (left) or PATTERN (right) */
 {
-    uint32_t k;
-    for (k = 0; k < NTRK; k++) {
-        int32_t s = panel_enc(EN_K1 + k);
-        uint32_t was = mp_pat;
-        char m[24];
-        if (!s || su_top() != 5u)
-            continue;
-        if (mp_busy()) {
-            ui_message("STOP THE FILE TO CHANGE");
-            continue;
-        }
-        if (song.g[G_CLOCK]) {
-            ui_message("CLK IS EXT: ALL FILE");
-            continue;
-        }
-        mp_pat = (uint8_t)(s > 0 ? mp_pat | 1u << k : mp_pat & ~(1u << k));
-        if (mp_pat == was)
-            continue;
-        str_cpy(m, "TRACK ", sizeof m);
-        su_cat_int(m, sizeof m, k + 1u);
-        su_cat(m, sizeof m, s > 0 ? ": PATTERN" : ": FILE");
-        ui_message(m);
-        ui.force = 1;
+    uint32_t was = mp_pat;
+    char m[24];
+    if (stick_state() != STK_READY)
+        return;
+    if (song.g[G_CLOCK] || (mp_on && !mp_clock)) {
+        ui_message(song.g[G_CLOCK] ? "CLK IS EXT: ALL FILE" : "RESTART FILE FOR TRKS");
+        return;
     }
+    mp_pat = (uint8_t)(s > 0 ? mp_pat | 1u << k : mp_pat & ~(1u << k));
+    if (mp_pat == was)
+        return;
+    su.result[0] = 0;
+    str_cpy(m, "TRACK ", sizeof m);
+    su_cat_int(m, sizeof m, k + 1u);
+    su_cat(m, sizeof m, s > 0 ? ": PATTERN" : ": FILE");
+    ui_message(m);
+    ui.force = 1;
 }
 
-static void stick_page_input(uint32_t up, uint32_t dn)
+static uint32_t su_pending(void)
 {
-    int32_t s = panel_enc(EN_PRESET);
+    return mp_on && mp_clock && !song.g[G_CLOCK] ? (mp_pat ^ ~mp_files) & 15u : 0u;
+}
+
+static void stick_page_input(int32_t s, uint32_t up, uint32_t dn)
+{
     uint32_t n, entry, kind;
-    su_knobs();
-    if (su.diag) {                               /* DETAILS: PRESETS scrolls, OCT+ or OCT- closes it */
+    if (su.diag) {                               /* DETAILS: SELECT scrolls, OCT+ or OCT- closes it */
         uint32_t lines = su_diag_n();
         if (s)
             su.scroll = (uint16_t)clamp((int32_t)su.scroll + s, 0,
@@ -452,7 +448,7 @@ static uint32_t stick_page_sig(void)            /* stick_page_body: redraw when 
     uint32_t h = stick_state() * 7u + stick_port_on() * 3u + su.cur * 131u + stick_count() * 8191u + stick_more() * 127u +
                  stick_page() * 524287u + su.news * 31u + (uint32_t)stick_listed() * 65537u + su.diag * 92821u +
                  su.scroll * 2053u + mp_repeat * 37u + (uint32_t)mp_busy() * 7919u + mp_seconds() * 104729u +
-                 mp_bar_now() * 1299709u + mp_pat * 524309u + mp_nodrums * 13u + (uint32_t)song.g[G_CLOCK] * 15485863u;
+                 mp_bar_now() * 1299709u + mp_pat * 524309u + su_pending() * 8191u + mp_nodrums * 13u + (uint32_t)song.g[G_CLOCK] * 15485863u;
     const char *p;
     for (p = su.result; *p; p++)
         h = h * 33u + (uint8_t)*p;
@@ -470,6 +466,11 @@ static void su_status(char *b, uint32_t cap)    /* the line under the header */
 {
     if (su.result[0]) {
         str_cpy(b, su.result, cap);
+        return;
+    }
+    if (su_pending()) {
+        str_cpy(b, "NEXT BEAT  ", cap);
+        su_tracks(b + str_len(b), cap - str_len(b));
         return;
     }
     if (mp_busy()) {                             /* a file plays: its time and name */
@@ -631,14 +632,15 @@ static void stick_page_draw(void)               /* between the page's header and
         }
         if (pass) {
             uint32_t kind = su_kind(su.cur, &entry);
-            khint_t keys[2] = {{KC_PRESETS, su.diag ? "SCROLL" : "ROW"},
+            khint_t keys[3] = {{KC_SELECT, su.diag ? "SCROLL" : "ROW"},
                                {KC_OCTUP, su.diag ? "CLOSE" : kind == SUR_PORT || kind == SUR_REPEAT ||
                                           kind == SUR_DRUMS ? "SWITCH" :
                                           kind == SUR_FILE ? (mp_playing(stick_folder(), stick_name(entry)) ? "STOP" :
-                                                              "PLAY") : "OPEN"}};
+                                                              "PLAY") : "OPEN"},
+                               {KC_K14, "TRKS"}};
             if (!su.diag && kind == SUR_TRACKS)
                 keys[1] = (khint_t){KC_K14, "FILE / PATTERN"};
-            cv_key_row(8, 232, SU_KEYS_Y, keys, 2, 3u, T_BG);
+            cv_key_row(8, 232, SU_KEYS_Y, keys, mp_on && kind == SUR_FILE ? 3u : 2u, 7u, T_BG);
         }
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);

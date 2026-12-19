@@ -152,7 +152,7 @@ static void sel_play(uint32_t m, int32_t s)
 }
 
 #if SIZHU_STICK
-#define STICK_HERE() stick_here()               /* the USB DISK page (ui_stick.c): PRESETS, OCT+ and OCT- are its */
+#define STICK_HERE() stick_here()               /* the USB DISK page (ui_stick.c): SELECT, OCT+ and OCT- are its */
 #else
 #define STICK_HERE() 0
 #endif
@@ -1855,9 +1855,13 @@ static void ui_input(void)
     } else if (ui.ml.on && oct) {                          /* MIDI LEARN: OCT- clears the picked CC, OCT+ done */
         ml_oct(oct);
     }
+    if (!glo)
+        sel = panel_enc(EN_SELECT);
 #if SIZHU_STICK
-    if (STICK_HERE() && !lay)                           /* USB DISK (ui_stick.c): PRESETS moves, OCT+ / OCT- act */
-        stick_page_input((oct >> 1) & 1u, oct & 1u);
+    if (STICK_HERE() && !lay) {                        /* SELECT browses in every SELECT mode; GLO keeps tempo */
+        stick_page_input(sel, (oct >> 1) & 1u, oct & 1u);
+        sel = 0;
+    }
 #endif
     song.grid = (uint8_t)keys_mode();                 /* (seq.c: the keys are the grid's) */
 #if FELUCCA_SLICE
@@ -1887,7 +1891,7 @@ static void ui_input(void)
         presets_turn(s);
     if (!lay && (s = panel_enc(EN_ALGO)) != 0)     /* ALGORITHM: the selected track, on every page */
         track_select((uint32_t)clamp((int32_t)song.sel + (s > 0 ? 1 : -1), 0, NTRK - 1));
-    if ((s = glo ? sel : panel_enc(EN_SELECT)) != 0) {   /* SELECT knob = global tempo; */
+    if ((s = sel) != 0) {                              /* SELECT outside USB DISK, or GLO + SELECT */
         if (!glo && sel_mode() >= SEL_MODW) {         /* MENU > SELECT MODW / VEL (1.5.6, #84): it plays */
             sel_play(sel_mode(), s);
         } else if (!glo && sel_mode() == SEL_PAGE) {   /* MENU > SELECT PAGE (1.5.5, #188): the pages, a detent
@@ -1916,6 +1920,12 @@ static void ui_input(void)
         uint64_t held;
         if ((s = panel_enc(EN_K1 + k)) == 0)
             continue;
+#if SIZHU_STICK
+        if (STICK_HERE()) {
+            su_route(k, s);
+            continue;
+        }
+#endif
         if (mom_down())                                 /* (LFO + a knob, MOMENTARY or not: LFO's release opens no page) */
             ui.pg_down &= (uint16_t)~(1u << panel.btn[B_LFO]);
         if ((held = lock_held()) != 0u) {               /* a step held on STEP: KNOB k locks (parameter locks) */

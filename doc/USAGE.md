@@ -24,9 +24,28 @@
 
 A project holds 64 steps, so one file gives a maximum of four projects, one for each slot. A step holds four notes. Pitch bend, controllers, and later changes of tempo or time signature are not imported. The [website notes](../web/README.md#midi-import) give the full rules.
 
-On the FM-1, the USB DISK page plays a MIDI file from a USB disk: a USB stick, a card reader or an SSD, formatted as FAT32 or exFAT with the Master Boot Record scheme (not GPT, the GUID Partition Map). A disk needs power: an OTG Y cable with a charger, or a powered hub. Tap SAVE until USB DISK shows (the page after PROJECT). Set PORT to DISK, select a file and push OCT+. The four tracks play channel 10 on the percussion kit and the three busiest other channels, each with the instrument that Studio would choose. Notes, velocity, the sustain pedal and pitch bend play. Saves wait until the file stops. PLAY stops the file, and the tracks get their sounds back. REPEAT plays the file again (FILE) or the next file of the folder (FOLDER).
+### Play from a USB disk on the FM-1
 
-Your patterns can play with the file. On the TRKS row, turn KNOB 1 to 4 to the right to set a track to PATTERN, or to the left to set it to FILE. The file's channels play only on the FILE tracks. The PATTERN tracks play their own steps with their own sounds, and the sequencer follows the file: it starts on the file's first beat, at the file's tempo, and follows its tempo changes. The header shows the file's tempo; the project's BPM does not change, and SELECT, TAP and the CLOCK page's BPM say BPM: THE FILE LEADS. The arpeggiator, the delay time and LFO sync use the file's first tempo. DRUM OFF keeps the file's channel 10 silent, so that the file's other channels can use all the FILE tracks. Set TRKS and DRUM before you start a file. When the file ends, PLAY is pushed or the disk is removed, the file and the patterns stop together. With REPEAT FILE, the patterns start again from step 1 each time the file starts again. A sequencer start or stop from somewhere else (GLO with PLAY, the editor, a project load) stops the file. Nothing records while a file leads the sequencer. With CLK set to USB or TRS, the file plays alone on all four tracks. At power-on, REPEAT is OFF, all tracks are FILE and DRUM is ON.
+Connect a USB stick, card reader or SSD formatted as FAT32 or exFAT with a Master Boot Record (MBR) partition table. Supply power through an OTG Y cable and charger or a powered hub.
+
+1. Tap **SAVE** until **USB DISK** appears, just after PROJECT. Use **SELECT** to highlight PORT and press **OCT+** to switch to DISK.
+2. Turn **SELECT** to browse files and folders. Press **OCT+** to open a folder or play a MIDI file. **OCT−** goes up a folder. Browsing leaves the current file playing. SELECT resumes its configured function when you leave USB DISK.
+3. Turn **ALGORITHM** to select a track and **PRESETS** to change its instrument, even during playback. To adjust playing techniques, tap **HOME**. Playback continues when you leave USB DISK.
+4. Press **PLAY** to stop, or press **OCT+** on the playing file. Tracks still using the file’s automatic presets return to their original sounds. If you loaded a different preset on a FILE track, that sound stays.
+
+The player uses channel 10 for the percussion kit and assigns the three busiest other channels to instruments using Studio’s selection rules. It plays notes, velocity, sustain and pitch bend. Saves wait until playback stops. Set REPEAT to FILE to repeat the same file or FOLDER to play the next file in that folder.
+
+**Switch between FILE and PATTERN.** On any USB DISK row, use **K1–K4** for tracks 1–4. Turn right for PATTERN or left for FILE. You can set this before playback or change it live.
+
+- **PATTERN** plays the track’s own steps with its own sound. During playback, it starts at step 1 on the next quarter-note beat. The other tracks keep their place.
+- **FILE** picks up the MIDI part at the current playback position on the next beat. Each track keeps its assigned channel for the whole file. If the file has fewer parts than tracks, an unassigned FILE track is silent.
+- **NEXT BEAT** shows the pending assignments. Turn the knob back before the beat to cancel. With an external clock (CLK set to USB or TRS), all tracks stay on FILE. If you started the file with an external clock, restart it after selecting the internal clock to enable live switching.
+
+Set DRUM to OFF before playback to skip channel 10 and let other channels use all the FILE tracks. At power-on all four tracks use FILE, DRUM is ON and REPEAT is OFF.
+
+While any pattern plays with the file, the header shows the file’s tempo and the sequencer follows tempo changes. The project BPM stays unchanged. Tempo controls show `BPM: THE FILE LEADS`. The arpeggiator, delay and LFO sync use the tempo at which the sequencer joined. Recording is disabled while the file leads.
+
+When the file ends, you press PLAY or the disk is removed, the file and patterns stop together. With REPEAT FILE, patterns restart at step 1 on each repeat. Starting or stopping the sequencer elsewhere, such as with GLO + PLAY, the editor or a project load, stops the file.
 
 ### If a SiZhu project fails to save on SZ48
 
