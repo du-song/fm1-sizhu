@@ -13,6 +13,17 @@
 
 [SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. The INST knob and live MIDI use local positions. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
 
+### Upload a sample from your computer
+
+1. Stop playback and set **USB DISK → PORT** to **COMPUTER**. Connect by USB in desktop Chrome or Edge and allow MIDI and SysEx access.
+2. Open [Studio](https://sizhu.rollingcode.org/studio/) or [Firmware](https://sizhu.rollingcode.org/firmware/). Under **Your FM-1 → User samples**, click the upload arrow beside **USR1**, **USR2** or **USR3**.
+3. Choose or drop a WAV or M4A recording. If the browser cannot decode the file, convert it to PCM WAV. Drag the waveform selection to move it, drag an edge to trim, or enter start and end times in seconds. **Preview** plays the converted clip locally.
+4. Enter a name of up to eight printable ASCII characters and set the original pitch. A note in the filename, such as `Flute C5.wav`, sets the initial root. The default is C4.
+5. Click **Upload** for an empty slot. For an occupied slot, click **Back up & review** and check the downloaded backup before confirming. The upload replaces every zone in that slot and affects all projects that use it. Keep USB and power connected until verification finishes. An interrupted upload can leave the slot empty.
+6. On the FM-1, select the uploaded slot in **SAMPLE**, **SLICE** or **GRAIN**. Uploading leaves the current track assignment unchanged.
+
+Each upload stores one clip of up to seven seconds as mono 22.05 kHz IMA ADPCM. The browser processes the file locally and sends only the converted clip and its settings to the FM-1.
+
 ### Play a MIDI file
 
 [Studio](https://sizhu.rollingcode.org/studio/) changes a Standard MIDI File (`.mid`, format 0 or 1) into projects for the FM-1.

@@ -35,6 +35,12 @@ The build also writes `sitemap.xml`, `robots.txt` and `404.html`. It stops when 
 
 Traditional Chinese text uses Taiwan characters and wording, for example 韌體, 專案, 取樣, 儲存 and 「」 quotation marks. Page text carries its own Traditional version: `local(en, zh, hant)` in scripts and `data-zh-hant` in HTML. Names from site data stay Simplified in the source. [hant.tsv](hant.tsv) maps each run of Han characters in instrument names, techniques, controls, catalog labels and project titles to its reviewed Traditional form. The build stops when a name has no entry. The FM-1 display and the simulator screen show Simplified Chinese, as does the brush-style 丝竹 wordmark.
 
+## User samples
+
+On **Studio** and **Firmware**, connect a supported SiZhu device and use the upload arrows under **Your FM-1 → User samples**. See [Upload a sample from your computer](../doc/USAGE.md#upload-a-sample-from-your-computer) for trimming, preview and slot replacement.
+
+[`samples.js`](samples.js) decodes audio locally, encodes one full-keyboard zone and uses the same USB MIDI connection as the project tools. It checks the slot against the backup manifest before starting, writes the header last and compares the stored header and audio with the upload. The browser tests use simulated MIDI ports and a reference clip encoded with [`sampleio.py`](../src/tools/sampleio.py).
+
 ## Edit and listen
 
 The [project list](music/SiZhu-Projects.md) contains the starting sketches listed in [published.json](music/published.json). Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `摇指`.

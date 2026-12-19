@@ -56,6 +56,7 @@ function paintDevice() {
   $('refresh').disabled=busy||!d?.editor;
   $('deviceTransport').hidden=!d?.canPlay;
   $('devicePlay').disabled=$('deviceStop').disabled=busy||!d?.canPlay;
+  Samples.paint(d,busy);
   $('slots').innerHTML=Array.from('ABCD',(l,k)=>{
     const b=d?.slots?.[k];
     const issue=b?.length?slotIssue(d,b):'';
@@ -101,6 +102,10 @@ $('connect').onclick=()=>task(async()=>{
   }
 });
 $('refresh').onclick=()=>task(async()=>{await readSlots(device);notice('Slots refreshed.');});
+$('sampleSlots').onclick=e=>{
+  const button=e.target.closest('button[data-upload-slot]');
+  if(button)task(()=>Samples.open(device,Number(button.dataset.uploadSlot)));
+};
 function deviceTransport(op){
   return task(async()=>{
     const d=device;

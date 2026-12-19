@@ -133,14 +133,18 @@ async function findDevice(access) {
 async function listObjects(d) {
   return bkManifest(await d.request(65));
 }
-async function getObject(d,o) {
+async function readObjectChunk(d,id,off,n) {
+  const a=await d.request(66,[id,...bkU32(off),n&127,n>>7]);
+  bkCheck(a[1]);
+  requireOK(a[0]===id && bkR32(a,2)===off && (a[7]|a[8]<<7)===n,'Unexpected read offset. Retry.');
+  return bkUnpack(a.slice(9),n);
+}
+async function getObject(d,o,progress=()=>{}) {
   const b=new Uint8Array(o.size);
   for(let off=0;off<o.size;off+=256) {
     const n=Math.min(256,o.size-off);
-    const a=await d.request(66,[o.id,...bkU32(off),n&127,n>>7]);
-    bkCheck(a[1]);
-    requireOK(a[0]===o.id && bkR32(a,2)===off && (a[7]|a[8]<<7)===n,'Unexpected read offset. Retry.');
-    b.set(bkUnpack(a.slice(9),n),off);
+    b.set(await readObjectChunk(d,o.id,off,n),off);
+    progress((off+n)/o.size);
   }
   requireOK(bkCrc(b)===o.crc,'Device contents changed. Refresh the slots.');
   return b;
@@ -150,6 +154,7 @@ async function readSlots(d) {
   const next=[];
   for(const o of manifest.slice(2,6)) next.push(await getObject(d,o));
   d.slots=next;
+  if(d.format)d.samples=await Samples.list(d,manifest);
 }
 // SZ48 and earlier read the temperament bytes as reserved: they refuse the project and then lock its slot.
 function temperamentOK(version,b) {

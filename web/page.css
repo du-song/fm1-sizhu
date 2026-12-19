@@ -180,3 +180,21 @@ aside{display:block}.row{padding:13px 10px;gap:8px;min-height:94px}.track b{font
  #simName{font-size:19px}#sim .small{font-size:10px}#simClose{padding:4px 9px}#keyboard{height:67px}#sim .key{font-size:0}
  .simulate{font-size:11px}
 }
+
+/* User samples in the shared device panel and upload dialog. */
+#sampleSlots{margin:5px 0 14px}
+#sampleSlots .letter{width:46px}
+#sampleSlots .slot{min-height:42px}
+#sampleSlots small,#sampleStatus,#sampleEditor p{color:var(--mid);font-size:12px}
+#sampleDrop{margin:18px 0 8px;width:100%;border:1px dashed #91ac9d;padding:15px;background:#f4f7f2}
+#sampleDrop.over,#sampleDrop:enabled:hover{background:#dfefe3;border-color:var(--green)}
+#sampleStatus{overflow-wrap:anywhere}
+#sampleWave{width:100%;display:block;border-radius:7px;background:#edf1eb;cursor:crosshair;touch-action:none;margin-top:10px}
+.samplePair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;margin-top:10px}
+.samplePair label{display:grid;gap:4px;min-width:0;padding:0;font-size:12px;font-weight:600}
+.samplePair input,.samplePair select{min-width:0;width:100%;height:36px;padding:6px 9px;font-size:14px;background:white;border:1px solid #cfd8cf;border-radius:8px}
+#sampleName{text-transform:uppercase}
+#sampleName[aria-invalid=true]{border-color:var(--red)}
+#sampleLength{font:12px ui-monospace,monospace}
+#sampleEditor .warning{color:#8a3821;padding:8px;border-radius:6px}
+#sampleEditor p{margin:10px 0 0}

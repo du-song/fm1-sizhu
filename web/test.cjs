@@ -107,6 +107,29 @@ function simulate(){
       const off=bkR32(a,1),n=a[6]+128*a[7];
       return reply([a[0],0,...a.slice(1),...bkPack(slots[a[0]].slice(off,off+n))]);
     }
+    if(cmd===11){
+      state.sampleBegins=(state.sampleBegins||0)+1;
+      slots[32+a[0]]=new Uint8Array();
+      pending={k:a[0],offset:512,bytes:new Uint8Array(81920).fill(255)};
+      return reply([a[0],0]);
+    }
+    if(cmd===12){
+      const pos=a[1]+128*a[2]+16384*a[3];
+      if(a[0]!==pending.k||pos!==pending.offset||pos%256)throw Error('bad sample address');
+      const b=bkUnpack(a.slice(4),Math.floor((a.length-4)*7/8));
+      pending.bytes.set(b,pos);pending.offset+=b.length;
+      if(state.badOffset)return reply([a[0],0,0,0,0]);
+      return reply([...a.slice(0,4),0]);
+    }
+    if(cmd===13){
+      const header=bkUnpack(a.slice(1),480),v=new DataView(header.buffer);
+      if(a[0]!==pending.k||v.getUint32(16,true)!==pending.offset-512||
+        bkCrc(pending.bytes.slice(512,pending.offset))!==v.getUint32(20,true))throw Error('bad sample header');
+      pending.bytes.set(header);
+      if(state.badReadback)pending.bytes[512]^=1;
+      slots[32+a[0]]=pending.bytes.slice(0,pending.offset);
+      return reply([a[0],0]);
+    }
     if(cmd===67){
       const [op,id]=a;
       if(id<2||id>5)throw Error('wrong target');
@@ -133,6 +156,74 @@ function simulate(){
   const access={inputs:new Map([[0,input]]),outputs:new Map([[0,output]])};
   Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>access});
 }
+async function sampleTests(p){
+  const click=s=>p.locator(s).first().click();
+  const idle=()=>p.waitForFunction(()=>!busy);
+  const button='[data-upload-slot="1"]';
+  const wave=Buffer.alloc(44+22050*8*4);
+  wave.write('RIFF');wave.writeUInt32LE(wave.length-8,4);wave.write('WAVEfmt ',8);
+  wave.writeUInt32LE(16,16);wave.writeUInt16LE(1,20);wave.writeUInt16LE(2,22);
+  wave.writeUInt32LE(22050,24);wave.writeUInt32LE(88200,28);
+  wave.writeUInt16LE(4,32);wave.writeUInt16LE(16,34);
+  wave.write('data',36);wave.writeUInt32LE(wave.length-44,40);
+  for(let i=0;i<22050*8;i++)wave.writeInt16LE((i%97-48)*600,44+4*i);
+  const load=async()=>{
+    await p.setInputFiles('#sampleFile',{name:'Tone F#3.wav',mimeType:'audio/wav',buffer:wave});
+    await p.waitForSelector('#sampleWave');
+  };
+  await p.goto(new URL('/firmware/',process.env.INSTALLER_URL||'http://127.0.0.1:8796').href);
+  assert.ok(await p.isDisabled(button));
+  await click('#connect');await idle();
+  await click(button);
+  await p.setInputFiles('#sampleFile',{name:'bad.wav',mimeType:'audio/wav',buffer:Buffer.from('bad')});
+  await p.waitForFunction(()=>$('sampleStatus').textContent.includes('Cannot decode'));
+  assert.ok(await p.isDisabled('#accept'));
+  await load();
+  assert.equal(await p.inputValue('#sampleRoot'),'54');
+  assert.equal(await p.inputValue('#sampleEnd'),'7.000');
+  await p.fill('#sampleStart','1');await p.fill('#sampleEnd','8');
+  await click('#samplePreview');assert.equal(await p.innerText('#samplePreview'),'Stop');
+  await click('#accept');await idle();
+  assert.match(await p.innerText('#notice'),/USR2 verified/);
+  // src/tools/sampleio.py user_slot with the same downmixed 7 seconds at F#3.
+  assert.deepEqual(await p.evaluate(()=>{
+    const b=fake.slots[33];
+    return [bkCrc(b.slice(0,480)),bkCrc(b.slice(512)),b.length,fake.slots[32].length,fake.slots[34].length];
+  }),[0xfab2e11f,0xf047969b,512+77175,0,0]);
+  await click('#refresh');await idle();
+  assert.match(await p.innerText('#sampleSlots'),/TONE F#3\s+7\.00 s/);
+  await click('nav [data-view="projects"]');
+  const review=async()=>{
+    await click(button);await load();await p.fill('#sampleName','Voice');
+    const [file]=await Promise.all([p.waitForEvent('download'),click('#accept')]);
+    const old=JSON.parse(fs.readFileSync(await file.path())).objects.find(o=>o.id===33);
+    assert.equal(old.crc,await p.evaluate(()=>bkCrc(fake.slots[33])));
+    await p.waitForFunction(()=>$('question').textContent.includes('Replace USR2'));
+  };
+  await review();await click('#cancel');await idle();
+  assert.equal(await p.evaluate(()=>fake.sampleBegins),1);
+  await review();await p.evaluate(()=>fake.slots[33][512]^=1);
+  await click('#accept');await idle();
+  assert.match(await p.innerText('#notice'),/changed/);
+  assert.equal(await p.evaluate(()=>fake.sampleBegins),1);
+  await p.evaluate(()=>fake.slots[33][512]^=1);
+  assert.ok(await p.isDisabled(button));
+  await click('#refresh');await idle();
+  await review();await click('#accept');await idle();
+  assert.match(await p.innerText('#sampleSlots'),/VOICE/);
+  await p.evaluate(()=>fake.badOffset=true);
+  await click('[data-upload-slot="0"]');await load();await click('#accept');await idle();
+  assert.match(await p.innerText('#notice'),/could not be verified/);
+  assert.ok(await p.isDisabled('[data-upload-slot="0"]'));
+  assert.equal(await p.evaluate(()=>fake.slots[32].length),0);
+  await p.evaluate(()=>{fake.badOffset=false;fake.badReadback=true;});
+  await click('[data-upload-slot="2"]');await load();
+  await p.fill('#sampleEnd','0.503');
+  await click('#accept');await idle();
+  assert.match(await p.innerText('#notice'),/readback differs/);
+  assert.ok(await p.isDisabled('[data-upload-slot="2"]'));
+  console.log('PASS: Web MIDI sample preview, trim, encoding, verify, backup, cancellation, stale slot and offset checks.');
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined});
  const p=await browser.newPage({viewport:{width:1320,height:900},acceptDownloads:true});
@@ -141,6 +232,7 @@ function simulate(){
  try {
   p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(simulate);
+  await sampleTests(p);
   await p.goto(process.env.INSTALLER_URL||'http://127.0.0.1:8796');
   const latest=await p.evaluate(()=>firmware[0]);
   const githubTag='sz'+latest.tag.slice(2).padStart(4,'0');
