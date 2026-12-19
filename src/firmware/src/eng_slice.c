@@ -49,7 +49,7 @@
 #define SLC_HOP 32u                  /* AUTO detector: samples per hop */
 
 typedef struct {
-    uint32_t off, at, n;             /* data (SMP_DATA index), material position of its first sample, samples */
+    uint32_t off, at, n;             /* data (smp_byte offset), material position of its first sample, samples */
 } slc_seg_t;
 typedef struct {
     uint32_t len, rate, nseg, nauto; /* material samples (0 = none), rate (as smp_zone_t), segments, AUTO slices */
@@ -130,7 +130,7 @@ static inline int32_t slc_dec_next(const slc_src_t *s, slc_dec_t *d)
         d->pred = 0;
         d->idx = 0;
     }
-    b = SMP_DATA[g->off + (rel >> 1)];
+    b = smp_byte(g->off + (rel >> 1));
     code = (rel & 1u) ? (b >> 4) : (b & 15u);
     step = IMA_STEP[d->idx];
     vd = step >> 3;
@@ -595,7 +595,7 @@ static void slice_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         }
         y = v->s[2] + (((v->s[3] - v->s[2]) * (int32_t)(frac >> 1)) >> 15);
         v->s[7] += mulq15(y - v->s[7], lp);             /* TONE */
-        out[i] += voice_amp(v->s[7], m, i) << 1;
+        out[i] += voice_amp(v->s[7], m, i) * 2;
         if (v->s[6] == 2)
             break;
     }

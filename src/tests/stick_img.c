@@ -198,6 +198,38 @@ static void lead_files(void)
     lev_file("Zeta/lead/c short.mid", 8, 0);    /* c: two bars at 120 BPM (no tempo: the default) */
 }
 
+/* WAV fixtures include an odd-sized padded metadata chunk before the audio. */
+static void wav_file(const char *path, uint32_t rate, uint32_t bytes, uint32_t channels, uint32_t n)
+{
+    uint32_t stride = bytes * channels, size = n * stride, i, j;
+    uint8_t *b = calloc(54 + size + (size & 1u), 1);
+    memcpy(b, "RIFF", 4);
+    st_32(b + 4, 46 + size + (size & 1u));
+    memcpy(b + 8, "WAVEfmt ", 8);
+    st_32(b + 16, 16);
+    st_16(b + 20, 1);
+    st_16(b + 22, channels);
+    st_32(b + 24, rate);
+    st_32(b + 28, rate * stride);
+    st_16(b + 32, stride);
+    st_16(b + 34, 8 * bytes);
+    memcpy(b + 36, "JUNK\1\0\0\0x\0data", 14);
+    st_32(b + 50, size);
+    for (i = 0; i < n; i++) {
+        int32_t x = (i % 80u < 40u ? 1 : -1) * (int32_t)(4096u + i % 20000u);
+        for (j = 0; j < channels; j++) {
+            uint8_t *p = b + 54 + i * stride + j * bytes;
+            int32_t v = j ? x / 2 : x;
+            if (bytes == 1u)
+                *p = (uint8_t)(128 + (v >> 8));
+            else
+                st_16(p + bytes - 2u, (uint16_t)v);
+        }
+    }
+    put(path, b, 54 + size + (size & 1u));
+    free(b);
+}
+
 int main(int argc, char **argv)
 {
     static FATFS fs;
@@ -229,6 +261,14 @@ int main(int argc, char **argv)
     check(f_mkdir("Zeta"), "mkdir");
     player_files();
     lead_files();
+    check(f_mkdir("Zeta/wav"), "mkdir");
+    wav_file("Zeta/wav/voice.WaV", 44100, 2, 2, 8 * 44100);
+    wav_file("Zeta/wav/drums.wav", 11025, 1, 1, 11025);
+    wav_file("Zeta/wav/texture.WAV", 48000, 3, 2, 48000);
+    wav_file("Zeta/wav/high.wav", 96000, 3, 1, 96000);
+    wav_file("Zeta/wav/unsupported.wav", 48000, 4, 1, 16);
+    put("Zeta/wav/broken.wav", (const uint8_t *)"RIFF\377\377\377\377WAVE", 12);
+    put("Zeta/wav/beat.mid", SMF, sizeof SMF);
     check(f_mkdir("alpha"), "mkdir");
     check(f_mkdir("alpha/deep"), "mkdir");
     put("alpha/Inner.midi", SMF, sizeof SMF);

@@ -12,7 +12,7 @@
  * (stick_news). Each call into FatFs waits for the stick (a command takes about 1 ms; a busy stick may hold one up to
  * 3 s); the sound plays on, as the stick's packets move in USB0's interrupt or in the wait.
  *
- * The list (stick_list): one folder at a time, its folders first, then its MIDI files (.MID .MIDI .SMF .KAR), each group
+ * The list (stick_list): one folder at a time, its folders first, then its WAV and MIDI files (.WAV .MID .MIDI .SMF .KAR), each group
  * in name order (ASCII letters without case), at most STK_MAX entries and STK_HEAP bytes of names; the others are
  * counted (stk_more). Hidden and system entries, and names that start with "." (macOS's "._" files), are left out. */
 #if SIZHU_STICK
@@ -169,6 +169,12 @@ static int stk_order(uint32_t da, const char *a, uint32_t db, const char *b)
             return (int)(uint8_t)*a - (int)(uint8_t)*b;
 }
 
+static int stk_is_wav(const char *n)
+{
+    uint32_t len = stk_len(n);
+    return len > 4u && stk_same(n + len - 4u, ".wav");
+}
+
 static int stk_is_midi(const char *n)                       /* .MID .MIDI .SMF .KAR, any case */
 {
     static const char *const EXT[] = {"mid", "midi", "smf", "kar"};
@@ -206,7 +212,7 @@ static void stk_drop_last(void)                             /* the last entry ou
     stk_more++;
 }
 
-/* stk_path's folders and MIDI files after the bound (stk_bound: stk_after) into the list, the first STK_MAX of them
+/* stk_path's folders and audio or MIDI files after the bound (stk_bound: stk_after) into the list, the first STK_MAX of them
  * in the list's order (a later one is counted in stk_more): 0, or FatFs's FR_* (the list: what was read before it) */
 static int stk_scan(void)
 {
@@ -228,7 +234,7 @@ static int stk_scan(void)
         if ((stk_info.fattrib & (AM_HID | AM_SYS)) || name[0] == '.')
             continue;
         dir = (stk_info.fattrib & AM_DIR) != 0;
-        if (!dir && !stk_is_midi(name))
+        if (!dir && !stk_is_midi(name) && !stk_is_wav(name))
             continue;
         if (stk_bound && stk_order(dir, name, stk_after_dir, stk_after) <= 0)
             continue;                                       /* on a page before this one */

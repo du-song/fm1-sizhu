@@ -155,6 +155,7 @@ static uint32_t mpl_n;
 #define MP_TEST_LOG(e) (mpl_n < 4096u ? (void)(mpl[mpl_n].t = (e)->t, mpl[mpl_n].now = mp_now, mpl[mpl_n].k = (e)->k, \
                                                mpl[mpl_n].op = (e)->op, mpl[mpl_n].a = (e)->a, mpl[mpl_n++].b = (e)->b) : (void)0)
 #include "../firmware/src/midi_player.c"
+#include "../firmware/src/wav_player.c"
 #endif
 #include "../firmware/src/gfx.c"
 #include "../firmware/src/panel.c"
@@ -171,6 +172,28 @@ static uint32_t mpl_n;
 #include "../firmware/src/ui_layer.c"
 #include "../firmware/src/upreset.c"
 #include "../firmware/src/project.c"
+#if SIZHU_STICK_TEST
+static uint8_t flash_ok = 1;
+static int wav_test_fail;
+static int st_erase(uint32_t off)
+{
+    if (off < SMP_USER_BASE || off - SMP_USER_BASE > sizeof host_slots - 4096u || off % 4096u)
+        return -1;
+    memset((uint8_t *)host_slots + (off - SMP_USER_BASE), 255, 4096u);
+    return 0;
+}
+static int st_prog(uint32_t off, const void *src, uint32_t n)
+{
+    if (wav_test_fail || off < SMP_USER_BASE || n > 256u - off % 256u ||
+        off - SMP_USER_BASE > sizeof host_slots - n)
+        return -1;
+    memcpy((uint8_t *)host_slots + (off - SMP_USER_BASE), src, n);
+    return 0;
+}
+static int st_read(uint32_t off, void *dst, uint32_t n) { return -1; }
+#include "../firmware/src/storage.c"
+#include "../firmware/src/wav_store.c"
+#endif
 
 static int check(const char *what, int ok)
 {
@@ -11090,6 +11113,165 @@ static int test_stick_lead(void)
     lead_blocks(2000, 0);
     return bad;
 }
+
+/* Run the selected engine against the stored zone, with the USB reader stopped.
+ * Inspect the dry part so an effects tail cannot pass a silent import. */
+static int wav_key_sounds(void)
+{
+    int32_t out[CTL];
+    uint32_t i, j, code, nonzero = 0;
+    if (wav.open || snd_missing(TSEL, &code))
+        return 0;
+    mp_run(20, 0);
+    trk_note_on(TSEL, 60, 110);
+    for (i = 0; i < 800u; i++) {
+        track_render(TSEL, out, CTL);
+        for (j = 0; j < CTL; j++)
+            nonzero += out[j] != 0;
+    }
+    trk_note_off(TSEL, 60);
+    return nonzero > CTL;
+}
+
+static int test_stick_wav(void)
+{
+    static const char *const files[] = {"drums.wav", "texture.WAV", "high.wav"};
+    uint32_t i, j, crc, start, end;
+    const smp_user_hdr_t *h = (const smp_user_hdr_t *)host_slots;
+    int bad = 0, ok;
+    ui_power_on();
+    stick_port(1);
+    drive_ready = 1;
+    sframe();
+    go_title("USB DISK");
+    sframe();
+    su_open_row("Zeta");
+    su_open_row("wav");
+    mp_repeat = MPR_OFF;
+    ok = stick_count() == 7u && su_row_of("voice.WaV");
+    su_open_row("broken.wav");
+    ok &= !wav.open && str_eq(su.result, "BAD WAV SIZE");
+    su_open_row("unsupported.wav");
+    ok &= !wav.open && str_eq(su.result, "USE 8/16/24 BIT PCM");
+    bad += check("wav: mixed folder, malformed RIFF and unsupported bit depth", ok);
+    su_open_row("voice.WaV");
+    screen_save("build/stick_screens", "wav-list");
+    ok = wav_running && transport_busy() && !mp_busy() && wav.frames == 8 * FS && wav_wr == WAV_RING;
+    memset(mix_l, 0, sizeof mix_l);
+    memset(mix_r, 0, sizeof mix_r);
+    wav_mix(CTL);
+    ok &= mix_l[0] == 4096 && mix_r[0] == 2048;
+    for (i = 0; i < WAV_RING / CTL + 2u; i++)
+        wav_mix(CTL);
+    ok &= wav_rd == WAV_RING;
+    for (i = 0; i < 2000 && wav_running; i++) {
+        wav_poll();
+        for (j = 0; j < 16 && wav_running; j++)
+            wav_mix(CTL);
+    }
+    ok &= !wav_running && !wav.open && wav_rd == 8 * FS;
+    bad += check("wav: stereo, queue stall and resume, full playback beyond slot length", ok);
+    ok = 1;
+    for (i = 0; i < NELEM(files); i++) {
+        su_open_row(files[i]);
+        ok &= wav_running && disk_queue.pcm[0][0] == 4096;
+        for (j = 0; j < 2000 && wav_running; j++) {
+            wav_mix(CTL);
+            wav_poll();
+        }
+        ok &= !wav_running && wav_rd == FS;
+    }
+    bad += check("wav: 8-bit mono 11.025 and 24-bit stereo 48 / mono 96 kHz resample to one second", ok);
+    su_open_row("voice.WaV");
+    spress(B_PLAY);
+    ok = !wav_running && !mp_busy() && !transport_req;
+    spress(B_EDIT);
+    ok &= wav.edit && !wav_running && wav.end == 7u * FS && wav.start == 0u;
+    turn(EN_SELECT, 1);
+    ok &= wav.start == FS && wav.end == 8u * FS;
+    turn(EN_K1, 1);
+    turn(EN_K2, -1);
+    turn(EN_PRESET, 2);
+    start = wav.start;
+    end = wav.end;
+    ok &= start > FS && end < 8u * FS && wav.root == 62;
+    fm1_ms += 200;
+    for (i = 0; i < 200u; i++)
+        wav_poll();
+    ok &= wav.scanned == end - start && wav.peak[0] && wav.peak[WAV_COLS - 1u];
+    screen_save("build/stick_screens", "wav-edit");
+    spress(B_EDIT);
+    ok &= wav_running && wav.edit && !usr_nz[0];
+    spress(B_PLAY);
+    ok &= !wav_running && wav.edit;
+    bad += check("wav: trim and move selection, root note, peak envelope and audition without a write", ok);
+    spress(B_OCTUP);
+    ok = !wav.edit && TSEL->eng_req == ENGI_SAMPLE && TSEL->p[P_E0] == SMP_NSETS && usr_nz[0] == 1;
+    ok &= h->zone[0].n == (end - start + 1u) / 2u && h->zone[0].root16 == 62 * 16 &&
+          h->zone[0].rate == 32768u && h->zone[0].hi == 127 && !memcmp(h->name, "voice", 5);
+    crc = h->crc;
+    ok &= h->data_len <= SMP_USER_SIZE - SMP_USER_DATA - 4096u &&
+          h->data_len == (h->zone[0].n + 1u) / 2u && crc == st_crc32(smp_user_xip(0) + SMP_USER_DATA, h->data_len);
+    smp_user_scan(0);
+    ok &= usr_nz[0] && slc_usr[0].len == h->zone[0].n && wav_key_sounds();
+    bad += check("wav: import publishes one zone with CRC, rate, key range and saved root", ok);
+    su.cur = su_row_of("drums.wav");
+    spress(B_EDIT);
+    turn(EN_K3, -1);
+    turn(EN_K4, 1);
+    spress(B_OCTUP);
+    ok = wav.edit && wav.confirm && h->crc == crc;
+    screen_save("build/stick_screens", "wav-confirm");
+    spress(B_OCTDN);
+    ok &= !wav.confirm && wav.edit && h->crc == crc;
+    spress(B_OCTUP);
+    spress(B_OCTUP);
+    ok &= !wav.edit && TSEL->eng_req == ENGI_SLICE && TSEL->p[P_E0] == 1 && TSEL->p[P_E1] == SLC_DIV_AUTO &&
+          h->crc == 0xA54629CDu && slc_usr[0].len == WAV_RATE && wav_key_sounds(); /* sampleio.ima_encode on the interpolated drum fixture */
+    bad += check("wav: cancel and confirm replacement, switch to SLICE with automatic markers", ok);
+    crc = h->crc;
+    su.cur = su_row_of("voice.WaV");
+    spress(B_EDIT);
+    turn(EN_K3, -1);
+    spress(B_OCTUP);
+    drive_ready = 0;                              /* pulled during import, before the next USB poll */
+    su_wav_input(0, 1, 0);
+    drive_ready = 1;
+    bad += check("wav: source read failure leaves the occupied slot intact",
+                 !wav_staging && !wav.open && usr_nz[0] && h->crc == crc &&
+                 st_crc32(smp_user_xip(0) + SMP_USER_DATA, h->data_len) == crc && str_eq(su.result, "WAV READ ERROR"));
+    su.cur = su_row_of("texture.WAV");
+    spress(B_EDIT);
+    turn(EN_K4, 2);
+    spress(B_OCTUP);
+    ok = !wav.edit && TSEL->eng_req == ENGI_GRAIN && TSEL->p[P_E0] == SMP_NSETS + 1 && usr_nz[1] == 1 && wav_key_sounds();
+    bad += check("wav: 24-bit import to next empty slot with GRAIN", ok);
+    spress(B_EDIT);
+    wav_test_fail = 1;
+    spress(B_OCTUP);
+    wav_test_fail = 0;
+    ok = !wav_staging && !usr_nz[2] && str_eq(su.result, "SAMPLE WRITE FAILED") && TSEL->p[P_E0] == SMP_NSETS + 1;
+    mp_repeat = MPR_FILE;
+    su_open_row("drums.wav");
+    for (i = 0; i < FS / CTL + 5u; i++) {
+        wav_mix(CTL);
+        wav_poll();
+    }
+    ok &= wav_running && wav_rd < 8u * CTL;
+    mp_repeat = MPR_OFF;
+    su_open_row("beat.mid");
+    ok &= !wav_running && !wav.open;
+    su_open_row("voice.WaV");
+    drive_ready = 0;
+    sframe();
+    ok &= !wav.open && !wav_running && !mp_busy();
+    bad += check("wav: failed flash, file repeat, MIDI takes over, unplug stops playback", ok);
+    stick_port(0);
+    memset(host_slots, 0, sizeof host_slots);
+    for (i = 0; i < SMP_USER_SLOTS; i++)
+        smp_user_scan(i);
+    return bad;
+}
 #endif
 
 int main(void)
@@ -11100,6 +11282,7 @@ int main(void)
     bad += test_stick_page();                       /* (then every suite, with SAVE > USB DISK there) */
     bad += test_stick_player();
     bad += test_stick_lead();
+    bad += test_stick_wav();
 #endif
     bad += test_large_face();
     bad += test_sound_loads();

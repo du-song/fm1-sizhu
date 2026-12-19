@@ -43,7 +43,7 @@ static uint32_t pow2_q16(int32_t d16)
     return oct >= 16u ? r << (oct - 16u) : r >> (16u - oct);
 }
 
-/* ---- user sample slots (loaded from the web editor into flash, see web/EDITOR_PROTOCOL.md)
+/* ---- user sample slots (USB DISK import or editor SysEx)
  * 3 slots of 80 KiB at flash 0xA0000.. (Felucca data region), read through the plain XIP
  * window. Slot = header (magic, count, name, data length, CRC32) + up to 16 zones in the
  * smp_zone_t layout (off relative to the slot's data at +512) + IMA ADPCM data. */
@@ -62,7 +62,7 @@ typedef struct {
     uint32_t data_len, crc, rsv2[2];
     smp_zone_t zone[16];
 } smp_user_hdr_t;                                   /* 32 + 16 x 28 = 480 B, data at +512 */
-static smp_zone_t usr_zone[SMP_USER_SLOTS][16];     /* RAM copy, off rebased onto SMP_DATA */
+static smp_zone_t usr_zone[SMP_USER_SLOTS][16];     /* RAM copy, off tagged with the slot */
 static uint8_t usr_nz[SMP_USER_SLOTS];
 static const char *const SMP_ALL_NAMES[SMP_NALL] = {SMP_SET_NAMES_INIT, "USR1", "USR2", "USR3"};
 
@@ -70,6 +70,16 @@ static const char *const SMP_ALL_NAMES[SMP_NALL] = {SMP_SET_NAMES_INIT, "USR1", 
 #define SMP_USER_XIP(k) fm1_xip_ptr(SMP_USER_BASE + (k) * SMP_USER_SIZE)
 #endif
 static const uint8_t *smp_user_xip(uint32_t k) { return SMP_USER_XIP(k); }
+
+/* In RAM only, offsets >= 1 MiB name an XIP slot. Keep each access inside its
+ * actual array, including with 64-bit host pointers. Flash headers stay relative. */
+#define SMP_BANK 0x100000u
+_Static_assert(sizeof SMP_DATA < SMP_BANK && SMP_USER_SIZE < SMP_BANK, "sample offsets overlap");
+static inline uint8_t smp_byte(uint32_t off)
+{
+    uint32_t bank = off / SMP_BANK;
+    return bank ? smp_user_xip(bank - 1u)[off % SMP_BANK] : SMP_DATA[off];
+}
 #if FELUCCA_SLICE
 static void slc_user_scan(uint32_t k, int valid);   /* eng_slice.c: SLICE's slice table of the slot */
 #else
@@ -90,7 +100,7 @@ static void smp_user_scan(uint32_t k)
     slc_user_scan(k, 0);
     if (h->magic == SMP_USER_MAGIC && h->version == 1 && h->nz && h->nz <= 16u &&
         h->data_len <= SMP_USER_SIZE - SMP_USER_DATA) {
-        base = (uint32_t)(uintptr_t)(smp_user_xip(k) + SMP_USER_DATA) - (uint32_t)(uintptr_t)SMP_DATA;
+        base = (k + 1u) * SMP_BANK + SMP_USER_DATA;
         for (nz = h->nz, i = 0; i < nz; i++) {
             smp_zone_t *z = &zt[i];
             *z = h->zone[i];
@@ -311,7 +321,7 @@ static __attribute__((noinline)) int32_t pno_next(pno_voice_t *pv, voice_t *v)
  * index, s[2] previous sample, s[3] current sample, s[4] zone (SMP_ZI_PNO: PIANO live), s[5] step Q16 */
 static inline int32_t sample_next(const smp_zone_t *z, voice_t *v, int loop)
 {
-    uint32_t pos = v->ph[0], b = SMP_DATA[z->off + (pos >> 1)];
+    uint32_t pos = v->ph[0], b = smp_byte(z->off + (pos >> 1));
     uint32_t code = (pos & 1u) ? (b >> 4) : (b & 15u);
     int32_t step = IMA_STEP[(uint32_t)v->s[1] <= 88u ? v->s[1] : 88], vd = step >> 3;
     if (code & 4u)
@@ -413,11 +423,11 @@ static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
         }
         s = v->s[2] + (((v->s[3] - v->s[2]) * (int32_t)(frac >> 1)) >> 15);
         if (sh)                                       /* BITS: 0 = clean, up to 12 bits removed */
-            s = (s >> sh) << sh;
+            s = (s >> sh) * (1 << sh);
         if (drv)
             s = softclip(s + (((s >> 2) * (drv * 150)) >> 11));   /* = s * drv * 600 / 32768, no overflow */
         v->s[7] += mulq15(s - v->s[7], lp);           /* gentle tone control (CUT) */
-        out[i] += voice_amp(v->s[7], m, i) << 1;
+        out[i] += voice_amp(v->s[7], m, i) * 2;
         if (v->s[6])
             break;
     }

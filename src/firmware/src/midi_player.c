@@ -84,7 +84,13 @@ static DIR mp_dir STK_POOL;                     /* FOLDER: the folder scanned fo
 static FILINFO mp_info STK_POOL;
 static uint8_t mp_buf[MP_BUF] __attribute__((aligned(4))) STK_POOL;
 static mp_trk_t mp_trk[MP_TRK] STK_POOL;
-static mp_ev_t mp_q[MP_Q] STK_POOL;
+/* One USB file at a time. WAV uses the same file, path, read buffer and queue memory. */
+#define WAV_RING 2048u
+static union {
+    mp_ev_t midi[MP_Q];
+    int16_t pcm[WAV_RING][2];
+} disk_queue STK_POOL;
+#define mp_q disk_queue.midi
 static mp_snd_t mp_snd[NTRK] STK_POOL;
 static char mp_folder[STK_PATH] STK_POOL;       /* the file playing: its folder ("" the top) and name */
 static char mp_name[256] STK_POOL;
@@ -1222,11 +1228,8 @@ static void mp_stop(int why)                    /* the file ends: the sounds bac
     mp_why = (uint8_t)why;
 }
 
-/* the file mp_folder / mp_name ready to play at base: opened, scanned, its channels and instruments chosen and
- * set. 0, or MPE_* (nothing set) */
-static int mp_load(uint32_t base)
+static int disk_path(void)
 {
-    int r;
     uint32_t a = str_len(mp_folder);
     if (a + str_len(mp_name) + 2u > sizeof mp_path)
         return MPE_NOFILE;
@@ -1236,6 +1239,16 @@ static int mp_load(uint32_t base)
         a++;
     }
     str_cpy(mp_path + a, mp_name, sizeof mp_path - a);
+    return 0;
+}
+
+/* the file mp_folder / mp_name ready to play at base: opened, scanned, its channels and instruments chosen and
+ * set. 0, or MPE_* (nothing set) */
+static int mp_load(uint32_t base)
+{
+    int r;
+    if (disk_path())
+        return MPE_NOFILE;
     mp_why = MPE_NONE;
     if ((r = mp_open()) || (r = mp_scan())) {
         mp_shut();

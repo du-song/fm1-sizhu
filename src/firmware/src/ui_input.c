@@ -171,7 +171,7 @@ static uint32_t oct_leds(void)
                (menu_step(ui.menu_sel, 1) != menu_get(ui.menu_sel) ? OCT_BREATH : 0u);         /* way it can go */
 #if SIZHU_STICK
     if (STICK_HERE() && !ui.confirm)                    /* USB DISK: OCT+ acts; OCT- lit in a folder or DETAILS */
-        return (su.diag || stick_folder()[0] ? 1u : 0u) | OCT_BREATH;
+        return (su.diag || wav.edit || stick_folder()[0] ? 1u : 0u) | OCT_BREATH;
 #endif
     if (ui.confirm || act_cols())
         return 1u | (ui.confirm || act_ready() ? OCT_BREATH : 0u);
@@ -1700,6 +1700,8 @@ static void ui_input(void)
         (song.playing || chain_busy() || seq_counting()))
         transport_req = 2;
 #if SIZHU_STICK
+    if ((ui.menu || ui.confirm || name_on()) && ((pressed >> panel.btn[B_PLAY]) & 1u) && wav_running)
+        wav_stop();
     if ((ui.menu || ui.confirm || name_on()) && ((pressed >> panel.btn[B_PLAY]) & 1u) && mp_busy())
         mp_stop(MPE_STOP);                              /* (a MIDI file from the USB stick: PLAY stops it here too) */
 #endif                              /* PLAY stops a transport from the menu, a dialog, NAME (1.8;
@@ -1802,6 +1804,10 @@ static void ui_input(void)
             if (layer_play())                           /* (GLO held: RESTART) */
                 break;
 #if SIZHU_STICK
+            if (wav_running) {
+                wav_stop();
+                break;
+            }
             if (mp_busy()) {                            /* a MIDI file from the USB stick plays: PLAY stops it */
                 mp_stop(MPE_STOP);
                 break;
@@ -1887,8 +1893,14 @@ static void ui_input(void)
      * pass runs, so one landing after the layer's read went to the page as well: KNOB 1..4 edited the layer's control
      * and the page under it (HOME's sound, motion recorded), PRESETS could load a sound. They stay for the next pass */
     kq |= lay;
-    if (!lay && (s = panel_enc(EN_PRESET)) != 0)
-        presets_turn(s);
+    if (!lay && (s = panel_enc(EN_PRESET)) != 0) {
+#if SIZHU_STICK
+        if (STICK_HERE() && wav.edit)
+            su_wav_turn(4, s);
+        else
+#endif
+            presets_turn(s);
+    }
     if (!lay && (s = panel_enc(EN_ALGO)) != 0)     /* ALGORITHM: the selected track, on every page */
         track_select((uint32_t)clamp((int32_t)song.sel + (s > 0 ? 1 : -1), 0, NTRK - 1));
     if ((s = sel) != 0) {                              /* SELECT outside USB DISK, or GLO + SELECT */

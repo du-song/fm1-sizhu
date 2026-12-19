@@ -322,6 +322,10 @@ static void layer_tap(uint32_t l)
 {
     uint8_t m = ui.msg_t;
     int acted;
+#if SIZHU_STICK
+    if (l == LAYER_EDIT && stick_here() && su_wav_edit())
+        return;
+#endif
     lys.nv.home = ui.home;                              /* (#83: the page this tap leaves, for a double tap) */
     lys.nv.page = ui.page;
     lys.nv.act = ui.act;

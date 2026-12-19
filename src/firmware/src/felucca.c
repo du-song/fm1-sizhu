@@ -115,6 +115,7 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #include "audio.c"
 #if SIZHU_STICK
 #include "midi_player.c"          /* a MIDI file from the USB stick played live (SiZhu), after seq.c, before ui.c */
+#include "wav_player.c"
 #endif
 
 /* -------------------------------------------------------------- UI --- */
@@ -136,6 +137,9 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #include "fm1_flash.h"
 #include "storage_hw.c"
 #include "storage.c"
+#if SIZHU_STICK
+#include "wav_store.c"
+#endif
 #endif
 #include "upreset.c"             /* user presets (RAM mirror; flash with FELUCCA_FLASH) */
 #include "project.c"

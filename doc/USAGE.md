@@ -47,6 +47,29 @@ While any pattern plays with the file, the header shows the file’s tempo and t
 
 When the file ends, you press PLAY or the disk is removed, the file and patterns stop together. With REPEAT FILE, patterns restart at step 1 on each repeat. Starting or stopping the sequencer elsewhere, such as with GLO + PLAY, the editor or a project load, stops the file.
 
+### Play a WAV or turn it into an instrument
+
+On builds that show **WAV** in the [USB DISK browser](#play-from-a-usb-disk-on-the-fm-1), choose a mono or stereo `.wav` file with **SELECT**. Use 8-, 16- or 24-bit integer PCM at 8–96 kHz. Export floating-point or compressed audio as PCM first.
+
+**Listen to the whole recording.** Press **OCT+** to stream it from the disk. Press **PLAY** or press **OCT+** on the same file to stop. REPEAT FILE plays it again. FOLDER, TRKS and DRUM apply to MIDI files. Starting a WAV stops the current USB MIDI file and vice versa. Listening leaves the sample slots unchanged.
+
+**Import up to seven seconds.** Stop the sequencer, select the destination track with **ALGORITHM**, highlight the WAV and tap **EDIT**. The waveform shows the selected range, initially the first seven seconds or the whole file if shorter.
+
+| Control | On the WAV import screen |
+|---|---|
+| **SELECT** | Move the selection by one second per step. |
+| **K1 / K2** | Adjust the start / end in steps of about 10 ms. Shorten the selection first if it is already seven seconds long. |
+| **K3** | Choose USR1, USR2 or USR3. An asterisk marks an occupied slot. |
+| **K4** | Choose SAMPLE to play notes, SLICE to trigger detected hits or syllables, or GRAIN to play granular textures. |
+| **PRESETS** | Set the recording’s original note for SAMPLE and GRAIN. The default is C4. |
+| **EDIT** | Play or stop the selection. |
+| **OCT−** | Cancel a replacement or leave the import screen. |
+| **OCT+** | Load the clip. For an occupied slot, check the name and press **OCT+** again to replace it. |
+
+**Replacing a slot changes the sound of every project that uses it.** Make a full backup first. Keep power and the disk connected until the screen reports **LOADED**. Import briefly silences the mix and clears the delay tail. The FM-1 stores the selection as mono 22.05 kHz IMA ADPCM and assigns it to the selected track. You can now disconnect the disk and play the keys. Save the project to keep the track assignment.
+
+The three engines share the slots. To reuse the same clip on another track, select the engine and choose its **SET** (SAMPLE) or **SRC** (SLICE and GRAIN). SLICE starts in AUTO. Use the SLICES page to adjust the cuts by hand.
+
 ### If a SiZhu project fails to save on SZ48
 
 Keep the FM-1 powered on. On each SiZhu track, check all four **MOD** slots (K1 selects a slot) and **VOICE 3**. If **DST** or **ATDST** shows **INST**, turn K3 to **OFF**. Save the project and retry the backup before updating or powering off. To switch instruments on particular steps, use INST automation or parameter locks.

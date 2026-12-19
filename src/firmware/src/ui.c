@@ -510,7 +510,7 @@ static int transport_busy(void)
     fm1_irq_off();
     busy = song.playing || chain_busy() || transport_req == 1u || seq_counting();   /* (a count-in: as playing) */
 #if SIZHU_STICK
-    busy |= mp_busy();                                /* a MIDI file from the USB stick plays (midi_player.c) */
+    busy |= mp_busy() || wav_running;                                /* MIDI or WAV playback from the USB disk */
 #endif
     fm1_irq_on();
     return busy;

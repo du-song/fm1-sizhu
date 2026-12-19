@@ -221,6 +221,8 @@ static volatile uint32_t lead_beat;                   /* SiZhu: a MIDI file from
                                                        * (midi_player.c): a quarter in samples at the file's first
                                                        * tempo; 0: the sequencer on its own clock */
 #define LEAD_ON() (lead_beat != 0u)
+static volatile uint8_t wav_running, wav_staging;
+static void wav_mix(uint32_t n);
 #else
 #define LEAD_ON() 0
 #endif
@@ -608,7 +610,7 @@ static void fx_buses(const int32_t *cho_in, const int32_t *dly_in, const int32_t
             uint32_t ri = (uint32_t)r >> 8;
             int32_t f = r & 255, c0 = cho_buf[(fx.cho_w - ri) & (CHO_LEN - 1u)];
             int32_t c1 = cho_buf[(fx.cho_w - ri - 1u) & (CHO_LEN - 1u)];
-            y += (c0 + (((c1 - c0) * f) >> 8)) << 1;
+            y += (c0 + (((c1 - c0) * f) >> 8)) * 2;
         }
         fx.cho_w++;
         /* delay with a low-passed feedback */
@@ -617,7 +619,7 @@ static void fx_buses(const int32_t *cho_in, const int32_t *dly_in, const int32_t
         dly_buf[fx.dly_w & (DLY_LEN - 1u)] =
             (int16_t)clamp((dly_in[i] >> 1) + mulq15(fx.dly_lp, fb), -32768, 32767);
         fx.dly_w++;
-        y += mulq15(x << 1, dmix);
+        y += mulq15(x * 2, dmix);
         wet[i] = y;
     }
     rt = song.g[G_RTYPE];
@@ -706,7 +708,7 @@ static inline int32_t ins_shape(uint32_t ty, int32_t v, uint32_t sh)
     case IT_FUZZ:
         return v > 0 ? (v > 20000 ? 20000 : v) : softclip(v) >> 1;
     case IT_CRUSH:                                      /* sh: 16 - BITS; to the nearest step */
-        return sh ? ((v + (1 << (sh - 1u))) >> sh) << sh : v;
+        return sh ? ((v + (1 << (sh - 1u))) >> sh) * (1 << sh) : v;
     default:
         return v;
     }
@@ -1071,6 +1073,12 @@ static void mix_block(int32_t *out, uint32_t n)
     uint32_t i;
     int perf;
     int32_t mg = fx_usb_fixed ? MASTER_FULL : (int32_t)song.master_q12;   /* (USB LEVEL FIXED: MASTER after) */
+#if SIZHU_STICK
+    if (wav_staging) {                            /* stopped import borrows dly_buf until the slot is published */
+        memset(out, 0, n * 2u * sizeof *out);
+        return;
+    }
+#endif
     for (i = 0; i < n; i++)
         send_c[i] = send_d[i] = send_r[i] = mix_l[i] = mix_r[i] = 0;
     events_block(n);
@@ -1107,6 +1115,10 @@ static void mix_block(int32_t *out, uint32_t n)
     if (hl.side)
         rev_side_mix(mix_l, mix_r, n);                  /* HALL: stereo */
     am_mix(mix_l, mix_r, n);
+#if SIZHU_STICK
+    if (wav_running)
+        wav_mix(n);                               /* dry stereo, through MASTER and the limiter */
+#endif
     if (scope_mix)
         scope_take_mix(n);
     if (perf) {

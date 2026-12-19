@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * USB DISK (SiZhu): the USB port's mode and the stick's MIDI files (usb_stick.c), played live (midi_player.c). A page
+ * USB DISK (SiZhu): the USB port's mode and the stick's MIDI and WAV files (usb_stick.c). A page
  * of SAVE's, after PROJECT (params.c PAGES, GR_STICK): the page's header and footer as any page's (ui_draw.c), its
  * band between them drawn here (stick_page_body); ui_input.c gives it SELECT, K1..4 and OCT+ / OCT- (stick_here).
  *   row 0     USB PORT: COMPUTER or STICK (OCT+ switches; never saved: every power-on is COMPUTER)
@@ -241,6 +241,8 @@ static void su_list(int find)                   /* the folder listed now; find: 
     ui.force = 1;
 }
 
+#include "ui_wav.c"
+
 /* the main loop, every pass (main.c, after stick_poll): the news, and the list of a stick just found */
 static void stick_ui_tick(void)
 {
@@ -270,6 +272,15 @@ static void stick_ui_tick(void)
         was = here;
         if (here && su.want && stick_state() == STK_READY)
             su_list(0);
+    }
+    if (wav.edit && !stick_here())
+        wav_close();
+    if (wav.open) {
+        const char *err = wav_poll();
+        if (err) {
+            str_cpy(su.result, err, sizeof su.result);
+            ui.force = 1;
+        }
     }
     if (mp_moved) {                              /* the player set or gave back the tracks' sounds */
         mp_moved = 0;
@@ -308,6 +319,19 @@ static const char *su_why(int why)              /* why a file stopped or did not
 static void su_play(uint32_t entry)             /* OCT+ on a file: it plays, or (the one playing) stops */
 {
     const char *w;
+    if (stk_is_wav(stick_name(entry))) {
+        if (wav_playing(stick_folder(), stick_name(entry))) {
+            wav_close();
+            return;
+        }
+        w = wav_open(stick_folder(), stick_name(entry), 0);
+        if (!w && !wav_start())
+            w = "WAV READ ERROR";
+        if (w)
+            str_cpy(su.result, w, sizeof su.result);
+        return;
+    }
+    wav_close();
     if (mp_playing(stick_folder(), stick_name(entry))) {
         mp_stop(MPE_STOP);
         mp_take_why();
@@ -342,6 +366,10 @@ static void su_route(uint32_t k, int32_t s)     /* track k FILE (left) or PATTER
 {
     uint32_t was = mp_pat;
     char m[24];
+    if (wav.edit) {
+        su_wav_turn(k, s);
+        return;
+    }
     if (stick_state() != STK_READY)
         return;
     if (song.g[G_CLOCK] || (mp_on && !mp_clock)) {
@@ -367,6 +395,10 @@ static uint32_t su_pending(void)
 static void stick_page_input(int32_t s, uint32_t up, uint32_t dn)
 {
     uint32_t n, entry, kind;
+    if (wav.edit) {
+        su_wav_input(s, up, dn);
+        return;
+    }
     if (su.diag) {                               /* DETAILS: SELECT scrolls, OCT+ or OCT- closes it */
         uint32_t lines = su_diag_n();
         if (s)
@@ -454,7 +486,12 @@ static uint32_t stick_page_sig(void)            /* stick_page_body: redraw when 
         h = h * 33u + (uint8_t)*p;
     for (p = stick_folder(); *p; p++)
         h = h * 33u + (uint8_t)*p;
-    if (mp_busy())
+    if (wav.edit)
+        h += 173u + wav.scanned / 4096u + wav_rd / 2205u +
+             (wav.scanned == wav.end - wav.start ? 10007u : 0u);
+    if (wav_running)
+        h += 131071u + wav_rd / FS;
+    if (mp_busy() || wav_running)
         for (p = mp_name; *p; p++)
             h = h * 33u + (uint8_t)*p;
     if (su.diag)
@@ -473,8 +510,8 @@ static void su_status(char *b, uint32_t cap)    /* the line under the header */
         su_tracks(b + str_len(b), cap - str_len(b));
         return;
     }
-    if (mp_busy()) {                             /* a file plays: its time and name */
-        uint32_t t = mp_seconds();
+    if (mp_busy() || wav_running) {
+        uint32_t t = wav_running ? wav_rd / FS : mp_seconds();
         char d[8];
         b[0] = 0;
         su_cat(b, cap, "> ");
@@ -517,14 +554,14 @@ static void su_status(char *b, uint32_t cap)    /* the line under the header */
 
 static void su_notes(int32_t y)                 /* below the port row while there is no list */
 {
-    static const char *const OFF[] = {"SET THE PORT TO DISK TO PLAY", "MIDI FILES FROM A USB DISK.",
+    static const char *const OFF[] = {"SET THE PORT TO DISK TO PLAY", "MIDI AND WAV FROM A USB DISK.",
                                       "THE COMPUTER CANNOT SEE THE", "FM-1 WHILE IT IS SET.",
                                       "THE DISK NEEDS POWER: AN OTG", "Y CABLE WITH A CHARGER, OR A", "POWERED HUB.", 0};
     static const char *const LOOK[] = {"PLUG IN A DISK (FAT32 OR EXFAT)", "WITH POWER: AN OTG Y CABLE WITH",
                                        "A CHARGER, OR A POWERED HUB.", 0};
     static const char *const NOFS[] = {"FORMAT THE DISK ON A COMPUTER", "AS FAT32 OR EXFAT, WITH THE",
                                        "MASTER BOOT RECORD SCHEME.", 0};   /* (GPT: FatFs FF_LBA64 0) */
-    static const char *const EMPTY[] = {"NO FOLDERS OR MIDI FILES HERE.", 0};
+    static const char *const EMPTY[] = {"NO FOLDERS, MIDI OR WAV FILES.", 0};
     const char *const *t = OFF;
     const char *news = 0;
     switch (stick_state()) {
@@ -557,6 +594,10 @@ static void stick_page_draw(void)               /* between the page's header and
     uint32_t n = su_rows(), first, row, pass, entry;
     int32_t top;
     char status[48], name[48];
+    if (wav.edit) {
+        su_wav_draw();
+        return;
+    }
     first = n > SU_ROWS ? (uint32_t)clamp((int32_t)su.cur - 4, 0, (int32_t)(n - SU_ROWS)) : 0u;
     su_status(status, sizeof status);
     for (pass = 0; pass < 2u; pass++) {
@@ -610,7 +651,9 @@ static void stick_page_draw(void)               /* between the page's header and
                 break;
             }
             default:
-                tag = kind == SUR_DIR ? "DIR" : mp_playing(stick_folder(), stick_name(entry)) ? "PLAY" : "MID";
+                tag = kind == SUR_DIR ? "DIR" :
+                      wav_playing(stick_folder(), stick_name(entry)) || mp_playing(stick_folder(), stick_name(entry)) ?
+                      "PLAY" : stk_is_wav(stick_name(entry)) ? "WAV" : "MID";
                 stick_show(stick_name(entry), name, sizeof name);
                 break;
             }
@@ -640,7 +683,13 @@ static void stick_page_draw(void)               /* between the page's header and
                                {KC_K14, "TRKS"}};
             if (!su.diag && kind == SUR_TRACKS)
                 keys[1] = (khint_t){KC_K14, "FILE / PATTERN"};
-            cv_key_row(8, 232, SU_KEYS_Y, keys, mp_on && kind == SUR_FILE ? 3u : 2u, 7u, T_BG);
+            if (kind == SUR_FILE && stk_is_wav(stick_name(entry))) {
+                keys[0] = (khint_t){KC_OCTUP, wav_playing(stick_folder(), stick_name(entry)) ? "STOP" : "PLAY"};
+                keys[1] = (khint_t){KC_EDIT, "IMPORT"};
+                cv_key_row(8, 232, SU_KEYS_Y, keys, 2u, 3u, T_BG);
+            } else {
+                cv_key_row(8, 232, SU_KEYS_Y, keys, mp_on && kind == SUR_FILE ? 3u : 2u, 7u, T_BG);
+            }
         }
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
