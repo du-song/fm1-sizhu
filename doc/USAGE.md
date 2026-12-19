@@ -4,7 +4,7 @@
 
 ## Install and transfer projects
 
-1. Connect one FM-1 by USB data cable. Stop playback and close other MIDI editors. Open the installer in desktop Chrome or Edge and allow MIDI and SysEx access. **Save a complete backup before updating.** Single-project exports omit user samples.
+1. Stop playback and close other MIDI editors. If you were using a USB disk, set **USB DISK → PORT** to **COMPUTER** (the power-on default). Connect one FM-1 with a USB data cable. Open the installer in desktop Chrome or Edge and allow MIDI and SysEx access. **Save a complete backup before updating.** Single-project exports omit user samples.
 2. Choose a firmware version. **Download** saves the selected package. **Install** uses the website copy unless you choose a local file. The installer verifies its size, SHA-256 and product ID. Keep USB and power connected until verification finishes.
 3. Check that the device reports the selected version. In Studio, choose **Install** and a slot (A–D). Save any edits before clicking **Load**. Loading replaces the current project and leaves playback stopped.
 4. Under **Your FM-1**, click **Play** or **Stop** to control the current project. If those buttons are unavailable, use the PLAY key on the FM-1. Projects set to USB or TRS clock need an external MIDI clock.
@@ -38,7 +38,7 @@ The player uses channel 10 for the percussion kit and assigns the three busiest 
 **Switch between FILE and PATTERN.** On any USB DISK row, use **K1–K4** for tracks 1–4. Turn right for PATTERN or left for FILE. You can set this before playback or change it live.
 
 - **PATTERN** plays the track’s own steps with its own sound. During playback, it starts at step 1 on the next quarter-note beat. The other tracks keep their place.
-- **FILE** picks up the MIDI part at the current playback position on the next beat. Each track keeps its assigned channel for the whole file. If the file has fewer parts than tracks, an unassigned FILE track is silent.
+- **FILE** picks up the MIDI part on the next beat. New notes use the file’s current pitch bend and sustain pedal settings. Each track keeps its assigned channel for the whole file. If the file has fewer parts than tracks, an unassigned FILE track is silent.
 - **NEXT BEAT** shows the pending assignments. Turn the knob back before the beat to cancel. With an external clock (CLK set to USB or TRS), all tracks stay on FILE. If you started the file with an external clock, restart it after selecting the internal clock to enable live switching.
 
 Set DRUM to OFF before playback to skip channel 10 and let other channels use all the FILE tracks. At power-on all four tracks use FILE, DRUM is ON and REPEAT is OFF.
@@ -59,7 +59,7 @@ On the splash screen, a guzheng plays *Huilan* (回澜). Each note lights one le
 
 **SOLO is the default.** All 27 keys play one part. Turn ALGORITHM to select T1–T4. Hold EDIT and turn K2 to change its instrument.
 
-During pattern playback, the bottom row on HOME shows the selected track’s current group of 16 steps. The underline moves with playback. At step 17 the row switches to steps 17–32, and so on. When you stop, the row returns to the page you were editing.
+HOME and EDIT keep the selected part’s instrument in view while other parts play. Dim bars in the note strip show the other parts. The percussion kit stays on screen as individual drums light up.
 
 On HOME, K1–K4 are the four playing techniques of the selected part. Their labels change with the instrument. The [technique table](#playing-techniques) lists them.
 
@@ -91,6 +91,23 @@ Hold GLO and tap one of the four keys below. G4 is the ninth white key from the 
 The FM-1 recalls the layout at startup even with RESTORE LAST off. Entering SOLO selects the current part. At the next SOLO startup, the last part you selected manually takes precedence over the restored project’s selection. MIDI AUTO SELECT and track changes in split layouts leave that choice alone. Before powering off, stop playback, release the keys and let the sound fade. The device saves the selection once quiet and at least half a second after the last turn of ALGORITHM.
 
 A layout change affects new presses. Key-up uses the original part and chord. Each part keeps its own transpose, scale and voice mode. The normal sequencer page routes to the selected part for editing. Drum grid, name entry, song controls and held layers keep Felucca’s special mappings. All parts share eight sounding voices. When full, released voices are preferred for stealing.
+
+## Clear a track’s sequence
+
+Stop SONG playback before editing. Turn **ALGORITHM** to select the track. Hold **REC** and tap **F3** (the leftmost white key). This immediately clears that track’s steps and automation and releases its latched arpeggio. The instrument and other tracks stay in place. Hold **SAVE** to undo the last clear. To clear several tracks, repeat for each one.
+
+## Arrange saved patterns in SONG
+
+Tap **GLO** to open **SONG**. A song chains up to 16 sections. Each track can play its own pattern from a different saved project slot A–D. The steps, timing and automation come from that slot. The instruments are the ones you have selected now.
+
+1. Turn **K1 (SEC)** to **+ ADD**. Turn **K3** once to create a section. The first starts with all tracks on A. Later sections copy the previous section.
+2. Use **K2 (TRACK)** to choose T1–T4 and **K3 (PAT)** to choose A–D or **–** for silence. The white keys A3, B3, C4 and D4 also select slots A–D. Repeat for each track.
+3. Set **K4 (REPS)** to 1–16. The first track assigned a pattern sets the loop length. If all four tracks are silent, each repeat lasts one bar of 4/4.
+4. Press **PLAY** on SONG to start from the first section. All tracks restart at step 1 when a new section begins. Playback stops after the last section. Press PLAY again to stop early.
+
+For example, start with **A – – –** for two repeats, then **A A B –** for four. T1 keeps using its pattern from A, T2 joins from A and T3 joins from B. T4 stays silent.
+
+If a USB MIDI file is playing, the first press of PLAY stops it. Press PLAY again on SONG to start the arrangement. To play individual patterns alongside the file, use [USB DISK](#play-from-a-usb-disk-on-the-fm-1).
 
 ## Play the percussion kit
 

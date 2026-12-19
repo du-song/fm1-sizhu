@@ -57,6 +57,8 @@ Note and instrument editing requires a regular SiZhu track. The studio uses its 
 
 ## MIDI import
 
+To play a MIDI file directly from a USB drive on the FM-1, see [USB DISK playback and live track switching](../doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1). The steps below convert a file into editable projects in Studio.
+
 **Import file** also accepts a Standard MIDI File (`.mid`, format 0 or 1). A dialog shows each track with its General MIDI program, its number of notes and its range. Select a maximum of four tracks, the start bar, the number of projects and the step length. At the start, the four tracks with the most notes are selected.
 
 A project holds 64 steps, so one file becomes a maximum of four projects in sequence, one for each FM-1 slot. A project holds complete bars when the bar fits the step grid. The importer uses the first tempo and the first time signature. It halves or doubles a tempo that is out of the range 40 to 240 BPM. **Auto** selects the longest step (1/4, 1/8, 8T, 1/16, 16T or 1/32) that fits 90% of the note starts.
@@ -175,7 +177,7 @@ Choose **End sync** before switching projects on the device. Changing drafts or 
 
 ## Transfer
 
-Connect one FM-1 with a USB data cable. Close other editors and stop playback. Click **Connect** and grant MIDI and SysEx permission. The button changes to **Connected**. Click it again to confirm disconnection. Choose **Install** and select one of four slots. Before replacing a saved project, check that the backup downloaded. The installer reads back the written data. **Load** replaces the current music, including unsaved edits, and leaves playback stopped.
+Stop playback and close other MIDI editors. If you were using USB DISK, set PORT to COMPUTER. Connect one FM-1 with a USB data cable. Click **Connect** and grant MIDI and SysEx permission. The button changes to **Connected**. Click it again to confirm disconnection. Choose **Install** and select one of four slots. Before replacing a saved project, check that the backup downloaded. The installer reads back the written data. **Load** replaces the current music, including unsaved edits, and leaves playback stopped.
 
 Under **Your FM-1**, **Play** and **Stop** control the current project without reloading the slot. Use the PLAY key on the device if these controls are unavailable. An external clock project still needs its USB or TRS clock.
 
