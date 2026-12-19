@@ -183,7 +183,6 @@ aside{display:block}.row{padding:13px 10px;gap:8px;min-height:94px}.track b{font
 
 /* User samples in the shared device panel and upload dialog. */
 #sampleSlots{margin:5px 0 14px}
-#sampleSlots .letter{width:46px}
 #sampleSlots .slot{min-height:42px}
 #sampleSlots small,#sampleStatus,#sampleEditor p{color:var(--mid);font-size:12px}
 #sampleDrop{margin:18px 0 8px;width:100%;border:1px dashed #91ac9d;padding:15px;background:#f4f7f2}

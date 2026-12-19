@@ -172,6 +172,7 @@ async function sampleTests(p){
     await p.waitForSelector('#sampleWave');
   };
   await p.goto(new URL('/firmware/',process.env.INSTALLER_URL||'http://127.0.0.1:8796').href);
+  assert.deepEqual(await p.locator('#sampleSlots .letter').allTextContents(),['1','2','3']);
   assert.ok(await p.isDisabled(button));
   await click('#connect');await idle();
   await click(button);
@@ -184,7 +185,7 @@ async function sampleTests(p){
   await p.fill('#sampleStart','1');await p.fill('#sampleEnd','8');
   await click('#samplePreview');assert.equal(await p.innerText('#samplePreview'),'Stop');
   await click('#accept');await idle();
-  assert.match(await p.innerText('#notice'),/USR2 verified/);
+  assert.match(await p.innerText('#notice'),/Slot 2 verified/);
   // src/tools/sampleio.py user_slot with the same downmixed 7 seconds at F#3.
   assert.deepEqual(await p.evaluate(()=>{
     const b=fake.slots[33];
@@ -198,7 +199,7 @@ async function sampleTests(p){
     const [file]=await Promise.all([p.waitForEvent('download'),click('#accept')]);
     const old=JSON.parse(fs.readFileSync(await file.path())).objects.find(o=>o.id===33);
     assert.equal(old.crc,await p.evaluate(()=>bkCrc(fake.slots[33])));
-    await p.waitForFunction(()=>$('question').textContent.includes('Replace USR2'));
+    await p.waitForFunction(()=>$('question').textContent.includes('Replace slot 2'));
   };
   await review();await click('#cancel');await idle();
   assert.equal(await p.evaluate(()=>fake.sampleBegins),1);

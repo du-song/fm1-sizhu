@@ -16,7 +16,7 @@
 ### Upload a sample from your computer
 
 1. Stop playback and set **USB DISK → PORT** to **COMPUTER**. Connect by USB in desktop Chrome or Edge and allow MIDI and SysEx access.
-2. Open [Studio](https://sizhu.rollingcode.org/studio/) or [Firmware](https://sizhu.rollingcode.org/firmware/). Under **Your FM-1 → User samples**, click the upload arrow beside **USR1**, **USR2** or **USR3**.
+2. Open [Studio](https://sizhu.rollingcode.org/studio/) or [Firmware](https://sizhu.rollingcode.org/firmware/). Under **Your FM-1 → User samples**, click the upload arrow beside **1**, **2** or **3**. These correspond to USR1, USR2 and USR3 on the FM-1.
 3. Choose or drop a WAV or M4A recording. If the browser cannot decode the file, convert it to PCM WAV. Drag the waveform selection to move it, drag an edge to trim, or enter start and end times in seconds. **Preview** plays the converted clip locally.
 4. Enter a name of up to eight printable ASCII characters and set the original pitch. A note in the filename, such as `Flute C5.wav`, sets the initial root. The default is C4.
 5. Click **Upload** for an empty slot. For an occupied slot, click **Back up & review** and check the downloaded backup before confirming. The upload replaces every zone in that slot and affects all projects that use it. Keep USB and power connected until verification finishes. An interrupted upload can leave the slot empty.

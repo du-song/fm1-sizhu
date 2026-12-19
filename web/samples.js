@@ -10,7 +10,7 @@ const Samples=(()=>{
     18500,20350,22385,24623,27086,29794,32767];
   const adjust=[-1,-1,-1,-1,2,4,6,8];
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
-  const usr=k=>'USR'+(k+1);
+  const sampleNumber=k=>String(k+1);
   const label=s=>s.name||local('Untitled','未命名','未命名');
   function encode(pcm,name,root){
     requireOK(pcm.length && pcm.length<=limit && /^[ -~]{1,8}$/.test(name) && name.trim() &&
@@ -61,8 +61,8 @@ const Samples=(()=>{
       const s=d?.samples?.[k];
       const text=s?.size?label(s):tr(s?'Empty':!d?'Offline':d.format?'Refresh to read':'Unavailable');
       const detail=!s?.size?'':s.zones===1?s.seconds.toFixed(2)+' s':s.zones+local(' zones',' 个音区',' 個音區');
-      const title=local('Upload sample to ','上传采样到 ','上傳取樣到 ')+usr(k);
-      return '<div class="slot"><b class="letter">'+usr(k)+'</b><span class="'+(s?.size?'':'muted')+'">'+esc(text)+'</span>'+
+      const title=local('Upload sample to slot ','上传采样到槽位 ','上傳取樣到槽位 ')+sampleNumber(k);
+      return '<div class="slot"><b class="letter">'+sampleNumber(k)+'</b><span class="'+(s?.size?'':'muted')+'">'+esc(text)+'</span>'+
         '<small>'+detail+'</small><button class="iconBtn" data-upload-slot="'+k+'" title="'+title+'" aria-label="'+title+'" '+
         (busy||!s?'disabled':'')+'>'+icon('upload')+'</button></div>';
     }).join('');
@@ -83,7 +83,7 @@ const Samples=(()=>{
       const reply=await d.request(cmd,[k,...addr,...bkPack(bytes)]);
       requireOK(equal(reply,[k,...addr,0]),local('Sample write failed.','采样写入失败。','取樣寫入失敗。'));
     };
-    const progress=p=>notice(()=>local('Uploading to ','正在上传到 ','正在上傳到 ')+usr(k)+
+    const progress=p=>notice(()=>local('Uploading to slot ','正在上传到槽位 ','正在上傳到槽位 ')+sampleNumber(k)+
       local(' · Keep USB connected.',' · 请保持 USB 连接。',' · 請保持 USB 連線。'),false,p);
     check();
     // BEGIN erases the old header. No retries or writes to another slot on error.
@@ -100,12 +100,12 @@ const Samples=(()=>{
       check();
       const after=(await listObjects(d)).find(o=>o.id===before.id);
       requireOK(after.size===offset+data.length,'Unexpected sample size.');
-      const bytes=await getObject(d,after,p=>notice(()=>local('Verifying ','正在校验 ','正在驗證 ')+usr(k),false,p));
+      const bytes=await getObject(d,after,p=>notice(()=>local('Verifying slot ','正在校验槽位 ','正在驗證槽位 ')+sampleNumber(k),false,p));
       check();
       requireOK(equal(bytes.subarray(0,header.length),header) && equal(bytes.subarray(offset),data),'Sample readback differs.');
       d.samples[k]=describe(after,bytes);
     }catch(e){
-      throw Error(usr(k)+local(' could not be verified. Reconnect and refresh before using the slot. ',
+      throw Error(local('Slot ','槽位 ','槽位 ')+sampleNumber(k)+local(' could not be verified. Reconnect and refresh before using the slot. ',
         ' 未能通过校验。请重新连接并刷新槽位。',' 未通過驗證。請重新連線並重新整理槽位。')+tr(e.message));
     }
   }
@@ -119,7 +119,7 @@ const Samples=(()=>{
     if(before.size){
       const archive=await backup(d);
       checkCurrent(d,k,before,archive.objects);
-      if(!await ask(local('Replace ','替换 ','取代 ')+usr(k)+' · '+label(before)+'?',
+      if(!await ask(local('Replace slot ','替换槽位 ','取代槽位 ')+sampleNumber(k)+' · '+label(before)+'?',
         '<p>'+local('Check that the backup downloaded. Replacing this slot changes every project that uses it. An interrupted upload can leave the slot empty.',
         '请确认备份已下载。替换将影响所有使用该槽位的项目。传输中断可能导致槽位清空。',
         '請確認已下載備份。取代後會影響所有使用此槽位的專案。傳輸中斷可能使槽位清空。')+'</p>',
@@ -129,7 +129,7 @@ const Samples=(()=>{
       }
     }
     await send(d,k,before,clip);
-    notice(()=>usr(k)+local(' verified. Select it on the FM-1 in SAMPLE, SLICE or GRAIN.',
+    notice(()=>local('Slot ','槽位 ','槽位 ')+sampleNumber(k)+local(' verified. Select it on the FM-1 in SAMPLE, SLICE or GRAIN.',
       ' 已校验。请在 FM-1 的 SAMPLE、SLICE 或 GRAIN 中选择该槽位。',
       ' 已驗證。請在 FM-1 的 SAMPLE、SLICE 或 GRAIN 中選擇此槽位。'));
   }
@@ -211,7 +211,7 @@ const Samples=(()=>{
           peaks[col]=Math.max(peaks[col],Math.abs(pcm[i]));
         }
         const stem=file.name.replace(/\.[^.]+$/,'');
-        $('sampleName').value=stem.toUpperCase().replace(/[^ -~]/g,'').trim().slice(0,8)||usr(k);
+        $('sampleName').value=stem.toUpperCase().replace(/[^ -~]/g,'').trim().slice(0,8)||sampleNumber(k);
         const match=stem.match(/(?:^|[^a-z0-9])([a-g])([#♯b♭]?)(-?\d)(?!\d)/i);
         const accidental=match?.[2]?(/[b♭]/i.test(match[2])?-1:1):0;
         const root=match?(Number(match[3])+1)*12+'C D EF G A B'.indexOf(match[1].toUpperCase())+accidental:60;
@@ -283,8 +283,8 @@ const Samples=(()=>{
       };
     }
     try{
-      const accepted=await ask(local('Upload sample','上传采样','上傳取樣')+' · '+usr(k),editorHTML(before),
-        before.size?local('Back up & review','备份并检查','備份並檢查'):local('Upload to ','上传到 ','上傳到 ')+usr(k),setup);
+      const accepted=await ask(local('Upload sample','上传采样','上傳取樣')+' · '+sampleNumber(k),editorHTML(before),
+        before.size?local('Back up & review','备份并检查','備份並檢查'):local('Upload to slot ','上传到槽位 ','上傳到槽位 ')+sampleNumber(k),setup);
       return accepted?selection():null;
     }finally{
       revision++;stop();context?.close();$('body').replaceChildren();
