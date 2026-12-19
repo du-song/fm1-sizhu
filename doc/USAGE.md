@@ -40,6 +40,8 @@ On the splash screen, a guzheng plays *Huilan* (回澜). Each note lights one le
 
 **SOLO is the default.** All 27 keys play one part. Turn ALGORITHM to select T1–T4. Hold EDIT and turn K2 to change its instrument.
 
+During pattern playback, the bottom row on HOME shows the selected track’s current group of 16 steps. The underline moves with playback. At step 17 the row switches to steps 17–32, and so on. When you stop, the row returns to the page you were editing.
+
 On HOME, K1–K4 are the four playing techniques of the selected part. Their labels change with the instrument. The [technique table](#playing-techniques) lists them.
 
 An instrument from the PRESETS list or from EDIT + K2 arrives ready to play. The parts at power-on and after CLEAR ALL are set the same way.

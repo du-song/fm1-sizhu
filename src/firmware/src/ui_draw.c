@@ -847,7 +847,7 @@ static void draw_foot(void)
 {
     char s[48], pn[16], ti[20], ln[24];
     const track_t *t = TSEL;
-    uint32_t sig;
+    uint32_t sig, bank = ui.bank, ph = trk_running(t) ? t->seq_idx : 0xFFu;
     const page_t *pg = cur_page();
     const engine_t *e = ENGINES[TSEL->eng_req % NENGINES];
     const char *ename = e->name, *help;
@@ -866,12 +866,16 @@ static void draw_foot(void)
     s[str_len(s)] = (char)('1' + song.sel);
     str_cpy(s + str_len(s), pn, 16);
     str_cpy(s + str_len(s), ti, sizeof ti);
-    {   /* step markers: the playhead only when it is in the shown bank, the cursor only in SEQ */
-        uint32_t ph = trk_running(t) && t->seq_idx / 16u == ui.bank ? t->seq_idx : 0xFFu;
-        sig = str_hash(0x9E3779B9u, s) + ph * 97u + (song.seq_mode ? ui.cursor : 0xFFu) * 3001u + steps_hash(t) +
-              (ui.home ? 0u : page_icon(pg)) * 7121u +
-              ui.bank * 7u + (uint32_t)t->p[P_SLEN] * 13u;
-    }
+    /* Follow the playing track in the footer alone. SEQ owns its bank for edits and the drum grid. */
+    if (ph >= NSTEP || ph >= (uint32_t)t->p[P_SLEN])
+        ph = 0xFFu;
+    else if (!song.seq_mode)
+        bank = ph / 16u;
+    else if (ph / 16u != bank)
+        ph = 0xFFu;
+    sig = str_hash(0x9E3779B9u, s) + ph * 97u + (song.seq_mode ? ui.cursor : 0xFFu) * 3001u + steps_hash(t) +
+          (ui.home ? 0u : page_icon(pg)) * 7121u +
+          bank * 7u + (uint32_t)t->p[P_SLEN] * 13u;
     if (act_cols()) {                                  /* the hint, and whether OCT+ would act */
         char ha[16], hb[16];
         foot_hint(ha, hb);
@@ -926,10 +930,10 @@ static void draw_foot(void)
             cv_key_hint(232 - kh_w(KC_KEYS, "STEPS"), 2, KC_KEYS, "STEPS", 1, T_BG);   /* the keys are the steps */
     } else {
         uint32_t i;
-        if ((ui.bank + 1u) * 16u <= (uint32_t)t->p[P_SLEN])
+        if ((bank + 1u) * 16u <= (uint32_t)t->p[P_SLEN])
             GFX_HOOK_ALIGN(0, 0, 240, 0, AL_H | AL_CELLS | AL_N(16), "footer step bars centred");
-        for (i = 0; i < 16u; i++) {                   /* row 1: the cursor's bank, 16 bars in 4 groups */
-            uint32_t si = ui.bank * 16u + i;
+        for (i = 0; i < 16u; i++) {                   /* row 1: 16 bars in 4 groups */
+            uint32_t si = bank * 16u + i;
             int32_t sx = bar_x(i);                    /* (centred: x 12 .. 228) */
             const step_t *st = &seq_steps(t)[si];
             if (si >= (uint32_t)t->p[P_SLEN])
@@ -940,7 +944,7 @@ static void draw_foot(void)
                 cv_rrect(sx, 9, 9, 3, 1, st->time == ST_TIE ? T_MID : T_RAISE, T_BG);
             if (song.seq_mode && si == ui.cursor)
                 cv_rect(sx, 14, 9, 2, T_ACCENT);        /* the step edited */
-            else if (trk_running(t) && si == t->seq_idx)
+            else if (si == ph)
                 cv_rect(sx, 14, 9, 2, T_TEXT);          /* the step sounding */
         }
     }

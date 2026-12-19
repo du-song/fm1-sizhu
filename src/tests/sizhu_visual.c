@@ -122,6 +122,50 @@ static void check_steady(void)
     }
     printf("steady drawing of parts 1, 2 and 4 under other parts' notes and with a scene passed\n");
 }
+static uint16_t foot_px(int col, int y)
+{
+    return swap16(host_screen[(Y_FOOT+y)*240+bar_x(col)+4]);
+}
+/* Each bank has one note in a different column. Check both the bars and the moving underline. */
+static void check_footer(void)
+{
+    start_plate(0);
+    track_t *t=TSEL;
+    const int len=52;
+    t->p[P_SLEN]=len;
+    for (int bank=0;bank<4;bank++) {
+        step_t *s=&t->step[bank*16+bank];
+        s->time=ST_NOTE; s->n=1; s->note[0]=60;
+    }
+    cursor_set(18);
+    song.playing=1;
+    for (int page=0;page<2;page++) {
+        if (page) go_title("SPACE");
+        ui.help_t=0;
+        for (int i=0;i<=len;i++) {
+            t->seq_idx=i%len;
+            frame();
+            assert(ui.bank==1 && ui.cursor==18);
+            for (int col=0;col<16;col++) {
+                assert(foot_px(col,5)==(col==t->seq_idx/16 ? T_THEME : T_BG));
+                assert(foot_px(col,14)==(col==t->seq_idx%16 ? T_TEXT : T_BG));
+            }
+        }
+    }
+    go_title("STEP");
+    ui.help_t=0;
+    follow_hold();
+    frame();
+    assert(foot_px(1,5)==T_THEME && foot_px(2,14)==T_ACCENT);
+    go_home();
+    ui.help_t=0;
+    frame();
+    assert(foot_px(0,14)==T_TEXT);
+    song.playing=0;
+    frame();
+    assert(foot_px(1,5)==T_THEME && foot_px(0,14)==T_BG);
+    puts("Footer follows playback on HOME and SPACE, preserves step editing and returns on stop");
+}
 static uint32_t play_once(int id, int key, int vel, int param, int blocks)
 {
     start_plate(id);
@@ -224,6 +268,7 @@ int main(void)
     fclose(fp);
     check_split();
     check_steady();
+    check_footer();
     check_expression();
     printf("%d",(int)NELEM(sz_bank));
     puts(" distinct drawings, note attacks, motion, release, reduced motion, PLAY, large UI, selected-part drawing and scope passed");
