@@ -32,18 +32,22 @@ On a guqin slide, the [synthesis engine](src/firmware/src/eng_sizhu.c) uses the 
 
 ## 在 FM-1 上演奏与编曲 Playing and arranging on the FM-1
 
+丝竹保留了 [Felucca](https://github.com/hugelton/Felucca) 的 FM 合成（FM6）、物理建模（PHYS）、采样（SAMPLE）、鼓机（DRUM）、四轨音序器和效果器。每轨可以选用不同的声音引擎。比如，第一轨用古筝弹旋律，第二轨用 FM6 铺和弦，第三轨编鼓点，第四轨用 SAMPLE 演奏自己的录音。
+
+SiZhu retains [Felucca](https://github.com/hugelton/Felucca)’s FM synthesis (FM6), physical modeling (PHYS), sampler (SAMPLE), drum machine (DRUM), four-track sequencer and effects. Each track can use a different sound engine. For example, play a guzheng melody on track 1, add FM6 chords on track 2, program a drum beat on track 3 and play your own recording with SAMPLE on track 4.
+
 | | 中文 | English |
 |---|---|---|
 | [HOME](doc/USAGE.md#play-from-home) | 27 个琴键可独奏，也可分为两到四区。四轨共享 8 复音。民乐打击乐组每个八度有 12 种声音。 | Play one part across all 27 keys or split them into two, three or four zones. Four tracks share eight voices. The Chinese percussion kit puts 12 sounds in each octave. |
 | [SEQ / SONG](doc/USAGE.md#arrange-saved-patterns-in-song) | 每轨最多 64 步。SONG 可编排 16 段，每段的四轨可分别从 A–D 调用音序，沿用当前音色。 | Sequence up to 64 steps per track. Chain up to 16 sections in SONG. Each track can take its pattern from a different slot (A–D) and keep its current sound. |
-| [USB DISK · MIDI](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1) | 从 U 盘播放 MIDI 文件。MID文件和自己的节奏可同时播放。使用 U 盘需另接电源，详见[连接说明](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1)。 | Play a MIDI file from a USB drive. Switch any track between FILE and your pattern. To use USB drives on FM-1, see the [power and connection requirements](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1). |
+| [USB DISK · MIDI](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1) | 从 U 盘播放 MIDI 文件时，使用内部时钟可以让任意一轨在下一拍切换到自己的音序，其他轨继续播放。使用 U 盘需另接电源，详见[连接说明](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1)。 | Play a MIDI file from a USB drive. With the internal clock, switch any track between FILE and your own pattern on the next beat. To use USB drives on the FM-1, see the [power and connection requirements](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1). |
 | [USB DISK · WAV](doc/USAGE.md#play-a-wav-or-turn-it-into-an-instrument) | 从 U 盘播放整段 WAV，或截取最多 7 秒，存入三个用户采样槽之一。用 SAMPLE 变调演奏、SLICE 切片或 GRAIN 做颗粒合成。 | Stream a WAV from disk or trim up to seven seconds into one of three user slots. Play the clip at different pitches with SAMPLE, trigger slices with SLICE or use it for granular synthesis with GRAIN. |
 | [SPACE](doc/USAGE.md#set-the-space) | 用四个旋钮调节混响量、空间大小、回声和泛音混响。在 AMBIENCE 里可另选一种立体声环境音，共八种。 | Set reverb, room size, echo and shimmer with four knobs. In AMBIENCE, add one of eight synthesized stereo soundscapes. |
 | [TUNING](doc/USAGE.md#shape-a-sound) | 每个工程可设置主音、微调音高，选择十二平均律、五度相生律或纯律。 | Set the tonic and fine tuning per project. Choose equal temperament, Pythagorean tuning or just intonation. |
 
-丝竹重写了Felucca的钢琴等算法，同时保留了FM6、PHYS、DRUM 等引擎，以及琶音器、调制矩阵和效果器。可接入 TRS MIDI，或将 USB 端口切到 COMPUTER，用电脑收发 MIDI、录制立体声输出。
+丝竹重新实现了钢琴等音色的合成算法，也保留了 Felucca 的琶音器和调制矩阵。可接入 TRS MIDI，或将 USB 端口切到 COMPUTER，用电脑收发 MIDI、录制立体声输出。
 
-SiZhu rewrote Felucca’s Piano but also includes its FM6, PHYS and DRUM engines, arpeggiator, modulation matrix and effects. Play from a TRS MIDI controller or set the USB port to COMPUTER for USB MIDI and stereo audio recording on a computer.
+SiZhu uses its own synthesis algorithms for piano and several other sounds. Felucca’s arpeggiator and modulation matrix are also available. Play from a TRS MIDI controller or set the USB port to COMPUTER for USB MIDI and stereo audio recording on a computer.
 
 ## 浏览器编曲室 Studio in the browser
 

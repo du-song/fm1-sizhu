@@ -73,11 +73,13 @@ function viewText(view,model){
   return {
     // The brush-style wordmark keeps 丝竹 in every language, like the logo.
     home:{kicker:local('Open-source firmware','开源固件','開源韌體')+' · M-VAVE FM-1',heading:local('SiZhu','丝竹','丝竹'),
-      subtitle:local('Bring dozens of Chinese instruments and a range of soundscapes to your FM-1. Try it in your browser.','为 FM-1 带来数十种中国乐器与多种环境音。也可直接在浏览器中演奏。','為 FM-1 帶來數十種中國樂器與多種環境音。也可直接在瀏覽器中演奏。'),
+      subtitle:local('Try '+n+' Chinese instruments and their playing techniques on the FM-1 or in your browser. The same knob controls repeated plucks on the guzheng and rapid bow strokes on the erhu.',
+        '在 FM-1 或浏览器里演奏 '+n+' 种中国乐器及其技法。同一个旋钮，弹古筝时控制摇指，拉二胡时控制颤弓。',
+        '在 FM-1 或瀏覽器裡演奏 '+n+' 種中國樂器及其技法。同一個旋鈕，彈古箏時控制搖指，拉二胡時控制顫弓。'),
       title:local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件','絲竹 · FM-1 中國樂器韌體'),
-      description:local('SiZhu is open-source firmware that brings '+n+' Chinese instruments and '+k+' soundscapes to the M-VAVE FM-1 synthesizer. Play and edit them in your browser.',
-        '丝竹是 M-VAVE FM-1 合成器的开源固件，带来 '+n+' 种中国乐器和 '+k+' 种环境音，可在浏览器中试奏和编曲。',
-        '絲竹是 M-VAVE FM-1 合成器的開源韌體，帶來 '+n+' 種中國樂器和 '+k+' 種環境音，可在瀏覽器中試奏和編曲。')},
+      description:local('SiZhu is open-source firmware for the M-VAVE FM-1. Play '+n+' Chinese instruments, add one of '+k+' soundscapes or try the same sound engine in your browser.',
+        '丝竹是 M-VAVE FM-1 的开源固件。支持 '+n+' 种中国乐器和 '+k+' 种环境音。无需连接设备，也能在浏览器里试奏和编曲。',
+        '絲竹是 M-VAVE FM-1 的開源韌體。支援 '+n+' 種中國樂器和 '+k+' 種環境音。無需連接裝置，也能在瀏覽器裡試奏和編曲。')},
     instruments:{kicker:local(n+' instruments · '+k+' soundscapes',n+' 种乐器 · '+k+' 种环境音',n+' 種樂器 · '+k+' 種環境音'),heading:local('Instruments','乐器','樂器'),
       subtitle:local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。','查看每件樂器的四個 PLAY 旋鈕技法，試聽對應選段。'),
       title:local(n+' Chinese instruments for the FM-1 · SiZhu',n+' 种中国乐器 · 丝竹',n+' 種中國樂器 · 絲竹'),
