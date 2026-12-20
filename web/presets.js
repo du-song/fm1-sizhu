@@ -134,6 +134,7 @@ function createPresets({state,edit,render,select,button,field,hint}){
       (x.used?favorite(x.favorite)+x.name+(x.engine===sz?'':local(' (other engine)','（其它引擎）','（其他引擎）')):tr('Empty'))),v=>{usb.index=Number(v);render();}));
     if(row.used&&row.engine!==sz)return picker+'<div class="scope">'+refresh+'</div>'+hint(local('Other engines are read-only.','其它引擎的预设仅供查看。','其他引擎的預設音色僅供檢視。'));
     const write=erase=>manage(async()=>{
+      if(!erase)requireOK(d.instruments.has(instrument(b,t)),missingInstrument());
       const before=await readUSB(d,i,row);
       const name=erase?null:await nameDialog(row.used?row.name:catalogData.panel.names[slots.indexOf(instrument(b,t))],true,row.used);
       if(erase?!await ask(local('Erase '+code(i)+'?','清除 '+code(i)+'？'),'<p>'+esc(row.name)+local(' will be permanently erased. Playback stops.',' 将永久删除，播放会停止。',' 將永久刪除，播放會停止。')+'</p>',local('Erase','清除')):!name)return;
@@ -176,7 +177,7 @@ function createPresets({state,edit,render,select,button,field,hint}){
       hint(local('Loading a sound keeps the notes, pattern, mix and automation.','载入音色保留音符、节奏、音量、声像、静音和自动化。','載入音色保留音符、節奏、音量、聲相、靜音和自動化。'));
     if(bank==='local')return top+browserBank(b,t);
     if(bank==='usb')return top+deviceBank(b,t);
-    const options=id?models.map(m=>[m.id,modelName(m.id)+' · '+m.id]):group.presets.map(p=>[p.slot,p.name]);
+    const options=id?live.models.map(m=>[m.id,modelName(m.id)+' · '+m.id]):group.presets.map(p=>[p.slot,p.name]);
     const slot=id||group.presets.find(p=>p.slot===b[base(t)+115])?.slot||options[0][0];
     if(choice?.eid!==eid||choice.track!==t)choice=null;
     return top+field(local('Factory sound','出厂音色','出廠音色'),select('factorySound',choice?.slot??slot,

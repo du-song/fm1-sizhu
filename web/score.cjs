@@ -164,6 +164,22 @@ function play(bytes,seconds){
   return {audio,starts,ended,second,instruments:[0,1,2,3].map(t=>ex.sim_instrument(t))};
 }
 const level=(audio,from,n)=>Math.sqrt(audio.subarray(from,from+n).reduce((sum,x)=>sum+x*x,0)/n);
+// The new models share a project with Felucca sounds and keep their own controls.
+{
+  const raw=Score.encode(score([
+    {instrument:250,notes:'D3 - - -',techniques:{harmonics:60}},
+    {instrument:249,notes:'D2 0 A2 0',techniques:{mouthShape:38}},
+    {engine:'ANALOG',preset:'SAW LEAD',notes:'D3+A3 - - -'},
+    {engine:'DRUM',notes:'C2 0 D2 0'}
+  ]));
+  const file=read(raw);
+  assert.equal(file.tracks[0].techniques.harmonics,60);
+  assert.equal(file.tracks[1].techniques.mouthShape,38);
+  same(Project.encode(file),raw);
+  const {instruments,ended,audio}=play(raw,2);
+  assert.deepEqual(instruments,[250,249,0,0]);
+  assert.ok(ended&&audio.some(x=>Math.abs(x)>.01)&&audio.every(Number.isFinite));
+}
 function midi(audio,from,expected){
   // The period with the least difference near the expected pitch.
   const period=44100/(440*2**((expected-69)/12));

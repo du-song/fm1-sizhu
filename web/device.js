@@ -163,11 +163,40 @@ function temperamentOK(version,b) {
   const release=/^SiZhu SZ(\d+)$/.exec(version||'');
   return !b[3812] || (!!release && +release[1]>48);
 }
+// ED_NAMES lists local slots in order. SZ45–48 have the first 45 sounds,
+// SZ49–51 the first 52. Verify every name before using a shorter bank.
+async function readInstrumentBank(d) {
+  if(d.instruments)return;
+  const {names}=catalogData.panel,{engine_id,slots}=catalogData.engine;
+  const a=await d.request(10,[engine_id]),count=a[1];
+  const check=ok=>requireOK(ok,local('Incompatible FM-1 instrument table.','真机乐器表不兼容。','實機樂器表不相容。'));
+  check(a[0]===engine_id&&count>=45&&count<=names.length);
+  let p=2;
+  for(let i=0;i<count;i++){
+    const end=a.indexOf(0,p);
+    check(end>=p&&bytesText(a.slice(p,end))===names[i]);
+    p=end+1;
+  }
+  d.instruments=new Set(slots.slice(0,count));
+}
+const missingInstrument=()=>local('This FM-1 lacks an instrument used in the project. Choose another sound or update the firmware.',
+  '真机缺少工程中的乐器，请改用其他音色或更新固件。','實機缺少專案中的樂器，請改用其他音色或更新韌體。');
+function instrumentsFit(d,b) {
+  const ids=[0,1,2,3].map(t=>Project.instrument(b,t));
+  // Parameter 106 on other engines is an ordinary control, not a permanent ID.
+  return ids.every(id=>!id||d.instruments.has(id))&&Project.events(b).every(e=>
+    e.param!==106||!ids[e.track]||d.instruments.has(e.value));
+}
+async function checkProjectBank(d,b) {
+  await readInstrumentBank(d);
+  requireOK(instrumentsFit(d,b),missingInstrument());
+}
 async function writeProject(d,k,b,previousCRC,progress) {
   requireOK(Number.isInteger(k) && k>=0 && k<4,'Unknown slot.');
   requireOK(projectFormat(b)===d.format,'This project uses a different SiZhu format.');
   requireOK(temperamentOK(d.version,b),local('This project uses a temperament. Update the firmware before you send it.',
     '此工程使用了五度相生律或纯律，请先更新固件再传输。','此專案使用了五度相生律或純律，請先更新韌體再傳輸。'));
+  await checkProjectBank(d,b);
   const id=2+k;
   async function put(op,payload=[]) {
     const a=await d.request(67,[op,id,...payload]);

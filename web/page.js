@@ -383,6 +383,7 @@ async function installSong(s) {
     '傳輸專案需要 '+supported+'。請檢查韌體版本並重新連接。'));
   const b=songBytes(s);
   requireOK(d.format && projectFormat(b)===d.format,'This project uses a different SiZhu format.');
+  await checkProjectBank(d,b);
   notice('Checking saved projects…');await readSlots(d);
   const preferred=d.slots.findIndex(x=>equal(x,b));
   const first=d.slots.findIndex(x=>!x.length);

@@ -3,19 +3,8 @@
 const v14=x=>[(x+8192)&127,(x+8192)>>7];
 const read14=(a,i)=>(a[i]|a[i+1]<<7)-8192;
 async function verifyEditor(d){
-  const {names}=catalogData.panel;
-  const check=ok=>requireOK(ok,local('Incompatible FM-1 instrument table.','真机乐器表不兼容。','實機樂器表不相容。'));
-  check(d?.studio&&device===d);
-  if(d.verified)return;
-  const a=await d.request(10,[15]);
-  check(a[0]===15&&a[1]===names.length);
-  let p=2;
-  for(const name of names){
-    const end=a.indexOf(0,p);
-    check(end>=p&&bytesText(a.slice(p,end))===name);
-    p=end+1;
-  }
-  d.verified=true;
+  requireOK(d?.studio&&device===d,local('Incompatible FM-1 instrument table.','真机乐器表不兼容。','實機樂器表不相容。'));
+  await readInstrumentBank(d);
 }
 
 const live=(()=>{
@@ -287,5 +276,7 @@ const live=(()=>{
       d.push=null;await d.request(22,[0],1000).catch(()=>{});throw e;
     }
   }
-  return {toggle,stop,change,paint,get active(){return !!session;}};
+  return {toggle,stop,change,paint,get active(){return !!session;},
+    get models(){return session?models.filter(m=>session.d.instruments.has(m.id)):models;},
+    accepts:b=>!session||instrumentsFit(session.d,b)};
 })();

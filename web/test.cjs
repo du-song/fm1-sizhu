@@ -43,7 +43,6 @@ function simulate(){
     };
     state.editor=(cmd,a,reply)=>{
       const t=a[0],k=a[1];
-      if(cmd===10)return reply([15,ids.length,...catalogData.panel.names.flatMap(x=>[...new TextEncoder().encode(x),0])]);
       if(cmd===22){state.watch=t;return reply([t]);}
       if(cmd===29)return reply([t,15,values[t][106],...values[t].flatMap(v14)]);
       if(cmd===4)return reply([15,0,...values[0].flatMap(v14),...globals.flatMap(v14)]);
@@ -97,6 +96,10 @@ function simulate(){
     const reply=r=>respond([240,125,70,76,cmd,...r,247]);
     if(cmd===1)return reply([...new TextEncoder().encode(state.version||'SiZhu '+state.tag.toUpperCase()),0,
       ...(state.editor?[16,114,27,64,106,83,1,3]:[]),...(state.canPlay?[0x58,1,82]:[])]);
+    if(cmd===10&&a[0]===15){
+      const names=catalogData.panel.names.slice(0,state.instrumentCount);
+      return reply([15,names.length,...names.flatMap(x=>[...new TextEncoder().encode(x),0])]);
+    }
     if(cmd===82){
       if(!state.canPlay||a.length!==1||![1,2].includes(a[0]))throw Error('bad playback command');
       state.transport.push(a[0]);
@@ -1560,11 +1563,30 @@ async function sampleTests(p){
   assert.equal(await p.inputValue('#draftInstrument'),'33');
   await click('#adv-deleteLocal');await click('#accept');await wait();
   assert.equal(await p.locator('#adv-localSound').count(),0);
-  await p.evaluate(()=>fake.enableStudio());
+  // The released SZ51 has the same first 52 slots. Keep those sounds editable
+  // and reject newer track defaults and instrument locks before any slot write.
+  await p.evaluate(()=>{fake.instrumentCount=52;fake.enableStudio();});
   await click('#connect');await wait();await click('#liveSync');await click('#cancel');await wait();
   assert.equal(await p.evaluate(()=>fake.watch),undefined);
   await click('#liveSync');await click('#accept');await wait();
   assert.ok(await p.evaluate(()=>live.active&&fake.watch===3&&!fake.writeCount));
+  assert.equal(await p.locator('#draftInstrument option').count(),52);
+  assert.deepEqual(await p.evaluate(async()=>{
+    const score=id=>Score.encode({format:'sizhu-score',version:1,bpm:96,
+      tracks:[{instrument:id,notes:'D3 -'},{engine:'ANALOG',notes:'D2 -'}]});
+    const old=score(33);
+    Project.writeEvents(old,[{track:1,step:0,param:106,value:1,lock:true}]);
+    const fit=instrumentsFit(device,old);
+    const locked=score(33);
+    Project.writeEvents(locked,[{track:0,step:1,param:106,value:250,lock:true}]);
+    Project.view(locked).setUint32(3836,projectHash(locked),true);
+    const before=fake.beginCount,blocked=[];
+    for(const b of [score(249),score(250),locked]){
+      try{await writeProject(device,0,b,null,()=>{});}
+      catch(e){blocked.push(e.message===missingInstrument());}
+    }
+    return [fit,blocked,fake.beginCount-before];
+  }),[true,[true,true,true],0]);
   await click('#adv-play');await click('#adv-trackScope');
   await p.evaluate(()=>{
     const slider=$('adv-range110');
@@ -1578,6 +1600,7 @@ async function sampleTests(p){
   await setNumber('#draftBpm',177);
   await click('#liveSync');await wait();
   assert.ok(await p.evaluate(()=>!live.active&&!fake.watch&&!fake.writeCount&&fake.moves.some(m=>m.join()==='3,1,0,177')));
+  assert.equal(await p.locator('#draftInstrument option').count(),54);
   await p.selectOption('#draftSong','0');
   assert.equal(await p.inputValue('#draftInstrument'),'33');
   await click('#liveSync');await click('#accept');await wait();

@@ -163,7 +163,7 @@ function createAdvanced(state,edit,pitch){
         (special?'<small class="ends">'+special+'</small>':'')+'</label>';
       let widget;
       if(whole&&live.active&&bank?.name==='FM6'&&k===113)widget=hint(local('End sync to change patches.','请结束同步后再切换音色。','請結束同步後再切換音色。'));
-      else if(id&&k===106)widget=select('value106',value,models.map(m=>[m.id,local(m.en,m.zh)+' · '+m.id]),v=>update(Number(v)));
+      else if(id&&k===106)widget=select('value106',value,live.models.map(m=>[m.id,local(m.en,m.zh)+' · '+m.id]),v=>update(Number(v)));
       else if(d.options){
         if(whole&&k===113&&bank?.name==='FM6'&&value!==8)d.options=d.options.filter(([v])=>v!==8);
         widget=input('value'+k,d,value,update);

@@ -104,7 +104,7 @@ function createStudio(){
     engineMenu.disabled=live.active;
     note.disabled=!canEdit;
     instrument.disabled=(!isSz&&!presets)||live.active&&(!isSz||!canEdit);
-    instrument.innerHTML=isSz?models.map(m=>option(m.id,local(m.en,m.zh))).join(''):
+    instrument.innerHTML=isSz?live.models.map(m=>option(m.id,local(m.en,m.zh))).join(''):
       presets?.map(p=>option(p.slot,p.name)).join('')||option(0,'DIGITAL');
     instrument.value=isSz?model(track).id:bytes()[base(track)+115];
     if(instrument.selectedIndex<0||!canEdit){
@@ -199,6 +199,7 @@ function createStudio(){
       return;
     }
     projectFormat(next);
+    if(!live.accepts(next)){render();notice(missingInstrument(),true);return;}
     draft.redo.length=0;
     if(!dragging||dragging!==drag)draft.history.push(bytes());
     if(draft.history.length>64)draft.history.shift();

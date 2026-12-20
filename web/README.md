@@ -71,6 +71,8 @@ In **Samples**, attach a WAV or M4A file or read a sample from a connected FM-1.
 
 Preview uses the internal clock and preserves the saved clock source. End live sync to change engines, load Felucca presets, edit embedded FM6 patches, attach audio or change temperament.
 
+Studio checks the instrument names and order reported by the connected FM-1. Live sync offers only sounds on that device. For example, SZ51 supports the first 52 SiZhu sounds. You can preview Kouxian and Khoomei in the browser, but sending them to the FM-1 requires firmware with those sounds. Studio checks track defaults and step changes before writing a project.
+
 ## MIDI import
 
 To play a MIDI file directly from a USB drive on the FM-1, see [USB DISK playback and live track switching](../doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1). The steps below convert a file into editable projects in Studio.
