@@ -2,9 +2,9 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 52 种中国乐器的声音。HOME 页的四个旋钮随乐器切换演奏技法。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。
+丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色，涵盖中国乐器和呼麦。HOME 页的四个旋钮随乐器切换演奏技法。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。
 
-SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). It synthesizes 52 Chinese instruments in real time. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
+SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). Its 54 real-time models include Chinese instruments and Khoomei throat singing. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
 
 [项目网站 Website](https://sizhu.rollingcode.org/) · [编曲室 Studio](https://sizhu.rollingcode.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.rollingcode.org/instruments/) · [备份与安装 Backup & install](https://sizhu.rollingcode.org/firmware/)
 

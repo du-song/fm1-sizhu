@@ -180,7 +180,7 @@ static void temperaments(void)
                 tones++;
             }
     }
-    assert(presets==36 && worst<.35);
+    assert(presets==38 && worst<.35);
     /* LOFI, SAMPLE, WHEEL and ADPCM take the pitch in steps, as they do for TUNE: the nearest step, not the residual. */
     static const uint8_t stepped[][2]={{3,1},{4,0},{7,0},{14,0}};
     double coarse=0;
@@ -282,7 +282,7 @@ static void checks(void)
     midi_event(0xb0,1,1,108);
     assert(midi_channel(1)->wheel==108);
     puts("432 layout transitions, quartet, stealing, MIDI bend and pedal passed");
-    assert(NELEM(sz_bank)==52 && NELEM(sz_bodies)==52);
+    assert(NELEM(sz_bank)==54 && NELEM(sz_bodies)==54);
     /* All 128 notes, including the partial top octave. The received
      * note must survive for note-off even though the pad fixes pitch. */
     static const uint8_t expected[]={27,28,29,30,31,42,37,38,43,44,36,12};
@@ -402,6 +402,9 @@ static const gesture strokes[]={
     {0,750,0,109,0},{890,520,5,71,0},{1480,720,7,89,0},
     {2390,380,7,71,0},{2870,340,7,94,0},{3420,610,5,87,0},
     {4110,1260,0,107,0}};
+static const gesture reed_phrase[]={
+    {0,1460,0,108,0},{1520,390,0,81,0},{1960,1050,0,95,0},
+    {3080,520,0,86,0},{3730,280,0,76,0},{4110,1390,0,108,0}};
 static const gesture pipes[]={
     {0,1020,0,93,0},{1190,650,2,81,0},{1900,1010,5,89,0},
     {3120,810,0,81,0},{3120,810,7,74,0},{4040,1400,0,84,0},
@@ -411,13 +414,28 @@ static void phrase(int k,int block)
 {
     static const uint8_t root[]={50,69,79,60,43,50,48,62,48,55,48,50,57,69,74,57,72,76,
         62,79,64,72,64,70,65,62,64,35,93,76,55,72,60,45,71,45,98,89,55,46,64,65,62,77,78,
-        72,46,62,65,72,72,60};
+        72,46,62,65,72,72,60,38,50};
     _Static_assert(NELEM(root)==NELEM(sz_bank),"one phrase root per instrument");
     const gesture *seq;
     int count;
     unsigned id=sz_bank[k].e[0];
 #define PLAY(g) do { seq=(g); count=NELEM(g); } while(0)
     if (k==3) PLAY(kit);
+    else if (id==SZ_KOUXIAN) {
+        PLAY(reed_phrase);
+        int wave=abs((block/14)%226-113);
+        trk->p[P_E5]=12+wave;
+        trk->p[P_E6]=116-wave;
+    }
+    else if (id==SZ_KHOOMEI) {
+        static const gesture held[]={{0,5700,0,103,0}};
+        static const uint8_t melody[]={8,8,9,10,12,12,10,9,8,6,8,8};
+        PLAY(held);
+        int step=clamp(block/block_at(475),0,11);
+        trk->p[P_E5]=10*(melody[step]-4);
+        trk->p[P_E6]=clamp(24+block/23,24,112);
+        trk->p[P_E7]=clamp((block-block_at(3325))/17,0,105);
+    }
     else if (id==SZ_YUNLUO) PLAY(slow);
     else if (sz_bodies[id].kind==SZ_HIT && id>=27) PLAY(percussion);
     else if (id==SZ_DUXIAN) PLAY(slide_phrase);
@@ -465,7 +483,13 @@ int main(int argc,char **argv)
     int peak=0;
     for(int f=0;f<blocks;f++) {
         if(k<0) { if(f%400==0) demo(f/400); }
-        else if(dry) { if(!f) trk_note_on(trk,note,argc>8?atoi(argv[8]):110); }
+        else if(dry) {
+            if(!f) trk_note_on(trk,note,argc>8?atoi(argv[8]):110);
+            /* Optional moves under the same held note, with no new attack. */
+            if(argc>9 && f==block_at(450)) trk[0].p[P_E5]=atoi(argv[9]);
+            if(argc>10 && f==block_at(900)) trk[0].p[P_E6]=atoi(argv[10]);
+            if(argc>11 && f==block_at(1350)) trk[0].p[P_E7]=atoi(argv[11]);
+        }
         else phrase(k,f);
         tick();
         for(int i=0;i<CTL*2;i+=2) {

@@ -13,6 +13,8 @@ const term=s=>language==='zh-Hant'&&s?(Array.isArray(s)?s.map(toHant):toHant(s))
 // Prose passes its own Traditional text. Calls without it show converted names.
 const local=(en,zh,hant)=>language==='en'?en:language==='zh-Hans'?zh:hant??term(zh);
 const techniqueNames={
+  '喉压':'throat pressure','低音':'lower octave',
+  '拨力':'pluck force','口型':'mouth shape','舌位':'tongue position','阻尼':'reed damping',
   '笛型':'dizi type','琴型':'ruan type',
   '摇指':'finger tremolo','揉弦':'vibrato','刮奏':'glissando','泛音':'harmonics','颤弓':'bow tremolo','弓压':'bow pressure','滑音':'slide','吐音':'tonguing',
   '气震音':'breath vibrato','花舌':'flutter tongue','滚奏':'roll','击点':'strike position','击力':'strike force','止音':'damping','吟猱':'pitch inflection',

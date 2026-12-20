@@ -83,6 +83,25 @@ static int sz_sounding(void)
  * 堂鼓 手鼓 on the 大鼓, 排鼓 on the 板鼓, 南梆子 on the 木鱼, 小锣 编钟 on the 大锣, 碰铃 on the 钹. */
 static const uint8_t sz_kit_drum[12]={0,1,2,3,4,0,2,1,3,0,4,3};
 #define SZ_KIT_DRUM(note) sz_kit_drum[(note)%12u]
+
+/* The narrow tongue and the struck end move in opposite directions about
+ * the waist (Wang et al., fig. 2). Project the flex into the plane of the LCD. */
+static void sz_kouxian_reed(int leaf,int bend,int power,int mouth,int tongue)
+{
+    int outer=leaf==0 || leaf==3, side=leaf<2?-1:1;
+    int x=outer?108:118, y=side*(outer?16:6)+bend;
+    int end=side*(outer?33:11)-bend/2;
+    uint16_t ink=power?ux_mix(T_DIM,T_ACCENT,clamp(35+power*2,0,100)):T_THEME;
+    sz_line(x,y,x+70,end-4,ink);
+    sz_line(x,y,x+70,end+4,ink);
+    if (power) {
+        int a=12+mouth/5, b=44+tongue/5;
+        int ya=y+(end-y)*a/70, yb=y+(end-y)*b/70;
+        sz_oval(x+b,yb,2,2,T_TEXT);
+        sz_oval(x+a,ya,3,3,T_TEXT);
+        cv_rect(sz_x(x+a)-1,sz_y(ya)-1,3,3,T_ACCENT);
+    }
+}
 #else
 #define SZ_KIT_DRUM(note) ((note)%5u)
 #endif
@@ -101,6 +120,9 @@ static void graph_sizhu(const track_t *t)
     unsigned id=(unsigned)p[0]%NELEM(sz_bank);
     int kind=sz_bodies[id].kind, hit=kind>=SZ_HIT;
     int latest=-1;
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+    int8_t reed_power[4]={0}, reed_bend[4]={0};
+#endif
 
     sz_small=cv_h==LG_H_GRAPH;
     cv_oy=0;
@@ -160,6 +182,33 @@ static void graph_sizhu(const track_t *t)
                 int r=3+((clock/370+j*9)%26)*(128-depth)/128;
                 sz_oval(x,y,r,r,j?ink:T_TEXT);
             }
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+        } else if (id==SZ_KOUXIAN) {
+            /* Adjacent keys light successive leaves. One trace per leaf,
+             * even when several notes of a chord share it. */
+            int leaf=note%4;
+            int pluck=(power*(95+p[4])+127)>>7;
+            if (pluck>reed_power[leaf]) {
+                reed_power[leaf]=pluck;
+                reed_bend[leaf]=sz_sin(s->phase[0],clamp(1+(pluck+pulse)/20,1,3));
+            }
+            continue;
+        } else if (id==SZ_KHOOMEI) {
+            /* The lower trace follows glottal pressure. The marker on
+             * the upper trace follows the harmonic actually sounding. */
+            int h=clamp(s->lp>>8,1,16);
+            x=122+h*5;
+            y=-3-(h>>1)-(tool>>4);
+            sz_oval(75,26,5+(power>>3),3+(depth>>4),ink);
+            for (int j=0;j<2;j++) {
+                int centre=j?y:13, last=centre, size=j?2+(tool>>4):3+(p[4]>>4);
+                for (int k=1;k<=48;k++) {
+                    int a=centre+sz_sin(phase+k*(j?h:3)*44739242u,size);
+                    sz_line(118+2*k,last,120+2*k,a,ink);
+                    last=a;
+                }
+            }
+#endif
         } else {
             int pick=kind==SZ_PICK, bow=kind==SZ_BOW;
             int fan=id==0 || id==4 || id==10 || id==32 || id==39;
@@ -215,6 +264,10 @@ static void graph_sizhu(const track_t *t)
         sz_oval(x,y,r+2,r+2,T_TEXT);
         cv_rect(sz_x(x)-2,sz_y(y)-2,5,5,T_ACCENT);
     }
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+    if (id==SZ_KOUXIAN)
+        for (int k=0;k<4;k++) sz_kouxian_reed(k,reed_bend[k],reed_power[k],p[5],p[6]);
+#endif
     if (latest>=0) {
         char label[8];
         note_name(label,latest);

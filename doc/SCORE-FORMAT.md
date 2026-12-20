@@ -172,7 +172,7 @@ Studio plays one sketch at a time. It does not play a list as one continuous pie
 
 ## Instruments
 
-Use only the IDs in the [instrument table](INSTRUMENT-IDS.md). There are 52 instruments, and all of them are Chinese instruments. Studio refuses other numbers. If the score sheet names an instrument that SiZhu does not have, select the nearest one in the same family and tell the person.
+For a SiZhu track, set `instrument` to one of the permanent IDs in the [instrument table](INSTRUMENT-IDS.md). The 54 models include Kouxian (249) and Khoomei throat singing (250). Studio refuses other instrument IDs. If the score sheet names an instrument that SiZhu does not have, select the nearest one in the same family and tell the person.
 
 The engine plays each MIDI note, but an instrument sounds correct only in the range of the real instrument. If you do not know the range, keep a melody between C4 and C6 and a bass line between C2 and C4. Move a part by an octave when it is too high or too low for its instrument.
 

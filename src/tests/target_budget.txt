@@ -63,6 +63,8 @@ ins_drive 166
 ins_swept 228
 sz_render 0
 sz_restart 11
+sz_kouxian 177
+sz_khoomei 233
 sz_cycles 529
 sz_family 423
 sz_yang_gain 0

@@ -7,10 +7,14 @@
 # Instrument families, catalog filters and sources
 巴乌	巴烏
 拨弦	撥弦
+拨簧	撥簧
+口簧类	口簧類
 钹镲类	鈸鑔類
 擦弦
 擦弦筝	擦弦箏
 吹奏
+人声	人聲
+泛音唱法
 唇振
 打击	打擊
 打击乐组	打擊樂組
@@ -76,6 +80,8 @@
 组合	組合
 
 # Instrument names and CTIS labels
+口弦
+呼麦	呼麥
 八角月琴
 板
 板鼓
@@ -327,6 +333,12 @@
 坠胡	墜胡
 
 # Playing techniques
+拨力	撥力
+口型
+喉压	喉壓
+低音
+舌位
+阻尼
 按弦
 颤弓	顫弓
 颤竹	顫竹
@@ -451,7 +463,7 @@
 
 # Site families, scenes and instrument groups
 草原
-吹管
+吹管与人声	吹管與人聲
 打击乐	打擊樂
 大漠
 弹拨与击弦	彈撥與擊弦

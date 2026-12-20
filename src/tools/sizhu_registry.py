@@ -22,7 +22,7 @@ def rows(name):
 catalog = rows("instruments.csv")
 names = {int(r["id"]): r["name"] for r in catalog}
 by_key = {r["key"]: int(r["id"]) for r in catalog}
-families = ("弹拨", "拉弦", "擦弦", "击弦", "吹奏", "打击", "组合")
+families = ("弹拨", "拉弦", "擦弦", "击弦", "吹奏", "人声", "打击", "组合")
 bayin = (*"金石土革丝木匏竹", "混合", "待考")
 
 

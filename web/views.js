@@ -21,7 +21,7 @@ const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" stroke="
 const families=[
   {key:'strings',en:'Plucked & struck',zh:'弹拨与击弦',types:['弹拨','击弦']},
   {key:'bowed',en:'Bowed strings',zh:'拉弦',types:['拉弦','擦弦']},
-  {key:'winds',en:'Winds',zh:'吹管',types:['吹奏']},
+  {key:'winds',en:'Winds & voice',zh:'吹管与人声',types:['吹奏','人声']},
   {key:'percussion',en:'Percussion',zh:'打击乐',types:['打击','组合']}
 ];
 const familyOf=m=>families.find(f=>f.types.includes(m.family));

@@ -203,6 +203,39 @@ static void check_expression(void)
     printf("PLAY K1-K4, velocity, pitch and %d eight-note palette/layout cases passed\n",(int)NELEM(sz_bank)*NPALETTES);
 }
 #ifndef SCENE_TEST
+/* Sample four separate strips across the wide part of the fan, away from
+ * the note label and meters. Only the struck tongue should change. */
+static uint32_t reed_art(int leaf)
+{
+    int mid=16*leaf-24;
+    uint32_t h=2166136261u;
+    for (int y=sz_y(mid-7);y<=sz_y(mid+7);y++)
+        h=fnv(h,host_screen+(graph_y()+y)*240+sz_x(144),(sz_x(161)-sz_x(144))*2);
+    return h;
+}
+
+static void check_kouxian(void)
+{
+    for (int large=0;large<2;large++) {
+        for (int k=0;k<4;k++) {
+            start_plate(SZ_KOUXIAN);
+            ui_prefs=large?PREF_LARGE:0;
+            ui.force=1; frame();
+            assert(sz_small==large);
+            uint32_t rest[4];
+            for (int j=0;j<4;j++) rest[j]=reed_art(j);
+            trk_note_on(trk,60+k,110);
+            advance(45);
+            for (int j=0;j<4;j++) assert((reed_art(j)!=rest[j])==(k==j));
+            ui_prefs|=PREF_ANIM_OFF;
+            ui.force=1; frame();
+            for (int j=0;j<4;j++) assert(reed_art(j)==rest[j]);
+        }
+    }
+    ui_prefs=0;
+    puts("Four kouxian reeds move independently in both layouts and stay still with motion off");
+}
+
 int main(void)
 {
     FILE *fp=fopen("build/plates.raw","wb");
@@ -270,6 +303,7 @@ int main(void)
     check_steady();
     check_footer();
     check_expression();
+    check_kouxian();
     printf("%d",(int)NELEM(sz_bank));
     puts(" distinct drawings, note attacks, motion, release, reduced motion, PLAY, large UI, selected-part drawing and scope passed");
 }

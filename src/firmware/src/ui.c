@@ -1441,12 +1441,21 @@ static void set_engine_of(track_t *t, uint32_t ei)
 
 static void apply_preset(uint32_t pi) { apply_preset_to(TSEL, pi); }
 
-/* SiZhu: a pipe plays one note at a time (the sheng family, chords, is not one) */
+#if defined(SIZHU_SZ40) || defined(SIZHU_SZ41)
+/* The archived engines have only one name per model. */
+static const char *sz_full(uint32_t id) { return sz_zh[id%NELEM(sz_zh)]; }
+static const char *sz_wide_name(const track_t *t) { return sz_active_name(t); }
+#endif
+
+/* SiZhu: winds and voice play legato, except the polyphonic sheng family */
 static int sz_pipe(uint32_t id)
 {
     uint32_t kind = sz_bodies[id].kind;
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+    if (id == SZ_ZHONGSHENG) return 0;
+#endif
     return (kind == SZ_AIR || kind == SZ_REED) &&
-           id != 22 && id != SZ_BASS_SHENG && id != SZ_LUSHENG && id != SZ_ZHONGSHENG;
+           id != 22 && id != SZ_BASS_SHENG && id != SZ_LUSHENG;
 }
 
 /* SiZhu: where the keys' pressure goes when the player turns AT on (VOICE 3; ui_input.c at_turn_on): E6, the

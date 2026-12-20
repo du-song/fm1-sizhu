@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // These public IDs are independent of translated labels and PLAY knob order.
 const techniqueIds={
+  '喉压':'throatPressure','低音':'subharmonic',
+  '拨力':'pluckForce','口型':'mouthShape','舌位':'tonguePosition','阻尼':'reedDamping',
   '摇指':'fingerTremolo','揉弦':'vibrato','刮奏':'glissando','泛音':'harmonics',
   '颤弓':'bowTremolo','弓压':'bowPressure','滑音':'slide','吐音':'tonguing',
   '气震音':'breathVibrato','花舌':'flutterTongue','笛型':'diziType','琴型':'ruanType',

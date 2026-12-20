@@ -36,6 +36,12 @@
 #define SZ_TX_QU "\xf1\x8b" /* 曲笛 */
 #define SZ_TX_ZHONG "\x9e\x92" /* 中阮 */
 #define SZ_TX_DA "\xb2\x92" /* 大阮 */
+#define SZ_TX_BOLI "\xe5\xef" /* 拨力 */
+#define SZ_TX_KOU "\xa9\xde" /* 口型 */
+#define SZ_TX_SHEWEI "\xea\xc4" /* 舌位 */
+#define SZ_TX_ZUNI "\xd6\xdc" /* 阻尼 */
+#define SZ_TX_HOUYA "\xb0\xe7" /* 喉压 */
+#define SZ_TX_DIYIN "\xba\xc0" /* 低音 */
 static const char *const sz_zh[] = {
     "\x86\x87", /* 古筝 */
     "\x88\x89", /* 二胡 */
@@ -90,6 +96,8 @@ static const char *const sz_zh[] = {
     "\x88\x95", /* 二弦 */
     "\xbd\xb8", /* 小钹 */
     "\x9e\xc0\xa6", /* 中音笙 */
+    "\xa9\x95", /* 口弦 */
+    "\xe4\xf6", /* 呼麦 */
 #endif
 };
 /* Full names, for the rows that have the room. */

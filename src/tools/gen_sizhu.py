@@ -314,6 +314,29 @@ def main():
             w=cycles(45,mid,top)[0]
             print('    '+','.join(map(str,w[::2] if mid>=86 else w))+',',file=f)
         print('};',file=f)
+        # Short band-limited sources for the oral resonances. The coefficients
+        # are our own Q15 synthesis weights, with no recorded cycles. Cosines in
+        # the reed are in quadrature with the moving sine peaks. On the half-
+        # frequency clock only odd indices add new lines between sung harmonics.
+        for name,weights in {
+            'reed': [4750,1470,2350,650,1420,630,1240,610,1080,550,980,470,
+                     900,405,810,370,735,338,680,310,610,280,535,245,
+                     495,216,452,190,403,175,370,158],
+            'throat': [3600,4950,7100,1630,880,560,490,420,380,335,295,245,
+                       240,225,215,200,190,180,170,150,140,130,120,110],
+            'undertone': [6700,0,3700,0,4900,0,3100,0,2100,0,1200,0,
+                          950,0,810,0,730,0,660,0,580,0,470,0],
+        }.items():
+            print('static const int8_t sz_'+name+'[][129] = {',file=f)
+            for count in (32,16,8,3,1):
+                def cycle(k):
+                    angle=math.tau*k/128
+                    trig=math.cos if name=='reed' else math.sin
+                    return round(sum(a*trig(h*angle) for h,a in enumerate(weights[:count],1))/256)
+                w=[cycle(k) for k in range(129)]
+                assert w[-1]==w[0] and max(map(abs,w))<=127
+                print('    {'+','.join(map(str,w))+'},',file=f)
+            print('};',file=f)
         # A voice uses one of the two banks. Negative codes denote
         # family rows (-1 is the first). Wave offsets start at zero.
         families=list(family.anchors)

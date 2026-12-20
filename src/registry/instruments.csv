@@ -247,3 +247,5 @@ id,key,name,family,subfamily,bayin,dsp,sort,source,ctis,factory
 246,inst-1100,库休克,打击,其他打击,待考,体鸣,2460,CTIS,D0326,
 247,inst-1101,萨巴依,打击,其他打击,待考,体鸣,2470,CTIS,D0327,
 248,min-kit,打击乐组,组合,打击乐组,混合,组合,2480,SiZhu,,MIN KIT
+249,kouxian,口弦,弹拨,口簧类,金,拨簧,2490,SiZhu,,KOUXIAN
+250,khoomei,呼麦,人声,泛音唱法,待考,人声,2500,SiZhu,,KHOOMEI

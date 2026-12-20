@@ -478,13 +478,19 @@ async function sampleTests(p){
   await p.waitForFunction(()=>!session&&!document.getElementById('sim').open&&activeView==='guide');
   await p.goBack();await p.waitForFunction(()=>activeView==='home');
   await click('.family a');await p.waitForSelector('.model');
-  assert.equal(await p.locator('.model').count(),12);
+  assert.equal(await p.locator('.model').count(),13);
+  const reed=p.locator('.model').filter({hasText:'Kouxian'});
+  assert.match(await reed.innerText(),/ID 249/);
+  assert.deepEqual(await reed.locator('.knobs span').allTextContents(),['K1pluck force','K2mouth shape','K3tongue position','K4reed damping']);
   const guzheng=p.locator('.model').filter({hasText:'Guzheng'});
   await guzheng.locator('.audition').click();
   await p.waitForFunction(()=>!player.paused);
   assert.equal(await p.evaluate(()=>playing.title),'高山流水');
   await guzheng.locator('.audition').click();
-  await click('[data-family="all"]');await p.waitForFunction(()=>document.querySelectorAll('.model').length===52);
+  await click('[data-family="all"]');await p.waitForFunction(()=>document.querySelectorAll('.model').length===54);
+  const throat=p.locator('.model').filter({hasText:'Khoomei'});
+  assert.match(await throat.innerText(),/ID 250/);
+  assert.deepEqual(await throat.locator('.knobs span').allTextContents(),['K1throat pressure','K2harmonics','K3mouth shape','K4lower octave']);
   // Instrument auditions play all the parts. The studio still previews one slot.
   for(const [id,entry] of published.entries()){
     if(!entry.parts)continue;
@@ -1129,10 +1135,10 @@ async function sampleTests(p){
   assert.equal(new URL(catalog.url()).pathname,'/catalog/');
   assert.equal(await catalog.innerText('h1'),'Instrument catalog');
   const visible=catalog.locator('tbody tr:visible');
-  assert.equal(await visible.count(),248);
+  assert.equal(await visible.count(),250);
   assert.equal(await catalog.locator('thead th').count(),6);
   await catalog.selectOption('#scope','direct');
-  assert.equal(await visible.count(),52);
+  assert.equal(await visible.count(),54);
   await catalog.fill('#q','33');
   assert.equal(await visible.count(),1);
   assert.match(await visible.innerText(),/二胡/);
@@ -1333,7 +1339,7 @@ async function sampleTests(p){
       parts:['header','#banner','#home','#instruments','#guide','#firmware','footer'].map(s=>{
         const e=document.querySelector(s);return s+': '+(e&&e.checkVisibility()?e.innerText.replace(/\s+/g,' ').trim():'');})});
     const slugs=await p.evaluate(()=>models.map(m=>m.slug));
-    assert.equal(new Set(slugs).size,52);
+    assert.equal(new Set(slugs).size,54);
     const facts={};
     for(const [prefix,lang,sketch] of [['','en',/High Mountains, Flowing Water/],['/zh-hans','zh-Hans',/高山流水/],['/zh-hant','zh-Hant',/古箏/]]){
       const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:1320,height:900}});
@@ -1414,7 +1420,7 @@ async function sampleTests(p){
     // The sitemap lists each page once, and each listed address has a file.
     await p.goto(site+'/');
     const listed=await p.evaluate(async()=>[...(await (await fetch('/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]));
-    assert.equal(listed.length,3*(5+52)+1);
+    assert.equal(listed.length,3*(5+54)+1);
     assert.equal(new Set(listed).size,listed.length);
     assert.ok(Object.keys(facts).every(path=>listed.includes(home+path)));
     assert.deepEqual(await p.evaluate(async listed=>{
@@ -1537,7 +1543,7 @@ async function sampleTests(p){
   await p.setViewportSize({width:360,height:820});
   await click('[data-view="projects"]');
   await click('#advanced summary');await click('#adv-sounds');
-  assert.equal(await p.locator('#adv-factorySound option').count(),52);
+  assert.equal(await p.locator('#adv-factorySound option').count(),54);
   assert.ok(await p.evaluate(()=>$('advanced').scrollWidth<=$('advanced').clientWidth));
   await p.evaluate(()=>window.initialSketch=studio.bytes().slice());
   await p.selectOption('#adv-factorySound','33');await click('#adv-useFactory');

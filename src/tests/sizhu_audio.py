@@ -3,8 +3,10 @@
 import json, subprocess, wave, tempfile
 from pathlib import Path
 import numpy as np
+from oral_spectrum import partials as oral_partials
 
-slots = len(json.loads(Path('registry/engine.json').read_text())['slots'])
+ids = json.loads(Path('registry/engine.json').read_text())['slots']
+slots = len(ids)
 
 def read(file):
     with wave.open(str(file),'rb') as w:
@@ -43,6 +45,67 @@ with tempfile.TemporaryDirectory() as tmp:
         drops.append(20*np.log10(rms(x[1000:7000])/max(.01,rms(x[-9000:]))))
     print('Held decay dB, early to ~3s',min(drops),max(drops))
     assert max(map(abs,errors))<10 and min(drops)>6
+# Pluck D2 once. Opening the mouth moves the low focus from H5 to H10,
+# then moving the tongue moves just the upper focus from H16 to H30.
+with tempfile.TemporaryDirectory() as tmp:
+    def reed(force=90, damping=0):
+        return render(ids.index(249),Path(tmp)/'reed.wav',38,force,damping,26,16,110,90,127)
+    x=reed()
+    f0=440*2**((38-69)/12)
+    for start, lower, upper in [(0.12,5,16), (0.60,10,16), (1.08,10,30)]:
+        y=x[int(start*44100):int((start+.22)*44100)]
+        fft=abs(np.fft.rfft(y*np.hanning(len(y)),65536))
+        peaks=fft[np.rint(np.arange(31)*f0*65536/44100).astype(int)]
+        assert np.argmax(peaks[3:14])+3==lower
+        assert np.argmax(peaks[14:])+14==upper
+        assert peaks[1]>.4*max(peaks)
+        assert abs(cents(x[int(start*44100):],38))<2
+    assert rms(reed(127)[:4000])>1.6*rms(reed(0)[:4000])
+    assert rms(x[22050:33075])>10*rms(reed(damping=127)[22050:33075])
+    print('Kouxian held D2, independent formants, pluck force and damping passed')
+
+    # Same 0.3..1 s analysis window as Wang et al. (2025), Fig. 5.
+    # D#3 is near the reed in the figure. These are two manually selected
+    # settings for the observed peaks, not a conversion from ml to knobs.
+    for mouth,tongue,h1,h2 in [(38,32,6,18),(77,96,9,26)]:
+        x=render(ids.index(249),Path(tmp)/'reed.wav',51,88,0,mouth,tongue,110)
+        a,f=oral_partials(x,440*2**((51-69)/12),.30,.70)
+        assert np.argmax(a[3:14])+3==h1 and np.argmax(a[14:])+14==h2
+        assert abs(f[1]-155.56)<.5
+        # A comb between peaks, even with the initial click gone.
+        assert np.count_nonzero(a>a.max()*.032)>=22
+    x=render(ids.index(249),Path(tmp)/'reed.wav',38,88,0,44,64,110)
+    def high_band(start):
+        a,_=oral_partials(x,f0,start,.2)
+        return max(a[14:])/max(a[1:14])
+    assert high_band(.09)>1.8*high_band(1.60)
+    print('Kouxian D#3 resonances, partial density and high-band decay passed')
+
+# One sung D3. Move H8 to H12, narrow the mouth and add alternate
+# glottal cycles. Inspect both the keyed F0 and the half-spaced spectrum.
+with tempfile.TemporaryDirectory() as tmp:
+    x=render(ids.index(250),Path(tmp)/'voice.wav',50,78,0,40,64,110,80,127,110)
+    f0=440*2**((50-69)/12)
+    for start,h in [(.15,8),(.61,12),(1.10,12),(1.60,12)]:
+        a,f=oral_partials(x,f0/2,start,.20)
+        assert abs(f[2]-f0)<.6 and abs(f[2*h]/h-f0)<.6
+        assert np.argmax(a)==2*h
+        if start<1.35:
+            assert a[1]<.015*a[2]
+        else:
+            assert a[1]>a[2] and min(a[23],a[25])>.1*a[24]
+        if start==.61:
+            unfocused=a[24]/a[6]
+        if start==1.10:
+            assert a[24]/a[6]>3*unfocused
+            assert a[24]>5*max(a[22],a[26])
+    # A full turn crosses 13 distinct integer partials on the same key.
+    for h in range(4,17):
+        x=render(ids.index(250),Path(tmp)/'voice.wav',50,78,0,(h-4)*10,127,110)
+        a,f=oral_partials(x,f0,.50,.25)
+        assert np.argmax(a)==h and abs(f[h]/h-f0)<.6
+    print('Khoomei H4..16, fixed drone, mouth focus and lower octave passed')
+
 out=Path('build/audio')
 out.mkdir(exist_ok=True)
 for k in range(slots):

@@ -46,6 +46,24 @@ const refuses=(file,pattern)=>assert.throws(()=>Score.encode(file),pattern);
   // The result is a normal project: the text JSON codec returns the same bytes.
   same(Project.encode(file),b);
 }
+// Kouxian uses a permanent ID, not its position in the display list.
+{
+  const techniques={pluckForce:93,mouthShape:26,tonguePosition:64,reedDamping:12};
+  const b=Score.encode(score([{instrument:249,notes:'D2 - - -',techniques}]));
+  const file=read(b);
+  assert.equal(file.tracks[0].instrumentId,249);
+  assert.deepEqual(file.tracks[0].techniques,techniques);
+  same(Project.encode(file),b);
+}
+// A held sung note keeps a separate overtone target and subharmonic.
+{
+  const techniques={throatPressure:78,harmonics:60,mouthShape:101,subharmonic:25};
+  const b=Score.encode(score([{instrument:250,notes:'D3 - - -',techniques}]));
+  const file=read(b);
+  assert.equal(file.tracks[0].instrumentId,250);
+  assert.deepEqual(file.tracks[0].techniques,techniques);
+  same(Project.encode(file),b);
+}
 // A list holds one phrase for each entry. A title replaces the project name in Studio.
 {
   const rows=Score.entries([score([{instrument:2,notes:'C4'}],{title:'茉莉花 · 一'}),score([{instrument:2,notes:'D4'}],{name:'PART 2'})],'two.json');

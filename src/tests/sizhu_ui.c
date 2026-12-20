@@ -76,7 +76,8 @@ static void test_home_and_play_defaults(void)
         {23,V_LEGATO,0,0,0,0},             /* suona */
         {27,V_POLY,0,0,0,0},                /* dagu */
         {SZ_BASS_SHENG,V_POLY,0,0,0,0}, {SZ_LUSHENG,V_POLY,0,0,0,0}, {SZ_ZHONGSHENG,V_POLY,0,0,0,0},
-        {SZ_MATOU,V_LEGATO,30,1,0,0}, {SZ_BILI,V_LEGATO,0,0,0,0}, {SZ_MINRAWAP,V_POLY,0,0,0,0}
+        {SZ_MATOU,V_LEGATO,30,1,0,0}, {SZ_BILI,V_LEGATO,0,0,0,0}, {SZ_MINRAWAP,V_POLY,0,0,0,0},
+        {SZ_KOUXIAN,V_POLY,0,0,0,0}, {SZ_KHOOMEI,V_LEGATO,0,0,0,0}
     };
     for (unsigned i=0;i<NELEM(want);i++) {
         apply_preset_played(1);             /* from a bow: nothing of it stays */
@@ -296,6 +297,10 @@ int main(void)
     key_up(15); frame();
     turn(EN_ALGO, -1);
     assert(song.sel==0 && sz_solo_track==1);
+    /* LCD label bytes and the Latin faces share one code space. */
+    for (int c=128;c<256;c++) if (sz_han(c))
+        assert(glyph_at(&AF_S,c)<0 && glyph_at(&AF_M,c)<0);
+    assert(glyph_at(&AF_S,0xfc)>=0 && glyph_at(&AF_M,0x85)>=0);
     for (int i=0;i<(int)NELEM(sz_bank);i++) {
         assert(sz_bank[i].e[0]==i);
         trk[0].p[P_E0]=i;

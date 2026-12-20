@@ -286,7 +286,7 @@ const Midi=(()=>{
   const lost=(song,p,tracks)=>tracks.reduce((sum,{part,id})=>sum+arrange(song.parts[part],id,p).lost,0);
   // Bowed and wind parts follow the note lengths. The other families ring.
   function gate(part,id,p){
-    if(!['拉弦','吹奏'].includes(models.find(m=>m.id===id).family))return 127;
+    if(!['拉弦','吹奏','人声'].includes(models.find(m=>m.id===id).family))return 127;
     const ratios=part.notes.map(n=>Math.min(1,(n.end-n.tick)/p.step)).sort((a,b)=>a-b);
     const middle=ratios[ratios.length>>1];
     return middle>=.75?127:middle>=.45?96:64;

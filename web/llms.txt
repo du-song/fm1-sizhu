@@ -1,13 +1,14 @@
 # SiZhu 丝竹
 
-> SiZhu is open-source firmware that gives the M-VAVE FM-1 synthesizer 52 Chinese instruments. Its website, https://sizhu.rollingcode.org/, has a Studio page that plays short scores in the browser with the same sound engine. An LLM can read a score sheet, write it as a SiZhu score, and give the person a link that opens the music in Studio.
+> SiZhu is open-source firmware that gives the M-VAVE FM-1 synthesizer 54 playable sounds including Chinese instruments and Khoomei throat singing. Its website, https://sizhu.rollingcode.org/, has a Studio page that plays short scores in the browser with the same sound engine. An LLM can read a score sheet, write it as a SiZhu score, and give the person a link that opens the music in Studio.
 
 Read this section before you write a score for a person.
 
 - You write the score. The browser of the person makes the sound. You cannot hear the result, so check your step counts before you answer.
 - Give the person one link, as a Markdown link. Tell them to open it and to click **Play** in Studio. Studio does not start to play without a click.
 - One score holds one phrase: 1 to 4 tracks, and a maximum of 64 steps for each track. Divide a longer piece into phrases and give one link for each phrase.
-- For Chinese instruments use the permanent IDs in this file. For synths, drums and samples use an `engine` track in the [JSON score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md), for example `{"engine":"SAMPLE","sample":"FLUTE","notes":"C4 - G4 -"}`. Use a file for embedded audio.
+- Use the permanent IDs in this file for SiZhu instruments. For a throat-singing drone, try Khoomei (250) around D3 with Kouxian (249) around D2.
+- For synths, drums and samples use an `engine` track in the [JSON score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md), for example `{"engine":"SAMPLE","sample":"FLUTE","notes":"C4 - G4 -"}`. Use a file for embedded audio.
 - If Studio shows `Invalid score`, the message names the track and the step. Correct that place and give a new link.
 
 ## Score
@@ -85,7 +86,7 @@ Most Chinese score sheets use jianpu (numbered notation). `1=D` at the top gives
 ## Documents
 
 - [Score format](https://sizhu.rollingcode.org/doc/SCORE-FORMAT.md): all fields, rhythm tables, long scores, percussion, techniques, the link form, and how to read staff notation and jianpu
-- [Instrument IDs](https://sizhu.rollingcode.org/doc/INSTRUMENT-IDS.md): the 52 instruments and the technique IDs of each one
+- [Instrument IDs](https://sizhu.rollingcode.org/doc/INSTRUMENT-IDS.md): the 54 instruments and the technique IDs of each one
 - [Project JSON](https://sizhu.rollingcode.org/doc/PROJECT-JSON.en.md): the full project file that Studio saves, for step events and automation
 - [All documents in one file](https://sizhu.rollingcode.org/llms-full.txt): this file and the three documents
 

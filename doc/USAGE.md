@@ -111,7 +111,7 @@ For chords on a bowed or wind part, set VCE to POLY on the VOICE page. A project
 
 Key pressure is off. The keys sense pressure only coarsely: a held key changes its reading by a small amount, and not in step with the force. Use K2 on HOME for vibrato.
 
-To try it on a part, turn AT on the VOICE 3 page (1 needs the firmest press, 10 the lightest). On a SiZhu instrument, a harder press of a held key then adds vibrato (ATDST E6). On the yangqin and percussion it goes to CUT. Only the 20 keys from F3 to C5 sense pressure, and the hardest held key sets the value for the part. While AT is on for the selected part, the lights of a held key's column can flicker, and the part sends its pressure to MIDI OUT as channel pressure. A new instrument from the list turns it off again.
+To try it on a part, turn AT on the VOICE 3 page (1 needs the firmest press, 10 the lightest). On most SiZhu instruments, pressing a held key harder adds vibrato (ATDST E6). On the kouxian, the same gesture opens the mouth resonance (K2). On the yangqin and percussion it goes to CUT. Only the 20 keys from F3 to C5 sense pressure, and the hardest held key sets the value for the part. While AT is on for the selected part, the lights of a held key's column can flicker, and the part sends its pressure to MIDI OUT as channel pressure. A new instrument from the list turns it off again.
 
 Hold GLO and tap one of the four keys below. G4 is the ninth white key from the left. The selected key stays lit. Release GLO to save the layout. Positions count all keys, including black keys, from the left. Pitches assume the normal octave and no transposition.
 
@@ -200,6 +200,7 @@ K1–K4 on HOME are the four PLAY controls. From HOME, tap EDIT twice for the PL
 * For 古筝, try holding a note with K1 near 70% for 摇指. Add K4 for 泛音 or raise K3 before a new note for 刮奏.
 * On 竹笛, K4 笛型 blends 梆笛 at 0% through to 曲笛 at 100%. On 阮, K4 琴型 blends 中阮 at 0% through to 大阮 at 100%.
 * For 巴乌, keep K2 low and raise K4 to hear a trill. Set K3 before a fresh press to hear the slide.
+* For 口弦 (jaw harp), pluck D2 with K1 around 70% and K4 near zero. While it rings, sweep K2 for the lower resonance and K3 for a higher whistle. Raise K4 to damp the reed between strokes.
 * Changing INST directly keeps the knob positions, the voice mode and the pressure settings. Choose a factory preset again to recall its starting values.
 
 <!-- PLAY TABLE -->
@@ -257,6 +258,8 @@ K1–K4 on HOME are the four PLAY controls. From HOME, tap EDIT twice for the PL
 | 91 | 49 | 二弦 Erxian | 颤弓 | 揉弦 | 弓压 | 滑音 | Listen for the bright nasal edge above a weak fundamental. Compare it with 京胡. |
 | 211 | 50 | 小钹 Small cymbals | 滚奏 | 击点 | 击力 | 止音 | Compare the higher pitch and thinner wash with the cymbals in slot 31. |
 | 120 | 51 | 中音笙 Alto sheng | 吐音 | 气震音 | 气声 | 和音 | Compare the round middle register with 笙 and 低音笙. Turn K4 to add a fifth. |
+| 249 | 52 | 口弦 Kouxian | 拨力 | 口型 | 舌位 | 阻尼 | Pluck D2 and hold it. Move K2 and K3 to sing two bands of harmonics above the same reed. Raise K4 to mute the tail. |
+| 250 | 53 | 呼麦 Khoomei | 喉压 | 泛音 | 口型 | 低音 | Hold D3 and move K2 slowly to sing a melody over the drone. Raise K3 to focus the whistle and K4 to mix in the octave below. |
 <!-- END PLAY TABLE -->
 
 ## Build from the included source

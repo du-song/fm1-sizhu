@@ -28,6 +28,8 @@ assert reg.make_header() == pathlib.Path("firmware/src/sizhu_index.h").read_text
 ids = reg.by_key
 assert [ids[k] for k in ("guqin", "guzheng", "se", "erhu", "zhudi", "min-kit")] == [1, 2, 3, 33, 97, 248]
 assert reg.slots[:4] == [2, 33, 97, 248]
+assert ids["kouxian"] == reg.slots[52] == 249
+assert ids["khoomei"] == reg.slots[53] == 250
 assert set(reg.names) >= set(range(1,249))
 pair = [dict(next(r for r in reg.catalog if r["key"] == key), sort=order)
         for key, order in [("guqin", "995"), ("guzheng", "5")]]

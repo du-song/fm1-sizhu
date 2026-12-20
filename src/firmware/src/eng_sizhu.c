@@ -10,7 +10,7 @@ enum { SZ_PICK, SZ_BOW, SZ_AIR, SZ_REED, SZ_HIT, SZ_KIT };
  * keep their slots. Gestures are parameters, never instrument IDs. */
 enum { SZ_DUXIAN=32, SZ_RAWAP, SZ_BILI, SZ_BASS_SHENG, SZ_PENGLING, SZ_BANGZI,
        SZ_PAIGU, SZ_MATOU, SZ_ZHUI, SZ_LUSHENG, SZ_TANGGU, SZ_XIAOLUO, SZ_SHOUGU,
-       SZ_YUNLUO, SZ_DAHU, SZ_MINRAWAP, SZ_YEHU, SZ_ERXIAN, SZ_XIAOBO, SZ_ZHONGSHENG };
+       SZ_YUNLUO, SZ_DAHU, SZ_MINRAWAP, SZ_YEHU, SZ_ERXIAN, SZ_XIAOBO, SZ_ZHONGSHENG, SZ_KOUXIAN, SZ_KHOOMEI };
 typedef struct {
     uint8_t kind, rate, edge, band, spread;
     int8_t scoop;
@@ -44,7 +44,7 @@ static const sz_body sz_bodies[] = {
     {SZ_HIT,50,70,128,0,0}, {SZ_BOW,44,55,28,0,-30},
     {SZ_PICK,58,104,74,22,16}, {SZ_BOW,52,40,44,0,-40},
     {SZ_BOW,62,66,92,0,-45}, {SZ_HIT,50,120,108,0,0},
-    {SZ_REED,45,34,38,0,-10}
+    {SZ_REED,45,34,38,0,-10}, {SZ_PICK,0,0,0,0,0}, {SZ_AIR,0,0,0,0,0}
 };
 _Static_assert(NELEM(sz_index)==NELEM(sz_bodies)+3,"cycle map");
 
@@ -1916,6 +1916,152 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     s->burst=sz_fall(s->burst,pick?3600:hit?2400:b->kind==SZ_BOW?1090:1780);
     s->bright=sz_fall(s->bright,id==30?88:bo?1120+damp*10:id==SZ_XIAOLUO?285:310+damping*4);
 }
+/* Kouxian. One plucked metal tongue drives both resonances of the mouth.
+ * Each resonance selects two adjacent harmonics of the same phase. Move at
+ * most 1/8 of a harmonic per control block, stopping exactly on crossings
+ * so a partial can be exchanged at zero weight. Indices are Q8. */
+typedef struct { uint32_t harmonic; int mix, delta; } sz_focus;
+static sz_focus sz_focus_move(int *state, int target, int limit, int slew)
+{
+    target=clamp(target,256,limit);
+    int from=*state?clamp(*state,256,limit):target;
+    int h=(from-(target<from))>>8;
+    int to=clamp(from+clamp(target-from,-slew,slew),h*256,(h+1)*256);
+    *state=to;
+    return (sz_focus){h,(from-h*256)*CTL,to-from};
+}
+static inline int sz_focus_sample(sz_focus *f, uint32_t phase)
+{
+    uint32_t a=phase*f->harmonic;
+    int y=osc_sine(a), z=osc_sine(a+phase);
+    int sample=y+(((z-y)*f->mix)>>(8+CTL_LOG2));
+    f->mix+=f->delta;
+    return sample;
+}
+
+/* Match the generated 32, 16, 8, 3 and 1 partial sources to the
+ * instantaneous pitch, including bends. Keep a margin below Nyquist. */
+static inline int sz_oral_zone(int top)
+{
+    return (top<32)+(top<16)+(top<8)+(top<3);
+}
+
+static __attribute__((noinline)) void sz_kouxian(sz_voice *s, int32_t *out, uint32_t n, const vmod_t *m,
+                       const int16_t *p, int tone)
+{
+    /* K2 opens the lower band (H3..13), K3 moves the upper (H14..30).
+     * Leave room below Nyquist even on high keys and during pitch bends. */
+    uint32_t inc=m->inc;
+    int top=inc>0x03c00000u?0x78000000u/inc:32;
+    int force=p[4], damp=s->technique;
+    /* The first few oscillations open more on a hard pluck. Reserve
+     * two sidebands for the pulse from the tongue passing the frame. */
+    int pulse=top>=7;
+    int limit=clamp(top-2*pulse,1,30)*256;
+    int snap=(s->level[1]*force)>>12;
+    sz_focus mouth=sz_focus_move(&s->lp,3*256+p[5]*20+snap,limit,32);
+    sz_focus tongue=sz_focus_move(&s->bp,14*256+p[6]*32,limit,32);
+    int gain=(s->level[0]*(95+force))>>8;
+    const int8_t *reed=sz_reed[sz_oral_zone(top)];
+    int lower=10500-p[1]*31;
+    /* The high band loses energy ahead of the body of the pluck. */
+    int upper=650+tone*10+p[1]*8+((s->bright*(32+force))>>10);
+    int edge=(s->burst*(20+force))>>9;
+    int leak=60+(force>>1);
+    uint32_t phase=s->phase[0];
+    for (uint32_t i=0;i<n;i++,phase+=inc) {
+        int y=sz_read(reed,phase,0);
+        int resonances=(sz_focus_sample(&mouth,phase)*lower+sz_focus_sample(&tongue,phase)*upper)>>15;
+        if (pulse) {
+            /* Two passages through the frame per cycle favour H +/- 2.
+             * An asymmetric opening also feeds the adjacent partials. */
+            int c=osc_sine(phase+0x40000000u)>>8;
+            resonances=(resonances*(8192+c*c+((c*leak)>>1)))>>14;
+        }
+        y+=resonances;
+        /* The fingernail click and bright edge die away before the reed. */
+        s->rng=1664525u*s->rng+1013904223u;
+        int noise=(int)(s->rng>>16)-32768;
+        s->hiss+=(noise-s->hiss)>>2;
+        y+=((noise-s->hiss)*edge)>>16;
+        y+=(osc_sine(s->phase[1])*edge)>>15;
+        s->phase[1]+=105200000u+(s->burst*1370u);
+        out[i]+=voice_amp((clamp(y,-32767,32767)*gain)>>15,m,i)*2;
+    }
+    s->phase[0]=phase;
+    s->level[0]=sz_fall(s->level[0],25+((127-p[3])>>1)+((damp*damp)>>4));
+    if (s->clock<65536) s->clock+=n;
+    s->level[1]=sz_fall(s->level[1],945);
+    s->bright=sz_fall(s->bright,142+damp*2);
+    s->burst=sz_fall(s->burst,6150);
+}
+
+/* Khoomei. The sung source and both resonances use the very same
+ * glottal clock. K2 selects an integer partial. K3 trades the low vowel
+ * for a narrow, bright focus. The second focus stays near 2.6 kHz.
+ * K4 brings out alternate glottal cycles via an odd-only half-rate source.
+ * Neither moving the whistle nor fading in the low register retunes a key. */
+static __attribute__((noinline)) void sz_khoomei(sz_voice *s, int32_t *out, uint32_t n, const vmod_t *m,
+                       const int16_t *p, int tone)
+{
+    /* Slew sudden pressure and vowel changes from automation. */
+    for (int k=0;k<2;k++) {
+        int target=p[4+2*k];
+        s->level[k]=s->clock?s->level[k]+clamp(target-s->level[k],-3,3):target;
+    }
+    int pressure=s->level[0], shape=s->level[1], depth=s->technique;
+    /* Slightly irregular breath. Vary the clock once for all partials. */
+    s->lfo+=n*112000u;
+    s->slow+=n*39700u;
+    int swell=(osc_sine(s->slow)>>10)+(osc_sine(s->lfo)>>11);
+    int tremor=(osc_sine(s->lfo*4u)>>11)+(osc_sine(s->slow*15u)>>12);
+    s->drift+=(((int)(s->rng>>23)-256)-s->drift)>>5;
+    uint32_t inc=m->inc+(int)(m->inc>>15)*(swell+s->drift+tremor);
+    int top=inc>0x03c00000u?0x78000000u/inc:32;
+    int target=clamp(4+(p[5]+5)/10,4,16);
+    int limit=clamp(top-1,1,24)*256;
+    sz_focus whistle=sz_focus_move(&s->lp,target*256,limit,10);
+    int air=253200000u/((inc>>8)+1);
+    sz_focus vowel=sz_focus_move(&s->bp,air,clamp(top,1,24)*256,32);
+    const int8_t *throat=sz_throat[sz_oral_zone(top)];
+    const int8_t *low=sz_undertone[sz_oral_zone(top*2)];
+    /* The whistle coalesces over the first few glottal cycles. The
+     * remaining shoulder is a pair of phase-locked neighbouring lines. */
+    int bloom=32767-s->bright;
+    int focus=((1950+shape*86+tone*21+(tremor+s->drift)*12)*bloom)>>15;
+    int width=top>=3?190-shape:0;
+    int alternate=top>=3?depth:0;
+    int source=((143+pressure+(pressure>>1))*(174-shape))>>7;
+    int colour=((tone*31+500)*(186-shape))>>7;
+    int anchor=((1350+(p[1]<<4))*(153-shape))>>7;
+    int breath=1340-pressure*8+(s->burst>>4);
+    int gain=201+(swell>>2)+(tremor>>2)-(depth>>2);
+    uint32_t half=s->phase[0];
+    for (uint32_t i=0;i<n;i++,half+=inc>>1) {
+        uint32_t phase=half*2u;
+        int y=(sz_read(throat,phase,0)*source+sz_read(low,half,0)*(depth*2))>>8;
+        y+=(osc_sine(phase)*anchor+sz_focus_sample(&vowel,phase)*colour)>>15;
+        int a=(sz_focus_sample(&whistle,phase)*focus)>>15;
+        int c=osc_sine(phase+0x40000000u)>>7;
+        /* Alternating pulse strength makes half-spaced sidebands at
+         * the whistle, so the low register colours the whole vowel. */
+        int opening=(c*width)>>8;
+        opening+=(osc_sine(half)*alternate)>>15;
+        y+=a+((a*opening)>>8);
+        s->rng=1664525u*s->rng+1013904223u;
+        int noise=(int)(s->rng>>16)-32768;
+        s->hiss+=(noise-s->hiss)>>2;
+        /* The air noise swells with each opening of the glottis. */
+        s->smooth+=(s->hiss-s->smooth)>>4;
+        y+=((s->hiss-s->smooth)*(breath+((c*breath)>>9)))>>15;
+        out[i]+=voice_amp((clamp(y,-32767,32767)*gain)>>8,m,i)*2;
+    }
+    s->phase[0]=half;
+    if (s->clock<65536) s->clock+=n;
+    s->burst=sz_fall(s->burst,590);
+    s->bright=sz_fall(s->bright,200+p[3]*4);
+}
+
 /* One chromatic octave, repeated from every C. Model indices are
  * local to this bank. The second field is the fixed sounding pitch.
  * Share this map with the performance view so its label follows audio. */
@@ -1990,6 +2136,10 @@ static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     }
     if (id==1)
         sz_erhu(s,v,out,n,m,p,tone);
+    else if (id==SZ_KOUXIAN)
+        sz_kouxian(s,out,n,m,p,tone);
+    else if (id==SZ_KHOOMEI)
+        sz_khoomei(s,out,n,m,p,tone);
     else if (sz_index[id]<0)
         sz_family(s,v,out,n,m,p,tone);
     else if (id==2 || id==22 || id==26)
@@ -2056,7 +2206,9 @@ static const preset_t sz_bank[] = {
     SZ("YEHU",SZ_YEHU,62,60,84,0,56,70,0,30,44),
     SZ("ERXIAN",SZ_ERXIAN,84,104,88,0,48,82,0,16,34),
     SZ("XIAOBO",SZ_XIAOBO,34,116,70,0,0,108,0,0,90),
-    SZ("ALTO SHENG",SZ_ZHONGSHENG,56,70,100,0,5,40,0,42,64)
+    SZ("ALTO SHENG",SZ_ZHONGSHENG,56,70,100,0,5,40,0,42,64),
+    SZ("KOUXIAN",SZ_KOUXIAN,64,84,95,88,44,64,0,0,89),
+    SZ("KHOOMEI",SZ_KHOOMEI,64,81,96,78,40,83,0,56,71)
 };
 #undef SZ
 static const char *const sz_names[] = {
@@ -2066,7 +2218,7 @@ static const char *const sz_names[] = {
     "GUAN","HULU","BAWU","DAGU","BANGU","MUYU","LUO","BO",
     "DUXIAN","BRAWAP","BILI","BSHENG","PENGLING","BANGZI","PAIGU",
     "MATOU","ZHUI","LUSH","TANG","XLUO","SHOUGU",
-    "YUNLUO","DAHU","RAWAP","YEHU","ERXIAN","XBO","ASHENG"
+    "YUNLUO","DAHU","RAWAP","YEHU","ERXIAN","XBO","ASHENG","KOUX","KHOO"
 };
 _Static_assert(NELEM(sz_names)==NELEM(sz_bodies) && NELEM(sz_zh)==NELEM(sz_bank)
                && NELEM(sz_bank)==NELEM(sz_names),"instrument count");
@@ -2096,17 +2248,23 @@ static const param_desc_t *sz_desc(const track_t *t, uint32_t k)
     unsigned id=(uint32_t)t->p[P_E0]%NELEM(sz_bodies);
     static const param_desc_t inst={"INST",F_ENUM,0,NELEM(sz_zh)-1,0,sz_zh,0};
     enum { YAO,LUN,FAN,HUA,ROU,SAO,CHAN,QI,GUA,YIN,AN,JIAO,MEN,QIN,GUN,TAN,LUNY,
-           ZHU,FZ,ZHI,BO,GONG,YA,TU,SHE,DI,AIR,FU,HE,BIAN,LI,DIAN,TREM };
+           ZHU,FZ,ZHI,BO,GONG,YA,TU,SHE,DI,AIR,FU,HE,BIAN,LI,DIAN,TREM,BOLI,KOU,SHEWEI,ZUNI,HOUYA,DIYIN };
 #define TECH(x) [x]={SZ_TX_##x,F_PCT,0,127,0,0,0}
     static const param_desc_t controls[]={
         TECH(YAO),TECH(LUN),TECH(FAN),TECH(HUA),TECH(ROU),TECH(SAO),TECH(CHAN),TECH(QI),
         TECH(GUA),TECH(YIN),TECH(AN),TECH(JIAO),TECH(MEN),TECH(QIN),TECH(GUN),TECH(TAN),
         TECH(LUNY),TECH(ZHU),TECH(FZ),TECH(ZHI),TECH(BO),TECH(GONG),TECH(YA),TECH(TU),
-        TECH(SHE),TECH(DI),TECH(AIR),TECH(FU),TECH(HE),TECH(BIAN),TECH(LI),TECH(DIAN),TECH(TREM)
+        TECH(SHE),TECH(DI),TECH(AIR),TECH(FU),TECH(HE),TECH(BIAN),TECH(LI),TECH(DIAN),TECH(TREM),
+        TECH(BOLI),TECH(KOU),TECH(SHEWEI),TECH(ZUNI),TECH(HOUYA),TECH(DIYIN)
     };
 #undef TECH
     if (!k) return &inst;
     if (k<4 || k>7) return 0;
+    if (id==SZ_KOUXIAN) return &controls[BOLI+k-4];
+    if (id==SZ_KHOOMEI) {
+        static const uint8_t sung[]={HOUYA,FAN,KOU,DIYIN};
+        return &controls[sung[k-4]];
+    }
     unsigned kind=sz_bodies[id].kind;
     if (k==4) {
         if (kind==SZ_BOW) return &controls[GONG];
