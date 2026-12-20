@@ -12,7 +12,7 @@ function siteCredits(local){
     ['1968.213',local('Xie Shichen','谢时臣','謝時臣')],
     ['1953.247',local('Bada Shanren','八大山人')],
     ['2023.161',local('Hong Fan','洪範')],
-    ['1961.206',local('Yan Hui','颜辉','顏輝')],
+    ['1985.366',local('Wang Shishen','汪士慎')],
     ['2025.192',local('Zhu Yunming','祝允明')]
   ].map(([id,name])=>'<a href="https://www.clevelandart.org/art/'+id+'" target="_blank" rel="noopener noreferrer">'+name+'</a>').join(' · ')+'</p><p>'+
   local('Research reference · ','研究参考 · ','研究參考 · ')+ccmusicLink+

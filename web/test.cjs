@@ -795,7 +795,7 @@ async function sampleTests(p){
     const thumb=document.createElement('canvas');
     thumb.width=48;thumb.height=24;
     const frames=new Set();
-    for(const name of ['hills','sail','koi','bamboo','lanterns','silk','cursive']){
+    for(const name of ['hills','sail','koi','bamboo','plum','silk','cursive']){
       $('visualModes').querySelector('[data-scene="'+name+'"]').click();
       if(studioScrolls[name]){
         await loadStudioScroll(name);
@@ -811,7 +811,8 @@ async function sampleTests(p){
   assert.ok(await p.evaluate(()=>{
     const c=$('visualCanvas');
     const corner=c.getContext('2d').getImageData(0,0,c.width*.22,c.height*.23).data;
-    return corner.some((v,i)=>i%4===0&&v>205);
+    const peak=corner.reduce((max,v,i)=>i%4===0?Math.max(max,v):max,0);
+    return peak>80&&peak<175;
   }));
   const waveChanges=()=>{
     const c=$('visualCanvas'),ctx=c.getContext('2d');

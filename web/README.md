@@ -69,11 +69,11 @@ Click the waveform icon next to **Download** to open the visualizer. You can swi
 
 | Scene | What to watch |
 |---|---|
-| Moonrise | Bass lifts the moon above Mi Youren’s hills. High notes lift a flock of birds and start ripples farther to the right. |
-| Wu Gorge | The boat pitches as waves pass from bow to stern. Strong attacks throw spray above the painted rapids. |
-| Ink Shoal | Two painted fish and a smaller red companion turn and scatter with each pluck. |
-| Snow Bamboo | Low notes bend the lower branches. High notes shake snow loose near the canopy. |
-| Night Parade | The dancers step and leap in sequence. Pitch moves the lantern light across the procession and its shadows. |
+| Moonrise | A lamp-lit skiff trails a broken wake across the river. Bass lifts the moon above Mi Youren’s hills and high notes lift the birds. |
+| Wu Gorge | Low notes send a swell from bow to stern. Strong attacks throw spray where the boat meets the rapids. |
+| Ink Shoal | Two painted fish and a smaller red companion quicken with each pluck. Watch a turn travel from head to tail. |
+| Snow Bamboo | The melody steers the snowfall, and stronger accents send gusts across the grove. Pale stems sway behind the darker branches as they shake snow from their leaves. |
+| Plum Blossom | A breeze follows the melody through Wang Shishen’s plum tree. Accents bend the flowering twigs and lift loose petals, which turn and drift as the wind changes. |
 | Seven Strings | Pitch chooses which silk strings vibrate on the guqin. The thirteen inlays mark the harmonics. |
 | Cursive | Zhu Yunming’s script appears down the page, one column at a time from right to left. Fresh ink dries from red to black. Silence holds the brush still. |
 | Waveform | The gold line shows 25 milliseconds of the mix with automatic vertical scaling. Delayed samples fan out behind it in fine threads that spread on each attack. The RMS reading gives the level in dBFS. |
@@ -326,7 +326,7 @@ Six Studio scenes use [open access](https://www.clevelandart.org/open-access) im
 | Wu Gorge | Xie Shichen, [Clouds and Waves at the Wu Gorge](https://www.clevelandart.org/art/1968.213), c. 1547–67 | Leonard C. Hanna Jr. Fund, 1968.213, lower detail |
 | Ink Shoal | Bada Shanren, [Fish and Rocks](https://www.clevelandart.org/art/1953.247), mid- to late 1600s | John L. Severance Fund, 1953.247 |
 | Snow Bamboo | Hong Fan, [Bamboo in Snow](https://www.clevelandart.org/art/2023.161), 1818 | Severance and Greta Millikin Purchase Fund, 2023.161, upper detail |
-| Night Parade | Yan Hui, [The Lantern Night Excursion of Zhong Kui](https://www.clevelandart.org/art/1961.206), late 1200s–early 1300s | Mr. and Mrs. William H. Marlatt Fund, 1961.206, details 8–12 |
+| Plum Blossom | Wang Shishen, [Plum Blossoms](https://www.clevelandart.org/art/1985.366), probably 1739 | The Kelvin Smith Collection, given by Mrs. Kelvin Smith, 1985.366, central detail |
 | Cursive | Zhu Yunming, [Retreat on an Autumn Day, in Cursive Script](https://www.clevelandart.org/art/2025.192), 1523 | Gift of the Gracious Pine Studio Collection, 2025.192, details 9–11 |
 
 

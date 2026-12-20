@@ -6,7 +6,7 @@ const studioScrolls={
   sail:{files:['scrolls/1968.213.webp']},
   koi:{files:['bada-1953.247.jpg']},
   bamboo:{files:['scrolls/2023.161.webp']},
-  lanterns:{files:[8,9,10,11,12].map(i=>'scrolls/1961.206-'+i+'.webp')},
+  plum:{files:['scrolls/1985.366.webp']},
   cursive:{files:[9,10,11].map(i=>'scrolls/2025.192-'+i+'.webp')}
 };
 function loadStudioScroll(name){
@@ -88,6 +88,31 @@ function createStudioPaintings(ctx,width,height){
     const boatMask=boat.getContext('2d');
     boatMask.globalCompositeOperation='destination-in';
     boatMask.fill(new Path2D('M5 22L7 15L11 9L16 19L24 21L26 15L55 13L70 8Q55 23 15 26Z'));
+    // Keep the original ochre wash under the gunwale. Fine ink lines
+    // restore the reed canopy and the raised bow at video resolution.
+    const skiff=surface(228,88),pen=skiff.getContext('2d');
+    pen.scale(2,2);pen.translate(57,31);
+    pen.globalAlpha=.5;pen.drawImage(boat,-53,-24,106,37);pen.globalAlpha=1;
+    pen.fillStyle='#101e19';pen.strokeStyle='#bc8c54';pen.lineWidth=.84;
+    const hull=new Path2D('M-46-4Q-9 3 47-11Q39-1 24 2Q-5 6-36 3Z');
+    pen.fill(hull);pen.stroke(hull);
+    pen.fillStyle='#482d1e';
+    const hood=new Path2D('M-19-3Q-16-15-9-15L10-17Q18-17 21-6L-8-2Z');
+    pen.fill(hood);pen.stroke(hood);
+    pen.fillStyle='#14201b';pen.fill(new Path2D('M-18-3Q-14-23-7-3Z'));
+    for(let j=0;j<7;j++){
+      const x=4*j-9,y=-16-j*.3;
+      pen.strokeStyle=j%3?'#cc8a4073':'#f4bf75a8';
+      pen.beginPath();pen.moveTo(x,y);pen.quadraticCurveTo(x+5,y+3,x+6,y+11);pen.stroke();
+    }
+    pen.strokeStyle='#d9a25e';
+    pen.stroke(new Path2D('M-47-5Q-4 1 47-12L50-14M-34-4L-37-21L-31-21V-17'));
+    // Let a little of the water show through the dry brush.
+    develop(skiff,(p,i,x,y)=>{
+      const grain=random(i);
+      p[i+3]*=.34+.64*grain+.18*sin(.18*x+.05*y);
+      p[i]+=22*grain;p[i+1]+=12*grain;
+    });
     return (t,flow,level,bands,hits,{beat,bass,mid,air,pitch,travel})=>{
       const from=(1750-span)*(.68+.316*cos(travel*.33+t*.072));
       const foreground=(1750-span)*(.56+.428*cos(travel*.39+t*.1));
@@ -122,7 +147,14 @@ function createStudioPaintings(ctx,width,height){
         ctx.quadraticCurveTo(5,-5*flap,10,-4*flap+1);
         ctx.quadraticCurveTo(6,-4*flap,0,1.5);ctx.fill();ctx.restore();
       }
-      const bx=w*(.4+.298*sin(travel*.42+t*.095)),by=290+3*sin(3*t)-7*beat;
+      // Travel downstream continuously. Sample a long swell at both ends
+      // of the hull. Their mean is the waterline, their difference the pitch.
+      const bx=(w*.32+68+10*t+9*flow+6*travel)%(w+136)-68;
+      const phase=t*1.28+travel*.32;
+      const swellAt=x=>2.2*sin(phase-x*.021)+1.1*sin(phase*.63+x*.043);
+      const bow=swellAt(bx+41),stern=swellAt(bx-41);
+      const by=292+(bow+stern)*.5+6*sin(phase*.18);
+      const pitchBoat=Math.atan2(bow-stern,82);
       const deep=360-shore;
       ctx.fillStyle='#071f22';ctx.fillRect(0,shore,w,deep);
       for(let i=0;i<deep;i++){
@@ -146,10 +178,10 @@ function createStudioPaintings(ctx,width,height){
       for(const hit of hits){
         const age=(t-hit.time)/2.4;
         const x=w*(.08+hit.pitch*.84);
-        ctx.globalAlpha=(1-age)**2*(.6+hit.power*.4);
+        ctx.globalAlpha=(1-age)**2*(.29+hit.power*.4);
         ctx.strokeStyle='#fdd490';ctx.lineWidth=1.45-age;
         for(let i=0;i<4;i++){
-          const r=Math.sqrt(age)*(122+hit.power*165)-i*14;
+          const r=Math.sqrt(age)*(97+hit.power*121)-i*14;
           if(r<=0)continue;
           const y=265+random(hit.time+hit.track)*68;
           ctx.beginPath();
@@ -159,13 +191,31 @@ function createStudioPaintings(ctx,width,height){
         }
       }
       ctx.globalAlpha=1;
-      ctx.save();ctx.translate(bx,by);ctx.rotate(-.09*beat+.04*sin(3*t));ctx.scale(1.3,1.3);
-      ctx.drawImage(boat,-40,-21,82,31);ctx.restore();
-      disc(bx-38,by-8,1.3+beat*2.3,'#ff8a37');
-      for(let j=0;j<9;j++){
-        ctx.fillStyle='#ef9a52ac';
-        ctx.fillRect(bx-40+4*sin(j*3-t*2),by+3+1.8*j,3+sin(j+t)*2+level*6,.7);
+      // A low broken wake trails the stern and disperses into the silk.
+      const trail=by+3-37*pitchBoat;
+      for(let j=0;j<32;j++){
+        const u=(random(j)+t*.45+travel*.15)%1;
+        const y=trail+(j%2?1:-1)*u*7+1.4*sin(j+phase*2);
+        ctx.fillStyle='#eed8a2';ctx.globalAlpha=(1-u)*(.19+.35*random(j+25));
+        ctx.fillRect(bx-33-82*u,y,3+16*random(j+14),.67);
       }
+      // Reflect the same hull in short strips, breaking the lantern light
+      // at the surface. The lamp and its reflection share the boat's roll.
+      for(let j=0;j<20;j++){
+        const shimmer=sin(j*1.6+phase*2)*(.6+j*.28);
+        ctx.globalAlpha=.39*(1-j/20);
+        ctx.drawImage(skiff,0,66-j*3,228,3,bx-57+shimmer,by+4+j,114,1.15);
+        ctx.fillStyle='#ffb446';ctx.globalAlpha=(1-j/20)*(.42+.24*beat);
+        ctx.fillRect(bx-34+shimmer*1.66,trail+3+j,2+5*random(j+51),.85);
+      }
+      ctx.globalAlpha=1;
+      ctx.save();ctx.translate(bx,by);ctx.rotate(pitchBoat);
+      ctx.drawImage(skiff,-57,-31,114,44);
+      ctx.beginPath();ctx.moveTo(-24,-7);ctx.lineTo(-49,4+1.4*sin(phase));
+      ctx.lineWidth=.85;ctx.strokeStyle='#b68c58b5';ctx.stroke();
+      disc(-31,-15,2.6+beat*.54,'#df5a21d9');
+      disc(-31,-15,1.4+beat*.62,'#ffdb80');
+      ctx.restore();
     };
   }
 
@@ -195,95 +245,115 @@ function createStudioPaintings(ctx,width,height){
       paper[k+1]=10+v*(69+blue*145);
       paper[k+2]=22+v*(23+blue*171);
     }
-    // A rigid hull surrounded by a yielding fringe of foam. Sample the
-    // boat and the moving water from the same plate, so there is no second
-    // outline left at the original position when the prow pitches up.
-    const hull=new Path2D('M346 551Q358 500 414 529L479 522L558 564L662 584L675 252L714 260L707 594L776 654L812 693Q765 747 570 697Q374 669 346 551Z');
-    pen.fillStyle='#000';pen.fillRect(0,0,W,H);
-    pen.strokeStyle=pen.fillStyle='#fff';pen.lineJoin='round';
-    for(let j=10;j>0;j--){
-      pen.lineWidth=j*16;pen.globalAlpha=.16;pen.stroke(hull);
+    // Cut out the junk, including the rigging, oars and pennant. Move
+    // this as one rigid piece over the river, keeping the cliff still.
+    const hull=new Path2D(
+      'M337 544Q355 502 429 537L442 521L468 528L456 551L510 564L570 557'+
+      'L593 519L663 503L718 497L699 578L687 596Q743 604 737 643L766 649'+
+      'L816 700Q788 750 623 733C482 705 339 701 337 544Z');
+    const mast=new Path2D('M663 507L684 254L692 254L691 290Q712 283 750 282Q719 298 691 306L678 504Z');
+    const ropes=new Path2D('M665 315L709 275M686 300Q705 417 644 510M687 301Q747 446 691 505');
+    const oars=new Path2D('M514 646L393 678M630 672L533 714M646 704L616 738M710 684L771 739M781 680L847 743');
+    const junk=surface(W,H),ink=junk.getContext('2d');
+    ink.lineJoin='round';
+    for(let j=5;j>=1;j--){
+      ink.globalAlpha=.32;ink.lineWidth=3*j;ink.stroke(hull);
     }
-    pen.globalAlpha=1;pen.fill(hull);
-    const weight=pen.getImageData(0,0,W,H).data;
-    const hullPixels=[],riverPixels=[];
-    const phaseAt=new Uint8Array(W*H),depth=new Uint8Array(W*H);
+    ink.globalAlpha=1;ink.fill(hull);ink.fill(mast);
+    ink.lineWidth=3;ink.stroke(ropes);ink.lineWidth=6;ink.stroke(oars);
+    const cut=ink.getImageData(0,0,W,H).data;
     const pixels=new Uint32Array(paper.buffer);
     src.set(pixels);
+    pen.putImageData(frame,0,0);
+    ink.globalCompositeOperation='source-in';ink.drawImage(plate,0,0);
+    const boat=crop(junk,324,240,548,520);
+    const phaseAt=new Uint8Array(W*H),riverPixels=[];
+    const steps=[1,-1,W,-W];
     for(let y=20;y<H-20;y++){
       for(let x=16;x<W-16;x++){
         const i=y*W+x;
-        if(weight[i*4]){
-          hullPixels.push(i);
-          depth[i]=weight[i*4];
-        }else if(mask[i*4]){
-          riverPixels.push(i);
-          depth[i]=mask[i*4];
+        // Refill the narrow areas the moving boat can uncover with nearby
+        // rock or foam from the same side of the silhouette.
+        if(cut[4*i+3]>188){
+          findEdge:for(let d=1;d<=30;d++){
+            for(const step of steps){
+              const near=i+step*d;
+              if(cut[near*4+3]>188)continue;
+              const reflected=near+step*d;
+              pixels[i]=src[cut[reflected*4+3]>188?near:reflected];
+              break findEdge;
+            }
+          }
         }
+        if(!mask[i*4])continue;
+        riverPixels.push(i);
         phaseAt[i]=Math.round(.83*y+.55*x+14*sin(y*.034+x*.026)+6*sin(x*.043));
       }
     }
-    const river=new Uint32Array(riverPixels),boat=new Uint32Array(hullPixels);
-    const dx=new Float32Array(H),dy=new Float32Array(W);
-    // The torrent descends from the upper left and curves along the bank.
+    src.set(pixels);
+    const river=new Uint32Array(riverPixels);
     const across=new Float32Array(H),down=new Float32Array(H);
     for(let y=0;y<H;y++){
       const bend=clamp((y-265)/563)*PI/2;
       across[y]=sin(bend);down[y]=cos(bend);
     }
     const dye=new Uint8Array(256),current=new Float32Array(256);
-    return (t,flow,level,bands,hits,{beat,bass,air,travel})=>{
-      const phase=t*2+travel*5;
-      // The bow climbs first. As the wave passes, the stern follows it
-      // and the mast swings through the vertical in the opposite direction.
-      let tilt=sin(phase)*.021,heave=cos(phase)*4;
-      for(const hit of hits){
-        const age=t-hit.time;
-        const force=hit.power*Math.exp(-age*3.5);
-        tilt+=sin(age*9.8)*force*.16;
-        heave+=sin(age*8.4)*force*37;
-      }
-      tilt=.09*Math.tanh(tilt*11);heave=23*Math.tanh(heave/23);
-      for(let y=0;y<H;y++)dx[y]=tilt*(y-624)-bass*13;
-      for(let x=0;x<W;x++)dy[x]=heave-tilt*(x-564);
+    return (t,flow,level,bands,hits,{beat,air,travel})=>{
+      const phase=t*2.5+travel*1.6;
       for(let i=0;i<256;i++){
         const a=i*tau/256;
-        current[i]=(sin(3*a-phase)+.43*sin(7*a-phase*1.73))*(2.2+6*level+4*beat);
+        current[i]=(sin(3*a-phase)+.43*sin(7*a-phase*1.73))*(2.2+4*level+1.8*beat);
         const light=clamp((sin(5*a-2*phase)+.54*sin(13*a-3*phase)-.48+beat)*.69);
         dye[i]=Math.round(light*15);
       }
       for(let j=0;j<river.length;j++){
-        const i=river[j],k=phaseAt[i],d=depth[i];
+        const i=river[j],k=phaseAt[i],d=mask[i*4];
         const shift=current[k]*d/255,y=i/W|0;
         const sample=src[i+Math.round(shift*across[y])+Math.round(shift*down[y])*W];
         pixels[i]=sample+(dye[k]*d>>8)*0x020202;
       }
-      for(let j=0;j<boat.length;j++){
-        const i=boat[j],x=i%W,y=i/W|0,f=depth[i]/255;
-        const wash=current[phaseAt[i]]*(1-f)*mask[i*4]/255;
-        const sx=Math.round(dx[y]*f+wash),sy=Math.round(dy[x]*f+wash);
-        pixels[i]=src[i+sx+sy*W];
-      }
       pen.putImageData(frame,0,0);
-      const dh=Math.min(872,W*360/w)*(.925+.073*cos(travel*.53)),dw=dh*w/360;
-      const left=(W-dw)*(.45+.24*sin(travel*.43)),top=Math.min(880-dh,565-dh*.5);
+      const dh=Math.min(872,W*360/w)*(.927+.048*cos(travel*.31)),dw=dh*w/360;
+      const left=(W-dw)*(.45+.22*sin(travel*.28)),top=Math.min(880-dh,565-dh*.5);
       ctx.translate(-left*360/dh,-top*360/dh);ctx.scale(360/dh,360/dh);
       ctx.drawImage(plate,0,0);
-      // Spray flies away from the two ends of the boat at different angles.
+      // A crest reaches the bow first, then the stern. Bass notes add
+      // momentum over a few tenths of a second and decay into the swell.
+      function swell(delay){
+        const a=t-delay;
+        let y=5.3*sin(2.1*a+flow*.58)+2.7*sin(3.72*a+.7);
+        for(const hit of hits){
+          const age=a-hit.time;
+          if(age<=0)continue;
+          const push=hit.power*(1.1-hit.pitch*.84);
+          y-=push*80*age*Math.exp(-age*3.1)*sin(age*4.2);
+        }
+        return 13*Math.tanh(y/13);
+      }
+      const bow=swell(0),stern=swell(.47);
+      ctx.translate(575+6*sin(t*.84+flow*.43),635+(bow+stern)/2);
+      ctx.rotate(Math.atan2(stern-bow,431));ctx.translate(-575,-635);
+      ctx.drawImage(boat,324,240);
+      // Fine broken edges of foam travel along the waterline, with the
+      // highest spray where the upstream end meets a wave.
+      for(let j=0;j<59;j++){
+        const u=(random(j)+phase*.077)%1;
+        const x=351+435*u*u,y=570+154*(1-(1-u)**3)+random(j+84)*14;
+        ctx.globalAlpha=(.29+.42*beat)*sin(PI*u);
+        ctx.strokeStyle='#e8f1d9';ctx.lineWidth=1+random(j+11)*1.8;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+6,y-6,x+13,y-2);ctx.stroke();
+      }
       for(const hit of hits){
         const age=t-hit.time;
-        if(age>.82)continue;
-        const side=hit.pitch>.58?1:-1;
-        const bow=side===1?790:360,root=side===1?693:583;
-        const power=(.49+hit.power)*(.78+.53*air);
-        ctx.globalAlpha=(1-age/.82)**1.7;
-        for(let j=0;j<86;j++){
-          const seed=hit.time+j;
-          const x=bow+13*bass+side*(random(seed+66)*58+age*random(seed)*259);
-          const y=root-dy[bow]+age*(454*age-power*(85+random(seed+131)*370));
-          if(y>root+31)continue;
-          const r=1+random(seed+109)**4*5;
-          disc(x,y,r,'#fff6d9');
+        if(age>.62)continue;
+        ctx.globalAlpha=.81*(1-age/.62)**1.4;
+        for(let j=0;j<44;j++){
+          const seed=hit.time+j,base=random(seed);
+          const x=346+base*32+age*(random(seed+66)-.56)*164;
+          const speed=(.56+hit.power+.26*air)*(48+random(seed+131)*166);
+          const y=568+base*55+age*(508*age-speed);
+          if(y>603+base*55)continue;
+          disc(x,y,.68+random(seed+109)**4*2.6,'#eef5e1');
         }
       }
     };
@@ -308,44 +378,103 @@ function createStudioPaintings(ctx,width,height){
     }
     const large=lift(597,275,166,77,'M0 53L21 26L15 0L50 21L107 12L166 36V63L98 77L50 55L0 55Z');
     const small=lift(492,320,101,49,'M0 37L41 20L101 0V21L46 49H10Z');
-    const red=crop(large,0,0,166,77);
-    const tint=red.getContext('2d');tint.globalCompositeOperation='source-in';
-    tint.fillStyle='#bf3718';tint.fillRect(0,0,166,77);
     develop(page,(p,i,x,y,g)=>{
       const l=clamp((g-64)/133);
       p[i]=21+218*l;p[i+1]=34+195*l;p[i+2]=31+170*l;
     });
-    // Bend the spine toward the tail, interpolating the ink between
-    // adjacent rows so no gaps open up when the fish turns.
-    function swimmer(body){
-      const width=body.width,height=body.height;
-      const c=surface(width,height+32),pen=c.getContext('2d');
-      const a=body.getContext('2d').getImageData(0,0,width,height).data;
-      const frame=pen.createImageData(width,c.height);
-      return (x,y,scale,angle,beat)=>{
-        ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
-        frame.data.fill(0);
-        for(let j=0;j<width;j++){
-          const tail=body===small?j/width:1-j/width;
-          const dy=16+width*.065*tail**2*sin(beat-5*tail),mix=dy%1;
-          for(let k=0;k<height;k++){
-            const u=4*(j+k*width),v=u+4*width*Math.floor(dy);
-            frame.data[v]=a[u];frame.data[v+1]=a[u+1];frame.data[v+2]=a[u+2];
-            frame.data[v+3]=a[u+3]*(1-mix)+(k?a[u-4*width+3]*mix:0);
+    // Swim in depth. Each rib takes the heading the nose had a little
+    // earlier, so a turn runs down the spine and the back stays uppermost.
+    function swimmer(body,length,reach,depth,offset,speed,color=[7,24,20]){
+      const b=body.width,h=body.height;
+      const ink=body.getContext('2d').getImageData(0,0,b,h).data;
+      const tile=surface(2*b+6,h+58),pen=tile.getContext('2d');
+      const frame=pen.createImageData(tile.width,tile.height),p=frame.data;
+      const scale=length/b*Math.min(1,w/640);
+      const radius=w*reach,lag=scale*b/radius;
+      // Wrap the ink around a cross-section taken from the back and belly
+      // in each column. Both flanks meet at the edges and at the mouth.
+      const outline=new Float32Array(b*h);
+      for(let i=0;i<b;i++){
+        let top=h,bottom=0;
+        for(let j=0;j<h;j++){
+          if(ink[(j*b+i)*4+3]<64)continue;
+          top=Math.min(top,j);bottom=j;
+        }
+        for(let j=top;j<bottom;j++){
+          outline[j*b+i]=Math.sqrt((j-top)*(bottom-j))*.58;
+        }
+      }
+      // Dry brush gaps belong to the pigment, not the contour of the fish.
+      const thickness=new Float32Array(b*h);
+      for(let j=0;j<h;j++){
+        for(let i=0;i<b;i++){
+          let sum=0;
+          for(let k=Math.max(0,i-5);k<=Math.min(b-1,i+5);k++){
+            sum+=outline[j*b+k]*(6-Math.abs(i-k));
+          }
+          thickness[j*b+i]=sum/36;
+        }
+      }
+      function imprint(x,y,alpha){
+        const px=Math.floor(x),py=Math.floor(y);
+        const dst=4*(py*tile.width+px);
+        for(let r=0;r<2;r++){
+          for(let q=0;q<2;q++){
+            const at=dst+4*(r*tile.width+q);
+            const cover=alpha*(1-Math.abs(x-px-q))*(1-Math.abs(y-py-r));
+            p[at]=color[0];p[at+1]=color[1];p[at+2]=color[2];
+            p[at+3]+=cover;
           }
         }
+      }
+      return (t,travel,flow,slide)=>{
+        // Time and accumulated sound energy can only advance the fish.
+        // A fading attack thus slows a swimmer without pulling it backwards.
+        const a=offset+speed*(t*.22+travel*.41+flow*.17);
+        const beat=t*5.4+travel*7+offset*8;
+        const x=w*.5+radius*sin(a)-slide*.3;
+        const y=depth+23*cos(a)+12*sin(2*a+offset)+5*sin(travel*.89+offset);
+        p.fill(0);
+        let sx=b+3;
+        for(let k=0;k<b;k++){
+          const u=k/(b-1),angle=a-lag*u;
+          const yaw=Math.atan2(.47*sin(angle),cos(angle));
+          const stroke=sin(beat-5*u)*u*u;
+          const heading=cos(yaw+stroke*.52);
+          // Round the flank towards the viewer. Both sides become visible
+          // briefly when the nose points directly into or out of the page.
+          const flank=sin(yaw)*clamp((.82-u)*6);
+          const facing=clamp(.5+heading*.94);
+          const sy=29+h/2+u*(6*sin(2*a+offset)+17*sin(a))+stroke*b*.046;
+          const col=body===small?k:b-1-k;
+          // The original two brush drawings face opposite ways, with
+          // their noses a little below the center of each crop.
+          const center=body===small?38-27*u:48-12*u;
+          for(let j=0;j<h;j++){
+            const alpha=ink[4*(j*b+col)+3];
+            if(!alpha)continue;
+            const y=sy+j-center;
+            const side=flank*thickness[j*b+col];
+            if(facing>0)imprint(sx+side,y,alpha*facing);
+            if(facing<1)imprint(sx-side,y,alpha*(1-facing));
+          }
+          sx-=heading;
+        }
         pen.putImageData(frame,0,0);
-        ctx.drawImage(c,-width/2,-c.height/2);
+        const size=scale*(1+.092*cos(a));
+        ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+        ctx.globalAlpha=.89+.11*cos(a);
+        ctx.drawImage(tile,-b-3,-tile.height/2);
         ctx.restore();
       };
     }
-    const lead=swimmer(large),follow=swimmer(small),young=swimmer(red);
-    const span=Math.min(1220,418*w/360);
-    return (t,flow,level,bands,hits,{travel,beat,bass,air,pitch})=>{
-      const phase=t*.23+travel*1.03;
-      const slide=34*sin(phase*.39);
+    const lead=swimmer(large,119,.17,174,.38,1);
+    const follow=swimmer(small,75,.184,273,3.28,.86);
+    const young=swimmer(large,66,.154,227,-.64,1.12,[191,55,24]);
+    const span=Math.min(1160,418*w/360);
+    return (t,flow,level,bands,hits,{travel})=>{
+      const slide=21*sin(travel*.21);
       ctx.drawImage(page,610-span*.5+slide,0,span,418,0,0,w,360);
-      const size=Math.min(1,w/713);
       // Ink spreads where a note breaks the surface. Open circles dissipate
       // at different speeds; the leading edge catches a little paper light.
       for(const hit of hits){
@@ -365,205 +494,431 @@ function createStudioPaintings(ctx,width,height){
         }
         ctx.restore();
       }
-      // A slow turn in the water becomes a dart as the bass enters. The
-      // fish seen end-on shorten; on the far side their tails bend away.
-      function circle(draw,j,turn,depth,base){
-        let dart=0;
-        for(const hit of hits){
-          const age=t-hit.time-j*.052;
-          if(age>0)dart+=hit.power*Math.exp(-age*3.6)*sin(age*7.7)*(hit.track===j?1.6:.76);
-        }
-        const a=phase*(j===1?-.84:1)+turn+dart*.37;
-        const x=w*(.515+.164*depth*sin(a))-.36*slide;
-        const y=211-(pitch-.5)*57-(57+25*bass)*depth*cos(a)+22*dart;
-        const heading=cos(a);
-        const direction=Math.atan2(sin(a)*.66,heading);
-        const bend=.21*sin(a*2+flow)-.38*dart;
-        ctx.save();ctx.translate(x,y);ctx.rotate(direction+bend*heading);
-        ctx.scale(.65+.35*Math.abs(heading),1);
-        draw(0,0,base*size*(1+.15*cos(a)),0,t*4.7+travel*11+j+beat+air);
-        ctx.restore();
-      }
-      circle(follow,1,PI+.36,1.17,.97);
-      circle(lead,0,-.4,.87,1);
-      circle(young,2,-1.46,.62,.54);
+      follow(t,travel,flow,slide);
+      young(t,travel,flow,slide);
+      lead(t,travel,flow,slide);
     };
   }
 
-  // Snow sits on the upper edges of Hong Fan's bamboo. The image is split
-  // by ink density so the foreground leaves move independently in a gust.
+  function createBreeze(){
+    const wind=new Float32Array(17),gusts=[];
+    // A chord sends one gust across the painting. Keep its direction as it
+    // travels, so a new phrase can turn the wind first at the far edge.
+    function update(t,hits,travel,flow,air,bass){
+      while(gusts.length&&t-gusts[0].time>2.4)gusts.shift();
+      const phase=.73*travel+.42*flow+.55;
+      const latest=gusts.at(-1)?.time??-1;
+      for(let i=0;i<hits.length;){
+        const {time}=hits[i];
+        if(time<=latest){i++;continue;}
+        let energy=0,weighted=0;
+        while(i<hits.length&&hits[i].time===time){
+          const {pitch,power}=hits[i++];
+          energy+=power*power;weighted+=pitch*power*power;
+        }
+        if(!energy)continue;
+        const pitch=weighted/energy,power=Math.sqrt(energy);
+        // Follow the register of this phrase. A low instrument can then
+        // turn the breeze with the same intervals as a high one.
+        const previous=gusts.at(-1);
+        const change=(previous?.center??.54)-pitch;
+        const center=previous?pitch+.78*change:pitch;
+        const direction=Math.tanh(1.7*(2.8*change-sin(phase)));
+        const force=direction*power*(.8+.48*bass+.28*air);
+        gusts.push({time,pitch,center,power,force,crossing:.61-.24*clamp(power)});
+      }
+      for(let i=0;i<wind.length;i++){
+        const u=i/16;
+        let pressure=0;
+        for(const gust of gusts){
+          const a=ageAt(gust,t,u);
+          if(a>0)pressure+=gust.force*a*12*Math.exp(-(3.4+1.6*gust.pitch)*a);
+        }
+        wind[i]=185*Math.tanh(.82*pressure)-(32*air+17*bass)*sin(phase+.53*u)
+          +12*sin(t*1.38)*sin(u*3+travel);
+      }
+    }
+    function ageAt(gust,t,u){
+      return t-gust.time-(gust.force>0?u:1-u)*gust.crossing;
+    }
+    function sample(u){
+      const x=clamp(u)*15.999,i=Math.floor(x);
+      return wind[i]+(wind[i+1]-wind[i])*(x-i);
+    }
+    return {gusts,wind,update,ageAt,sample};
+  }
+
+  // Integrate in small steps. A branch keeps bending through a lull,
+  // then rebounds a little past its resting angle.
+  function spring(branch,target,rate,dt){
+    for(let elapsed=0;elapsed<dt;elapsed+=1/90){
+      const step=Math.min(1/90,dt-elapsed);
+      branch.velocity+=step*rate*(rate*(target-branch.bend)-1.15*branch.velocity);
+      branch.bend+=step*branch.velocity;
+    }
+  }
+
+  // Hong Fan's grove. Follow the joints up from the roots: each spray
+  // bends at its own node and carries the next node with it.
   function snow([image]){
-    const W=image.width,H=image.height;
-    const back=crop(image,0,0,W,H),near=crop(image,0,0,W,H);
-    develop(back,(p,i,x,y,g)=>{
-      const l=clamp((Math.max(117,g)-83)/122);
-      p[i]=52+184*l;p[i+1]=84+159*l;p[i+2]=88+145*l;
+    const W=image.width,H=image.height,k=W/1152;
+    const grain=crop(image,122,956,180,152).getContext('2d').getImageData(0,0,180,152).data;
+    // Keep the grain still behind both layers of ink. Preserve the white
+    // strokes of snow as well as the grey leaves in the distant wash.
+    const mist=y=>.65-.16*(1-y/H)**2;
+    const paper=develop(surface(W,H),(p,i,x,y)=>{
+      const u=Math.abs(x%359-179),v=Math.abs(y%303-151);
+      const l=mist(y)+(grain[4*(v*180+u)+1]-153)*.006;
+      p[i]=40+197*l;p[i+1]=79+165*l;p[i+2]=86+154*l;p[i+3]=255;
     });
-    develop(near,(p,i,x,y,g)=>{
+    const farInk=develop(crop(image,0,0,W,H),(p,i,x,y,g)=>{
+      const l=clamp((g-78)/127);
+      p[i]=40+197*l;p[i+1]=79+165*l;p[i+2]=86+154*l;
+      p[i+3]=255*clamp((g-90)/37)*clamp((Math.abs(l-mist(y))-.018)*14);
+    });
+    const nearInk=develop(crop(image,0,0,W,H),(p,i,x,y,g)=>{
       const l=clamp((g-36)/139);
       p[i]=3+139*l;p[i+1]=23+152*l;p[i+2]=20+139*l;
-      p[i+3]=255*clamp((156-g)/43);
+      p[i+3]=255*clamp((127-g)/32);
     });
-    const size=Math.min(H-40,(W-161)*360/w),span=w*size/360;
-    const left=W-span-28,top=(H-size)*.49;
-    // Separate three clusters along the white spaces in the painting, so
-    // each branch can spring back around its attachment to the stalk.
-    function cluster(path,hingeX,hingeY){
-      const leaves=crop(near,0,0,W,H),pen=leaves.getContext('2d');
-      pen.globalCompositeOperation='destination-in';
-      pen.fill(new Path2D(path));
-      return {leaves,hingeX,hingeY};
+    const size=Math.min(H-104,(W-206)*360/w),span=w*size/360;
+    const left=(W-span-109)/k,top=(H-size)*.49/k,scale=360*k/size;
+    // Work in scroll coordinates. The final pairs mark the upper edges of
+    // leaves where snow collects and from which wind can lift loose powder.
+    function fan(x,y,parent,flex,box,outline,ledges){
+      const [l,u,b,h]=box,tile=surface(b*k,h*k),pen=tile.getContext('2d');
+      pen.scale(k,k);pen.translate(-l,-u);
+      const mask=new Path2D(outline);
+      pen.clip(mask);
+      pen.drawImage(ledges?nearInk:farInk,0,0,W/k,H/k);
+      pen.globalCompositeOperation='destination-out';
+      pen.globalAlpha=.24;
+      for(let j=1;j<=6;j++){pen.lineWidth=j*5;pen.stroke(mask);}
+      return {x,y,parent,flex,box,tile,ledges};
     }
-    const sprays=[
-      cluster('M0 0H1520L1150 298L915 376L469 403L0 578Z',934,414),
-      cluster('M0 578L469 403L915 376L1150 298L1440 1344H0Z',1075,1080),
-      cluster('M1520 0H1728V1344H1440L1150 298Z',1674,1222)
+    const grove=[
+      fan(745,874,-1,.022,[310,0,511,896],
+        'M339 0H689L741 355L688 439L784 686L821 896H310L393 608L552 524L476 287L405 259Z'),
+      fan(491,269,0,-.026,[64,236,474,433],
+        'M64 417L303 239L441 252L500 264L538 355L459 507L363 669L163 578Z'),
+      fan(293,-96,-1,-.031,[0,0,397,240],
+        'M0 0H397L346 142L134 240L0 218Z'),
+      fan(927,878,-1,.014,[634,0,379,896],
+        'M665 0H951L987 267L854 426L1013 896H839L634 456L705 327Z'),
+      fan(1086,865,-1,.019,[803,0,349,896],
+        'M913 0H1152V896H977L803 412L959 290Z')
     ];
-    return (t,flow,level,bands,hits,{beat,bass,air,travel})=>{
-      ctx.drawImage(back,left,top,span,size,0,0,w,360);
-      const fall=28*t+travel*119;
-      const wind=travel*94+flow*82;
-      function flakes(start,end){
-        for(let i=start;i<end;i++){
-          const d=random(i+812)**3,rate=.61+d;
-          const y=(random(i)*415+fall*rate)%415-26;
-          const x=(w*random(i+413)-wind*rate+21*sin(t*rate+i)+18*sin(y*.018+travel))%w;
-          const b=i<212?.39+d*.94:.68+2.48*d;
-          ctx.globalAlpha=.39+.61*random(i+91);
-          ctx.beginPath();
-          ctx.ellipse(x<0?x+w:x,y,b*.67,b*(1.16+beat*2),.63+air*.45,0,tau);
-          ctx.fillStyle='#fffff6';ctx.fill();
-        }
+    const stalks=[
+      fan(981,880,-1,.041,[690,625,346,271],
+        'M690 755L780 674L850 654L924 625L982 669L1036 896H690Z',[[783,689],[858,673],[935,683]]),
+      fan(855,654,0,.057,[481,409,457,286],
+        'M481 538L551 505L656 452L686 447L733 418L825 409L938 537L871 669L855 660L780 674L690 695L610 630Z',[[607,492],[686,464],[768,483],[830,542]]),
+      fan(725,450,1,.061,[398,220,418,288],
+        'M398 345L556 277L638 246L723 247L803 230L816 355L731 434L725 460L655 455L553 508L398 476Z',[[519,333],[574,292],[664,287],[723,283]]),
+      fan(640,262,2,.091,[346,0,463,310],
+        'M346 0H809V207L640 265L556 277L369 310Z',[[465,132],[540,87],[616,143]]),
+      fan(1029,850,-1,.052,[844,566,308,330],
+        'M844 652L946 566L1002 579L1152 570V896H1007L995 689L935 630Z',[[934,599],[1017,613],[1085,615]]),
+      fan(1005,573,4,.083,[824,257,328,329],
+        'M824 412L1024 351L1152 257V586L1001 581L940 562L916 490L847 480Z',[[925,429],[984,402],[1064,414],[1116,383]])
+    ];
+
+    const {gusts,wind,update,ageAt,sample}=createBreeze();
+    const flakes=[],powder=[],distant=245;
+    let last=0,nextShake=0;
+    function reset(t){
+      last=nextShake=t;
+      flakes.length=powder.length=gusts.length=0;
+      for(const s of [...grove,...stalks]){s.ax=s.x;s.ay=s.y;s.angle=s.bend=s.velocity=0;}
+      for(let i=0;i<304;i++){
+        const d=i<distant?.12+.43*random(i+811):.61+.39*random(i+811);
+        flakes.push({x:w*random(i+117),y:360*random(i),d,vx:0,vy:0,
+          speed:12+62*d,r:.32+2.12*d*d,phase:i*2.39,opacity:.42+.56*random(i+63)});
       }
-      flakes(0,212);
-      ctx.globalAlpha=1;
-      ctx.save();
-      ctx.scale(360/size,360/size);ctx.translate(-left,-top);
-      for(const [j,spray] of sprays.entries()){
-        let gust=0;
-        for(const hit of hits){
-          const age=t-hit.time-.09*j;
-          if(age<=0)continue;
-          const effect=1/(.56+Math.abs(2*hit.pitch-j));
-          gust+=effect*sin(age*(7+j))*Math.exp(-age*2.8)*hit.power;
+    }
+    function snowflakes(particles,start,end,t,dt,travel){
+      ctx.fillStyle='#fffff7';
+      for(let j=start;j<end;j++){
+        const f=particles[j],gust=sample(f.x/w);
+        // Let small flakes ride eddies while heavier flakes lag behind.
+        const swirl=sin(t*1.68+f.y*.023+f.x*.014+travel*.58);
+        const drift=sin(f.phase+t*(1.15+f.d));
+        const vx=(gust*(1+.3*swirl)+19*drift)*(.32+f.d);
+        const vy=f.speed+Math.abs(gust)*(.24*swirl-.14)+drift*7;
+        const drag=1-Math.exp(-dt*(6-3*f.d));
+        f.vx+=(vx-f.vx)*drag;f.vy+=(vy-f.vy)*drag;
+        f.x+=dt*f.vx;f.y+=dt*f.vy;
+        if(!f.end){
+          if(f.x<-10)f.x+=w+20;
+          if(f.x>w+10)f.x-=w+20;
+          if(f.y>370)f.y-=380;
+          if(f.y<-10)f.y+=380;
         }
-        const {leaves,hingeX,hingeY}=spray;
-        const lean=.041*cos(travel*3+j)*bass-.127*Math.tanh(gust*1.48)-.063*air;
-        ctx.save();ctx.translate(hingeX,hingeY);ctx.rotate(lean);
-        ctx.drawImage(leaves,-hingeX,-hingeY);ctx.restore();
+        const trail=Math.min(3.6,Math.hypot(f.vx,f.vy)*(f.end?.004:.009));
+        ctx.globalAlpha=f.opacity*(f.end?clamp((f.end-t)*1.55):.74+.26*clamp(Math.abs(gust)/110));
+        ctx.beginPath();
+        ctx.ellipse(f.x,f.y,f.r+trail,f.r,Math.atan2(f.vy,f.vx),0,tau);
+        ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+    function bamboo(layer,t,dt,hit){
+      ctx.save();ctx.scale(scale,scale);ctx.translate(-left,-top);
+      let shed,tip;
+      if(hit){
+        let closest=Infinity;
+        for(const s of stalks){
+          for(const point of s.ledges){
+            const x=(point[0]-left)*scale,y=(point[1]-top)*scale;
+            if(x<12||x>w-12||y<6||y>320)continue;
+            const score=Math.abs(y-(295-261*hit.pitch))+68*random(point[0]+hit.time);
+            if(score<closest){closest=score;shed=s;tip=point;}
+          }
+        }
+        nextShake=t+.57+.51*random(hit.time);
+      }
+      const far=layer===grove;
+      for(const s of layer){
+        const parent=layer[s.parent],a=parent?.angle||0;
+        const px=parent?s.x-parent.x:0,py=parent?s.y-parent.y:0;
+        const ax=parent?parent.ax+px*cos(a)-py*sin(a):s.x;
+        const ay=parent?parent.ay+py*cos(a)+px*sin(a):s.y;
+        const u=clamp((s.x-left)*scale/w);
+        let response=0;
+        for(const gust of gusts){
+          const age=ageAt(gust,t,u);
+          if(age<=0)continue;
+          const distance=Math.abs((s.y-170)/720-(1-gust.pitch));
+          response+=gust.force*sin(age*(3.6+38*Math.abs(s.flex)))*Math.exp(-age*2.35-2*distance);
+        }
+        const pressure=wind[Math.round(u*16)];
+        spring(s,s.flex*Math.tanh(pressure/195+response*1.36),(far?4:7)+64*Math.abs(s.flex),dt);
+        const angle=a+s.bend;
+        ctx.save();ctx.translate(ax,ay);ctx.rotate(angle);ctx.translate(-s.x,-s.y);
+        ctx.drawImage(s.tile,...s.box);ctx.restore();
+        if(s===shed&&dt>0){
+          const [x,y]=tip;
+          const dx=(x-s.x)*cos(angle)-(y-s.y)*sin(angle),dy=(x-s.x)*sin(angle)+(y-s.y)*cos(angle);
+          const vx=(ax-s.ax-(angle-s.angle)*dy)*scale/dt,vy=(ay-s.ay+(angle-s.angle)*dx)*scale/dt;
+          for(let j=0;j<9+clamp(hit.power)*11;j++){
+            const seed=t*31+j;
+            powder.push({x:(ax+dx-left)*scale+18*(random(seed)-.5),y:(ay+dy-top)*scale+3*random(seed+13),
+              vx:vx+pressure*.26+116*(random(seed+1)-.5),vy:vy-56*random(seed+2),speed:40+67*random(seed+3),
+              phase:seed,d:.55,r:.32+random(seed+6)**3*1.4,opacity:.91,end:t+1+random(seed+5)});
+          }
+        }
+        s.ax=ax;s.ay=ay;s.angle=angle;
       }
       ctx.restore();
-      // Shaken snow leaves a branch with its velocity, then falls under
-      // gravity. Higher pitches shake loose snow nearer the canopy.
-      for(const hit of hits){
-        const age=t-hit.time;
-        if(age>1.07)continue;
-        const x=w*(.49+.35*random(hit.track+hit.time)),y=254-217*hit.pitch;
-        ctx.globalAlpha=clamp(age*21)*(1-age/1.07);
-        for(let j=0;j<64;j++){
-          const seed=j+hit.time*114;
-          const dx=(random(seed)-.73)*(97+age*230);
-          const dy=age*(age*265-118*random(seed+71)*hit.power);
-          disc(x+dx-age*age*89,y+dy+23*random(seed+183),.43+random(seed+33)**4*2.2,'#fffdf0');
-        }
-      }
-      flakes(212,260);
+    }
+    return (t,flow,level,bands,hits,{travel,air,bass})=>{
+      if(!flakes.length||t<last||t-last>.35)reset(t);
+      const dt=Math.min(t-last,.08);
+      update(t,hits,travel,flow,air,bass);
+      ctx.drawImage(paper,left*k,top*k,span,size,0,0,w,360);
+      bamboo(grove,t,dt);
+      snowflakes(flakes,0,distant,t,dt,travel);
+      // Let a gust from the left reach the foreground leaves before
+      // shaking powder loose on the right.
+      const hit=gusts.find(g=>g.time>=nextShake&&ageAt(g,t,.7)>=.19&&ageAt(g,t,.7)<.39);
+      bamboo(stalks,t,dt,hit);
+      for(let i=powder.length-1;i>=0;i--)if(powder[i].end<t)powder.splice(i,1);
+      snowflakes(powder,0,powder.length,t,dt,travel);
+      snowflakes(flakes,distant,flakes.length,t,dt,travel);
+      last=t;
     };
   }
 
-  // A shadow play made from Yan Hui's procession. The figures are printed
-  // twice, once in the light and once as a long foreshortened shadow.
-  function parade(images){
-    function player(n,x,y,b,h,joints){
-      const img=images[n-8],k=img.width/600;
-      const body=crop(img,x*k,y*k,b*k,h*k);
-      // Suppress the uneven exposure of each photograph. Read contrast
-      // against a small, local average of the silk and keep the dry lines.
-      const small=crop(body,0,0,body.width,body.height,b/13,h/13);
-      const wash=crop(small,0,0,small.width,small.height,body.width,body.height);
-      const ground=wash.getContext('2d').getImageData(0,0,body.width,body.height).data;
-      develop(body,(p,i,x,y,g)=>{
-        const edge=Math.min(x,y,body.width-x,body.height-y);
-        const ink=(ground[i+1]-g-4.6)/13+clamp((103-g)/20)*.82;
-        p[i]=29;p[i+1]=13;p[i+2]=10;p[i+3]=255*clamp(ink)*clamp(edge/15);
-      });
-      // Cut the legs along the actual outlines. Each pair pivots about
-      // the hips, including the acrobat who walks on his hands.
-      const legs=joints.map(([cx,cy,path])=>{
-        const limb=crop(body,0,0,body.width,body.height);
-        for(const layer of [limb,body]){
-          const pen=layer.getContext('2d');
-          pen.setTransform(k,0,0,k,-x*k,-y*k);
-          pen.globalCompositeOperation=layer===limb?'destination-in':'destination-out';
-          pen.fill(new Path2D(path));
-        }
-        return {limb,x:cx-x,y:cy-y};
-      });
-      return {body,b,h,legs};
-    }
-    const troupe=[
-      player(12,140,180,132,164,[[189,277,'M148 282L203 270L187 340H147Z'],[215,276,'M203 273L232 282L240 344H198Z']]),
-      player(12,293,111,128,235,[[332,287,'M299 276L346 284L327 344H293Z'],[355,283,'M345 282L372 270L402 345H340Z']]),
-      player(11,111,34,165,296,[[180,278,'M113 281L196 275L179 329H113Z'],[224,274,'M209 273L251 269L247 327H222L202 301Z']]),
-      player(11,301,173,179,155,[[366,261,'M334 248L382 263L390 320H332Z'],[413,285,'M388 271L439 294L462 286L472 321L401 310Z']]),
-      player(10,173,176,268,157,[[245,274,'M224 263L264 280L251 329H190V280Z'],[274,278,'M262 287L283 269L337 288V332H271Z']]),
-      player(9,88,83,338,257,[[189,273,'M114 275H202L183 307L113 315Z'],[221,281,'M204 277L267 275L258 339H202Z']]),
-      player(8,106,114,148,227,[[170,268,'M154 253L179 269L170 331H137Z'],[193,266,'M178 270L206 247L217 341H181Z']]),
-      player(8,288,128,110,198,[[336,208,'M304 129H370V202L319 218Z']])
-    ];
-    const length=troupe.reduce((s,p)=>s+p.b+17,0);
-    const paper=develop(crop(images[4],420,91,561,205,1260,651),(p,i,x,y,g)=>{
-      const v=(g-114)*2.4;
-      p[i]=194+v;p[i+1]=42+v*.73;p[i+2]=18+v*.34;
+  // Wang Shishen's plum. Take the grain from an unpainted patch of the
+  // scroll so the branches can move without leaving ink on the paper.
+  function plumBlossom([image]){
+    const W=image.width,H=image.height;
+    const span=Math.min(1220,878*w/360),left=770-span/2,top=467-span*180/w;
+    const {gusts,update,ageAt,sample}=createBreeze();
+    const fiber=crop(image,610,226,208,180).getContext('2d').getImageData(0,0,208,180).data;
+    const paper=develop(surface(W,H),(p,i,x,y)=>{
+      const u=Math.abs(x%415-207),v=Math.abs(y%359-179);
+      const grain=(fiber[(v*208+u)*4+1]-174)*1.12;
+      const light=clamp(1.04-Math.hypot((x-581)/1170,(y-635)/824)+.025*sin(y*.025+sin(x*.008)));
+      p[i]=140+112*light+grain;
+      p[i+1]=185+50*light+grain;
+      p[i+2]=176+29*light+grain;
+      p[i+3]=255;
     });
-    const stage=surface(2*w,720),pen=stage.getContext('2d');
-    const shade=pen.createLinearGradient(0,0,0,720);
-    shade.addColorStop(0,'#270700aa');shade.addColorStop(.59,'#a11e0500');
-    shade.addColorStop(.81,'#81080033');shade.addColorStop(1,'#2e0600a6');
-    pen.drawImage(paper,0,0,stage.width,720);
-    pen.fillStyle=shade;pen.fillRect(0,0,stage.width,720);
-    return (t,flow,level,bands,hits,{pitch,beat,air,travel})=>{
-      ctx.drawImage(stage,0,0,w,360);
-      const pace=travel*133+t*11,light=w*(.08+.83*pitch+.16*sin(travel*.95));
-      ctx.save();
-      ctx.globalCompositeOperation='screen';
-      const g=ctx.createRadialGradient(light,196,12,light,196,179+beat*125+air*75);
-      g.addColorStop(0,'#ffbd48');g.addColorStop(.39,'#ff7f1ccb');g.addColorStop(1,'#ee451000');
-      solid(g);ctx.restore();
-      const size=Math.min(.91,Math.max(.7,w/690));
-      let left=-386+pace;
-      for(const [j,actor] of troupe.entries()){
-        const {body,b,h,legs}=actor;
-        const x=((left+380)%length-380)*size;
-        left+=b+17;
-        if(x>w||x+b*size<0)continue;
-        const step=pace*.074+j*1.41;
-        let jump=0;
-        for(const hit of hits){
-          const age=(t-hit.time)-.32*Math.abs(hit.pitch-(x+b*size/2)/w);
-          if(age>0&&age<.44)jump+=sin(age*PI/.44)*hit.power*(hit.track===j%4?1.58:.78);
+    const trunk=develop(crop(image,0,0,W,H),(p,i,x,y,g)=>{
+      p[i]=28+g*.12;p[i+1]=36+g*.09;p[i+2]=34+g*.07;
+      p[i+3]=255*clamp((165-g)/127);
+    });
+
+    // Cut through the blank paper between twigs. Each cut crosses the wood
+    // only at a fork, where the cutout and the fixed limb share a pivot.
+    function twig(x,y,flex,points,flowers,parent){
+      const mask=new Path2D();
+      let l=W,r=0,top=H,bottom=0;
+      for(let k=0;k<points.length;k+=2){
+        const a=points[k],b=points[k+1];
+        mask.lineTo(a,b);
+        l=Math.min(l,a);r=Math.max(r,a);top=Math.min(top,b);bottom=Math.max(bottom,b);
+      }
+      mask.closePath();
+      const tile=surface(r-l,bottom-top),pen=tile.getContext('2d');
+      pen.translate(-l,-top);pen.clip(mask);pen.drawImage(trunk,0,0);
+      const base=trunk.getContext('2d');
+      // Leave a little overlap at the hinge, even at maximum deflection.
+      base.save();base.clip(mask);base.beginPath();base.rect(l,top,r-l,bottom-top);
+      base.moveTo(x+10,y);base.arc(x,y,10,0,tau);base.clip('evenodd');base.clearRect(l,top,r-l,bottom-top);base.restore();
+      // Sample the breeze at the blossoms, out along the twig from its pivot.
+      const crown=flowers.reduce((sum,[cx])=>sum+cx,0)/flowers.length;
+      const u=clamp((crown-left)/span);
+      return {x,y,flex,flowers,tile,l,top,parent,u,bend:0,velocity:0};
+    }
+    const sprays=[
+      twig(403,193,.125,[0,465,154,426,211,289,388,164,413,210,385,362,399,472,355,702,171,998,0,998],
+        [[111,585],[190,576],[166,649],[242,537],[230,420],[217,438],[281,614],[271,518],[311,507],[336,523],[321,438],[344,465],[370,451]]),
+      twig(634,650,-.125,[393,395,497,277,675,274,722,551,649,629,614,674,419,614],
+        [[459,511],[492,551],[537,534],[548,585],[577,532],[599,560],[612,602]],2),
+      twig(883,887,-.064,[587,655,626,596,733,546,969,545,993,676,1082,699,1084,720,1013,731,970,803,898,858,866,909],
+        [[795,704],[810,744],[853,674],[891,656],[892,689],[889,756],[922,759],[952,760]]),
+      twig(1064,462,-.17,[766,380,935,381,987,409,1046,427,1066,448,1064,483,934,523,788,494],
+        [[940,493],[980,464],[1007,437]]),
+      twig(1109,756,-.153,[993,525,1095,506,1151,663,1133,702,1102,768,1082,699,1004,679],
+        [[1077,687],[1100,648],[1123,675]],6),
+      twig(1155,434,-.195,[1040,271,1179,302,1180,430,1141,437,1113,414,1070,398],
+        [[1095,391],[1146,397]]),
+      twig(1064,866,-.074,[972,533,1086,480,1140,492,1170,478,1215,455,1249,388,1280,447,1261,481,1291,518,1295,553,1253,631,1221,722,1095,836,1083,872,1000,856,971,805,1013,731,1084,720,1082,699,993,676],
+        [[1069,739],[1137,769],[1161,496],[1188,510],[1246,476],[1250,542],[1251,591],[1265,615]]),
+      twig(1346,481,-.105,[948,0,1412,0,1412,480,1325,483,1280,447,1249,388,1198,403,1179,302,1040,271],
+        [[1240,349],[1278,339],[1256,285],[1320,306],[1302,417],[1135,184],[1114,147]])
+    ];
+    const petal=new Path2D('M0 1Q-21-8-13-22C-10-29-6-27-1-29C12-33 18-16 10-9Q7-4 0 1Z');
+    const washes=['#cf565c','#ed906f'].map(color=>{
+      const dye=ctx.createLinearGradient(0,0,0,-30);
+      dye.addColorStop(0,'#b4474a');dye.addColorStop(.56,color);dye.addColorStop(1,'#f6b49d86');
+      return dye;
+    });
+    const falling=[],remaining=[];
+    let last=0,nextDrop=0,pending;
+    function drift(t,dt){
+      for(let i=falling.length-1;i>=0;i--){
+        const p=falling[i],age=t-p.start;
+        if(p.y>H||p.x<0||p.x>W||age>13){falling.splice(i,1);continue;}
+        // As a petal turns, its broad face catches the wind and lifts it.
+        // Lighter petals turn with a new gust sooner and drift farther.
+        const step=Math.min(dt,age);
+        const gust=sample((p.x-left)/span)*p.catchWind;
+        p.phase+=step*(p.rate+.007*Math.abs(p.vx));
+        const a=p.phase;
+        const roll=sin(a+.44*sin(a*.63));
+        const face=Math.abs(cos(a)),eddy=sin(p.y*.012+p.x*.005+t*1.31);
+        const wind=gust*(.7+.4*face+.16*eddy)+24*eddy+49*roll;
+        const lift=Math.abs(gust)*face*(.18+.22*eddy);
+        p.vx+=(wind-p.vx)*(1-Math.exp(-step*3.2*p.catchWind));
+        p.vy+=(p.speed*(.6+.82*roll*roll)-lift-p.vy)*(1-Math.exp(-step*4.1));
+        p.x+=p.vx*step;p.y+=p.vy*step;
+        ctx.save();ctx.translate(p.x,p.y);
+        ctx.rotate(.72*roll+.62*Math.atan2(p.vx,p.speed)+.31*cos(a*.66)+p.tilt);
+        ctx.scale(p.scale,p.scale*(.16+.84*face));
+        ctx.translate(0,15);
+        ctx.globalAlpha=.94*clamp(13-age);
+        ctx.fillStyle=washes[cos(a)>0?0:1];ctx.fill(petal);
+        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(2,-13,-6,-24);
+        ctx.strokeStyle='#ffe7c0a6';ctx.lineWidth=1.75;ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    return (t,flow,level,bands,hits,{travel,air,bass})=>{
+      ctx.scale(w/span,w/span);ctx.translate(-left,-top);
+      ctx.drawImage(paper,0,0);
+      if(t===0||t<last||t-last>.35){
+        falling.length=remaining.length=gusts.length=0;
+        for(const b of sprays)b.bend=b.velocity=0;
+        pending=null;last=nextDrop=t;
+      }
+      const dt=Math.min(.08,t-last);
+      update(t,hits,travel,flow,air,bass);
+      // Keep flowering pitch-specific, but let a gust dislodge just one
+      // petal from anywhere in the tree. Visit every bough before repeating.
+      const note=hits.at(-1);
+      const gust=gusts.at(-1);
+      if(gust&&note?.time===gust.time&&note.time>=nextDrop){
+        if(!remaining.length)sprays.forEach((_,i)=>remaining.push(i));
+        const seed=note.time*47+note.track*19+note.pitch;
+        const index=Math.floor(random(seed)*remaining.length);
+        const [branch]=remaining.splice(index,1);
+        pending={branch,seed,gust,delay:.15+.19*random(seed+1)};
+        nextDrop=note.time+1.05+.86*random(seed+2);
+      }
+      for(const [i,branch] of sprays.entries()){
+        // The whole tree leans with the breeze. The twig in the note's
+        // register catches the accent, and the finer tips rebound faster.
+        const {u,flex}=branch;
+        let swing=sample(u)/174;
+        for(const g of gusts){
+          const distance=Math.abs(g.pitch*(sprays.length-1)-i);
+          const a=ageAt(g,t,u);
+          if(a>0)swing+=1.7*g.force*sin((2.6+16*Math.abs(flex))*a)*Math.exp(-1.78*a-.53*distance);
         }
-        jump=Math.tanh(jump);
-        const lift=jump*Math.min(71,291-h*size)+8*Math.abs(sin(step));
-        const sway=.092*cos(step)+jump*(j%2?.18:-.18);
-        const cx=x+b/2*size;
-        for(const shadow of [true,false]){
-          ctx.save();ctx.translate(cx,294);
-          if(shadow){
-            ctx.globalAlpha=.52;
-            ctx.transform(1,0,(light-cx)/321,-.32,0,0);
+        // The hanging spray rotates opposite to the upright limbs.
+        spring(branch,-flex*Math.tanh(swing),6+43*Math.abs(flex),dt);
+      }
+      for(const [i,branch] of sprays.entries()){
+        const {x,y,flowers}=branch;
+        // The forks on the two lower limbs carry their own lighter tips.
+        const limb=sprays[branch.parent];
+        const bend=limb?.bend||0;
+        const px=limb?x-limb.x:0,py=limb?y-limb.y:0;
+        const ax=x+px*(cos(bend)-1)-py*sin(bend),ay=y+py*(cos(bend)-1)+px*sin(bend);
+        const angle=branch.bend+bend;
+        ctx.save();ctx.translate(ax,ay);ctx.rotate(angle);ctx.translate(-x,-y);
+        for(const [j,[cx,cy]] of flowers.entries()){
+          const seed=i*101+j;
+          let bloom=0;
+          for(const hit of hits){
+            const distance=Math.abs(hit.pitch*(sprays.length-1)-i);
+            const a=t-hit.time-distance*.17-j*.024;
+            if(a<=0)continue;
+            bloom+=hit.power*(1-Math.exp(-a*8))*Math.exp(-a*1.7-distance*.91)*2.7;
           }
-          ctx.translate(0,-lift);ctx.rotate(sway);ctx.scale(size,size);
-          ctx.translate(-b/2,-h);
-          ctx.drawImage(body,0,0,b,h);
-          for(const [k,leg] of legs.entries()){
-            ctx.save();ctx.translate(leg.x,leg.y);
-            ctx.rotate((k?1:-1)*(.24*sin(step)+jump*.22));
-            ctx.drawImage(leg.limb,-leg.x,-leg.y,b,h);ctx.restore();
+          const open=1-Math.exp(-bloom);
+          const size=.39+.24*random(seed)+.52*open;
+          ctx.save();ctx.translate(cx,cy);ctx.rotate(3*random(seed));
+          ctx.scale(size,size*(.65+.4*random(seed+32)));
+          ctx.fillStyle=washes[seed%3?0:1];
+          for(let k=0;k<5;k++){
+            ctx.rotate(tau/5);ctx.globalAlpha=.42+.25*random(seed+k)+open*.32;
+            ctx.fill(petal);
           }
           ctx.restore();
         }
+        ctx.drawImage(branch.tile,branch.l,branch.top);ctx.restore();
+        if(pending?.branch===i&&ageAt(pending.gust,t,branch.u)>=pending.delay){
+          const {seed}=pending;
+          pending=null;
+          // Pick a blossom inside the current crop, leaving space to drift.
+          const points=flowers.map(([cx,cy])=>[
+            (cx-x)*cos(angle)-(cy-y)*sin(angle),(cy-y)*cos(angle)+(cx-x)*sin(angle)
+          ]);
+          const visible=points.filter(([dx,dy])=>ax+dx>left+24&&ax+dx<left+span-24&&
+            ay+dy>top&&ay+dy<top+span*360/w-50);
+          const open=visible.filter(([dx])=>{
+            const x=ax+dx+.6*sample(branch.u);
+            return x>left&&x<left+span;
+          });
+          const pool=open.length?open:visible.length?visible:points;
+          const [dx,dy]=pool[Math.floor(random(seed+3)*pool.length)];
+          const slow=random(seed+4)<.42;
+          const omega=branch.velocity+(limb?.velocity||0);
+          const vx=limb?(limb.y-ay)*limb.velocity:0,vy=limb?(ax-limb.x)*limb.velocity:0;
+          falling.push({x:ax+dx,y:ay+dy,start:t,vx:vx-dy*omega,vy:vy+dx*omega-50*random(seed+5),
+            phase:tau*random(seed+6),tilt:tau*random(seed+10),rate:(slow?2.1:3.9)+2*random(seed+7),
+            catchWind:(slow?1.42:1.04)+.25*random(seed+11),
+            speed:slow?39+28*random(seed+8):92+57*random(seed+8),scale:.35+.36*random(seed+9)});
+        }
       }
+      ctx.drawImage(trunk,0,0);
+      drift(t,dt);
+      last=t;
     };
   }
 
@@ -765,7 +1120,7 @@ function createStudioPaintings(ctx,width,height){
     };
   }
 
-  const scenes={hills:moonrise,sail:gorge,koi:fish,bamboo:snow,lanterns:parade,cursive,silk:strings};
+  const scenes={hills:moonrise,sail:gorge,koi:fish,bamboo:snow,plum:plumBlossom,cursive,silk:strings};
   let previous,run;
   return (name,...audio)=>{
     const scroll=studioScrolls[name];

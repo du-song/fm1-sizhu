@@ -134,7 +134,7 @@ function createScene(canvas,scene,respectMotion=true){
       if(attacks.length>24)attacks.splice(0,attacks.length-24);
     }
     // Separate a short impulse from the pressure of a held chord. Integrate
-    // the impulse so a boat, pen or dancer can accelerate without jumping.
+    // the impulse so a boat, pen or fish can accelerate without jumping.
     let impulse=0;
     for(const hit of attacks){
       const age=time-hit.time;
@@ -163,18 +163,23 @@ function createScene(canvas,scene,respectMotion=true){
     (i<2?brush:letters).addPath(new Path2D(path.getAttribute('d')),matrix);
   });
   function signature(){
-    const paper=scene==='koi'||scene==='cursive'||scene==='bamboo';
+    const [opacity,edge,ink,caption]=
+      scene==='bamboo'?[.86,'#def1ef45','#031714','#031714']:
+      scene==='sail'?[.69,'#deeee996','#092c34','#09262e']:
+      scene==='koi'||scene==='cursive'||scene==='plum'?[.47,'#f9efd7c4','#8e2516','#672516']:
+      [.49,'#041c1ccd','#fff2cf','#ffda92'];
     const scale=Math.max(.26,Math.min(.46,h/850,w/1350));
     ctx.save();
+    ctx.globalAlpha=opacity;
     ctx.translate(Math.max(10,w*.032),Math.max(8,h*.038));
     ctx.scale(scale,scale);
     ctx.lineJoin='round';ctx.lineWidth=2.4;
-    ctx.strokeStyle=paper?'#f9efd7c4':'#041c1ccd';
-    ctx.fillStyle=paper?'#8e2516':'#fff2cf';
+    ctx.strokeStyle=edge;
+    ctx.fillStyle=ink;
     ctx.stroke(brush);ctx.fill(brush);
     ctx.translate(77,101);ctx.scale(1.34,1.49);ctx.translate(-77,-96);
     ctx.lineWidth=1.7;ctx.stroke(letters);
-    ctx.fillStyle=paper?'#672516':'#ffda92';ctx.fill(letters);
+    ctx.fillStyle=caption;ctx.fill(letters);
     ctx.restore();
   }
   function stroke(path,color,width=1){
