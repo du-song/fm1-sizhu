@@ -1,6 +1,9 @@
 """Check release discovery without network access or firmware files."""
+import hashlib
 import io
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -64,6 +67,36 @@ class ReleaseTests(unittest.TestCase):
     def test_source_override(self):
         with patch.dict('os.environ', SIZHU_RELEASE='sz0100'):
             self.assertEqual(target.source_target(), 'sz100')
+
+    def test_main_is_separate_even_with_the_same_device_version(self):
+        stable, main = b's' * releases.PACKAGE_SIZE, b'm' * releases.PACKAGE_SIZE
+        digest = hashlib.sha256(stable).hexdigest()
+        commit = 'abcd1234' * 8
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'sizhu-sz0051.fwsc'
+            path.write_bytes(main)
+            (path.parent / 'SHA256SUMS').write_text(f'{hashlib.sha256(main).hexdigest()}  {path.name}\n')
+            with (patch.object(releases, 'target', 'sz51'),
+                  patch.object(releases, 'image', return_value=path),
+                  patch.object(releases, 'published_firmware', return_value={'sz51': digest, 'sz50': digest}),
+                  patch.object(releases, 'urlopen', side_effect=[io.BytesIO(stable), io.BytesIO(stable)]),
+                  patch.object(releases, 'product_of', side_effect=['FM-1_89640051'] * 2 + ['FM-1_89640050'])):
+                packages = list(releases.firmware_packages(main_commit=commit))
+                self.assertEqual([info['tag'] for info, _ in packages], ['sz51', 'main', 'sz50'])
+                info, raw = packages[1]
+                self.assertEqual(raw, main)
+                self.assertEqual(info['editor'], packages[0][0]['editor'])
+                self.assertEqual(info['filename'], 'sizhu-main-abcd1234.fwsc')
+                self.assertTrue(info['url'].endswith('/commit/' + commit))
+                self.assertNotEqual(info['sha'], packages[0][0]['sha'])
+                path.write_bytes(stable)
+                with self.assertRaisesRegex(ValueError, 'Local checksum mismatch'):
+                    releases.firmware_package('sz51', commit=commit)
+
+    def test_main_requires_full_commit(self):
+        for value in ('', 'main', 'abcd1234', 'x' * 40):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'commit SHA'):
+                list(releases.firmware_packages(main_commit=value))
 
 
 if __name__ == '__main__':

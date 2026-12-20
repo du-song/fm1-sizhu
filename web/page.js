@@ -377,7 +377,7 @@ $('files').onchange=()=>task(async()=>{
 async function installSong(s) {
   player.pause();
   const d=device||await connect();
-  const supported=firmware.map(f=>f.editor).join(' / ');
+  const supported=[...new Set(firmware.map(f=>f.editor))].join(' / ');
   requireOK(d.editor && d.format,local('Project transfers require '+supported+'. Check the firmware and reconnect.',
     '传输工程需要 '+supported+'。请检查固件版本并重新连接。',
     '傳輸專案需要 '+supported+'。請檢查韌體版本並重新連接。'));
@@ -473,9 +473,14 @@ const chosenBuild=()=>firmware.find(f=>f.tag===$('versions').value);
 function renderSource(){
   const f=chosenBuild();
   $('downloadFirmware').title=f.filename;
-  $('releaseLink').hidden=!catalogData.fromRelease;
+  $('mainWarning').hidden=!f.commit;
+  $('mainWarning').textContent=f.commit?local(
+    'Experimental build '+f.commit.slice(0,8)+'. The FM-1 will display '+f.editor+'.',
+    '实验版 '+f.commit.slice(0,8)+'。FM-1 将显示 '+f.editor+'。',
+    '實驗版 '+f.commit.slice(0,8)+'。FM-1 將顯示 '+f.editor+'。'):'';
+  $('releaseLink').hidden=!f.commit&&!catalogData.fromRelease;
   $('releaseLink').href=f.url;
-  $('releaseLink').textContent='GitHub Releases · '+f.filename+' ↗';
+  $('releaseLink').textContent=f.commit?'GitHub · main · '+f.commit.slice(0,8)+' ↗':'GitHub Releases · '+f.filename+' ↗';
   $('clearFirmware').hidden=!selectedFile;
   $('releaseStatus').textContent=selectedFile?
     selectedFile.name+' · '+(selectedFile.raw?local('Verified · SHA-256 and FM-1 model','已校验 · SHA-256 和 FM-1 型号','已驗證 · SHA-256 和 FM-1 型號'):local('Unverified','未校验','未驗證')):'';
@@ -522,7 +527,8 @@ $('flash').onclick=()=>task(async()=>{
   const f=chosenBuild();
   if(selectedFile)requireOK(selectedFile.raw,local('Choose the matching release file.','请选择对应的发布文件。','請選擇對應的發行版檔案。'));
   const image=await firmwareImage(f,selectedFile?.raw);
-  await installFirmware({label:()=>f.label,product:f.product,editor:f.editor,image});
+  const label=()=>f.commit?buildLabel(f)+' · '+f.commit.slice(0,8):f.editor;
+  await installFirmware({label,product:f.product,editor:f.editor,image});
 });
 $('restoreStock').onclick=()=>task(async()=>{
   player.pause();

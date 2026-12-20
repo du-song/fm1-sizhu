@@ -43,12 +43,20 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           python -m pip install --only-binary=:all: -r src/requirements.txt ziglang==0.13.0
+      - name: Build and verify the development firmware from the website checkout
+        run: |
+          export JIELI_TOOLCHAIN="$RUNNER_TEMP/jieli" AC79_SDK="$RUNNER_TEMP/ac79"
+          python src/tools/get_pages_dependencies.py
+          make firmware
+          (cd src && python tests/sizhu_package.py)
       - name: Build simulator, render projects and previews, and package the site
+        env:
+          MAIN_COMMIT: ${{ steps.source.outputs.commit }}
         run: |
           python web/test_releases.py
           export ZIG="$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')"
           make music
-          SIZHU_RELEASES_TOKEN="${{ github.token }}" python web/build.py
+          SIZHU_RELEASES_TOKEN="${{ github.token }}" python web/build.py --main-commit "$MAIN_COMMIT"
       - name: Verify playback and technique changes
         run: make test-simulator
       - name: Save the tested site as a downloadable ZIP

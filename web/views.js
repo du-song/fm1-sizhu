@@ -224,4 +224,5 @@ function splitHTML(split){
       ranges.map((n,i)=>'<span class="part'+i+'">T'+(i+1)+' · '+((ranges[i-1]||0)+1)+'–'+n+'</span>').join('')
   };
 }
-const versionsHTML=()=>firmware.map(f=>'<option value="'+f.tag+'">'+f.label+'</option>').join('');
+const buildLabel=f=>f.commit?local('Latest main build','main 最新开发版','main 最新開發版'):f.editor;
+const versionsHTML=()=>firmware.map(f=>'<option value="'+f.tag+'">'+esc(buildLabel(f))+'</option>').join('');

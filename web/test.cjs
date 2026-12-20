@@ -82,7 +82,9 @@ function simulate(){
       const r=unpack7(data.slice(1,-1));
       console.log('OTA reply address high byte '+r[10]);if(r[10]===224)state.boot=true;
       else if(r[10]===240){
-        state.boot=false;state.tag=state.current.tag;state.installed=true;
+        state.boot=false;state.installed=true;
+        if(!state.next)state.current=chosenBuild();
+        state.tag=state.current.editor.split(' ')[1].toLowerCase();
         // fake.next names the firmware that starts after the write: a stock product ID, or '' for SiZhu.
         if(state.next!==undefined){
           state.product=state.next||undefined;input.name=output.name=state.next?'FM-1':'Felucca';
@@ -604,8 +606,34 @@ async function sampleTests(p){
   await zh();assert.match(await p.innerText('#releaseStatus'),/已校验/);await en();
   const tags=await p.locator('#versions option').evaluateAll(options=>options.map(o=>o.value));
   assert.deepEqual(tags,await p.evaluate(()=>firmware.map(f=>f.tag)));
-  assert.deepEqual(tags,[...new Set(tags)].sort((a,b)=>Number(b.slice(2))-Number(a.slice(2))));
-  const other=tags.find(tag=>tag!==latest.tag);
+  const stable=tags.filter(tag=>tag!=='main');
+  assert.deepEqual(stable,[...new Set(stable)].sort((a,b)=>Number(b.slice(2))-Number(a.slice(2))));
+  const main=await p.evaluate(()=>firmware.find(f=>f.tag==='main'));
+  if(main){
+    assert.deepEqual(tags,[latest.tag,'main',...stable.slice(1)]);
+    assert.ok(await p.isHidden('#mainWarning'));
+    await p.selectOption('#versions','main');
+    assert.equal(await p.innerText('#releaseStatus'),'');
+    assert.equal(await p.innerText('#versions option:checked'),'Latest main build');
+    assert.equal(main.filename,'sizhu-main-'+main.commit.slice(0,8)+'.fwsc');
+    assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/commit/'+main.commit);
+    assert.ok((await p.innerText('#mainWarning')).includes(main.commit.slice(0,8)));
+    assert.ok((await p.textContent('#hash')).includes(main.sha));
+    await zh();assert.match(await p.innerText('#mainWarning'),/实验版/);
+    await hant();assert.match(await p.innerText('#mainWarning'),/實驗版/);
+    await en();assert.equal(await p.inputValue('#versions'),'main');
+    const mainFile=await downloadFirmware();
+    if(main.sha!==latest.sha){
+      await p.setInputFiles('#firmwareFile',releaseFile);await check(/SHA-256 mismatch/);
+      assert.ok(await p.isDisabled('#flash'));
+    }
+    await p.setInputFiles('#firmwareFile',mainFile);await wait();
+    assert.match(await p.innerText('#releaseStatus'),/Verified/);
+    await p.selectOption('#versions',latest.tag);
+    assert.ok(await p.isHidden('#mainWarning'));
+    assert.equal(await p.innerText('#releaseStatus'),'');
+  }
+  const other=stable[1];
   if(other){
     await p.selectOption('#versions',other);
     assert.equal(await p.innerText('#kicker'),'M-VAVE FM-1');
@@ -616,7 +644,7 @@ async function sampleTests(p){
     assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/'+tag+'/sizhu-'+tag+'.fwsc');
     await p.selectOption('#versions',latest.tag);
     assert.ok(await p.isEnabled('#flash'));
-  }else await click('#clearFirmware');
+  }else if(!main)await click('#clearFirmware');
   await p.screenshot({path:resolve(tmpdir(),'sizhu-release.png')});
   await p.setViewportSize({width:390,height:940});
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
@@ -1178,6 +1206,17 @@ async function sampleTests(p){
   assert.equal(await p.innerText('#body .warning'),warning);
   await click('#accept');await p.waitForFunction(()=>!busy,null,{timeout:20000});await check(/Installed and verified/);
   assert.deepEqual(await p.evaluate(()=>[fake.installed,fake.served]),[true,2]);
+  if(main){
+    await p.selectOption('#versions','main');
+    await click('#flash');await p.waitForSelector('dialog[open]');
+    assert.equal(await p.innerText('#question'),'Back up before updating');
+    await click('#accept');
+    await p.waitForFunction(()=>$('question').textContent.startsWith('Install Latest main build'));
+    assert.ok((await p.innerText('#question')).includes(main.commit.slice(0,8)));
+    await click('#accept');await p.waitForFunction(()=>!busy,null,{timeout:20000});await check(/Installed and verified/);
+    assert.deepEqual(await p.evaluate(()=>[fake.served,device.identity,device.version]),[4,main.product,main.editor]);
+    await p.selectOption('#versions',latest.tag);
+  }
   // Return to stock firmware. The page accepts only the unmodified official M-VAVE file.
   assert.equal(await p.innerText('#stock summary'),'Restore stock firmware');
   await click('#stock summary');

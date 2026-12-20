@@ -1,17 +1,17 @@
 """Build the SiZhu project site for Cloudflare Pages."""
 from pathlib import Path
 import argparse, base64, hashlib, json, re, subprocess
-from urllib.request import urlopen
 from zipfile import ZipFile, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 root = src.parent
-from target import source, image, target, repository, release_key
-from releases import PACKAGE_SIZE, published_firmware, supports_installer
+from target import source, target, release_key
+from releases import firmware_packages
 from sizhu_identity import release_for_tag
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--local-firmware', nargs='?', const=release_for_tag(target).github_tag,
                     type=release_key, metavar='szNNNN', help='Bundle a local package (default: simulator version)')
+parser.add_argument('--main-commit', metavar='SHA', help='Include the firmware built from this main commit')
 args=parser.parse_args()
 web = src/'vendor'
 site={}
@@ -34,7 +34,6 @@ import sys
 sys.path.insert(0, str(source/'tools'))
 import szp1
 import sizhu_registry
-from fm1_install import product_of
 from catalog.render import render_catalog
 import hant
 sizhu_registry.validate()
@@ -76,29 +75,9 @@ for i,s in enumerate(songs):
             assert (107<=param%128<=113 and value<=127) or (param==128+13 and value<=63)
     s.update(id=i,direct=b64(direct),slot=0)
 firmware=[]
-if args.local_firmware and not supports_installer(args.local_firmware):
-    raise ValueError(f'{args.local_firmware} does not support protected project replacement')
-builds = {args.local_firmware: None} if args.local_firmware else published_firmware()
-for tag,expected in builds.items():
-    p=image(tag)
-    release=release_for_tag(tag)
-    url=f'https://github.com/{repository}/releases/download/{release.github_tag}/{p.name}'
-    if not args.local_firmware:
-        with urlopen(url,timeout=30) as response:
-            raw=response.read(PACKAGE_SIZE+1)
-        if digest(raw)!=expected:
-            raise ValueError('GitHub release checksum mismatch for '+p.name)
-    else:
-        raw=p.read_bytes()
-        assert digest(raw)+'  '+p.name in (p.parent/'SHA256SUMS').read_text().replace('  ./','  ')
-    sha=digest(raw)
-    product=release.product
-    if len(raw)!=PACKAGE_SIZE or product_of(raw)!=product:
-        raise ValueError(f'Expected a {PACKAGE_SIZE}-byte {product} package for {tag}')
-    asset('fw-'+tag,raw,'fwsc')
-    firmware.append(dict(tag=tag,product=product,editor=release.editor,label='SiZhu '+tag.upper(),
-                         sha=sha,url=url,filename=p.name,size=len(raw)))
-assert len(firmware)==len(builds)
+for info,raw in firmware_packages(args.local_firmware,args.main_commit):
+    asset('fw-'+info['tag'],raw,'fwsc')
+    firmware.append(info)
 # Never publish drafts, even when repackaging an old local build.
 published=json.loads((src/'music/published.json').read_text())
 assert len(songs)==len(published)>0
@@ -200,7 +179,7 @@ for old in dest.parent.rglob('*'):
             if cached.is_file() and old.read_bytes()==cached.read_bytes():
                 old.unlink()
                 continue
-        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-sz\d+|app|data|site|demo)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
+        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-(?:sz\d+|main)|app|data|site|demo)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
             old.unlink()
             continue
         raise ValueError(f'Unexpected file in generated site: {old}. Move it before deploying.')

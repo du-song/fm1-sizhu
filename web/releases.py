@@ -1,10 +1,12 @@
-"""Discover published SiZhu firmware for the static installer."""
+"""Discover and verify SiZhu firmware for the static installer."""
+import hashlib
 import json
 import os
 import re
 from urllib.request import Request, urlopen
 
-from target import release_for_tag, release_key, repository
+from target import image, release_for_tag, release_key, repository, target
+from fm1_install import product_of
 
 PACKAGE_SIZE = 612216
 # First firmware implementing BACKUP_PUT 4 (CRC-checked protected slot replacement).
@@ -53,3 +55,44 @@ def published_firmware():
     if not hashes:
         raise ValueError('No stable SiZhu firmware packages found on GitHub')
     return dict(sorted(hashes.items(), key=lambda item: int(item[0][2:]), reverse=True))
+
+
+def firmware_package(tag, expected=None, *, commit=None):
+    """Read a published package by digest or verify a local build against SHA256SUMS."""
+    if not supports_installer(tag):
+        raise ValueError(f'{tag} does not support protected project replacement')
+    release = release_for_tag(tag)
+    path = image(tag)
+    url = f'https://github.com/{repository}/releases/download/{release.github_tag}/{path.name}'
+    if expected is None:
+        raw = path.read_bytes()
+    else:
+        with urlopen(url, timeout=30) as response:
+            raw = response.read(PACKAGE_SIZE + 1)
+    sha = hashlib.sha256(raw).hexdigest()
+    if expected is None:
+        sums = (path.parent / 'SHA256SUMS').read_text().replace('  ./', '  ').splitlines()
+        if f'{sha}  {path.name}' not in sums:
+            raise ValueError('Local checksum mismatch for ' + path.name)
+    elif sha != expected:
+        raise ValueError('GitHub release checksum mismatch for ' + path.name)
+    if len(raw) != PACKAGE_SIZE or product_of(raw) != release.product:
+        raise ValueError(f'Expected a {PACKAGE_SIZE}-byte {release.product} package for {tag}')
+    info = dict(tag=tag, product=release.product, editor=release.editor, url=url,
+                sha=sha, filename=path.name, size=len(raw))
+    if commit:
+        # The source engine often has the same device identity as a published release.
+        info.update(tag='main', commit=commit, filename=f'sizhu-main-{commit[:8]}.fwsc',
+                    url=f'https://github.com/{repository}/commit/{commit}')
+    return info, raw
+
+
+def firmware_packages(local_tag=None, main_commit=None):
+    if main_commit is not None and not re.fullmatch('[0-9a-f]{40}(?:[0-9a-f]{24})?', main_commit):
+        raise ValueError('Expected the full main commit SHA')
+    builds = {local_tag: None} if local_tag else published_firmware()
+    for index, (tag, expected) in enumerate(builds.items()):
+        yield firmware_package(tag, expected)
+        # Keep the newest stable release first and the development option next to it.
+        if index == 0 and main_commit:
+            yield firmware_package(target, commit=main_commit)
