@@ -1,0 +1,84 @@
+# 参考文献 References
+
+- [二胡的声学特性](https://www.jac.ac.cn/cn/article/pdf/preview/10.15949/j.cnki.0371-0025.1991.01.011.pdf) — 陈通、蔡秀兰、郑敏华
+- [A simple model of the Erhu soundbox](https://doi.org/10.1121/2.0000947) — Christopher Waltham
+- [Vibration analysis of a bowed string involving dynamics of a soundbox and neck and its application to a Chinese traditional bowed string instrument “Erhu”](https://doi.org/10.1250/ast.44.281) — Toshiya Samejima
+- [Gesture-Driven DDSP Synthesis for Digitizing the Chinese Erhu](https://nime.org/proceedings/2025/nime2025_73.pdf) — Wenqi Wu & Hanyu Qu
+- [Model-based sound synthesis of the guqin](https://doi.org/10.1121/1.2360422) — Henri Penttinen et al.
+- [GuqinSonGest: A multimodal and historically grounded dataset of guqin playing techniques](https://smc25.iem.at/contributions/guqinsongest/) — Han Han, Vincent Lostanlen & Mathieu Lagrange
+- [Extending the sound of the guzheng](https://etheses.whiterose.ac.uk/id/eprint/8788/) — Jingsi Shi
+- [Sound Synthesis of the Pipa Based on Computed Timbre Analysis and Physical Modeling](https://doi.org/10.1109/JSTSP.2011.2162816) — Yi-Huei Chen & Chih-Fang Huang
+- [Building Trends in Hammered Dulcimers](https://acousticstoday.org/issues/2005AT/Oct2005/files/basic-html/page44.html) — David Peterson
+- [Modal response and sound radiation from a hammered dulcimer](https://doi.org/10.1121/1.4865242) — Benjamin Y. Christensen et al.
+- [The yangqin: Acoustical study of a Chinese dulcimer](https://bioresources.cnr.ncsu.edu/resources/the-yangqin-acoustical-study-of-a-chinese-dulcimer/) — A. E. Sinin et al.
+- [Synthesis modeling of the Chinese dizi, bawu, and sheng](https://research.cuhk.edu.hk/en/publications/synthesis-modeling-of-the-chinese-dizi-bawu-and-sheng-2/) — Andrew Horner, Lydia Ayers & Daniel Law
+- [Synthesizing Trills for the Chinese Dizi](https://nagasm.org/ASL/icmc2003/closed/CR1092.PDF) — Lydia Ayers
+- [Acoustic characterization of the resonator in the Chinese transverse flute (dizi)](https://doi.org/10.1121/10.0036742) — Xinmeng Luan et al.
+- [Expressive Dizi Synthesis: Unlimited Synthetic Datasets, Real–Synthetic Integration and Technique Labeling](https://doi.org/10.3390/acoustics8030057) — Rongfeng Li et al.
+- [Expressive Modeling of Chinese Folk Wind Instruments](https://doi.org/10.1121/1.4785446) — Andrew B. Horner
+- [笙的簧片物理参数与音色相关性的初步研究](https://cdn.sciengine.com/doi/pdf/81EA5B51833D426C9814B2F4106F6460) — 旷玮、姬培锋、杨军
+- [Free Reeds: An Intertwined Tale of Asian and Western Musical Instruments](https://doi.org/10.1121/AT.2023.19.4.14) — Jonas Braasch & James P. Cottingham
+- [Timbre Analysis of the Hulusi, a Southwestern Chinese Free-Reed Instrument, using Machine Learning](https://arxiv.org/abs/2609.17612) — Yang Xia & Rolf Bader
+- [Vibration patterns and reed-pipe coupling in the free reeds of the hulusi](https://arxiv.org/abs/2611.07696) — Yang Xia, Rolf Bader & Simon Linke
+- [Stopped-pipe wind instruments: Acoustics of the panpipes](https://doi.org/10.1121/1.1815132) — N. H. Fletcher
+- [Waveguide Simulation of Neolithic Chinese Flutes](https://musicweb.ucsd.edu/~trsmyth/pubs/isma2001flute.pdf) — Patricio de la Cuadra et al.
+- [Turbulence Noise in Flue Instruments](https://hal.science/hal-01157132) — A. Hirschberg & M.-P. Verge
+- [Overtone focusing in biphonic Tuvan throat singing](https://doi.org/10.7554/eLife.50476) — Christopher Bergevin et al.
+- [中国四川省の真鍮製口琴の音響分析](https://web.tuat.ac.jp/~yatabe/papers/wang_2025_9.pdf) — 王檬、新美智也、安藤元暉、矢田部浩平
+- [The Jew’s harp, experimental study and modelling](https://dael.euracoustics.org/confs/acoustics2008/data/articles/001184.pdf) — Charles Besnainou, Joel Frelat & Adrien Mamou-Mani
+- [Sound analysis and synthesis of Marquis Yi of Zeng’s chime-bell set](https://scholars.nthu.edu.tw/esploro/outputs/conferencePaper/Sound-analysis-and-synthesis-of-Marquis/9957771994106774) — Chih-Wei Wu, Chih-Fang Huang & Yi-Wen Liu
+- [曾侯乙編鐘之聲音特性探討](https://val.npust.edu.tw/wp-content/uploads/2024/01/98-曾侯乙編鐘之聲音特性探討.pdf) — 王栢村等
+- [A Novel Physical Modeling Approach for Sound Synthesis of Chinese Chime Bells](https://doi.org/10.17504/protocols.io.eq2lyqbdrvx9/v1) — Weijia Yang
+- [Physical Modeling Synthesis of the Stone Chime Instrument “Pyeongyeong”](https://hanyang.scholarworks.kr/api/assets/55560988-af30-40b6-a931-a239e62b72e6/download) — Jae Hyun Ahn & Richard Dudas
+- [Nonlinear vibrations in plates and gongs](https://doi.org/10.1121/1.388816) — Thomas D. Rossing & Neville H. Fletcher
+- [Effects of internal resonances in the pitch glide of Chinese gongs](https://doi.org/10.1121/1.5038114) — Marguerite Jossic et al.
+- [Real-Time Gong Synthesis](https://www.dafx.de/paper-archive/2023/DAFx23_paper_19.pdf) — Stefan Bilbao et al.
+- [中國傳統樂器振動與聲音特性探討](https://val.npust.edu.tw/wp-content/uploads/2024/05/50-2002-中國傳統樂器振動與聲音特性探討.pdf) — 李雨軒、張志偉、黃郁翔
+- [平鑼聲音特性與振動分析之探討](https://val.npust.edu.tw/wp-content/uploads/2021/11/262-平鑼聲音特性與振動分析之探討.pdf) — 王栢村、蔡有倫
+- [京鈸之模態參數與打擊聲音特性](https://val.npust.edu.tw/wp-content/uploads/2021/11/261-京鈔之模態參數與打擊聲音特性.pdf) — 王栢村、張家豪
+- [指鈸振動特性與敲擊聲音之探討](https://val.npust.edu.tw/wp-content/uploads/2021/12/277-指鈸振動特性與敲擊聲音之探討.pdf) — 王栢村、郭紋利
+- [不同打擊樂器聲音特性探討](https://val.npust.edu.tw/wp-content/uploads/2021/11/248-不同打擊樂器聲音特性探討.pdf) — 王栢村等
+- [Coupling between two membranes of a Japanese drum](https://doi.org/10.1250/ast.29.215) — Hideo Suzuki & Yun-Fan Hwang
+- [Theoretical and experimental studies on the resonance frequencies of a stretched circular plate: Application to Japanese drum diaphragms](https://doi.org/10.1250/ast.30.348) — Hideo Suzuki, Naoki Yamaguchi & Hideaki Izumi
+- [Physically-informed Percussion Synthesis with Nonlinearities for Real-time Applications](https://escholarship.org/uc/item/3bt848xs) — Jennifer S. Hsu
+- [CCMusic: 用于MIR研究的中国音乐数据库建设](https://ccmusic-database.github.io/reference.html) — 李子晋等
+- [CCMusic: An Open and Diverse Database for Chinese Music Information Retrieval Research](https://doi.org/10.5334/tismir.194) — Monan Zhou et al.
+- [DCMI: A Database of Chinese Musical Instruments](https://dlfm.web.ox.ac.uk/sites/default/files/dlfm/documents/media/zijin-et-al-dcmi.pdf) — Zijin Li et al.
+- [Constructing a Multimedia Chinese Musical Instrument Database](https://doi.org/10.1007/978-981-13-8707-4_5) — Xiaojing Liang et al.
+- [Audio recognition of Chinese traditional instruments based on machine learning](https://doi.org/10.1049/ccs2.12047) — R. Li & Q. Zhang
+- [ChMusic: A Traditional Chinese Music Dataset for Evaluation of Instrument Recognition](https://arxiv.org/abs/2108.08470) — Xia Gong et al.
+- [CCOM-HuQin: An Annotated Multimodal Chinese Fiddle Performance Dataset](https://doi.org/10.5334/tismir.146) — Yu Zhang et al.
+- [Musical Instrument Playing Technique Detection Based on FCN: Using Chinese Bowed-Stringed Instrument as an Example](https://arxiv.org/abs/1910.09021) — Zehao Wang et al.
+- [Joint Analysis of Mode and Playing Technique in Guqin Performance with Machine Learning](https://zenodo.org/records/4245378) — Yu-Fen Huang et al.
+- [Frame-Level Multi-Label Playing Technique Detection Using Multi-Scale Network and Self-Attention Mechanism](https://arxiv.org/abs/2303.13272) — Dichucheng Li et al.
+- [PipaSet and TEAS: A Multimodal Dataset and Annotation Platform for Automatic Music Transcription and Expressive Analysis Dedicated to Chinese Traditional Plucked String Instrument Pipa](https://doi.org/10.1109/ACCESS.2022.3216282) — Yuancheng Wang et al.
+- [Adaptive Time–Frequency Scattering for Periodic Modulation Recognition in Music Signals](https://zenodo.org/records/3527934) — Changhong Wang et al.
+- [Playing Technique Recognition by Joint Time–Frequency Scattering](https://doi.org/10.1109/ICASSP40776.2020.9053474) — Changhong Wang et al.
+- [Scattering Transform for Playing Technique Recognition](https://qmro.qmul.ac.uk/xmlui/handle/123456789/76559) — Changhong Wang
+- [Adaptive Scattering Transforms for Playing Technique Recognition](https://doi.org/10.1109/TASLP.2022.3156785) — Changhong Wang et al.
+- [A Study of Instrument-wise Onset Detection in Beijing Opera Percussion Ensembles](https://doi.org/10.1109/ICASSP.2014.6853981) — Mi Tian et al.
+- [京劇鑼鼓【急急風】與【急急風】【長調】運用之探討](https://rb009.tcpa.edu.tw/var/file/12/1012/img/603/719862144.pdf) — 梁瓊文
+- [音樂治療基礎概念在文藻外語學院通識音樂課程中之教學設計與應用](https://nhuir.nhu.edu.tw/ir/retrieve/11843/96505036.pdf) — 胡馨文
+- [POP909: A Pop-song Dataset for Music Arrangement Generation](https://zenodo.org/records/4245366) — Ziyu Wang et al.
+- [The Renaissance of Expert Systems: Optical Recognition of Printed Chinese Jianpu Musical Scores with Lyrics](https://arxiv.org/abs/2512.14758) — Fan Bu et al.
+- [Spectral Analysis for Modal Parameters Linear Estimate](https://air.unimi.it/retrieve/dfa8b9a2-e9d9-748b-e053-3a05fe0a3a96/55%20SAMPLEf.pdf) — Marco Tiraboschi et al.
+- [InverSynth: Deep Estimation of Synthesizer Parameter Configurations from Audio Signals](https://arxiv.org/abs/1812.06349) — Oren Barkan et al.
+- [Sound2Synth: Interpreting Sound via FM Synthesizer Parameters Estimation](https://arxiv.org/abs/2205.03043) — Zui Chen et al.
+- [DDX7: Differentiable FM Synthesis of Musical Instrument Sounds](https://arxiv.org/abs/2208.06169) — Franco Caspe, Andrew McPherson & Mark Sandler
+- [NAS-FM: Neural Architecture Search for Tunable and Interpretable Sound Synthesis based on Frequency Modulation](https://arxiv.org/abs/2305.12868) — Zhen Ye et al.
+- [DiffMoog: a Differentiable Modular Synthesizer for Sound Matching](https://arxiv.org/abs/2401.12570) — Noy Uzrad et al.
+- [INSTRUMENTAL: Automatic Synthesizer Parameter Recovery from Audio via Evolutionary Optimization](https://arxiv.org/abs/2603.15905) — Philipp Bogdan
+- [Synth-JEPA: Joint Embedding Prediction for Renderer-Free Synthesizer Parameter Search](https://arxiv.org/abs/2609.31024) — Ben Hayes, Haokun Tian & Stefan Lattner
+- [Analysis and Modeling of Timbre Perception Features of Chinese Musical Instruments](https://doi.org/10.1109/ICIS46139.2019.8940168) — Wei Jiang et al.
+- [基于客观特征的民族乐器音色分析](https://doi.org/10.15943/j.cnki.fdxb-jns.2020.03.014) — 江益靓等
+- [Analysis and Modeling of Timbre Perception Features in Musical Sounds](https://doi.org/10.3390/app10030789) — Wei Jiang et al.
+- [Assessing the Alignment of Audio Representations with Timbre Similarity Ratings](https://arxiv.org/abs/2507.07764) — Haokun Tian, Stefan Lattner & Charalampos Saitis
+- [Evaluating Sound Similarity Metrics for Differentiable, Iterative Sound-Matching](https://arxiv.org/abs/2506.22628) — Amir Salimi, Abram Hindle & Osmar R. Zaiane
+- [Unsupervised Harmonic Parameter Estimation Using Differentiable DSP and Spectral Optimal Transport](https://arxiv.org/abs/2312.14507) — Bernardo Torres, Geoffroy Peeters & Gaël Richard
+- [SonicBench: Dissecting the Physical Perception Bottleneck in Large Audio Language Models](https://arxiv.org/abs/2601.11039) — Yirong Sun et al.
+- [What Do Audio-Language Judges of Generated Music Listen For? Four Probes with Controls from Expert Ratings](https://arxiv.org/abs/2610.13247) — Mateusz Modrzejewski & Tomasz Radzikowski
+- [AI Research Agents for Machine Learning: Search, Exploration, and Generalization in MLE-bench](https://arxiv.org/abs/2507.02554) — Edan Toledo et al.
+- [The Indian musical drums](https://repository.ias.ac.in/50700/) — C. V. Raman
+- [Effect of glottal pulse shape on the quality of natural vowels](https://doi.org/10.1121/1.1912389) — Aaron E. Rosenberg
+- [Software for a cascade/parallel formant synthesizer](https://doi.org/10.1121/1.383940) — Dennis H. Klatt
+- [Acoustic characteristics of American English vowels](https://doi.org/10.1121/1.411872) — James Hillenbrand et al.

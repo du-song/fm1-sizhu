@@ -289,6 +289,14 @@ async function sampleTests(p){
   const downloadMedia=async format=>{
     await click('#draftDownload');
     assert.match(await p.innerText('#mediaSummary'),/Current page/);
+    if(format==='video'){
+      assert.equal(await p.inputValue('#mediaScene'),'silk');
+      assert.ok(await p.evaluate(()=>Array.from($('mediaScene').options).every((option,i)=>{
+        const scene=$('visualModes').children[i];
+        return option.value===scene.dataset.scene&&option.text===scene.textContent;
+      })&&$('mediaScene').length===$('visualModes').children.length));
+      await p.selectOption('#mediaScene','koi');
+    }
     const [media]=await Promise.all([p.waitForEvent('download'),click('[data-format="'+format+'"]')]);
     await p.waitForSelector('#mediaDialog',{state:'hidden'});
     return fs.readFileSync(await media.path());
@@ -309,6 +317,9 @@ async function sampleTests(p){
     }else assert.equal(audio.readUInt32BE(0),0x1a45dfa3);
   }
   if(await p.evaluate(()=>!!recordingType(true))){
+    await click('#visualToggle');
+    await click('#visualModes [data-scene="silk"]');
+    await click('#visualToggle');
     const video=await downloadMedia('video');
     assert.ok(video.length>1000 && (video.toString('ascii',4,8)==='ftyp'||video.readUInt32BE(0)===0x1a45dfa3));
   }
@@ -543,9 +554,23 @@ async function sampleTests(p){
   await p.goBack();await p.waitForSelector('#projects');
   await click('[data-view="home"]');await p.waitForSelector('#home');
   assert.match(await p.innerText('#musicRights'),/original music.*no royalties or credit/);
+  const repoURL='https://github.com/du-song/fm1-sizhu';
+  const checkCreditLinks=async(page,source,references)=>{
+    assert.match(await page.innerText('footer > span'),/^SiZhu (丝竹|絲竹)$/);
+    assert.equal(await page.locator('footer a[href="'+repoURL+'"]').count(),0);
+    assert.equal(await page.getAttribute('header .repo','href'),repoURL);
+    assert.equal(await page.innerText('#body a[href="'+repoURL+'"]'),source);
+    assert.equal(await page.innerText('#body a[href="'+repoURL+'/blob/main/doc/REFERENCES.md"]'),references);
+    assert.doesNotMatch(await page.innerText('#body'),/project slot|工程槽位|專案槽位/i);
+    assert.match(await page.innerText('#body p:last-child'),/Ma Shan Zheng \/ Inter Tight \(SIL OFL\)/);
+  };
   await click('#credits');
+  await checkCreditLinks(p,'Source code','Full reference list');
+  assert.equal(await p.locator('#body a[href^="https://www.clevelandart.org/art/"]').count(),6);
   assert.match(await p.innerText('#body'),/Previews and the simulator use the SiZhu synthesis engine\./);
+  assert.match(await p.innerText('#body'),/Research reference · CCMusic/);
   assert.equal(await p.innerText('#body a[href="https://github.com/ccmusic-database"]'),'CCMusic');
+  assert.match(await p.innerText('#body p:last-child'),/Fonts · Ma Shan Zheng/);
   await click('#cancel');
   await zh();await p.reload();assert.equal(await p.innerText('#heading'),'丝竹');
   await p.setViewportSize({width:390,height:844});
@@ -554,7 +579,9 @@ async function sampleTests(p){
   assert.match(await p.innerText('#musicRights'),/原创音乐.*不收版税.*不要求署名/);
   await click('#credits');
   assert.match(await p.innerText('#body'),/试听和模拟器均采用丝竹合成引擎。/);
-  assert.match(await p.innerText('#body'),/CCMusic 的中国传统乐器音响数据库。/);
+  assert.match(await p.innerText('#body'),/研究参考 · CCMusic/);
+  await checkCreditLinks(p,'源代码','完整参考文献');
+  assert.match(await p.innerText('#body p:last-child'),/字体 · Ma Shan Zheng/);
   assert.equal(await p.innerText('#body a[href="/agpl.txt"]'),'AGPLv3');
   assert.equal(await p.innerText('#body a[href="/license.txt"]'),'GPLv3');
   await click('#cancel');
@@ -763,12 +790,34 @@ async function sampleTests(p){
   }));
   await click('#visualToggle');
   assert.equal(await p.getAttribute('#visualToggle','aria-expanded'),'true');
+  // Every painting has a distinct resting frame, even before audio starts.
+  assert.equal(await p.evaluate(async()=>{
+    const thumb=document.createElement('canvas');
+    thumb.width=48;thumb.height=24;
+    const frames=new Set();
+    for(const name of ['hills','sail','koi','bamboo','lanterns','silk','cursive']){
+      $('visualModes').querySelector('[data-scene="'+name+'"]').click();
+      if(studioScrolls[name]){
+        await loadStudioScroll(name);
+        if(!studioScrolls[name].images?.every(image=>image.naturalWidth))throw Error('Missing handscroll for '+name);
+      }
+      thumb.getContext('2d').drawImage($('visualCanvas'),0,0,48,24);
+      frames.add(thumb.toDataURL());
+    }
+    return frames.size;
+  }),7);
   await click('#visualModes [data-scene="wave"]');
+  // The brush wordmark must be in the canvas itself for video exports.
+  assert.ok(await p.evaluate(()=>{
+    const c=$('visualCanvas');
+    const corner=c.getContext('2d').getImageData(0,0,c.width*.22,c.height*.23).data;
+    return corner.some((v,i)=>i%4===0&&v>205);
+  }));
   const waveChanges=()=>{
     const c=$('visualCanvas'),ctx=c.getContext('2d');
-    // Bright pixels outside the middle strip are the live trace, not the grid.
-    const top=ctx.getImageData(0,0,c.width,Math.floor(c.height*.48)).data;
-    return top.some((v,i)=>i%4===1&&v>145);
+    // Omit the wordmark, meter readout and center line.
+    const top=ctx.getImageData(Math.ceil(c.width*.22),Math.ceil(c.height*.17),Math.floor(c.width*.76),Math.floor(c.height*.30)).data;
+    return top.some((v,i)=>i%4===0&&v>195);
   };
   assert.equal(await p.evaluate(waveChanges),false);
   await click('#draftPlay');
@@ -776,6 +825,12 @@ async function sampleTests(p){
   await p.waitForFunction(waveChanges);
   await click('#visualModes [data-scene="bands"]');
   assert.equal(await p.getAttribute('#visualModes [data-scene="bands"]','aria-pressed'),'true');
+  await p.waitForFunction(()=>{
+    const c=$('visualCanvas');
+    const contours=c.getContext('2d').getImageData(0,c.height*.22,c.width,c.height*.53).data;
+    // Look for the vermilion trace above the baseline.
+    return contours.some((v,i)=>i%4===0&&v>200&&v>contours[i+1]);
+  });
   await click('#visualToggle');
   assert.equal(await p.isVisible('#visualStage'),false);
   assert.ok(await p.locator('#draftGrid .sounding').count());
@@ -1015,6 +1070,15 @@ async function sampleTests(p){
   }),{titles:['Test score','Test score 2'],groups:['Imported','Imported'],names:['TEST SCORE','TEST 2'],bpm:96,selected:true,
     ids:[33,248,97,248],lengths:[8,4,8,8],division:1,vibrato:70,
     steps:['n69'+96,'t','n71'+96,'n74'+96,'n76'+110,'t','r','r'],kit:[62,63],factory:true});
+  // Both simultaneous plucks should reach the visualizer in the same frame.
+  assert.deepEqual(await p.evaluate(async()=>{
+    const sim={};
+    try{
+      return await new Promise((resolve,reject)=>{
+        startEngine(sim,()=>studio.bytes(),{page:-1,loop:false},0,({notes})=>resolve(notes),reject);
+      });
+    }finally{closeEngine(sim);}
+  }),[{track:0,pitch:69,velocity:96},{track:1,pitch:62,velocity:96}]);
   assert.match(await p.locator('.row',{hasText:'Test score 2'}).innerText(),/Test score 2\nscore\.json\nErhu · ID 33 · 96 BPM/);
   await click('#draftPlay');await p.waitForSelector('#draftGrid .sounding');await click('#draftPlay');
   await scoreFile({...compact,tracks:[{instrument:33,notes:'A4 - | H4 -'}]});
@@ -1158,6 +1222,8 @@ async function sampleTests(p){
   await p.evaluate(()=>location.hash='repertoire');
   await p.waitForFunction(()=>location.pathname.endsWith('/studio/') && !location.hash && !$('projects').hidden);
   await click('[data-view="instruments"]');
+  assert.equal(await p.getAttribute('footer [data-sound]','href'),'/sound/');
+  await require('./sound/test.cjs')(browser,p.url());
   const [catalog]=await Promise.all([
     p.waitForEvent('popup'),click('#instruments a[href="/catalog/"]')
   ]);
@@ -1165,6 +1231,7 @@ async function sampleTests(p){
   await catalog.waitForLoadState();
   assert.equal(new URL(catalog.url()).pathname,'/catalog/');
   assert.equal(await catalog.innerText('h1'),'Instrument catalog');
+  assert.equal(await catalog.getAttribute('header [data-view="guide"]','href'),'/guide/');
   const visible=catalog.locator('tbody tr:visible');
   assert.equal(await visible.count(),250);
   assert.equal(await catalog.locator('thead th').count(),6);
@@ -1175,6 +1242,12 @@ async function sampleTests(p){
   assert.match(await visible.innerText(),/二胡/);
   await catalog.click('[data-lang="zh-Hans"]');
   assert.equal(await catalog.innerText('h1'),'乐器索引');
+  assert.equal(await catalog.getAttribute('footer [data-sound]','href'),'/zh-hans/sound/');
+  await catalog.click('#credits');
+  await checkCreditLinks(catalog,'源代码','完整参考文献');
+  assert.match(await catalog.innerText('#body'),/研究参考 · CCMusic/);
+  assert.match(await catalog.innerText('#body p:last-child'),/字体 · Ma Shan Zheng/);
+  await catalog.click('#cancel');
   assert.equal(await visible.count(),1);
   await catalog.click('#clear');
   await catalog.selectOption('#scope','endpoint');
@@ -1462,7 +1535,10 @@ async function sampleTests(p){
     // The sitemap lists each page once, and each listed address has a file.
     await p.goto(site+'/');
     const listed=await p.evaluate(async()=>[...(await (await fetch('/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]));
-    assert.equal(listed.length,3*(5+54)+1);
+    assert.equal(listed.length,3*(6+54)+1);
+    for(const path of ['/sound/','/zh-hans/sound/','/zh-hant/sound/','/catalog/']){
+      assert.ok(listed.includes(home+path),path);
+    }
     assert.equal(new Set(listed).size,listed.length);
     assert.ok(Object.keys(facts).every(path=>listed.includes(home+path)));
     assert.deepEqual(await p.evaluate(async listed=>{
@@ -1537,6 +1613,7 @@ async function sampleTests(p){
   }
   await click('#advanced summary');
   await click('#credits');await p.waitForSelector('dialog[open]');
+  await checkCreditLinks(p,'原始碼','完整參考文獻');
   assert.equal(await leftovers(p,pageSkip),'','credits');
   await click('#cancel');
   await p.reload();await p.waitForSelector('#projects');

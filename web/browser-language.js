@@ -30,3 +30,4 @@ function addressLanguage(){
   const part=location.pathname.split('/')[1];
   return part==='zh-hans'?'zh-Hans':part==='zh-hant'?'zh-Hant':null;
 }
+const languagePaths={en:'','zh-Hans':'/zh-hans','zh-Hant':'/zh-hant'};

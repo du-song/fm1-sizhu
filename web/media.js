@@ -89,7 +89,12 @@ function recordingType(video){
 // Capture one real-time pass without recording the screen or microphone.
 async function recordMedia(project,page,mimeType,scene,progress,signal){
   const canvas=$('mediaCanvas'),display=scene&&createScene(canvas,scene,false);
-  display?.resize(640,360,2);
+  if(display){
+    await loadStudioScroll(scene);
+    signal.throwIfAborted();
+    if(studioScrolls[scene]&&!studioScrolls[scene].images)throw Error('painting');
+    display.resize(640,360,2);
+  }
   const sim={},chunks=[],stream=display?canvas.captureStream(24):new MediaStream();
   let recorder,started,timer;
   try{
@@ -98,12 +103,12 @@ async function recordMedia(project,page,mimeType,scene,progress,signal){
       document.addEventListener('visibilitychange',()=>{
         if(document.hidden)reject(Error('hidden'));
       },{signal});
-      startEngine(sim,()=>project,{page,loop:false},.8,({duration,ended})=>{
+      startEngine(sim,()=>project,{page,loop:false},.8,({duration,ended,notes})=>{
         if(ended){
           timer=setTimeout(()=>recorder.stop(),100);
           return;
         }
-        display?.frame(sim.gain);
+        display?.frame(sim.gain,notes);
         progress(Math.min(.99,(sim.audio.currentTime-started)/duration));
       },reject,({audio,gain})=>{
         const output=audio.createMediaStreamDestination();
@@ -172,7 +177,9 @@ function openMediaDownload(project,page,stop){
     }catch(err){
       if(controller.signal.aborted)return;
       reset();
-      status.textContent=err?.message==='hidden'?
+      status.textContent=err?.message==='painting'?
+        local('Could not load the artwork. Retry or select another scene.','画作加载失败，请重试或选择其他画面。','畫作載入失敗，請重試或選擇其他畫面。'):
+        err?.message==='hidden'?
         local('Recording stopped. Keep this tab visible and try again.','录制已停止。请保持页面可见后重试。','錄製已停止。請保持頁面可見後重試。'):
         local('Export failed. Try again in another browser.','导出失败，请换一个浏览器重试。','匯出失敗，請換一個瀏覽器再試。');
     }finally{controller.abort();job=null;}

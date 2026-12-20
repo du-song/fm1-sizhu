@@ -93,10 +93,14 @@ SiZhu code defaults to [AGPLv3](LICENSE). Felucca and code derived from it remai
 
 SiZhu synthesizes the audio previews of [library excerpts](web/music/SiZhu-Projects.md) to demonstrate instrument sounds and playing techniques. Copyright in protected compositions and arrangements remains with the respective rights holders. The code licenses do not grant permission to use those works commercially.
 
+本项目在研发过程中使用了 AI 工具。
+
+AI tools were used during development.
+
+## 致谢 Acknowledgements
+
 丝竹声音引擎研发过程中主要参考了 [CCMusic](https://github.com/ccmusic-database) 的中国传统乐器音响数据库。
 
 The main reference for the SiZhu sound engine was [CCMusic](https://github.com/ccmusic-database)’s database of traditional Chinese instrument sounds.
 
-本项目在研发过程中使用了 AI 工具。
-
-AI tools were used during development.
+[参考文献 References](doc/REFERENCES.md)

@@ -1,0 +1,688 @@
+<div class="wrap mast" id="top">
+<div class="chapterNav" role="navigation" aria-label="Chapters"><a href="#note"><span class="num">01</span>Key</a><a href="#voice"><span class="num">02</span>Voice</a><a href="#oscillator"><span class="num">03</span>Oscillators</a><a href="#harmonics"><span class="num">04</span>Harmonics</a><a href="#dynamicsEnv"><span class="num">05</span>ADSR</a><a href="#modulation"><span class="num">06</span>Modulation</a><a href="#mixing"><span class="num">07</span>Mix</a><a href="#fxTempo"><span class="num">08</span>Tempo &amp; FX</a><a href="#signal"><span class="num">09</span>Playback</a><a href="#speaker"><span class="num">10</span>Speaker</a></div></div>
+<main>
+<p id="engineStatus" role="status" data-error="Could not load audio. Reload the page to try again.">Loading the sound engine…</p>
+<div class="wrap hero">
+ <div class="intro">
+  <h1>How a note<br>becomes <em>sound.</em></h1>
+  <p><span class="interactive">Play a note below. </span>Follow <span class="interactive">it</span><span class="printOnly">one note</span> from the FM-1 keyboard through SiZhu’s sound engine, then watch the speaker move the air.</p>
+ </div>
+ <figure class="art" aria-label="Instrument selected for the example">
+ @@art@@
+ <figcaption><b data-bind="name"></b><span> / </span><span data-bind="type"></span></figcaption>
+</figure>
+
+</div>
+<div class="bar">
+ <div class="wrap player">
+  <button type="button" id="hear" class="primary"><span aria-hidden="true" id="playIcon"></span><span id="playText">Play A4</span></button>
+  <div class="choices" role="group" aria-label="Instrument">
+   <button data-slot="0" aria-pressed="true">Guzheng <span lang="zh-Hans">古筝</span></button>
+   <button data-slot="1" aria-pressed="false">Erhu <span lang="zh-Hans">二胡</span></button>
+   <button data-slot="2" aria-pressed="false">Dizi <span lang="zh-Hans">竹笛</span></button>
+  </div>
+  <div class="choices pitches" role="group" aria-label="Pitch">
+   <button data-note="69" aria-pressed="true">A4 <span>440 Hz</span></button>
+   <button data-note="81" aria-pressed="false">A5 <span>880 Hz</span></button>
+  </div>
+ </div>
+ <div id="progress"></div>
+ <div class="sr" role="status" id="status"></div>
+ <div id="audioError" role="alert" hidden>Playback is unavailable. Allow audio playback in your browser.</div>
+</div>
+<noscript>Open this document in a browser with JavaScript enabled to hear the audio and explore the figures.</noscript>
+
+<div class="wrap">
+<section id="note" class="chapter">
+ <div class="pair">
+  <div>
+   <div class="kicker"><span>01</span> The key<a class="up interactive" href="#top">Contents ↑</a></div>
+   <h2>A key starts a voice.</h2>
+   <p>In this example, the FM-1 maps the key to <b><span data-bind="pitch"></span> (MIDI <span data-bind="note"></span>)</b>. It sends a note-on event with that number and a velocity of 100 out of 127. Velocity sets how strongly the instrument plays.</p>
+   <p>Track 1 already knows which instrument to use. SiZhu gives the note a <b>voice</b>, a small set of values that remembers the pitch, playing strength and how far the sound has progressed. Four tracks share eight voices.</p>
+  </div>
+  <figure class="device">
+   <svg class="panel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 346" fill="none" stroke="#234a40" stroke-width="1.8">
+  <defs>
+    <style>
+      .panel text{stroke:none;fill:#234a40;font:9px Helvetica,Arial,sans-serif;text-anchor:middle}
+      .master .panel text{font-size:8px}
+      .play .panel text{font-size:10px}
+      .accent{fill:#b74a2d}
+    </style>
+    <g id="knob">
+      <circle cy="3.5" r="16.2" fill="#122e26"/>
+      <circle r="16.2" fill="#346357"/>
+      <circle cy="-.6" r="13" stroke="#598274" stroke-width=".85"/>
+    </g>
+    <path id="pointer" d="M0 -14.4v7" stroke="#fffaee" stroke-width="2.8" stroke-linecap="round"/>
+    <rect id="button" width="36" height="35" rx="6" fill="#fffaee"/>
+    <g id="white">
+      <rect width="28" height="48" rx="14" fill="#fffaee"/>
+      <path d="M14 11v15" stroke="#b1b69f" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="black">
+      <rect width="28" height="48" rx="14" fill="#234a40"/>
+      <path d="M14 11v15" stroke="#a8bba6" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="octave">
+      <use href="#white"/><use href="#white" x="34"/><use href="#white" x="68"/>
+      <use href="#white" x="102"/><use href="#white" x="136"/><use href="#white" x="170"/><use href="#white" x="204"/>
+      <use href="#black" x="17" y="-54"/><use href="#black" x="51" y="-54"/><use href="#black" x="85" y="-54"/>
+      <use href="#black" x="153" y="-54"/><use href="#black" x="187" y="-54"/>
+    </g>
+  </defs>
+  <rect x="4" y="11" width="592" height="332" rx="22" fill="#8fa99a"/>
+  <rect x="4" y="3" width="592" height="332" rx="22" fill="#e6e8d8"/>
+  <rect x="144" y="17" width="171" height="171" rx="15" fill="#234a40"/>
+  <g class="panelMaster">
+    <text x="45" y="24">MASTER</text><text x="105" y="24">SELECT</text>
+    <text x="45" y="89">PRESETS</text><text x="105" y="89">ALGORITHM</text>
+    <g transform="translate(45 49)"><use href="#knob"/><use href="#pointer" transform="rotate(-50)"/></g>
+    <g transform="translate(105 49)"><use href="#knob"/><use href="#pointer" transform="rotate(20)"/></g>
+    <g transform="translate(45 114)"><use href="#knob"/><use href="#pointer" transform="rotate(55)"/></g>
+    <g transform="translate(105 114)"><use href="#knob"/><use href="#pointer" transform="rotate(140)"/></g>
+  </g>
+  <g class="panelPlay">
+    <text x="362" y="24" class="accent">K1</text><text x="427" y="24">K2</text>
+    <text x="492" y="24">K3</text><text x="557" y="24">K4</text>
+    <path d="M338 62a25 25 0 1 1 48 0" stroke="#b74a2d" stroke-width="2.3" stroke-linecap="round"/>
+    <g transform="translate(362 56)">
+      <circle cy="3.5" r="16.2" fill="#122e26"/>
+      <circle r="16.2" fill="#f4ba62"/>
+      <circle cy="-.6" r="13" stroke="#ffe2a2" stroke-width=".85"/>
+      <path d="M0 -14.4v7" transform="rotate(34)" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(427 56)"><use href="#knob"/><use href="#pointer" transform="rotate(-22)"/></g>
+    <g transform="translate(492 56)"><use href="#knob"/><use href="#pointer" transform="rotate(-120)"/></g>
+    <g transform="translate(557 56)"><use href="#knob"/><use href="#pointer" transform="rotate(78)"/></g>
+  </g>
+  <rect x="19" y="151" width="112" height="37" rx="9" fill="#b8c6b4"/>
+  <rect x="330" y="100" width="250" height="88" rx="10" fill="#b8c6b4"/>
+  <g stroke-width="1.3">
+    <g class="panelPlay" transform="translate(24 156)">
+      <rect width="49" height="25" rx="5" fill="#fffaee"/><text x="24" y="16">OCT−</text>
+      <rect x="53" width="49" height="25" rx="5" fill="#fffaee"/><text x="77" y="16">OCT+</text>
+    </g>
+    <g transform="translate(336 106)">
+      <use href="#button"/><text x="18" y="21">FX</text>
+      <use href="#button" x="40"/><text x="58" y="21">SCL</text>
+      <use href="#button" x="80"/><text x="98" y="21">ENV</text>
+      <use href="#button" x="120"/><text x="138" y="21">LFO</text>
+      <use href="#button" x="160"/><text x="178" y="21">EDIT</text>
+      <use href="#button" x="200"/><text x="218" y="21">GLO</text>
+    </g>
+    <g transform="translate(336 146)">
+      <use href="#button"/><text x="18" y="21">HOME</text>
+      <use href="#button" x="40"/><text x="58" y="21">SAVE</text>
+      <use href="#button" x="80"/><text x="98" y="21">ARP</text>
+      <use href="#button" x="120"/><text x="138" y="21">SEQ</text>
+      <rect x="160" width="36" height="35" rx="6" fill="#f4ba62"/>
+      <path d="M173 11v13l12-6.5Z" fill="#234a40" stroke="none"/>
+      <use href="#button" x="200"/><circle cx="218" cy="18" r="4" class="accent" stroke="none"/>
+    </g>
+    <rect x="17" y="202" width="566" height="120" rx="14" fill="#d1dbc9"/>
+    <use href="#octave" x="31" y="265"/><use href="#octave" x="269" y="265"/>
+    <use href="#white" x="507" y="265"/><use href="#white" x="541" y="265"/>
+    <use href="#black" x="524" y="211"/>
+  </g>
+<g style="stroke:none">
+<text x="229" y="52" id="displayInst" style="font: bold 23px Helvetica;fill:#f7ebce"></text>
+<text x="229" y="117" id="displayPitch" style="font: 64px Georgia;fill:#ffce83"></text>
+<text x="229" y="155" id="displayOct" style="font: 16px Menlo,monospace;fill:#d7e7d8"></text>
+</g><rect id="keyCap" x="337" y="265" width="28" height="48" rx="14" fill="#bd4c2a"/>
+<path d="M351 276v15" stroke="#f8e8ce" stroke-width="3" stroke-linecap="round"/>
+</svg>
+
+   <figcaption>FM-1 · <span data-bind="pitch"></span> key highlighted · <span id="octaveCaption"></span></figcaption>
+  </figure>
+ </div>
+ <div class="flow" aria-label="Path from a note event to sound">
+  <a href="#note"><span class="flowLabel">Note on</span><strong data-bind="pitch"></strong><small>MIDI <span data-bind="note"></span> · velocity 100</small></a>
+  <a href="#voice"><span class="flowLabel">Instrument model</span><strong data-bind="name"></strong><small data-bind="action"></small></a>
+  <a href="#signal"><span class="flowLabel">Digital audio</span><strong>44.1 kHz</strong><small>Left and right samples</small></a>
+  <a href="#speaker"><span class="flowLabel">Speaker</span><strong>Air pressure</strong><small>Vibrations reach your ear</small></a>
+ </div>
+</section>
+
+<section id="voice" class="chapter">
+ <div class="kicker"><span>02</span> Synthesis<a class="up interactive" href="#top">Contents ↑</a></div>
+ <h2>What gives the <span data-bind="lower"></span> its sound?</h2>
+ <div class="pair lead">
+  <p>The main vibration, or <b>fundamental</b>, repeats <b><span data-bind="frequency"></span> times a second</b> for <span data-bind="pitch"></span>. Each cycle takes <span data-bind="period"></span> ms. SiZhu steps through that cycle, calculating one sound level, or <b>sample</b>, at a time. Its position in the cycle is called phase.</p>
+  <p>Vibrations at multiples of the fundamental, called <b>harmonics</b>, change the shape of the wave. Noise and changes in strength give each instrument its character, or <b>timbre</b>. <span class="interactive">Switch instruments at the same pitch and listen to the start of the note.</span><span class="printOnly">A pluck, a bow stroke and a breath sound different even at the same pitch.</span></p>
+ </div>
+ <figure class="synthesis">
+  <div class="figtop"><strong><span data-bind="name"></span> · the first 10 milliseconds</strong><code data-bind="fn"></code></div>
+  <div class="tracerow">
+   <div>
+<h3 id="toneTitle"></h3>
+<p id="toneText"></p></div>
+   <canvas id="tone" role="img" aria-label="Pitched component at the start of the note"></canvas>
+  </div>
+  <div class="tracerow noise">
+   <div>
+<h3 id="noiseTitle"></h3>
+<p id="noiseText"></p></div>
+   <canvas id="noise" role="img" aria-label="Noise added by the instrument model"></canvas>
+  </div>
+  <div class="tracerow combined">
+   <div>
+<h3>Shaped sound</h3>
+<p id="shapeText"></p></div>
+   <canvas id="combined" role="img" aria-label="The resulting dry audio during the same ten milliseconds"></canvas>
+  </div>
+  <figcaption>Measured inside SiZhu. The model adds the first two signals, then shapes their sum. The last trace shows the mix without effects. Each row has its own vertical scale so even quiet noise is visible.</figcaption>
+ </figure>
+ <div class="natural">
+  <div>
+   <h3><span class="interactive">Now listen to the whole note.</span><span class="printOnly">The whole note</span></h3>
+   <p id="listenText"></p>
+  </div>
+  <p>A note-off at <b>1.28 seconds</b> starts the release. The voice fades toward silence. The changing outline of the wave is its <b>amplitude envelope</b>.</p>
+ </div>
+ <figure class="whole">
+  <div class="timeline">
+   <div class="gateLabels"><span>Key down</span><span>Key up</span></div>
+   <canvas id="envelope" role="img" aria-label="Two seconds of audio showing the strength of the note over time"></canvas>
+   <div class="ticks"><span>0 s</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2 s</span></div>
+   <i id="cursor" hidden></i>
+  </div>
+  <figcaption>Taller peaks mean a stronger signal. The FM-1 calculates this wave as you play. The same engine runs in your browser to play the first two seconds.</figcaption>
+ </figure>
+ <details>
+<summary>How does SiZhu set the pitch?</summary>
+  <p>In equal temperament, frequency = 440 × 2<sup>(MIDI note − 69) / 12</sup> Hz. At 44,100 samples per second, the base cycle spans 44,100 ÷ <span data-bind="frequency"></span> ≈ <b><span data-bind="samples"></span> samples</b>. Going up one octave doubles the frequency and halves this count.</p>
+  <p>The function <code>pitch_inc</code> looks up a step of <span id="increment"></span> in a 32-bit phase counter. It wraps back to the start after 2³² units. The model can vary that step slightly during the attack or vibrato.</p>
+ </details>
+</section>
+
+<section id="oscillator" class="chapter lab study">
+<div class="kicker"><span>03</span> Oscillators and spectra<a class="up interactive" href="#top">Contents ↑</a></div>
+<h2>What’s inside one cycle?</h2>
+<div class="pair lead">
+<p>An <b>oscillator</b> repeats a waveform. The faster it repeats, the higher its fundamental frequency. SiZhu blends vibrations and noise. Compare an instrument with a sine or square wave. Transpose it up one semitone at a time and watch the peaks move.</p>
+<p>The first graph shows amplitude over time, the <b>time domain</b>. The second shows the strength of each frequency, the <b>frequency domain</b>. Look at the spacing and heights of the peaks to the right of the fundamental.</p></div>
+<figure class="labbox studio" id="oscBox">
+<div class="labhead"><strong><span id="oscDisplay"></span> <span class="softText">Compare sources</span></strong>
+<div class="labactions">
+ <button type="button" class="secondary" id="resetosc">Reset</button>
+<button type="button" class="secondary" id="snippet">Play excerpt</button>
+<button class="primary" data-study="osc" data-text="Play sound" id="playosc" aria-pressed="false">Play sound</button></div></div>
+<div class="sprogress" aria-hidden="true"><i id="oscProgress"></i></div>
+<p class="oscHint interactive">The player at the top keeps the original dry sound. Use the buttons here to hear your changes. Adjusting a control during playback restarts the example.</p>
+<div class="toolrow">
+<div class="btnset" role="group" aria-label="Sound source">
+<button type="button" data-control="shape" data-key="real" aria-pressed="true">SiZhu</button>
+<button type="button" data-control="shape" data-key="sine" aria-pressed="false">Sine</button>
+<button type="button" data-control="shape" data-key="triangle" aria-pressed="false">Triangle</button>
+<button type="button" data-control="shape" data-key="square" aria-pressed="false">Square</button>
+<button type="button" data-control="shape" data-key="saw" aria-pressed="false">Sawtooth</button></div></div>
+<div class="knobs k3">
+<div class="fader">
+<label for="transpose">Transpose · semitones<output for="transpose" id="transposeVal">0</output></label><input type="range" min="-12" max="12" value="0" step="1" id="transpose"></div>
+<div class="fader">
+<label for="synthTone">Tone · TONE<output for="synthTone" id="synthToneVal">106</output></label><input type="range" min="0" max="127" value="106" step="1" id="synthTone"></div>
+<div class="fader">
+<label for="oscTime">Start time<output for="oscTime" id="oscTimeVal">120</output></label><input type="range" min="50" max="1150" value="120" step="5" id="oscTime"></div></div>
+<canvas class="experiment wave" id="oscWave" role="img" aria-label="Ten milliseconds of sound from the selected time"></canvas>
+<canvas class="experiment spectrum" id="oscFreq" role="img" aria-label="Spectrum and harmonic peaks at the selected time"></canvas>
+<p class="reading" role="status" id="oscRead"></p>
+<figcaption>Play excerpt starts at the selected time and lasts 0.2 seconds. TONE controls the SiZhu instrument. For the four basic waveforms, the browser adds sine waves up to the indicated harmonic. Each graph uses its own peak as a reference. Spectrum levels are in relative decibels (dB).</figcaption></figure>
+<details><summary>Why does a square wave have almost no even harmonics?</summary>
+<p>The second half of an ideal square wave is the inverse of the first. The even harmonics cancel. A triangle wave also has only odd harmonics, but the higher ones fade much faster. A sawtooth contains both odd and even harmonics. A sine wave contains one frequency.</p>
+<p>To avoid <b>aliasing</b>, the browser generates only components below 22,050 Hz. It applies a Hann window to 4,096 samples starting at the selected time, then takes a fast Fourier transform (FFT). Frequency bins are about 10.77 Hz apart. With a finite window, even a single frequency can spread into nearby bins.</p></details></section>
+<section id="harmonics" class="chapter lab">
+ <div class="kicker"><span>04</span> Adding harmonics<a class="up interactive" href="#top">Contents ↑</a></div>
+ <h2>Take a note apart and put it back together</h2>
+ <div class="pair lead">
+  <p>The fundamental is <b>H1</b>. H2 vibrates twice as fast, H3 three times as fast. Add their values at the same instant. Matching signs reinforce each other, opposite signs cancel in part or in full. This is <b>superposition</b>.</p>
+  <p class="interactive">Choose H1 only, then Loop mix. Add H2 and H3 one at a time. Drag the red line to see how each value contributes to the sum. Keep the same harmonics on and switch instruments to compare their strengths.</p>
+  <p class="printOnly">These components come from the same time window. Differences in amplitude and phase give each instrument its own waveform.</p>
+ </div>
+ <figure class="labbox partials">
+  <div class="labhead">
+   <strong><span data-bind="name"></span> · <span data-bind="pitch"></span> <span class="softText" id="hCount"></span></strong>
+   <div class="labactions">
+<button type="button" class="primary" id="hearMix">Loop mix</button>
+<button type="button" class="secondary" id="hearDry">Hear original</button></div>
+  </div>
+  <div class="hTools interactive">
+   <div class="labactions" aria-label="Harmonic presets" role="group">
+    <button data-preset="1">H1 only</button>
+<button data-preset="6">H1–6</button>
+<button data-preset="all">All on</button>
+<button data-preset="0">Clear</button>
+   </div>
+   <div class="hView">
+<label><input id="hZoom" type="checkbox">Zoom each row</label>
+<label>Show <select id="hGroup" aria-label="Harmonics to display"></select></label></div>
+  </div>
+  <div class="hgrid hCaptions"><span>Frequency</span><span>Same time window</span><span>Relative level</span><span>At cursor</span><span>Solo</span></div>
+  <div id="hRows"></div>
+  <div class="hgrid hOthers" id="hOthers" hidden>
+   <span>Other selected</span>
+<canvas id="otherWave" role="img" aria-label="Sum of selected harmonics outside this group"></canvas><span id="otherCount"></span><span id="otherValue" class="mono"></span>
+  </div>
+  <div class="hgrid hResult">
+   <div><b>Sum</b>
+<div class="refLabel">Original</div></div>
+   <canvas id="sumPlot" role="img" aria-label="Sum of selected harmonics and original waveform on the same scale"></canvas>
+   <div class="sumbox"><b id="sumValue" class="mono"></b><span id="refValue" class="mono"></span></div>
+  </div>
+  <div class="hgrid scrub interactive">
+   <label for="hProbe">Cursor</label><input id="hProbe" type="range" min="0" max="200" value="47"><output for="hProbe" id="hTime"></output>
+  </div>
+  <div class="hFormula"><span id="hEquation"></span><span class="interactive">
+<label>View at <select id="hWindow" aria-label="Time window"><option value="10">Attack · 10 ms</option><option value="120" selected>Early · 120 ms</option><option value="800">Later · 800 ms</option></select></label></span></div>
+  <figcaption id="hCaption"></figcaption>
+  <div class="sr" id="hAnnounce" role="status"></div>
+ </figure>
+ <p class="labnote" id="hFinding"></p>
+ <details>
+  <summary>Why do all the harmonics together still sound a little different?</summary>
+  <p>This is an experiment in <b>additive synthesis</b>. The page extracts narrow bands around integer multiples of the fundamental from two seconds of dry SiZhu audio. Each band behaves roughly like a sine wave with changing amplitude and phase. Each band can contain contributions from several parts of the model.</p>
+  <p>A pluck, bow noise and breath noise also put energy between harmonics. Narrowband analysis smooths rapid changes, too. The sum is an approximation. The dashed original retains those details.</p>
+  <p>At 44,100 samples per second, each center frequency must stay below the 22,050 Hz Nyquist frequency. That gives A4 up to 50 harmonics and A5 up to 25. Some are very quiet or outside the range of your ears or speakers. Higher selections are remembered when you return to A4.</p>
+  <p>Solo plays one component without changing the checkboxes. Quiet components get up to 12 dB of extra gain in solo. The mix and the original use the same fixed gain. A short crossfade prevents clicks as you change the mix.</p>
+ </details>
+</section>
+
+<section id="dynamicsEnv" class="chapter lab study">
+<div class="kicker"><span>05</span> Gate, velocity and ADSR<a class="up interactive" href="#top">Contents ↑</a></div>
+<h2>What changes as you hold a key?</h2>
+<div class="pair lead">
+<p>The <b>gate</b> stays open from key down to key up. The engine reads <b>velocity</b> at the start of the note. Change one at a time and watch the length and height of the waveform.</p>
+<p>The <b>amplitude envelope</b> sets the gain over time. Start with Four stages to see the shape of ADSR. Then choose Preset to compare the green control curve with the sound the instrument actually makes.</p></div>
+<figure class="labbox studio" id="envBox">
+<div class="labhead"><strong><span data-bind="name"></span> · <span data-bind="pitch"></span> <span class="softText" id="envPreset"></span></strong>
+<div class="labactions">
+ <button type="button" class="secondary" id="resetenv">Preset</button>
+<button type="button" class="secondary" id="clearStages">Four stages</button>
+<button class="primary" data-study="env" data-text="Play ADSR" id="playenv" aria-pressed="false">Play ADSR</button></div></div>
+<div class="sprogress" aria-hidden="true"><i id="envProgress"></i></div>
+<div class="knobs k2">
+<div class="fader">
+<label for="gateMs">Gate length<output for="gateMs" id="gateMsVal">1300</output></label><input type="range" min="50" max="2600" value="1300" step="10" id="gateMs"></div>
+<div class="fader">
+<label for="strike">Velocity<output for="strike" id="strikeVal">100</output></label><input type="range" min="1" max="127" value="100" step="1" id="strike"></div></div>
+<canvas class="experiment tall" id="envPlot" role="img" aria-label="Gate, ADSR gain and actual sound on one timeline"></canvas>
+<div class="knobs k4">
+<div class="fader">
+<label for="attack">Attack · ATK<output for="attack" id="attackVal">72</output></label><input type="range" min="0" max="127" value="72" step="1" id="attack"></div>
+<div class="fader">
+<label for="decay">Decay · DEC<output for="decay" id="decayVal">82</output></label><input type="range" min="0" max="127" value="82" step="1" id="decay"></div>
+<div class="fader">
+<label for="sustain">Sustain · SUS<output for="sustain" id="sustainVal">58</output></label><input type="range" min="0" max="127" value="58" step="1" id="sustain"></div>
+<div class="fader">
+<label for="release">Release · REL<output for="release" id="releaseVal">84</output></label><input type="range" min="0" max="127" value="84" step="1" id="release"></div></div>
+<p class="reading" role="status" id="envRead"></p>
+<figcaption>Time starts at key down. The green line follows the firmware envelope. The orange trace shows dry audio on a fixed scale. A, D and R use nominal times from the firmware. S sets a level. If you lift the key during attack or decay, release starts at the current level.</figcaption></figure>
+<div class="stageGloss">
+<p><b>A · Attack</b>Gain rises to its peak after key down.</p>
+<p><b>D · Decay</b>Gain moves toward the sustain level.</p>
+<p><b>S · Sustain</b>A target level. How long you hold the key determines how long it lasts.</p>
+<p><b>R · Release</b>Gain fades toward zero after key up.</p></div>
+<details><summary>Why does the guzheng fade with sustain turned all the way up?</summary>
+<p>The simulated string loses energy after a pluck. A moving bow or a steady breath can keep feeding energy into the erhu or dizi. The envelope multiplies whatever sound the instrument is producing at that instant.</p>
+<p>All three factory presets set SUS to 127. Compare the root mean square (RMS) amplitude of the original A4 clips at 100–200 ms and 1,100–1,200 ms. At velocity 100, the guzheng retains about 11% of its earlier amplitude, the erhu 87% and the dizi 99%.</p>
+<p>The firmware updates the envelope every 32 samples. Attack rises in linear steps. Decay and release approach their targets exponentially. The times come from the firmware tables. Control steps and a release adjustment in the dizi model can affect the actual duration.</p></details></section>
+<section id="modulation" class="chapter lab study">
+<div class="kicker"><span>06</span> Filters and modulation<a class="up interactive" href="#top">Contents ↑</a></div>
+<h2>Darken a tone or make its pitch waver</h2>
+<div class="pair lead">
+<p>A <b>filter</b> changes the strength of different frequencies. Low-pass keeps lows, high-pass keeps highs and band-pass keeps a region around a center frequency. Lower the cutoff on a low-pass filter and listen for higher harmonics fading.</p>
+<p>Set the low-pass cutoff close to the fundamental. Increase <b>resonance</b> and watch the curve rise near that point. A higher quality factor, or Q, narrows the region of emphasis.</p></div>
+<figure class="labbox studio" id="filterBox">
+<div class="labhead"><strong><span data-bind="name"></span> · <span data-bind="pitch"></span> <span class="softText">Filter demo</span></strong>
+<div class="labactions">
+ <button type="button" class="secondary" id="resetfilter">Reset</button>
+<button type="button" class="secondary" id="filterDry">Play dry</button>
+<button class="primary" data-study="filter" data-text="Play filtered" id="playfilter" aria-pressed="false">Play filtered</button></div></div>
+<div class="sprogress" aria-hidden="true"><i id="filterProgress"></i></div>
+<div class="toolrow">
+<div class="btnset" role="group" aria-label="Filter type">
+<button type="button" data-control="filterMode" data-key="low" aria-pressed="true">Low-pass</button>
+<button type="button" data-control="filterMode" data-key="high" aria-pressed="false">High-pass</button>
+<button type="button" data-control="filterMode" data-key="band" aria-pressed="false">Band-pass</button></div></div>
+<div class="knobs k2">
+<div class="fader">
+<label for="cutHz">Cutoff<output for="cutHz" id="cutHzVal">560</output></label><input type="range" min="0" max="1000" value="560" step="1" id="cutHz"></div>
+<div class="fader">
+<label for="qValue">Resonance · Q<output for="qValue" id="qValueVal">0.8</output></label><input type="range" min="0.4" max="8" value="0.8" step="0.1" id="qValue"></div></div>
+<canvas class="experiment response" id="response" role="img" aria-label="Filter response at the fundamental, second and third harmonics"></canvas>
+<canvas class="experiment wave" id="filtered" role="img" aria-label="Original and filtered waveforms at the same instant"></canvas>
+<p class="reading" role="status" id="filterRead"></p>
+<figcaption>The upper plot shows frequency response. Below, the dashed dry signal and the solid filtered signal share a scale. A browser biquad filter processes the dry SiZhu signal for this experiment. The firmware’s TONE parameter shapes each instrument in its own way.</figcaption></figure>
+<div class="minititle" id="routing">
+<h3>Let a signal turn the knob</h3>
+<p><b>Modulation</b> uses a signal to vary a parameter. A low-frequency oscillator (LFO) repeats. Route it to pitch for vibrato or amplitude for tremolo. Then use an envelope for a change that unfolds just once per note.</p></div>
+<figure class="labbox studio" id="modBox">
+<div class="labhead"><strong><span data-bind="name"></span> · <span data-bind="pitch"></span> <span class="softText">Modulation</span></strong>
+<div class="labactions">
+ <button type="button" class="secondary" id="resetmod">Reset</button>
+<button type="button" class="secondary" id="modDry">Play bypass</button>
+<button class="primary" data-study="mod" data-text="Play modulated" id="playmod" aria-pressed="false">Play modulated</button></div></div>
+<div class="sprogress" aria-hidden="true"><i id="modProgress"></i></div>
+<div class="toolrow routes">
+<label class="chooser">Source<select id="ctrlSource"><option value="lfo">LFO</option><option value="env">Envelope</option></select></label><span aria-hidden="true">→</span>
+<label class="chooser">Target<select id="target"><option value="pitch">Pitch · PIT</option><option value="amp">Amplitude · AMP</option><option value="tone">Tone · FLT</option></select></label>
+<label class="chooser">Shape<select id="lfoWave"><option value="0">Sine</option><option value="1">Triangle</option><option value="2">Sawtooth</option><option value="3">Square</option><option value="4">Sample &amp; hold</option></select></label></div>
+<div class="knobs k3">
+<div class="fader">
+<label for="speed">Rate · RATE<output for="speed" id="speedVal">86</output></label><input type="range" min="0" max="127" value="86" step="1" id="speed"></div>
+<div class="fader">
+<label for="depth">Depth · PIT<output for="depth" id="depthVal">8</output></label><input type="range" min="-64" max="63" value="8" step="1" id="depth"></div>
+<div class="fader">
+<label for="vib">Vibrato · VIB<output for="vib" id="vibVal">0</output></label><input type="range" min="0" max="127" value="0" step="1" id="vib"></div></div>
+<canvas class="experiment tall" id="modPlot" role="img" aria-label="Control signal, destination and final sound on a common timeline"></canvas>
+<p class="reading" role="status" id="modRead"></p>
+<figcaption>These are firmware control values. PIT shows the pitch offset entering the instrument model. AMP shows gain. FLT changes TONE. Play bypass removes the extra routing while keeping the instrument’s own playing technique.</figcaption></figure>
+<details><summary>How do rate and depth differ?</summary>
+<p>Rate sets how often the signal repeats. Depth sets how far the target moves. Choose amplitude, hold the rate steady and change depth. Then do the reverse. Sample and hold picks a random value for each cycle. Negative depth reverses the direction of pitch or tone changes.</p>
+<p>The envelope already shapes amplitude, so the additional ENV destinations here are PIT and FLT. ENV takes its ADSR settings from chapter 05. The instrument’s own VIB control adds string vibrato on guzheng and erhu, or breath vibrato on dizi, alongside the extra LFO.</p></details></section>
+<section id="mixing" class="chapter lab study">
+<div class="kicker"><span>07</span> Polyphony, mixing and dynamics<a class="up interactive" href="#top">Contents ↑</a></div>
+<h2>How do several instruments share a sound?</h2>
+<div class="pair lead">
+<p>One key starts a <b>voice</b>. Sounding several at once is called <b>polyphony</b>. SiZhu shares eight voices across four tracks. Try all nine notes on these three tracks and see which note gives up its voice.</p>
+<p><b>Mixing</b> adds the tracks together. Level sets how strongly each contributes. Pan distributes it between left and right. Solo a track, then add the others. Headphones help you hear where each instrument sits.</p></div>
+<figure class="labbox studio" id="bandBox">
+<div class="labhead"><strong>Three tracks <span id="voiceBudget" class="softText"></span></strong>
+<div class="labactions">
+ <button type="button" class="secondary" id="resetband">Reset</button>
+<button class="primary" data-study="band" data-text="Play mix" id="playband" aria-pressed="false">Play mix</button></div></div>
+<div class="sprogress" aria-hidden="true"><i id="bandProgress"></i></div>
+<div class="toolrow">
+<div class="btnset" role="group" aria-label="Example voicings">
+<button type="button" data-control="chord" data-key="one" aria-pressed="false">One note</button>
+<button type="button" data-control="chord" data-key="triad" aria-pressed="false">Chord</button>
+<button type="button" data-control="chord" data-key="three" aria-pressed="true">Three tracks</button>
+<button type="button" data-control="chord" data-key="nine" aria-pressed="false">Nine notes</button></div></div>
+<div class="tracks">
+<div class="track">
+<div class="trackName"><strong>Guzheng</strong>
+<button class="solo" id="soloT0" aria-pressed="false" aria-label="Solo the guzheng">Solo</button></div>
+<div class="btnset keys" id="keys0" role="group" aria-label="Guzheng notes">
+<button id="key00" aria-pressed="false" data-voice="0"></button>
+<button id="key01" aria-pressed="false" data-voice="1"></button>
+<button id="key02" aria-pressed="false" data-voice="2"></button></div>
+<div class="fader">
+<label for="level0">Level · LVL<output for="level0" id="level0Val">104</output></label><input type="range" min="0" max="127" value="104" step="1" id="level0"></div>
+<div class="fader">
+<label for="pan0">Pan · PAN<output for="pan0" id="pan0Val">0</output></label><input type="range" min="-64" max="63" value="0" step="1" id="pan0"></div></div>
+<div class="track">
+<div class="trackName"><strong>Erhu</strong>
+<button class="solo" id="soloT1" aria-pressed="false" aria-label="Solo the erhu">Solo</button></div>
+<div class="btnset keys" id="keys1" role="group" aria-label="Erhu notes">
+<button id="key10" aria-pressed="false" data-voice="3"></button>
+<button id="key11" aria-pressed="false" data-voice="4"></button>
+<button id="key12" aria-pressed="false" data-voice="5"></button></div>
+<div class="fader">
+<label for="level1">Level · LVL<output for="level1" id="level1Val">104</output></label><input type="range" min="0" max="127" value="104" step="1" id="level1"></div>
+<div class="fader">
+<label for="pan1">Pan · PAN<output for="pan1" id="pan1Val">0</output></label><input type="range" min="-64" max="63" value="0" step="1" id="pan1"></div></div>
+<div class="track">
+<div class="trackName"><strong>Dizi</strong>
+<button class="solo" id="soloT2" aria-pressed="false" aria-label="Solo the dizi">Solo</button></div>
+<div class="btnset keys" id="keys2" role="group" aria-label="Dizi notes">
+<button id="key20" aria-pressed="false" data-voice="6"></button>
+<button id="key21" aria-pressed="false" data-voice="7"></button>
+<button id="key22" aria-pressed="false" data-voice="8"></button></div>
+<div class="fader">
+<label for="level2">Level · LVL<output for="level2" id="level2Val">104</output></label><input type="range" min="0" max="127" value="104" step="1" id="level2"></div>
+<div class="fader">
+<label for="pan2">Pan · PAN<output for="pan2" id="pan2Val">0</output></label><input type="range" min="-64" max="63" value="0" step="1" id="pan2"></div></div></div>
+<canvas class="experiment stereo" id="stereo" role="img" aria-label="Left and right waveforms on a shared amplitude scale"></canvas>
+<p class="reading" role="status" id="bandRead"></p>
+<figcaption>Select a note or a chord on each track. A crossed-out note has lost its voice. Allocation runs left to right, then top to bottom. All notes sound together and release after 1.28 seconds. A4 and A5 shift the register of the ensemble. The single-instrument selector leaves the three tracks intact.</figcaption></figure>
+<div class="minititle" id="mastering">
+<h3>What happens when the mix gets too loud?</h3>
+<p><b>Dynamic range</b> is the span from the weakest usable level to the strongest. Raise the gain until the peaks cross the digital limit. Hard clipping cuts them flat. SiZhu uses a peak limiter followed by soft clipping to round the peaks.</p></div>
+<figure class="labbox studio" id="masterBox">
+<div class="labhead"><strong>Master output <span class="softText">From the mix above</span></strong>
+<div class="labactions">
+ <button type="button" class="secondary" id="resetmaster">Reset</button>
+<button class="primary" data-study="master" data-text="Play output" id="playmaster" aria-pressed="false">Play output</button></div></div>
+<div class="sprogress" aria-hidden="true"><i id="masterProgress"></i></div>
+<div class="toolrow">
+<div class="btnset" role="group" aria-label="Output processing">
+<button type="button" data-control="limiter" data-key="native" aria-pressed="true">SiZhu limiter + soft clip</button>
+<button type="button" data-control="limiter" data-key="clip" aria-pressed="false">Hard clip</button></div></div>
+<div class="knobs k2">
+<div class="fader">
+<label for="push">Extra gain · dB<output for="push" id="pushVal">9</output></label><input type="range" min="-18" max="24" value="9" step="1" id="push"></div>
+<div class="fader">
+<label for="zoomMs">Zoom position · ms<output for="zoomMs" id="zoomMsVal">10</output></label><input type="range" min="0" max="1980" value="10" step="1" id="zoomMs"></div></div>
+<canvas class="experiment stereo" id="masterPlot" role="img" aria-label="Peaks before and after master processing with full-scale limits"></canvas>
+<p class="reading" role="status" id="masterRead"></p>
+<figcaption>Both rows show the same 20 ms from the channel with the larger local peak. Input is above, output below. The dashed red lines mark digital full scale (0 dBFS). The two rows scale separately. Extra gain and hard clipping are teaching controls. Playback volume is reduced after processing in both modes.</figcaption></figure>
+<details><summary>Why can the ninth note silence another?</summary>
+<p>When the voice pool fills, SiZhu first looks for a released voice. For ordinary polyphonic chords with all keys held, it protects the lowest note on each track and looks for an older note among the others. This is called <b>voice stealing</b>.</p>
+<p>The demo runs the firmware’s voice allocator, track mixer and master output with track effects off. Extra gain before the master stage makes overload distortion easier to hear. The stereo limiter reduces both channels together when either one peaks.</p></details></section>
+<section id="fxTempo" class="chapter lab">
+ <div class="kicker"><span>08</span> Tempo and effects<a class="up interactive" href="#top">Contents ↑</a></div>
+ <h2>Same pitch, different timing and space</h2>
+ <div class="pair lead">
+  <p><b>Tempo</b> sets when the sequencer triggers each note. Here it plays one quarter note per beat. Double the beats per minute (BPM) and the time between attacks halves.</p>
+  <p>SiZhu sends part of the dry signal to its <b>effects</b> (FX) and mixes the wet return back in. A synchronized delay follows the beat. Reverb decays at its own pace.</p>
+ </div>
+ <figure class="labbox fxbox">
+  <div class="labhead">
+   <strong><span data-bind="name"></span> · <span data-bind="pitch"></span> <span class="softText">Four beats</span></strong>
+   <div class="labactions">
+<button type="button" class="primary" id="fxPlay">Play four beats</button>
+<button type="button" class="secondary" aria-pressed="false" id="wetOnly">Wet only</button></div>
+  </div>
+  <div class="fxParams">
+   <div class="bpmSet">
+<label for="tempo">Tempo <output id="bpmText" for="tempo">120 BPM</output></label><input id="tempo" type="range" min="60" max="180" step="1" value="120">
+<div class="bpmTicks">
+<button data-bpm="60">60</button>
+<button data-bpm="90">90</button>
+<button data-bpm="120">120</button>
+<button data-bpm="150">150</button>
+<button data-bpm="180">180</button></div></div>
+   <div class="fxPick">
+<div class="labactions" role="group" aria-label="Effect to compare">
+<button data-fx="dry" aria-pressed="false">Dry</button>
+<button data-fx="echo" aria-pressed="true">Delay</button>
+<button data-fx="room" aria-pressed="false">Reverb</button>
+<button data-fx="chorus" aria-pressed="false">Chorus</button></div>
+   <div id="fxTiming" role="status"></div></div>
+  </div>
+  <div class="fxChart">
+   <div class="fxLabels" id="beatMarks"></div>
+   <div class="fxLine"><b>Dry</b>
+<canvas id="dryLine" role="img" aria-label="Four short notes, one per beat"></canvas></div>
+   <div class="fxLine"><b id="wetLabel">Delay</b>
+<canvas id="wetLine" role="img" aria-label="Wet signal from the selected effect"></canvas></div>
+   <div class="fxLine"><b id="resultLabel">Output</b>
+<canvas id="outLine" role="img" aria-label="Waveform of the sound being played"></canvas></div>
+   <div class="fxLabels" id="timeMarks"></div>
+   <div class="fxCursorWrap"><i id="fxCursor" hidden></i></div>
+  </div>
+  <p id="fxReadout"></p>
+  <figcaption>All three rows share time and amplitude scales. Beats are numbered above and seconds below. <span class="interactive">Changing tempo or effect restarts playback on beat one.</span> These short notes are independent of the harmonic selections. This mix leaves the dry examples elsewhere unchanged.</figcaption>
+ </figure>
+ <div class="natural takeaway">
+  <div>
+<h3>Where does the echo land?</h3>
+<p>Delay time is set to an eighth note. At 120 BPM a beat lasts 500 ms and the first echo arrives 250 ms later. At 60 BPM it takes 500 ms. At both tempos the target pitch remains <span data-bind="frequency"></span> Hz.</p></div>
+  <div>
+<h3>Listen past beat four</h3>
+<p>Compare dry sound, delay and reverb at one tempo. The dry notes end quickly. Delay produces distinct repeats. Reverb leaves a diffuse tail. Chorus adds a slightly delayed copy for a fuller sound.</p></div>
+ </div>
+ <details>
+<summary>Which parts come from the firmware?</summary>
+ <p>The short notes use the same SiZhu engine at velocity 100, with a gate of about 120 ms and REL set to 38. A centered track supplies the dry sound. Firmware buses render ROOM reverb and CHORUS separately, with sends of 118 and 74 respectively and other parameters at their defaults.</p>
+ <p>The browser follows <code>fx.c</code> for eighth-note delay with low-pass feedback. DLY send is 104, TIME 1/8, FDBK 60, COLR 70 and MIX 90. Delay time is about 30,000 ÷ BPM milliseconds, rounded down to whole samples.</p>
+ <p>Each beat starts the same short note and effect return from the same initial state. Playback uses fixed gain and keeps about two seconds after beat four. This isolates the effects without simulating continuous modulation, master limiting or the speaker.</p>
+ </details>
+</section>
+
+<section id="signal" class="chapter">
+ <div class="kicker"><span>09</span> Playback<a class="up interactive" href="#top">Contents ↑</a></div>
+ <h2>From numbers to a voltage.</h2>
+ <div class="pair lead">
+  <p>Each <b>sample</b> is a signed number describing the signal at one instant. SiZhu sums the voices, applies level and pan, mixes in effects, then limits peaks. One left sample and one right sample make a <b>stereo frame</b>.</p>
+  <p>Here the track is centered and the effects are off, so left and right match. At a nominal 44,100 frames a second, samples on each channel arrive about <b>22.7 microseconds</b> apart.</p>
+ </div>
+ <figure class="scope">
+  <div class="figtop">
+   <strong>One block · 32 frames</strong>
+   <span class="mono" id="blockTime"></span>
+  </div>
+  <div class="sampleView">
+   <canvas id="samplePlot" role="img" aria-label="32 individual samples and an illustrative reconstruction curve"></canvas>
+   <input type="range" min="0" max="31" id="sample" value="10" aria-label="Inspect a sample in this block">
+  </div>
+  <div class="readouts">
+   <div><small>Frame in block</small><output for="sample" id="which"></output></div>
+   <div><small>Mix · left</small><output for="sample" id="mixVal"></output></div>
+   <div><small>FM-1 · 24-bit left</small><output for="sample" id="leftVal"></output></div>
+   <div><small>FM-1 · 24-bit right</small><output for="sample" id="rightVal"></output></div>
+  </div>
+  <figcaption><span class="interactive">Move the slider to inspect a frame. </span>Each dot is a sample. The curve illustrates the reconstructed voltage. Positive values sit above the dashed zero line, negative values below it.</figcaption>
+  <button type="button" id="follow">Follow frame 11 to the speaker ↓</button>
+ </figure>
+ <div class="hardware">
+  <div class="bufferwrap">
+   <h3>Keep the stream continuous</h3>
+   <p>SiZhu renders 32 frames at a time. Four blocks fill one half of the output buffer. While hardware reads one half, the processor fills the other. They swap jobs about every 2.90 ms.</p>
+   <div class="buffers">
+    <div id="half0"><b>A</b><span></span>
+<div class="cells"><i>32</i><i>32</i><i>32</i><i>32</i></div></div>
+    <div id="half1"><b>B</b><span></span>
+<div class="cells"><i>32</i><i>32</i><i>32</i><i>32</i></div></div>
+   </div>
+   <button class="secondary" type="button" id="swap">Step forward 2.90 ms <span aria-hidden="true">→</span></button>
+   <span id="swapStatus" class="sr" role="status"></span>
+  </div>
+  <div class="path">
+   <div><b>Digital link · I²S</b>
+<p>The FM-1 multiplies each mix value by 128 to fit its 24-bit output format with headroom. A memory controller streams left and right values to an external audio chip.</p></div>
+   <div><b>Digital-to-analog converter · DAC</b>
+<p>The converter and its filter turn the sequence of numbers into a smoothly changing voltage. Zero represents the signal’s resting level.</p></div>
+   <div><b>Power amplifier</b>
+<p>The amplifier draws power from the supply to drive current through the speaker’s coil. The signal controls how that current changes.</p></div>
+  </div>
+ </div>
+ <details>
+<summary>The FM-1 clock and the browser preview</summary>
+ <p>SiZhu calculates pitch for 44,100 frames/s. The FM-1’s stock clock sends 24,000,000 ÷ 544 ≈ 44,117.65 frames/s. These examples use the nominal 44,100 rate. Your browser sends them to your own audio hardware, which may resample them.</p>
+ <p>With the metronome off and normal master routing, the FM-1 shifts the mix left seven bits, leaving about 6 dB of headroom. The 24-bit figures above show that conversion. Packing a value into a wider word does not create extra detail.</p>
+ </details>
+</section>
+
+<section id="speaker" class="chapter">
+ <div class="kicker"><span>10</span> Speaker<a class="up interactive" href="#top">Contents ↑</a></div>
+ <h2>The cone moves. Pressure travels.</h2>
+ <div class="pair lead">
+  <p>In a moving-coil speaker, a permanent magnet creates a steady magnetic field. Current in the <b>voice coil</b> produces a force in that field. Reverse the current and the force reverses. The attached cone moves back and forth.</p>
+  <p>As the cone moves out, nearby air bunches up. As it moves back, the air spreads out. Those changes in pressure pass from one region to the next and set your <b>eardrum</b> vibrating.</p>
+ </div>
+ <figure class="mechanism" id="driverView">
+ <div class="figtop">
+  <div class="choices drive" role="group" aria-label="Signal for the speaker model">
+   <button id="sineMode" aria-pressed="true">Pure tone</button>
+   <button id="noteMode" aria-pressed="false"><b data-bind="name"></b> <b data-bind="pitch"></b></button>
+  </div>
+  <button type="button" id="pure" class="secondary">Hear pure A4</button>
+ </div>
+ <p id="driveText"></p>
+ <p id="frameInfo" hidden></p>
+ <div class="machine">
+  <svg class="speaker" viewBox="0 0 374 314" role="img" aria-label="Side cutaway of a loudspeaker. The copper voice coil slides in the gap of a fixed magnet. It moves the cone, which is attached to the frame by a flexible surround.">
+   <defs>
+    <linearGradient id="iron" x2="0" y2="1"><stop stop-color="#6e877b"/><stop offset="1" stop-color="#3c5b50"/></linearGradient>
+    <linearGradient id="copper" x2="0" y2="1"><stop stop-color="#9e3920"/><stop offset=".47" stop-color="#ffc682"/><stop offset="1" stop-color="#a02f18"/></linearGradient>
+    <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="#73a091"/><stop offset=".5" stop-color="#265d50"/><stop offset="1" stop-color="#164033"/></linearGradient>
+    <pattern id="cut" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0v6" stroke="#bcc7b0" stroke-width="1.3"/></pattern>
+    <g id="basket" stroke="#193e35" stroke-width="2.2" stroke-linejoin="round">
+     <path d="M124 90L288 49H346V72H332V60H293L145 102Z" fill="url(#iron)"/>
+     <path d="M45 112V84H146V112Z" fill="#28473e"/>
+     <path d="M45 112V84H146V112Z" fill="url(#cut)"/>
+     <path d="M35 80H50V116H35ZM127 79H149V116H127Z" fill="#91a599"/>
+     <path d="M178 88v14" stroke-width="6"/>
+    </g>
+    <g id="former">
+     <path d="M77 123H218" stroke="#684124" stroke-width="6"/>
+     <path d="M77 123H218" stroke="#e4b678" stroke-width="3"/>
+     <rect x="81" y="117.5" rx="2" width="64" height="12" fill="url(#copper)" stroke="#783521"/>
+     <path id="windings" d="M85 118v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11m4 -11v11" stroke="#7a2d17" stroke-width="1.55"/>
+    </g>
+   </defs>
+   <use href="#basket"/><use href="#basket" transform="translate(0 312) scale(1 -1)"/>
+   <path d="M35 100H50V132H154V180H50V212H35Z" fill="url(#iron)" stroke="#193e35" stroke-width="2.5"/>
+   <path d="M41 109V202M51 139H150M51 173H150" stroke="#9aac9c" stroke-width="1.4" fill="none"/>
+   <path id="lead" stroke="#ae4a2a" stroke-width="2.5" fill="none"/>
+   <circle cx="19" cy="127" r="4" fill="#b14d2c"/><circle cx="19" cy="185" r="4" fill="#b14d2c"/>
+   <path id="surround" fill="none" stroke="#28493f" stroke-width="6"/>
+   <path id="spider" stroke="#966036" stroke-width="3.7" fill="none"/>
+   <g id="moving">
+    <use href="#former"/><use href="#former" transform="translate(0 312) scale(1 -1)"/>
+    <path d="M212 123L301 60L307 66Q252 112 223 132V180Q252 200 307 246L301 252L212 189Z" fill="url(#paper)" stroke="#183c32" stroke-width="2.6"/>
+    <path d="M215 122Q276 155 215 190Z" fill="url(#paper)" stroke="#1c4237" stroke-width="2.2"/>
+    <path d="M221 127Q264 155 221 184" stroke="#a6bc9c" stroke-width="1.6" fill="none"/>
+   </g>
+   <path d="M276 156H354" stroke="#96a69b" stroke-dasharray="4 4"/>
+   <path id="motionArrow" stroke="#156750" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <g font-size="15" font-weight="600" fill="#25453b">
+    <text x="13" y="34">Fixed magnet</text>
+    <path d="M84 42V94M267 42V70L252 96M119 273V248L109 194M276 271V254L262 248" fill="none" stroke="#698175" stroke-width="1.3"/>
+    <text x="246" y="34">Cone</text>
+    <text x="79" y="291" fill="#9e3e21">Voice coil</text>
+    <text x="241" y="291">Frame</text>
+   </g>
+  </svg>
+  <div class="airbox">
+   <div class="legend"><span>Compressed air</span><span>Spread out</span></div>
+   <div class="airrow">
+    <canvas id="particles" role="img" aria-label="Air particles oscillating left and right. Dense and sparse bands travel from the cone toward the ear."></canvas>
+    <svg class="ear" viewBox="0 0 104 186" aria-label="Ear" role="img" fill="none" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M16 63C10 30 27 10 53 10C83 10 100 36 96 68C91 102 72 110 67 130C62 147 64 169 43 172C26 175 17 154 24 141Q33 119 21 105" fill="#e6b887" fill-opacity=".32" stroke="#614531" stroke-width="4.5"/>
+     <path d="M27 53C32 22 66 21 77 44C90 72 68 93 57 111C47 127 55 142 38 146M27 60C45 55 61 67 56 84C53 96 38 96 38 112M33 75C48 77 45 90 33 93M43 60Q49 45 65 42" stroke="#9c6445" stroke-width="3.7"/>
+     <path d="M16 81q12 -1 12 11T16 103" stroke="#963e23" stroke-width="4"/>
+    </svg>
+   </div>
+   <div class="travel">Pressure wave <span></span></div>
+  </div>
+ </div>
+ <div class="forces">
+  <div><b>Coil current</b>
+<canvas id="current" role="img" aria-label="Coil current over time with the selected instant highlighted"></canvas></div>
+  <div><small>Magnetic force</small><b id="forceDir"></b></div>
+  <div><small>Cone motion</small><b id="coneDir"></b></div>
+ </div>
+ <div class="transport">
+  <button type="button" class="primary" id="motion" aria-pressed="false">Run slow motion</button>
+  <input type="range" aria-label="Time in the speaker model" id="phase" min="0" max="1000" value="60">
+  <output for="phase" class="mono" id="phaseTime"></output>
+ </div>
+ <figcaption><span class="interactive">Drag the slider or run the motion 1,100× slower.</span> The cone has mass and a springy suspension, so it can keep moving as the force reverses. Current and movement are scaled for visibility. <span class="interactive">Audio plays at normal speed.</span></figcaption>
+</figure>
+
+ <div class="natural takeaway">
+  <div>
+<h3>Follow the red dot.</h3>
+  <p>Each dot represents a small parcel of air. The red one moves a short distance back and forth while the band of higher pressure travels all the way to the ear.</p></div>
+  <div>
+<h3>One octave higher.</h3>
+  <p>At A5 the fundamental repeats twice as fast as at A4. In the same air the wave travels at the same speed, so the distance between compressed bands halves. <span class="interactive">Switch to the instrument to see how its harmonics and noise change the motion.</span></p></div>
+ </div>
+</section>
+<div class="sourceNotes">
+ <details>
+  <summary>Audio, diagrams and source notes</summary>
+  <p>The six reference dry clips came from the <b>SiZhu firmware engine</b> in <code>fm1-sizhu</code> at <code>bdd570e</code>, run locally with <code>src/tests/hostsim.c</code>. Each uses the factory instrument settings, equal tuning, one centered voice, velocity 100 and no track effects. The browser plays the first two seconds of the mix at half scale. The two channels are identical, so the player uses one channel.</p>
+  <p>Chapters 03, 05, 06 and 07 run a local WebAssembly build of SiZhu at <code>aa951c8</code>. It uses the firmware’s host preset loader, synthesis engine and mixer, with probes for envelope and modulation signals. All six reference notes match the original dry clips sample for sample. The browser supplies the basic waveforms, spectral analysis, biquad filter and hard clipping comparison. The envelope route uses chapter 05’s ADSR settings. The master stage uses the ensemble above it.</p>
+  <p>Firmware copyright belongs to the respective authors. Felucca © 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments · <a href="https://github.com/du-song/fm1-sizhu/tree/main/src">Source tree</a> · <a download="GPL-3.0.txt" href="/license.txt">GPL-3.0-only license</a> · <a href="https://github.com/du-song/fm1-sizhu/tree/main/web/sound">Firmware bridge and build script</a>.</p>
+  <p>The pitch and noise traces capture values immediately before and at the noise addition in <code>sz_pluck</code>, <code>sz_erhu</code> and <code>sz_wind</code>. The resulting mix matched the original engine sample for sample. The small FM-1 display is simplified. The device, logo, erhu and dizi drawings use SiZhu project artwork.</p>
+  <p>For the implementation, see <code>src/firmware/src/</code> in <a href="https://github.com/du-song/fm1-sizhu/tree/main/src/firmware">the firmware tree</a>. <code>seq.c</code> and <code>voice.c</code> route notes. <code>eng_sizhu.c</code> synthesizes them. <code>fx.c</code> and <code>audio.c</code> mix and pack the output. <code>bsp/boards/fm1/fm1_audio.h</code> defines the hardware clock and format.</p>
+  <p>For the speaker model, current follows the signal in an ideal resistive load. A damped spring and mass represent the cone, with an illustrative resonance of 300 Hz and damping ratio of 0.55. The air diagram shows a one-dimensional traveling wave driven by the cone. The analog path and moving-coil drawing explain the operating principle. They are schematic, with no assumptions about the exact FM-1 driver, amplifier circuit or stereo wiring. See <a href="https://www.analog.com/media/en/technical-documentation/dsp-book/dsp_book_Ch3.pdf">Analog Devices on conversion</a>, <a href="https://mems-teach-labs.pages.oit.duke.edu/controls-labs/site/labs/loudspeaker/loudspeaker/">Duke’s loudspeaker lab</a> and <a href="https://www.physicsclassroom.com/mmedia/waves/edl.cfm">The Physics Classroom on longitudinal waves</a>.</p>
+ </details>
+ <a class="back" href="#top">Back to top ↑</a>
+</div>
+</div>
+</main>

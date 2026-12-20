@@ -216,9 +216,9 @@ function createStudio(){
     visual.reset();
     engine={options:{page:pageOnly.checked?start():-1,loop:loop.checked}};
     transport();
-    startEngine(engine,hearing,engine.options,.8,({steps,ended})=>{
+    startEngine(engine,hearing,engine.options,.8,({steps,ended,notes})=>{
       if(ended)stop();
-      else {markPlayback(steps);visual.frame(engine.gain);}
+      else {markPlayback(steps);visual.frame(engine.gain,notes);}
     },()=>{
       stop();
       $('draftHint').textContent=local('Could not play this project. Check the file or try Chrome or Edge.','无法试听。请检查工程文件，或使用 Chrome 或 Edge。','無法試聽。請檢查專案檔案，或使用 Chrome 或 Edge。');

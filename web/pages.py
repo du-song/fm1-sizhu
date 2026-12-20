@@ -62,6 +62,8 @@ class Page(HTMLParser):
                 d['hidden'] = None
         if ident == 'banner':
             d['class'] = ' '.join([c for c in d['class'].split() if c != 'front'] + ['front'] * page['front'])
+        if tag == 'a' and 'data-sound' in d:
+            d['href'] = self.prefix + '/sound/'
         if tag == 'a' and 'data-lang' in d:
             d['href'] = page['alternates'][d['data-lang']]
             if d['data-lang'] == page['lang']:

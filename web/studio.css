@@ -212,11 +212,11 @@
 #visualToggle::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 #visualToggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 #visualStage{background:#071f25}
-#visualModes{display:flex;justify-content:center;gap:2px;padding:5px 0;background:#0e332f}
-#visualModes button{background:none;border:0;font-size:12px;min-height:30px;padding:4px 12px;border-radius:16px;color:#c4ded4}
-#visualModes button:hover{background:#ffffff18}
-#visualModes button[aria-pressed=true]{background:#d1eee0;color:#103c32}
-#visualCanvas{display:block;width:100%;height:clamp(184px,32cqw,300px)}
+#visualModes{display:flex;justify-content:center;gap:2px;padding:4px;background:#0b201e}
+#visualModes button{background:none;border:0;font-size:12px;font-weight:500;min-height:32px;padding:4px 8px;border-radius:0;color:#b0c5bb}
+#visualModes button:hover{background:#ffffff0c;color:white}
+#visualModes button[aria-pressed=true]{box-shadow:inset 0 -2px #e79955;color:#ffdfa7}
+#visualCanvas{display:block;width:100%;height:clamp(184px,46cqw,390px)}
 @container (max-width:780px){
   .draftTop{gap:6px}
   #draftDownload,#visualToggle{padding-inline:7px;gap:5px}
@@ -226,8 +226,11 @@
   #studio #draftSong{flex:1 1 calc(100% - 80px)}
   .bpm{margin-right:auto}
 }
+@container (max-width:745px){
+  #visualModes{display:grid;grid-template-columns:repeat(3,1fr)}
+  #visualModes button{padding:4px 1px;min-height:32px}
+}
 @container (max-width:600px){
-  #visualModes button{padding:4px 7px;font-size:11px;min-height:34px}
   .draftTransport{margin-left:auto}
 }
 @container (max-width:540px){

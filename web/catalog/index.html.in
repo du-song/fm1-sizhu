@@ -8,13 +8,14 @@
 <link rel="canonical" href="https://sizhu.rollingcode.org/catalog/">
 <meta name="description" content="丝竹乐器索引：中国乐器、演奏技法与 FM-1 旋钮对照。SiZhu instrument catalog: Chinese instruments, playing techniques and FM-1 controls.">
 @@head@@
+<link rel="stylesheet" href="@@frame@@">
 <title>丝竹 · 乐器索引</title>
 <style>
-*{box-sizing:border-box} body{margin:0;color:#172f2e;background:#f7f6ef;font:15px/1.55 system-ui,sans-serif}
-main{width:min(1170px,94vw);margin:3vh auto}header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-b{background:#a5402d;color:white;font:23px/1.1 serif;padding:8px 10px;border-radius:4px}
-h1{margin:0;font:600 34px/1.3 "Songti SC",serif;letter-spacing:3px}
-p{margin:6px 0;color:#536663}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+main.wrap{margin-block:36px}
+.catalog-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.catalog-title a{font-size:14px}
+h1{margin:0;font:600 34px/1.3 "Songti SC",serif;letter-spacing:.01em}
+main p{margin:6px 0;color:#536663}.catalog-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
 input,select{font:inherit;color:inherit;background:white;border:1px solid #b6c4bc;padding:9px;border-radius:6px;min-width:0}
 input[type=search]{flex:1;min-width:205px}input[type=number]{width:100px}
 section{background:white;border:1px solid #d4dbd3;border-radius:8px;max-height:67vh;overflow:auto}
@@ -23,18 +24,19 @@ td,th{padding:11px 15px;border-bottom:1px solid #e3e6df;font-weight:400}
 thead th{position:sticky;top:0;background:#163f3e;color:white;font-size:14px}
 tbody th{font-size:17px;font-weight:600}td:first-child,td:last-child,small{color:#576c69;font-size:13px}
 small{display:block;font-weight:400}td.direct,td.endpoint{background:#ebf4ee;color:#17584b;font-weight:600}
-tr:hover>*{background:#f8f4df}a{color:#17584b;text-underline-offset:3px}header a{margin-left:auto;font-size:14px}header button{font-size:13px}
-#languages{display:flex;gap:2px}#languages button{padding:7px 11px}#languages button[aria-pressed=true]{background:#17584b;color:white;border-color:#17584b}
-:lang(zh-Hant) h1{font-family:"Songti TC",serif}footer{font-size:14px;margin:14px 0}
+tr:hover>*{background:#f8f4df}
+:lang(zh-Hant) h1{font-family:"Songti TC",serif}.catalog-notes{font-size:14px;margin:14px 0}
 output{min-width:88px;text-align:right}#empty{padding:24px;text-align:center}
-nav{margin:14px 0 10px}nav+nav{margin-top:0}nav label{display:flex;align-items:center;gap:6px;font-size:14px}
-button{color:#17584b;background:#ebf4ee;border:1px solid #c4d7ce;border-radius:6px;padding:9px 14px;cursor:pointer}
-button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4){color:#536663}
-@media(max-width:680px){nav label,select{max-width:100%}h1{font-size:25px}td,th{padding:8px}tbody th{position:sticky;left:0;background:white}thead th{z-index:1}section{max-height:60vh}}
+.catalog-tools{margin:14px 0 10px}.catalog-tools+.catalog-tools{margin-top:0}.catalog-tools label{display:flex;align-items:center;gap:6px;font-size:14px}
+#clear{color:#17584b;background:#ebf4ee;border:1px solid #c4d7ce;border-radius:6px;padding:9px 14px;cursor:pointer}
+#clear:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4){color:#536663}
+@media(max-width:680px){.catalog-tools label,select{max-width:100%}h1{font-size:25px}td,th{padding:8px}tbody th{position:sticky;left:0;background:white}thead th{z-index:1}section{max-height:60vh}}
 </style>
-<main>
-<header><b>丝<br>竹</b><div><h1 data-en="Instrument catalog" data-hant="樂器索引">乐器索引</h1><p>FM-1 · @@target@@</p></div><a href="/instruments/" data-en="SiZhu instruments" data-hant="返回絲竹樂器">返回丝竹乐器</a><div id="languages" role="group" aria-label="Language / 语言 / 語言"><button type="button" lang="en" data-lang="en" title="English">EN</button><button type="button" lang="zh-Hans" data-lang="zh-Hans" title="简体中文">简</button><button type="button" lang="zh-Hant" data-lang="zh-Hant" title="繁體中文">繁</button></div></header>
-<nav>
+<body>
+@@header@@
+<main class="wrap">
+<div class="catalog-title"><div><h1 data-en="Instrument catalog" data-hant="樂器索引">乐器索引</h1><p>FM-1 · @@target@@</p></div><a href="/instruments/" data-en="SiZhu instruments" data-hant="返回絲竹樂器">返回丝竹乐器</a></div>
+<div class="catalog-tools">
 <input id="q" type="search" placeholder="查名称、技法、ID 或 CTIS" aria-label="查找乐器">
 <label>INST <input id="slot" type="number" min="0" max="<!--max-slot-->" placeholder="如 19"></label>
 <select id="scope" aria-label="筛选范围">
@@ -42,13 +44,13 @@ button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4
 <option value="endpoint" data-en="K4 variants" data-hant="K4 變體">K4 变体</option>
 <option value="ancient" data-en="Historical instruments" data-hant="古樂器增補">古乐器增补</option><option value="absent" data-en="Unmapped" data-hant="未對應">未映射</option></select>
 <output id="count" aria-live="polite"></output>
-</nav>
-<nav aria-label="分类筛选">
+</div>
+<div class="catalog-tools" aria-label="分类筛选">
 <label><span data-en="Family" data-hant="樂器分類">民乐分类</span> <select id="family"><option value="" data-en="All">全部</option><!--family--></select></label>
 <label><span data-en="Eight sounds" data-hant="八音歸類">八音归类</span> <select id="bayin"><option value="" data-en="All">全部</option><!--bayin--></select></label>
 <label><span data-en="Synthesis" data-hant="合成參考">合成参考</span> <select id="dsp"><option value="" data-en="All">全部</option><!--dsp--></select></label>
 <button id="clear" type="button" data-en="Clear filters" data-hant="清除篩選">清除筛选</button>
-</nav>
+</div>
 <section>
 <table>
 <thead><tr><th data-en="Permanent ID">永久 ID</th><th data-en="Instrument" data-hant="樂器">乐器</th><th data-en="Eight sounds">八音</th><th data-en="Synthesis" data-hant="合成參考">合成参考</th><th data-en="INST">本版 INST</th><th data-en="CTIS labels" data-hant="CTIS 標籤">CTIS 标签</th></tr></thead>
@@ -56,19 +58,23 @@ button:hover{background:#d9eee3}td:nth-child(3){text-align:center}td:nth-child(4
 </table>
 <div id="empty" hidden data-en="No matches. Clear INST or change the filters." data-hant="沒有符合的條目。可清除 INST 或更換篩選範圍。">没有匹配的条目。可清除 INST 或更换筛选范围。</div>
 </section>
-<footer><p data-en="INST starts at 0 and can differ from the preset number. Techniques follow the K1–K4 controls on the device. K4 ranges from 0 to 127." data-hant="INST 從 0 開始，和預設音色編號可能不同。樂器下方按 K1–K4 順序列出技法。K4 的範圍為 0–127。">INST 从 0 开始，和预设序号可能不同。乐器下方按 K1–K4 顺序列出技法。K4 的范围为 0–127。</p>
+<div class="catalog-notes"><p data-en="INST starts at 0 and can differ from the preset number. Techniques follow the K1–K4 controls on the device. K4 ranges from 0 to 127." data-hant="INST 從 0 開始，和預設音色編號可能不同。樂器下方按 K1–K4 順序列出技法。K4 的範圍為 0–127。">INST 从 0 开始，和预设序号可能不同。乐器下方按 K1–K4 顺序列出技法。K4 的范围为 0–127。</p>
 <p data-en="SZP1 stores a permanent 16-bit instrument ID. INST shows the local knob position. A dash indicates no mapping." data-hant="永久 ID 用來識別樂器或模型。SZP1 直接儲存 16 位元永久 ID。INST 僅表示本機旋鈕位置。表中「—」表示該欄沒有單獨的對應。">永久 ID 标识乐器或模型。SZP1 直接保存 16 位永久 ID。INST 仅表示本地旋钮位置。表中“—”表示该列没有单独的映射。</p>
 <p data-en="The Eight Sounds column uses traditional material categories. 待考 means unconfirmed. Check INST for model availability." data-hant="八音依傳統器類類比，存疑項目標為「待考」。合成參考用於選擇發聲模型，實際支援情況請見本版 INST。">八音按传统器类类比，存疑项标为“待考”。合成参考用于选择发声模型，实际支持情况见本版 INST。</p>
-<p><span data-en="For AI assistants: " data-hant="AI 助理說明：">AI 助手说明：</span><a href="/llms.txt">llms.txt</a></p></footer>
+</div>
+@@footer@@
 </main>
+@@frame-script@@
 <script>
 const get=id=>document.getElementById(id)
 const q=get("q"), slot=get("slot"), scope=get("scope")
 const categories=["family","bayin","dsp"].map(get)
 const fields=[q,slot,scope,...categories]
-const labels=[...document.querySelectorAll("[data-en]")].map(el=>[el,el.textContent])
-@@language@@
-let lang=savedLanguage()
+const labels=[...document.querySelectorAll("main [data-en]:not(footer *)")].map(el=>[el,el.textContent])
+
+const requested=new URL(location.href).searchParams.get("lang")
+let lang=languages.includes(requested)?requested:savedLanguage()
+for(const link of document.querySelectorAll("#languages a"))link.href="/catalog/?lang="+link.dataset.lang
 // Names stay Simplified in the HTML. hant.tsv supplies their Traditional forms.
 const hant=<!--hant-->
 const toHant=s=>s.replace(/[㐀-鿿]+/g,run=>hant[run]??run)
@@ -81,20 +87,22 @@ const pick=(en,hans,hantText)=>lang==="en"?en:lang==="zh-Hant"?hantText:hans
 function language(){
  document.documentElement.lang=lang
  document.title=pick("丝竹 · Instrument catalog","丝竹 · 乐器索引","絲竹 · 樂器索引")
- for(const b of document.querySelectorAll("[data-lang]"))b.setAttribute("aria-pressed",b.dataset.lang===lang)
+ setFrameLanguage(lang)
  for(const [el,zh] of labels)el.textContent=pick(el.dataset.en,zh,el.dataset.hant??zh)
  for(const [node,zh] of names)node.nodeValue=lang==="zh-Hant"?toHant(zh):zh
  q.placeholder=pick("Search name, technique, ID or CTIS","查名称、技法、ID 或 CTIS","搜尋名稱、技法、ID 或 CTIS")
  q.setAttribute("aria-label",q.placeholder)
  slot.placeholder=pick("e.g. 19","如 19","例如 19")
  scope.setAttribute("aria-label",pick("Scope","筛选范围","篩選範圍"))
- document.querySelector("nav[aria-label]").setAttribute("aria-label",pick("Categories","分类筛选","分類篩選"))
+ document.querySelector(".catalog-tools[aria-label]").setAttribute("aria-label",pick("Categories","分类筛选","分類篩選"))
  filter()
 }
 get("languages").onclick=e=>{
  const next=e.target.closest("[data-lang]")?.dataset.lang
  if(!next)return
+ e.preventDefault()
  lang=next
+ if(requested)history.replaceState(null,"","/catalog/")
  language()
  try { localStorage.setItem(languageKey,lang) } catch {}
 }
@@ -118,4 +126,4 @@ for(const field of fields) field.addEventListener("input",filter)
 get("clear").addEventListener("click",()=>{for(const field of fields)field.value="";filter();q.focus()})
 language()
 </script>
-</html>
+</body></html>

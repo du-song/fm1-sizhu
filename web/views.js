@@ -4,7 +4,6 @@
 // runs it to draw the same parts again when the visitor changes the page or the language.
 // It reads catalogData and the language helpers. It does not read the document.
 const siteOrigin='https://sizhu.rollingcode.org';
-const languagePaths={en:'','zh-Hans':'/zh-hans','zh-Hant':'/zh-hant'};
 // The Studio section keeps the name "projects" in the script. Its address is /studio/.
 const viewPaths={home:'/',firmware:'/firmware/',instruments:'/instruments/',projects:'/studio/',guide:'/guide/'};
 const {songs,firmware,models}=catalogData;

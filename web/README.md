@@ -9,6 +9,7 @@
 | [Instruments](https://sizhu.rollingcode.org/instruments/) | Browse the 54 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/instruments/#scenes). |
 | [Studio](https://sizhu.rollingcode.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
 | [Guide](https://sizhu.rollingcode.org/guide/) | Learn the keyboard layouts, performance controls and backup procedure. |
+| [How a note becomes sound](https://sizhu.rollingcode.org/sound/) | Play guzheng, erhu and dizi notes, mix harmonics, adjust the synthesizer and follow the signal to a speaker. |
 
 The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
 
@@ -24,12 +25,15 @@ The site is one application with one file for each address.
 | `/instruments/<name>/` | One instrument, for example `/instruments/erhu/`. The name comes from the English name in the [registry](../src/registry/instruments.csv). |
 | `/studio/` | Studio. `#instrument=<ID>` shows the sketches for one instrument. `#score=…` opens a [score](../doc/SCORE-FORMAT.md). |
 | `/guide/` | Playing guide |
+| `/sound/` | Interactive sound guide, also available at `/zh-hans/sound/` and `/zh-hant/sound/` |
 
 Each address also exists below `/zh-hans/` and `/zh-hant/`. The address gives the language. The first visit to an address without a language part changes to the saved language of the visitor, or to the browser language. Links from the earlier one-page site, such as `/#projects` and `/#instruments/strings`, go to the new addresses. A score link in the form `/#score=…` continues to open in Studio.
 
 [`views.js`](views.js) holds the text and the markup of the page parts. The browser uses it, and the build runs it in Node through [`pages.cjs`](pages.cjs). [`pages.py`](pages.py) puts the result into the template [`page.html`](page.html), one file for each address and language: the title and description, the heading, the visible text, the links between the language versions, and `schema.org` data. Sections that a page does not show are in `<template>` elements, so the file of a page contains only the text of that page. When the script starts, it finds the text that it would write itself. A link to another page changes the address without a new load, so a connected FM-1, the drafts and the imports stay.
 
 The build also writes `sitemap.xml`, `robots.txt` and `404.html`. It stops when a page file does not have exactly one `<h1>`, when two pages of one language have the same title or description, when a link in a page has no file, when the text of a page has no link to `/llms.txt`, or when the sitemap and the pages do not agree. To add a section, add it to `viewPaths` and `viewText` in `views.js`.
+
+The [catalog](catalog/index.html.in) and [sound guide](sound/) share the site's navigation, credits and footer through [readers.py](readers.py). The catalog keeps its search when changing languages. The sound guide uses a separate page per language and preserves chapter links. Its WebAssembly engine loads only on those pages. `make simulator` builds the module from the firmware with [compile.py](sound/compile.py). The guide's Traditional Chinese vocabulary lives in [traditional.tsv](sound/traditional.tsv).
 
 ## Traditional Chinese
 
@@ -61,7 +65,19 @@ Applying a sound keeps your notes, timing, arpeggiator, scale, slicer, chord set
 
 **Play** runs the virtual FM-1 once. Turn **Loop** on or off during playback without restarting. Edits take effect as the sequencer reaches each step. **This page only** limits playback to the visible steps when the four tracks have matching lengths and divisions. It works with or without **Loop**. An opening tie can be silent when the preceding note falls outside the page. **Hear original** switches to the source. Changes to the engine, sample bank or pattern timing restart playback.
 
-Click the waveform icon next to **Download** during Studio playback. **Moonrise** draws the spectrum as mountain ridges reflected in a lake. New attacks send ripples across the moonlight. **Waveform** shows the signal in more detail. **Spectrum** shows frequencies from low to high with peak markers. Switching views or collapsing the panel keeps the music playing. The display uses the browser mix and requires no microphone.
+Click the waveform icon next to **Download** to open the visualizer. You can switch scenes or close the panel while the music plays. The paintings follow the pitch and strength of individual notes, including simultaneous notes on different tracks. The Studio mix shapes the movement between attacks. No microphone is needed. The preview and the downloaded video both carry the 丝竹 SIZHU wordmark.
+
+| Scene | What to watch |
+|---|---|
+| Moonrise | Bass lifts the moon above Mi Youren’s hills. High notes lift a flock of birds and start ripples farther to the right. |
+| Wu Gorge | The boat pitches as waves pass from bow to stern. Strong attacks throw spray above the painted rapids. |
+| Ink Shoal | Two painted fish and a smaller red companion turn and scatter with each pluck. |
+| Snow Bamboo | Low notes bend the lower branches. High notes shake snow loose near the canopy. |
+| Night Parade | The dancers step and leap in sequence. Pitch moves the lantern light across the procession and its shadows. |
+| Seven Strings | Pitch chooses which silk strings vibrate on the guqin. The thirteen inlays mark the harmonics. |
+| Cursive | Zhu Yunming’s script appears down the page, one column at a time from right to left. Fresh ink dries from red to black. Silence holds the brush still. |
+| Waveform | The gold line shows 25 milliseconds of the mix with automatic vertical scaling. Delayed samples fan out behind it in fine threads that spread on each attack. The RMS reading gives the level in dBFS. |
+| Spectrum | The red line shows the live spectrum from 55 Hz to 16 kHz. Earlier measurements form ridges against a scrolling spectrogram. The peak label gives the strongest frequency and its nearest note, which can be an overtone. |
 
 Use **Download** next to **Play** to export one pass of the draft, even if **Loop** is on. **This page only** limits the export to the selected page. MIDI (.mid) carries sequenced notes, velocities and tempo. Stereo audio (M4A/AAC) includes instruments, attached samples and effects. For a 720p video with sound (MP4), choose a visualizer. Keep the tab visible while audio or video records in real time. Browsers without the corresponding encoder can use WebM when supported. All three formats are generated locally.
 
@@ -301,6 +317,18 @@ python3 web/music/index.py
 With the library and simulator already built, `python3 web/build.py` repackages the site. Run `make test-simulator` to check each project and compare the audio with and without its programmed K1–K4 gestures.
 
 ## Licensing and credits
+
+Six Studio scenes use [open access](https://www.clevelandart.org/open-access) images from the Cleveland Museum of Art (CC0). The site loads the local copies when you select a scene. The canvas separates and animates the ink, paper and color. Original works and detail numbers follow.
+
+| Scene | Artwork | Credit and source |
+|---|---|---|
+| Moonrise | Mi Youren, [Cloudy Mountains](https://www.clevelandart.org/art/1933.220), 1130 | Purchase from the J. H. Wade Fund, 1933.220 |
+| Wu Gorge | Xie Shichen, [Clouds and Waves at the Wu Gorge](https://www.clevelandart.org/art/1968.213), c. 1547–67 | Leonard C. Hanna Jr. Fund, 1968.213, lower detail |
+| Ink Shoal | Bada Shanren, [Fish and Rocks](https://www.clevelandart.org/art/1953.247), mid- to late 1600s | John L. Severance Fund, 1953.247 |
+| Snow Bamboo | Hong Fan, [Bamboo in Snow](https://www.clevelandart.org/art/2023.161), 1818 | Severance and Greta Millikin Purchase Fund, 2023.161, upper detail |
+| Night Parade | Yan Hui, [The Lantern Night Excursion of Zhong Kui](https://www.clevelandart.org/art/1961.206), late 1200s–early 1300s | Mr. and Mrs. William H. Marlatt Fund, 1961.206, details 8–12 |
+| Cursive | Zhu Yunming, [Retreat on an Autumn Day, in Cursive Script](https://www.clevelandart.org/art/2025.192), 1523 | Gift of the Gracious Pine Studio Collection, 2025.192, details 9–11 |
+
 
 Independent SiZhu code, including the [site builder](build.py) and [music arrangement tools](music/render.py), defaults to [AGPLv3](../LICENSE). Felucca by Leo Kuroshita, Hügelton Instruments, and its derivatives remain under [GPLv3](../src/LICENSE). Keep the license specified in each file’s SPDX header. See the [vendored libraries](vendor/), [emulator sources](../src/web/emu/) and [upstream licensing notes](../src/LICENSING.md).
 

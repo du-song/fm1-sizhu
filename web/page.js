@@ -698,19 +698,7 @@ $('trySim').onclick=()=>{if(!busy)openSimulator(songs[0]);};
 function renderLanguage(){
   translateHeader();renderVersions();renderView();paintDevice();notice(...lastNotice);
 }
-const ccmusicLink='<a href="https://github.com/ccmusic-database" target="_blank" rel="noopener noreferrer">CCMusic</a>';
-$('credits').onclick=()=>ask('Sources & credits','<p>'+local(
-  'The sketches use the linked scores as starting points. Each fits one project slot. Previews and the simulator use the SiZhu synthesis engine.',
-  '示例草稿参考所附乐谱编配，每份占用一个工程槽位。试听和模拟器均采用丝竹合成引擎。',
-  '範例草稿參考所附樂譜編配，每份佔用一個專案槽位。試聽和模擬器均採用絲竹合成引擎。')+
-  '</p><p>Ma Shan Zheng / Inter Tight (SIL OFL)</p><p>'+
-  local('The main reference for the SiZhu sound engine was '+ccmusicLink+'’s database of traditional Chinese instrument sounds.',
-    '丝竹声音引擎研发过程中主要参考了 '+ccmusicLink+' 的中国传统乐器音响数据库。',
-    '絲竹聲音引擎研發過程中主要參考了 '+ccmusicLink+' 的中國傳統樂器音響資料庫。')+'</p><p>'+
-  local('Independent SiZhu code','丝竹独立开发的代码','絲竹獨立開發的程式碼')+' · <a href="/agpl.txt">AGPLv3</a><br>'+
-  '<a href="https://github.com/hugelton/Felucca" target="_blank" rel="noopener noreferrer">Felucca</a>'+local(' and derived code',' 及其衍生代码',' 及其衍生程式碼')+' · <a href="/license.txt">GPLv3</a><br>'+
-  'Felucca © 2026 Leo Kuroshita, Hügelton Instruments</p><p>'+
-  local('File-specific licenses take precedence.','各文件另有许可声明的，以该声明为准。','各檔案另有許可聲明的，以該聲明為準。')+' <a href="/licensing.txt">'+local('Licensing','许可说明','許可說明')+'</a> · <a href="/attribution.txt">'+local('Attribution','署名')+'</a></p>','');
+$('credits').onclick=()=>ask('Sources & credits',siteCredits(local),'');
 translateHeader();
 renderVersions();
 route();

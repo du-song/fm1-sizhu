@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Listen in parallel with the speakers. Studio's 24 Hz playhead messages
-// drive the display, so there is no extra clock or work on the audio thread.
+// drive the display, including the sequencer’s note-ons for that frame.
 function createVisualizer(){
   const toggle=$('visualToggle'),stage=$('visualStage'),modes=$('visualModes'),canvas=$('visualCanvas');
   const display=createScene(canvas,'hills');
@@ -8,8 +8,8 @@ function createVisualizer(){
   function resize(){
     if(!stage.hidden)display.resize(canvas.clientWidth,canvas.clientHeight,Math.min(devicePixelRatio,2));
   }
-  function frame(gain){
-    if(!stage.hidden&&visible&&!document.hidden)display.frame(gain);
+  function frame(gain,notes){
+    if(!stage.hidden&&visible&&!document.hidden)display.frame(gain,notes);
   }
   function reset(){
     display.disconnect();
@@ -39,299 +39,344 @@ function createVisualizer(){
 function createScene(canvas,scene,respectMotion=true){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const reduceMotion=()=>respectMotion&&reduced.matches;
-  let ctx,w,h,ink,source,analyser,last=0;
-  const wave=new Float32Array(2048),bins=new Uint8Array(2048);
+  let ctx,w,h,paint,source,analyser,last=0;
+  const bins=new Float32Array(2048),samples=new Float32Array(2*bins.length);
+  const wave=samples.subarray(samples.length-2048);
+  const lowHz=55,highHz=16000,minDb=-90,maxDb=-21;
   const bands=new Float32Array(72),peaks=new Float32Array(bands.length);
-  let start=0,level=0;
+  const attacks=[];
+  const rest={beat:0,bass:0,mid:0,air:0,pitch:.5,travel:0};
+  const motion={...rest};
+  let start=0,level=0,rms=0,range=0,dominant=0,time=0,flow=0;
   function disconnect(){
     if(source)source.disconnect(analyser);
     source=analyser=null;
-    wave.fill(0);bands.fill(0);peaks.fill(0);
-    last=start=level=0;
-    ripples.length=0;
+    samples.fill(0);bands.fill(0);peaks.fill(0);
+    last=start=level=rms=range=dominant=time=flow=0;
+    Object.assign(motion,rest);
+    attacks.length=head=0;
+    history.fill(0);film?.clearRect(0,0,columns,rows);
   }
-  function measure(gain){
+  function measure(gain,notes){
     if(gain!==source){
       disconnect();
       analyser=gain.context.createAnalyser();
       analyser.fftSize=bins.length*2;
-      analyser.minDecibels=-88;
-      analyser.maxDecibels=-18;
-      analyser.smoothingTimeConstant=.72;
+      analyser.smoothingTimeConstant=.6;
       gain.connect(analyser);
       source=gain;
     }
-    analyser.getFloatTimeDomainData(wave);
-    analyser.getByteFrequencyData(bins);
-    // Trigger at a rising zero crossing to steady sustained pitches.
+    analyser.getFloatTimeDomainData(samples);
+    analyser.getFloatFrequencyData(bins);
+    let sum=0,peak=0;
+    for(const value of wave){
+      sum+=value*value;
+      peak=Math.max(peak,Math.abs(value));
+    }
+    rms=Math.sqrt(sum/wave.length);
+    // Use the audio clock for motion, attack effects and meter decay. Integrate
+    // the envelope so a stronger passage can speed up a stroke without a jump.
+    const now=gain.context.currentTime,dt=Math.min(.25,now-time);
+    const loudness=1-Math.exp(-rms*57);
+    time=now;
+    flow+=dt*loudness;
+    while(attacks.length&&time-attacks[0].time>2.4)attacks.shift();
+    range=Math.max(peak,range*Math.exp(-3.6*dt),.012);
+    // Trigger near the main upswing, then follow it back to zero. Small
+    // overtones crossing zero first shouldn't move a sustained note around.
     start=0;
-    while(start<800&&!(wave[start]<=0&&wave[start+1]>0))start++;
-    let sum=0;
-    for(const value of wave)sum+=value*value;
-    const loudness=Math.min(1,Math.sqrt(sum/wave.length)*6);
-    const time=gain.context.currentTime;
-    if(scene==='hills'&&!reduceMotion()&&loudness>level*1.18+.045&&
-        time-(ripples.at(-1)?.time??-1)>.38){
-      ripples.push({time,x:.06+Math.random()*.88,depth:.2+Math.random()*.62,power:loudness});
-    }
-    level=Math.max(level*.86,loudness);
-    // Logarithmic spacing from 55 Hz to 16 kHz.
-    const bin=i=>Math.round(55*(16000/55)**(i/bands.length)*analyser.fftSize/gain.context.sampleRate);
+    while(start<800&&wave[start]>0)start++;
+    while(start<800&&wave[start]<peak*.55)start++;
+    while(start>0&&wave[start]>0)start--;
+    const resolution=gain.context.sampleRate/analyser.fftSize;
+    const edge=i=>lowHz*(highHz/lowHz)**(i/bands.length)/resolution;
+    let strongest=-1,best=minDb,flux=0;
     for(let i=0;i<bands.length;i++){
-      const lo=bin(i),hi=Math.max(lo+1,bin(i+1));
-      let value=0;
-      for(let j=lo;j<hi;j++)value=Math.max(value,bins[j]);
-      bands[i]=value/255;
-      peaks[i]=Math.max(bands[i],peaks[i]-.024);
+      const left=edge(i),right=edge(i+1);
+      // A narrow bass band can fall between FFT bins. Use the bin nearest
+      // its center instead of always stepping up to the next higher note.
+      const lo=Math.ceil(left)<right?Math.ceil(left):Math.round((left+right)/2);
+      const hi=Math.max(lo+1,Math.ceil(right));
+      let value=minDb;
+      for(let j=lo;j<hi;j++){
+        value=Math.max(value,bins[j]);
+        if(bins[j]>best){best=bins[j];strongest=j;}
+      }
+      const previous=bands[i];
+      bands[i]=Math.min(1,(value-minDb)/(maxDb-minDb));
+      flux+=Math.max(0,bands[i]-previous);
+      peaks[i]=Math.max(bands[i],peaks[i]-.49*dt);
     }
-  }
-  function gradient(x,y,colors){
-    const g=ctx.createLinearGradient(0,0,x,y);
-    colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));
-    return g;
-  }
-  function disc(x,y,r,color){
-    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();
-  }
-  function line(x,y,end,width,color){
-    ctx.fillStyle=color;ctx.fillRect(x,y,end-x,width);
-  }
-  function trace(y,amplitude){
-    const count=Math.min(1000,Math.ceil(w*1.5));
-    ctx.beginPath();
-    for(let i=0;i<=count;i++){
-      const sample=wave[start+Math.round(i/count*1100)];
-      ctx.lineTo(w*i/count,y-amplitude*Math.tanh(sample*10/(1+level*2)));
+    // Fit a parabola to the strongest bin and its neighbors in dB. A bin is
+    // almost 11 Hz wide, enough to mislabel low notes without interpolation.
+    dominant=0;
+    if(strongest>=0){
+      const a=bins[strongest-1],b=bins[strongest+1];
+      const offset=.5*(a-b)/(a+b-2*best);
+      dominant=(strongest+(Math.abs(offset)<=.5?offset:0))*resolution;
     }
-    ctx.strokeStyle=ink;
-    for(const [width,opacity] of [[10,.06],[5,.14],[1.6,1]]){
-      ctx.globalAlpha=opacity;ctx.lineWidth=width;ctx.stroke();
-    }
-    ctx.globalAlpha=1;
-  }
-  function scope(){
-    ctx.fillStyle=gradient(0,h,['#071f25','#133a3b','#071f25']);ctx.fillRect(0,0,w,h);
-    for(let i=1;i<8;i++)line(0,h*i/8,w,1,i===4?'#d0fff32b':'#d0fff312');
-    for(let i=1;i<12;i++)line(w*i/12,0,w*i/12+1,h,'#d0fff312');
-    trace(h/2,h*.47);
-  }
-  function spectrum(){
-    const bottom=h-10,width=w/bands.length;
-    ctx.fillStyle=gradient(0,h,['#09222b','#103336','#071f25']);ctx.fillRect(0,0,w,h);
-    for(let i=1;i<5;i++)line(0,i*bottom/4,w,1,'#d0fff317');
-    for(let i=0;i<bands.length;i++){
-      const x=i*width+width*.13,right=x+width*.74;
-      const size=Math.max(2,bands[i]*(bottom-14));
-      line(x,bottom-size,right,size,ink);
-      if(peaks[i]>.02)line(x,bottom-peaks[i]*(bottom-14)-4,right,2,'#fff5d5');
-    }
-  }
-  // A lantern-lit pavilion on the near bank, drawn in local coordinates.
-  function pavilion(shore){
-    const scale=shore/143;
-    ctx.save();ctx.translate(w*.16,shore-23*scale);ctx.scale(scale,scale);
-    ctx.fillStyle='#06272b';
-    ctx.beginPath();ctx.moveTo(-w,23);ctx.lineTo(-w,-6);
-    ctx.lineTo(-53,10);ctx.lineTo(-21,5);ctx.lineTo(-12,0);ctx.lineTo(13,0);
-    ctx.lineTo(26,9);ctx.lineTo(44,14);ctx.lineTo(59,21);ctx.lineTo(72,23);ctx.fill();
-    for(const side of [-1,1]){
-      ctx.save();ctx.scale(side,1);
-      for(const [x,y,size] of [[18,5,19],[27,11,26],[33,12,16],[43,15,21],[48,18,12]]){
-        ctx.beginPath();ctx.moveTo(x,y-size);
-        for(let i=1;i<=3;i++){
-          const dy=y-size+size*i/3,dx=size*(.09+i*.035);
-          ctx.lineTo(x+dx,dy);ctx.lineTo(x-dx,dy);ctx.lineTo(x,dy-size*.54);
+    if(!reduceMotion())expose(resolution);
+    // Real note-ons catch soft ornaments and simultaneous voices that a
+    // single peak detector loses. Keep an audio fallback for unpitched
+    // attacks, including effects and user samples without a new note.
+    const lastAttack=attacks.at(-1)?.time??-1;
+    const onset=(loudness>level*1.24+.055||flux>2.75)&&time-lastAttack>.19;
+    const clamp=x=>Math.max(0,Math.min(1,x));
+    const pitch=clamp((69+12*Math.log2((dominant||220)/440)-36)/54);
+    if(!reduceMotion()){
+      if(notes?.length){
+        for(const note of notes){
+          attacks.push({time,pitch:clamp((note.pitch-36)/54),power:note.velocity/127,track:note.track});
         }
-        ctx.fill();
+      }else if(loudness>.035&&onset){
+        attacks.push({time,pitch,power:loudness,track:0});
       }
-      ctx.restore();
+      if(attacks.length>24)attacks.splice(0,attacks.length-24);
     }
-    ctx.fillRect(-.6,-42,1.2,15);
-    disc(0,-39,1.5,'#ffdc84');
-    for(let i=0;i<3;i++){
-      const y=-i*10,a=16-i*2.5;
-      ctx.fillStyle='#05252b';
-      ctx.fillRect(-a*.56,y-9,a*1.12,10);
-      ctx.beginPath();ctx.moveTo(0,y-16);
-      for(const side of [1,-1]){
-        ctx.quadraticCurveTo(side*a*.62,y-8,side*a,y-12);
-        ctx.lineTo(side*a*.72,y-7);ctx.lineTo(0,y-7);ctx.lineTo(0,y-16);
-      }
-      ctx.fill();
-      for(let k=-1;k<=1;k++)line(k*a*.34-1,y-6,k*a*.34+1,3.7,'#ffda85');
+    // Separate a short impulse from the pressure of a held chord. Integrate
+    // the impulse so a boat, pen or dancer can accelerate without jumping.
+    let impulse=0;
+    for(const hit of attacks){
+      const age=time-hit.time;
+      impulse+=hit.power*5.6*(1-Math.exp(-age*29))*Math.exp(-age*7.3);
     }
+    motion.beat=1-Math.exp(-impulse);
+    motion.pitch+=(pitch-motion.pitch)*(1-Math.exp(-dt*7));
+    motion.travel+=dt*(loudness*.81+motion.beat*1.57);
+    function register(lo,hi,prev){
+      let peak=0;
+      for(let i=lo;i<hi;i++)peak=Math.max(peak,bands[i]);
+      return prev+(clamp((peak-.12)*1.55)-prev)*(1-Math.exp(-dt*(peak>prev?14:5)));
+    }
+    motion.bass=register(0,19,motion.bass);
+    motion.mid=register(19,39,motion.mid);
+    motion.air=register(39,72,motion.air);
+    level=Math.max(level*Math.exp(-2.7*dt),loudness);
+  }
+  // The site wordmark is already outlined in the masthead. Keep the brush
+  // and the small capitals sharp even in the first recorded frame, without
+  // waiting for the page fonts or depending on a system CJK font.
+  const brush=new Path2D(),letters=new Path2D();
+  document.querySelectorAll('.logo svg path').forEach((path,i)=>{
+    const matrix=new DOMMatrix();
+    for(const op of path.transform.baseVal)matrix.multiplySelf(op.matrix);
+    (i<2?brush:letters).addPath(new Path2D(path.getAttribute('d')),matrix);
+  });
+  function signature(){
+    const paper=scene==='koi'||scene==='cursive'||scene==='bamboo';
+    const scale=Math.max(.26,Math.min(.46,h/850,w/1350));
+    ctx.save();
+    ctx.translate(Math.max(10,w*.032),Math.max(8,h*.038));
+    ctx.scale(scale,scale);
+    ctx.lineJoin='round';ctx.lineWidth=2.4;
+    ctx.strokeStyle=paper?'#f9efd7c4':'#041c1ccd';
+    ctx.fillStyle=paper?'#8e2516':'#fff2cf';
+    ctx.stroke(brush);ctx.fill(brush);
+    ctx.translate(77,101);ctx.scale(1.34,1.49);ctx.translate(-77,-96);
+    ctx.lineWidth=1.7;ctx.stroke(letters);
+    ctx.fillStyle=paper?'#672516':'#ffda92';ctx.fill(letters);
     ctx.restore();
   }
-  // Keep the same sky between frames and resizes. Brighter stars get a
-  // small halo and twinkle independently, without a repeating grid.
-  const stars=Array.from({length:90},()=>({
-    x:Math.random(),y:Math.random(),size:Math.random()**4,
-    speed:.55+Math.random()*1.8,phase:Math.random()*Math.PI*2,
-    color:['#f8eac8','#bbecff','#e8fff9'][Math.floor(Math.random()*3)]
-  }));
-  function sky(shore,mx,my,r,time){
-    ctx.fillStyle=gradient(0,shore,['#051627','#103d50','#6ea69b']);ctx.fillRect(0,0,w,shore);
-    const glow=ctx.createRadialGradient(mx,my,r,mx,my,r*(4.8+level));
-    glow.addColorStop(0,'#ffda8999');glow.addColorStop(.42,'#ffdf8d38');glow.addColorStop(1,'#ffdf8d00');
-    disc(mx,my,r*6,glow);
-    for(let i=0;i<Math.min(stars.length,w*.11);i++){
-      const star=stars[i],x=w*star.x,y=shore*.72*star.y;
-      if(x<logoWidth*1.45&&y<logoWidth*1.12)continue;
-      const light=.66+.34*Math.sin(time*star.speed+star.phase);
-      const size=.32+star.size*.88;
-      ctx.globalAlpha=light*(1-star.y*.56)*Math.min(1,Math.hypot(mx-x,my-y)/(r*2));
-      if(star.size>.8){
-        disc(x,y,4*size,'#d2f8ff18');disc(x,y,2.2*size,'#e2ffff34');
-        line(x-3.5,y,x+3.5,.6,'#fff7ceaa');
-        line(x,y-3.5,x+.6,7,'#fff7ceaa');
-      }
-      disc(x,y,size,star.color);
-    }
-    ctx.globalAlpha=1;
-    const moon=ctx.createLinearGradient(0,my-r,0,my+r);
-    moon.addColorStop(0,'#fffce0');moon.addColorStop(1,'#ffdb98');
-    disc(mx,my,r,moon);
+  function stroke(path,color,width=1){
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke(path);
+  }
+  function mark(x,y,end,height,color){
+    ctx.fillStyle=color;ctx.fillRect(x,y,end-x,height);
+  }
+  function dial(readout){
+    const margin=Math.max(19,w*.046);
+    ctx.fillStyle='#061614';ctx.fillRect(0,0,w,h);
+    ctx.font=(w<420?10:11)+'px ui-monospace,monospace';
+    ctx.textBaseline='middle';ctx.textAlign='right';
+    ctx.fillStyle='#f4e7c4';ctx.fillText(readout,w-margin,h*.08);
+    ctx.textAlign='center';
+    return margin;
   }
 
-  // Mirror the actual skyline, including the moving ridges and lights.
-  // Read from a separate canvas so each strip samples the same frame.
-  const mirror=document.createElement('canvas'),ripples=[];
-  const glints=Array.from({length:390},()=>({
-    x:Math.random(),depth:Math.random()**1.5,size:Math.random(),
-    phase:Math.random()*Math.PI*2,speed:1.2+Math.random()*2
-  }));
-  function lake(shore,mx,r,time){
-    const depth=h-shore,scale=canvas.height/h;
-    const reflect=mirror.getContext('2d');
-    if(mirror.width!==canvas.width||mirror.height!==Math.round(shore*scale)){
-      mirror.width=canvas.width;mirror.height=Math.round(shore*scale);
-    }
-    reflect.setTransform(1,0,0,-1,0,mirror.height);
-    reflect.drawImage(canvas,0,0);
-    ctx.save();ctx.translate(0,shore);
-    ctx.fillStyle='#103842';ctx.fillRect(0,0,w,depth);
-    // Short ripples in the distance widen and break up towards the viewer.
-    const strength=1+level*.85;
-    for(let i=0;i<depth;i++){
-      const d=i/depth,p=Math.log1p(4*d)*42;
-      const swell=Math.sin(p*1.7+time*1.8)+.65*Math.sin(p*3.1-time*1.4);
-      const chop=Math.sin(p*8+time*3.6)*Math.cos(p*3.8-time*2);
-      const dx=(.5+d*7)*(swell+chop)*strength;
-      const y=Math.max(0,i*.99+(.3+5*d)*(chop+.4*swell)*strength);
-      const pad=Math.abs(dx);
-      ctx.drawImage(mirror,0,y*scale,mirror.width,scale,-pad+dx,i,w+2*pad,1.2);
-    }
-    ctx.fillStyle=gradient(0,depth,['#0c5b6070','#09314394','#071f25f8']);
-    ctx.fillRect(0,0,w,depth);
-    // Let the reflected lights spread vertically across the surface.
-    ctx.save();ctx.scale(1,2.1);
-    for(const [x,y,size,color] of [[mx,depth*.25,r*1.65,'#ffcf6b52'],[w*.16,depth*.18,r*.65,'#ffac4c36']]){
-      const glow=ctx.createRadialGradient(x,y,0,x,y,size);
-      glow.addColorStop(0,color);glow.addColorStop(1,'#ffba6300');
-      disc(x,y,size,glow);
-    }
-    ctx.restore();
-    // Shallow facets return a broken path of moonlight to the eye.
-    for(let i=0;i<glints.length;i++){
-      const g=glints[i],d=g.depth,t=time*g.speed+g.phase;
-      const moonlit=i%2===0;
-      const x=(moonlit?mx+(g.x-.5)*r*(.4+2.8*d):w*g.x)+Math.sin(t)*d*5;
-      const width=(1+g.size*8)*(.34+1.8*d);
-      const shimmer=(.5+.5*Math.cos(t))**2;
-      ctx.globalAlpha=(.22+.78*shimmer)*(moonlit?1-Math.abs(g.x-.5)*1.65:.27)*(1-d**6);
-      line(x-width/2,d*depth,x+width/2,.6+d*.95,moonlit?'#fff0ac':'#85dcd7');
-    }
-    // Each attack sends out a pair of foreshortened rings.
-    while(ripples.length&&time-ripples[0].time>2.4)ripples.shift();
-    for(const drop of ripples){
-      for(const delay of [0,.24]){
-        const age=(time-drop.time-delay)/2.1;
-        if(age<=0||age>=1)continue;
-        const radius=(3+54*Math.sqrt(age))*(.4+drop.depth)*(.8+drop.power);
-        ctx.globalAlpha=(1-age)**2*(delay ? .4 : .76);
-        ctx.strokeStyle='#b4f6e7';ctx.lineWidth=.8;
-        ctx.beginPath();ctx.ellipse(drop.x*w,drop.depth*depth,radius,radius*.14,0,0,Math.PI*2);ctx.stroke();
+  // The unshifted edge is the live 25 ms measurement. Behind it, fractions
+  // of a cycle fold around that edge. Plotting the delayed sample on the
+  // horizontal axis as well gives every partial a different loop.
+  function scope(){
+    const margin=dial((rms?Math.round(20*Math.log10(rms)):'−∞')+' dBFS  RMS');
+    const mid=h*.493,span=w-2*margin,rate=source?.context.sampleRate||44100;
+    const count=Math.min(wave.length-1-start,Math.round(rate*.025));
+    const delay=Math.min(251,Math.round(rate/(2*(dominant||440))));
+    const origin=samples.length-wave.length+start;
+    const gain=1/(range||1);
+    mark(margin,mid,w-margin,.7,'#a7c5b345');
+    for(let i=0;i<=50;i++){
+      const x=margin+span*i/50;
+      mark(x,h*.851,x+1,i%10?2:5,'#90b9af99');
+      if(i%10===0){
+        ctx.fillStyle='#bbc6b6';ctx.fillText(i/2+' ms',x,h*.917);
+        mark(x,mid-3,x+1,6,'#b2d6c889');
       }
     }
-    ctx.restore();
+    const front=new Path2D();
+    for(let i=0;i<=count;i++)front.lineTo(margin+span*i/count,mid-wave[start+i]*gain*h*.314);
+    if(rms>0&&!reduceMotion()){
+      ctx.save();ctx.beginPath();ctx.rect(margin,h*.146,span,h*.69);ctx.clip();
+      ctx.globalCompositeOperation='lighter';
+      const phase=motion.travel*2.3+time*.61;
+      const width=h*(.079+.051*motion.beat);
+      // Precompute each section of the silk. Curvature varies with the
+      // balance of upper harmonics; bass moves the whole fold.
+      for(let i=0;i<=count;i+=3){
+        const u=i/count;
+        const a=phase+u*(7.3+motion.air*4);
+        const angle=a+Math.sin(2*a+motion.pitch*3.14)*.58;
+        foldX[i]=width*Math.sin(angle)*Math.sin(Math.PI*u);
+        foldY[i]=width*Math.cos(angle)*(.43+motion.bass)*.88;
+      }
+      const strands=28;
+      for(let j=strands;j>0;j--){
+        const v=j/strands,offset=Math.round(delay*v),thread=new Path2D();
+        for(let i=0;i<=count;i+=3){
+          const amp=samples[origin+i-offset]*gain;
+          const x=margin+span*i/count+v*foldX[i]*(.72+amp*.53);
+          const y=mid-amp*h*(.314-.158*v)+foldY[i]*v;
+          thread.lineTo(x,y);
+        }
+        const edge=j===strands||j===1;
+        ctx.globalAlpha=edge?.79:.135+.2*(1-v)**2;
+        stroke(thread,v<.2?'#f67d33':v<.57?'#f6cd81':v<.82?'#6eb590':'#4cc6ba',edge?1.1:.72);
+      }
+      ctx.restore();
+      stroke(front,'#ff90393b',4);
+    }
+    stroke(front,'#ffebad',1.55);
   }
-  function hills(){
-    const mx=w*.705,my=h*.267,r=h*.111,shore=Math.round(h*.615);
-    const time=reduceMotion()?0:source?.context.currentTime||0;
-    sky(shore,mx,my,r,time);
-    for(let j=0;j<3;j++){
-      const color=ctx.createLinearGradient(0,h*(.2+.13*j),0,shore);
-      color.addColorStop(0,['#346774','#154b55','#0a3339'][j]);
-      color.addColorStop(1,['#91c6a9','#4f9789','#145554'][j]);
-      ctx.beginPath();ctx.moveTo(-1,shore+2);
-      for(let i=0;i<=240;i++){
-        const x=i/240,k=x*bands.length;
-        const at=Math.min(bands.length-1,Math.floor(k));
-        const v=bands[at]+((bands[at+1]??bands[at])-bands[at])*(k-at);
-        const ridge=.075*Math.sin(9*x+j*1.8)+.036*Math.sin(22*x+j)+.014*Math.sin(71*x+j)+.006*Math.sin(179*x+j);
-        const valley=Math.min(1,Math.abs(x-.705)*4);
-        const y=.52+j*.078-(.16-.03*j+ridge)*valley-(.06+j*.04)*v;
-        ctx.lineTo(x*w,shore*y/.68);
-      }
-      ctx.lineTo(w+1,shore+2);ctx.closePath();
-      ctx.fillStyle=color;ctx.fill();
-      ctx.strokeStyle=['#c0ead09c','#7be4cfa8','#8fe5c1'][j];ctx.lineWidth=1;ctx.stroke();
+  const foldX=new Float32Array(wave.length),foldY=new Float32Array(wave.length);
+
+  // Sample the spectrum once into a circular history shared by the scrolling
+  // spectrogram and the raised contours. Trade time for depth along the
+  // same frequency axis, with the newest row at the near edge.
+  const columns=256,rows=132;
+  const history=new Uint8Array(columns*rows);
+  let film,emulsion,head=0;
+  const tones=[[6,22,20],[12,49,48],[39,98,91],[139,167,140],[242,207,136],[236,94,43],[255,241,190]];
+  function expose(resolution){
+    if(!film){
+      const strip=document.createElement('canvas');
+      strip.width=columns;strip.height=rows;
+      film=strip.getContext('2d');
+      emulsion=film.createImageData(columns,1);
     }
-    // Low banks of mist fade out before reaching the near shore.
-    ctx.save();ctx.translate(0,shore);ctx.scale(1,.06);
-    for(let i=0;i<4;i++){
-      const x=w*(.25+i*.21)+Math.sin(time*.15+i*3)*10;
-      const radius=w*(.18+.04*Math.sin(i*4));
-      const mist=ctx.createRadialGradient(x,0,0,x,0,radius);
-      mist.addColorStop(0,'#caf5de4a');mist.addColorStop(1,'#caf5de00');
-      disc(x,0,radius,mist);
+    const p=emulsion.data;
+    for(let i=0;i<columns;i++){
+      const lo=lowHz*(highHz/lowHz)**(i/columns)/resolution;
+      const hi=lowHz*(highHz/lowHz)**((i+1)/columns)/resolution;
+      const j=Math.floor(lo);
+      let db=Math.max(minDb,bins[j])*(1-lo+j)+Math.max(minDb,bins[j+1])*(lo-j);
+      for(let k=j+1;k<hi;k++)db=Math.max(db,bins[k]);
+      const v=Math.max(0,Math.min(5.999,(db+90)/10.3)),n=Math.floor(v);
+      history[head*columns+i]=Math.round(v*42);
+      for(let k=0;k<3;k++)p[4*i+k]=tones[n][k]+(tones[n+1][k]-tones[n][k])*(v-n);
+      p[i*4+3]=255;
     }
-    ctx.restore();
-    pavilion(shore);
-    lake(shore,mx,r,time);
+    film.putImageData(emulsion,0,head);
+    head=(head+1)%rows;
   }
-  // Reuse the header artwork, including its original glyph transforms.
-  const svg=document.querySelector('.logo svg');
-  let logo,logoWidth;
-  function signature(){
-    if(!logo){
-      logo=new Path2D();
-      for(const path of svg.querySelectorAll('path')){
-        const matrix=new DOMMatrix();
-        for(const op of path.transform.baseVal)matrix.multiplySelf(op.matrix);
-        logo.addPath(new Path2D(path.getAttribute('d')),matrix);
-      }
+
+  function spectrum(){
+    const note=dominant?pitchName(Math.round(69+12*Math.log2(dominant/440))):'';
+    const margin=dial(note+'   '+(Math.round(dominant)||'—')+' Hz  PEAK');
+    const span=w-2*margin,base=h*.85;
+    const position=hz=>Math.log(hz/lowHz)/Math.log(highHz/lowHz);
+    const ticks=w<480?[55,220,1000,4000,16000]:[55,110,220,440,1000,2000,4000,8000,16000];
+    const still=reduceMotion();
+    if(film&&!still){
+      const top=h*.152,step=(base-top)/rows;
+      ctx.globalAlpha=.61;
+      ctx.drawImage(film.canvas,0,head,columns,rows-head,margin,top,span,step*(rows-head));
+      if(head)ctx.drawImage(film.canvas,0,0,columns,head,margin,base-step*head,span,step*head);
+      ctx.globalAlpha=1;
     }
-    const scale=logoWidth/svg.viewBox.baseVal.width;
-    ctx.save();
-    ctx.translate(logoWidth*.32,logoWidth*.28);
-    ctx.scale(scale,scale);
-    ctx.fillStyle='#fff4d959';
-    ctx.fill(logo);
-    ctx.restore();
+    for(const hz of ticks){
+      const x=margin+span*position(hz);
+      mark(x,base+3,x+1,4,'#bbc6b6');
+      mark(x,h*.152,x+.56,h*.7,'#bed5bd28');
+      ctx.fillStyle='#bbc6b6';ctx.fillText(hz<1000?hz:hz/1000+'k',x,h*.935);
+    }
+    if(film&&!still){
+      // Each ridge occludes the rows behind it. Broad valleys vanish into
+      // the paper while even a soft overtone leaves a fine illuminated crest.
+      for(let row=84;row>=2;row-=2){
+        const age=row/84,at=(head+rows-1-row)%rows*columns;
+        const floor=base-h*.415*age,depth=1-.12*age;
+        const left=margin+span*(1-depth)*.5;
+        const ridge=new Path2D();
+        let peak=0;
+        for(let i=0;i<columns;i++){
+          const v=history[at+i]/255;
+          peak=Math.max(peak,v);
+          ridge.lineTo(left+span*depth*(i+.5)/columns,floor-h*(.425-age*.235)*v);
+        }
+        if(peak<.008)continue;
+        ctx.globalAlpha=1;
+        const land=new Path2D(ridge);
+        land.lineTo(left+span*depth,base);land.lineTo(left,base);
+        ctx.fillStyle='#061614ed';ctx.fill(land);
+        ctx.globalAlpha=(.8-.65*age)*(.45+peak*.69);
+        stroke(ridge,row<10?'#e2c383':row<37?'#a2d0a7':'#5dbeb2',.84);
+      }
+      ctx.globalAlpha=1;
+    }
+    const x=i=>margin+span*(i+.5)/bands.length,amplitude=h*(still?.64:.49);
+    const y=i=>base-bands[i]*amplitude;
+    const trace=new Path2D();
+    trace.moveTo(margin,y(0));
+    for(let i=0;i<bands.length-1;i++){
+      trace.quadraticCurveTo(x(i),y(i),x(i+.5),(y(i)+y(i+1))/2);
+    }
+    trace.lineTo(w-margin,y(bands.length-1));
+    const shadow=new Path2D(trace);
+    shadow.lineTo(w-margin,base);shadow.lineTo(margin,base);
+    ctx.fillStyle='#091311ed';ctx.fill(shadow);
+    stroke(trace,'#ec56283a',5.1);
+    stroke(trace,'#ff793d',1.73);
+    for(let i=0;i<peaks.length;i++){
+      if(peaks[i]<.05)continue;
+      mark(x(i)-1.5,base-amplitude*peaks[i]-4,x(i)+1.5,1.6,'#ffdc92');
+    }
   }
   function draw(){
     if(!w||!h||!ctx)return;
-    if(scene==='hills')hills();
-    else if(scene==='wave')scope();
-    else spectrum();
+    if(studioScrolls[scene]?.ready&&!studioScrolls[scene].images)return;
+    const still=reduceMotion();
+    ctx.save();
+    if(scene==='wave')scope();
+    else if(scene==='bands')spectrum();
+    else {
+      paint??=createStudioPaintings(ctx,w,h);
+      paint(scene,still?0:time,still?0:flow,level,bands,still?[]:attacks,still?rest:motion);
+    }
+    ctx.restore();
     signature();
+  }
+  function prepare(){
+    const name=scene;
+    const scroll=loadStudioScroll(scene);
+    if(scroll&&!studioScrolls[scene].images){
+      scroll.then(()=>{if(scene===name)draw();});
+      return;
+    }
+    draw();
   }
   function resize(width,height,scale){
     w=width;h=height;
     if(!w||!h)return;
-    logoWidth=Math.min(45,h*.17);
     canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
     ctx=canvas.getContext('2d');
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.lineJoin='round';
-    ink=gradient(w,0,['#5cddfa','#6cffc7','#ffe893','#ffa784','#ff89ba']);
-    draw();
+    paint=null;
+    prepare();
   }
-  function frame(gain){
+  function frame(gain,notes){
     const now=performance.now();
-    if(now-last<(reduceMotion()?250:25))return;
-    measure(gain);last=now;draw();
+    if(now-last<(reduceMotion()?250:notes?.length?0:25))return;
+    measure(gain,notes);last=now;draw();
   }
-  return {frame,disconnect,draw,resize,select(name){scene=name;draw();}};
+  return {frame,disconnect,draw,resize,select(name){scene=name;prepare();}};
 }

@@ -15,6 +15,7 @@ headers:
 
 simulator: headers
 	sh web/sim/build.sh
+	python3 web/sound/compile.py
 
 music: simulator
 	sh web/music/compile.sh

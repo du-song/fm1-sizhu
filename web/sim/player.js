@@ -27,7 +27,12 @@ function registerSimulator(instantiateFM1){
       const mem=ex.memory.buffer;
       if((studio?ex.sim_studio(studio.page):ex.sim_init())!==sampleRate)throw Error('FM-1 initialization failed');
       this.studio=studio;
-      if(studio)this.duration=ex.sim_frames()/sampleRate;
+      if(studio){
+        this.duration=ex.sim_frames()/sampleRate;
+        // Reuse the sequencer's MIDI export buffer. Drain it with the
+        // existing display update, never once per sample or per voice.
+        this.events=new DataView(mem,ex.sim_midi());
+      }
       this.ex=ex;
       this.lcd=new Uint16Array(mem,ex.sim_screen(),240*240);
       this.left=new Float32Array(mem,ex.web_out_l(),1024);
@@ -69,7 +74,12 @@ function registerSimulator(instantiateFM1){
       l.set(this.left.subarray(0,l.length));r.set(this.right.subarray(0,r.length));
       if(currentTime>=this.next){
         if(this.studio){
-          this.port.postMessage({duration:this.duration,steps:[0,1,2,3].map(t=>this.ex.sim_track_step(t))});
+          const count=this.ex.sim_midi_count(),notes=[];
+          for(let i=0;i<count*8;i+=8){
+            const velocity=this.events.getUint8(i+6);
+            if(velocity)notes.push({track:this.events.getUint8(i+4),pitch:this.events.getUint8(i+5),velocity});
+          }
+          this.port.postMessage({duration:this.duration,notes,steps:[0,1,2,3].map(t=>this.ex.sim_track_step(t))});
         }else{
           const fb=this.lcd.slice();
           this.port.postMessage({fb,step:this.ex.sim_step(),tempo:this.ex.sim_tempo(0)},[fb.buffer]);

@@ -34,7 +34,7 @@ import sys
 sys.path.insert(0, str(source/'tools'))
 import szp1
 import sizhu_registry
-from catalog.render import render_catalog
+import readers
 import hant
 sizhu_registry.validate()
 sizhu_registry.check_models()
@@ -114,8 +114,11 @@ hant.check(hant_table,[m['zh'] for m in models]+[k for m in models for k in m['k
            [s.get(k,'') for s in songs for k in ('title','zhInst')]+[t for s in songs for t in s.get('techniques',[])],'models and projects')
 for illustration in (src/'media').glob('*.svg'):
     site['media/'+illustration.name]=illustration.read_bytes()
-for filename in ('pipa.webp','sizhu-social.jpg','favicon.png','apple-touch-icon.png','sizhu-title.woff'):
+for filename in ('pipa.webp','sizhu-social.jpg','favicon.png','apple-touch-icon.png','sizhu-title.woff',
+                 'mi-youren-1933.220.jpg','bada-1953.247.jpg'):
     site['media/'+filename]=(src/'media'/filename).read_bytes()
+for plate in (src/'media/scrolls').glob('*.webp'):
+    site['media/scrolls/'+plate.name]=plate.read_bytes()
 site['media/sizhu.gif']=(root/'doc/media/sizhu.gif').read_bytes()
 site['media/sizhu.svg']=(source/'assets/sizhu.svg').read_bytes()
 shared_head=(src/'shared-head.html').read_text().strip()
@@ -124,18 +127,18 @@ catalog=dict(songs=songs,models=models,variants=variants,hant=hant_table,panel=p
 # The guide's live demo: scene scripts for the simulator (web/demo.js), fetched when the guide shows.
 asset('demo',(src/'demo.json').read_bytes(),'json')
 asset('data',("'use strict';\nconst catalogData="+jsonstr(catalog)+";\n").encode(),'js')
-asset('app',("'use strict';\n"+js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'views.js').read_text()+(src/'device.js').read_text()+(src/'samples.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'visualizer.js').read_text()+(src/'media.js').read_text()+(src/'studio.js').read_text()+(src/'demo.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).encode(),'js')
-asset('site',((src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text()).encode(),'css')
+asset('app',("'use strict';\n"+js+(src/'browser-language.js').read_text()+(src/'language.js').read_text()+(src/'views.js').read_text()+(src/'device.js').read_text()+(src/'samples.js').read_text()+(src/'overview.js').read_text()+(src/'controls.js').read_text()+(src/'project.js').read_text()+(src/'score.js').read_text()+(src/'midi.js').read_text()+(src/'live.js').read_text()+(src/'presets.js').read_text()+(src/'advanced.js').read_text()+(src/'paintings.js').read_text()+(src/'visualizer.js').read_text()+(src/'media.js').read_text()+(src/'studio.js').read_text()+(src/'demo.js').read_text()+(src/'credits.js').read_text()+(src/'page.js').read_text()+(src/'sim/player.js').read_text()).encode(),'js')
+asset('site',((src/'frame.css').read_text()+(src/'page.css').read_text()+(src/'overview.css').read_text()+(src/'studio.css').read_text()).encode(),'css')
 html=(src/'page.html').read_text().replace('@@overview@@',(src/'overview.html').read_text())
 for name,value in dict(target=target.upper(),logo=(source/'assets/sizhu.svg').read_text(),head=shared_head,css=urls['site'],data=urls['data'],js=urls['app']).items():
     html=html.replace('@@'+name+'@@',value)
 # One file for each address of the site, in each language, with the text of that page.
 import pages
-other_pages=['/catalog/']
+other_pages=readers.paths
 page_files,page_data=pages.files(html,catalog,hant_table,target.upper(),other_pages)
 site.update(page_files)
 dest=src/'build/pages/index.html'
-site['catalog/index.html']=render_catalog(hant_table).replace('@@target@@',target.upper()).replace('@@head@@',shared_head).replace('@@language@@',(src/'browser-language.js').read_text()).encode()
+site.update(readers.files(html,page_data,hant_table,target.upper(),shared_head,asset,urls))
 # /llms.txt and the documents that it links to, for LLM tools that write scores.
 site.update(llm.site_files())
 site['_headers']=b"""/*
@@ -179,7 +182,7 @@ for old in dest.parent.rglob('*'):
             if cached.is_file() and old.read_bytes()==cached.read_bytes():
                 old.unlink()
                 continue
-        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-(?:sz\d+|main)|app|data|site|demo)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
+        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-(?:sz\d+|main)|app|data|site|demo|frame|frameJS|sound|soundCSS|soundEngine|soundTC)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
             old.unlink()
             continue
         raise ValueError(f'Unexpected file in generated site: {old}. Move it before deploying.')
