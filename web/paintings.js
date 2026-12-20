@@ -922,111 +922,234 @@ function createStudioPaintings(ctx,width,height){
     };
   }
 
-  // Three overlapping details of Zhu Yunming's handscroll. Keep the
-  // boundaries between columns in source coordinates, reading right to left.
+  // The three photographs of Zhu Yunming's scroll overlap. Join them at
+  // full resolution and exclude the edges of the mount above and below.
   function cursive(images){
-    const strip=surface(3443,756),pen=strip.getContext('2d');
-    pen.drawImage(images[2],0,-42);
-    pen.drawImage(images[1],927,-42);
-    pen.drawImage(images[0],1843,-42);
-    // Boundaries pass between the strokes, including the long diagonals
-    // that enter the neighboring column. Coordinates at half resolution.
-    const gaps=[
-      [182,0,176,61,196,105,186,155,198,242,204,351,197,378],
-      [296,0,301,87,277,124,294,158,319,243,266,274,285,331,273,378],
-      [405,0,399,94,433,121,399,147,377,200,399,248,392,378],
-      [526,0,520,40,535,84,491,111,532,138,489,228,534,248,504,300,513,378],
-      [629,0,633,40,609,71,600,121,623,203,609,273,586,378],
-      [724,0,713,56,685,93,714,190,706,283,692,378],
-      [818,0,797,53,832,98,833,183,799,198,830,303,823,378],
-      [911,0,911,128,901,281,930,327,928,378],
-      [1042,0,1043,110,1026,151,1034,200,1026,279,1041,378],
-      [1129,0,1126,135,1147,186,1123,232,1100,313,1143,373,1143,378],
-      [1202,0,1204,105,1230,161,1221,252,1219,378],
-      [1308,0,1310,95,1294,155,1326,186,1310,257,1309,378],
-      [1400,0,1393,91,1424,155,1391,211,1413,274,1397,378],
-      [1508,0,1509,120,1535,165,1514,229,1525,298,1517,378]
+    const strip=surface(3444,774),pen=strip.getContext('2d');
+    pen.drawImage(images[2],0,-29);
+    pen.drawImage(images[1],928,-29);
+    pen.drawImage(images[0],1844,-29);
+    const W=strip.width,H=strip.height,source=pen.getImageData(0,0,W,H).data;
+
+    // Fibres sampled between two lines of the scroll.
+    const paper=develop(surface(1200,600),(p,i,x,y)=>{
+      const u=Math.abs(x%157-78),v=Math.abs(y%511-255);
+      const grain=source[4*((222+v)*W+1755+u)+1]-176;
+      const edge=((x-600)/600)**2+.65*((y-300)/300)**2;
+      const tint=grain*.78-8*edge+1.8*sin(.014*x+.008*y)+1.3*cos(.017*y-.008*x);
+      p[i]=240+tint;p[i+1]=230+tint;p[i+2]=208+tint;p[i+3]=255;
+    });
+    // Brush runs in the stitched scroll at half scale, from right to left.
+    // Each list follows one gesture. The photograph supplies every ink edge.
+    const runs=[
+      [
+        [1461,26,1464,37,1468,46],
+        [1416,76,1411,92,1413,100,1417,92,1446,75,1481,51,1489,52,1496,62],
+        [1459,80,1469,95],
+        [1457,112,1476,106,1475,116,1481,122,1493,130,1495,139,1491,146,1475,153,1466,151,1457,143,1456,136,1463,130,1471,132,1477,139,1475,149,1469,158,1437,184,1420,201,1405,220,1404,230,1409,219,1436,194,1446,191,1460,192,1497,173,1510,173,1521,176,1523,185,1517,196,1505,204,1479,216,1459,232,1457,239,1470,246,1504,250],
+        [1502,222,1490,225,1470,240,1459,254,1462,263,1473,274,1475,284,1470,291,1456,299,1446,298,1443,292,1446,283,1456,277,1476,271,1491,273,1504,280,1509,291,1507,303,1497,319,1443,359],
+        [1416,379,1433,371,1467,373,1498,369,1503,373]
+      ],[
+        [1327,25,1343,112,1340,119,1325,109,1369,40,1375,42,1320,168],
+        [1319,44,1325,56,1348,51],
+        [1361,73,1380,66,1385,75,1379,82],[1365,80,1369,101,1387,93,1392,96,1386,105],
+        [1354,140,1364,146,1381,143,1401,126,1395,142,1370,151,1314,225],
+        [1359,172,1366,188,1376,189,1384,181,1387,163,1392,163,1413,170,1403,182,1370,204,1337,224,1339,234,1349,225,1355,226,1370,238,1369,247,1355,263,1337,271,1340,255,1354,233,1370,219,1379,216,1386,219,1384,230,1376,232,1368,229,1373,236,1360,253,1381,247,1361,268,1366,266,1379,276,1383,290,1380,302,1371,309,1363,309,1356,301,1355,294,1391,267],
+        [1372,286,1384,283,1402,288,1408,296,1397,304,1355,317,1335,327,1334,338],
+        [1327,284,1347,312,1377,381],
+        [1322,351,1331,365],[1346,348,1355,361],[1379,334,1391,347],
+        [1322,380,1334,396],[1349,378,1361,371,1370,377,1390,355,1397,355,1397,366,1406,372],[1353,379,1376,389,1376,383]
+      ],[
+        [1253,32,1237,73],[1294,35,1268,50,1265,60,1276,58,1266,77,1273,72,1291,68,1302,71,1307,80,1303,89,1292,96,1286,92,1280,81],
+        [1254,94,1247,102,1244,96],[1267,123,1280,116,1282,125],
+        [1255,140,1253,163,1262,153,1280,141,1290,139,1294,144,1291,151,1278,161,1269,162,1279,154,1286,156],
+        [1228,162,1235,173,1253,183,1269,187,1282,187,1300,180,1316,166,1332,139],
+        [1246,216,1277,202,1252,241,1276,216,1267,237,1247,276,1268,249,1280,241,1294,237,1302,239,1304,249,1298,261,1281,272,1275,272,1275,264,1282,257,1290,260,1285,269,1268,276,1232,278,1240,284,1260,290,1285,290,1299,286,1311,274],
+        [1239,311,1250,323],[1271,319,1300,321,1282,350,1273,331,1277,342,1294,360,1294,366,1282,379,1293,384],
+        [1231,338,1241,355],[1232,370,1245,385]
+      ],[
+        [1140,42,1141,103,1145,144],[1164,45,1155,85,1198,48,1189,33,1183,63,1175,125],
+        [1162,88,1184,88,1158,121,1218,56,1222,47,1213,96,1213,108,1219,113,1195,134,1192,150],
+        [1150,198,1170,184,1189,173,1217,175,1226,180,1219,186,1209,188,1195,181,1174,163,1171,148,1176,144,1183,149,1192,166,1202,200,1213,210],
+        [1148,229,1158,241],[1168,235,1176,250],[1183,231,1200,256],
+        [1211,224,1204,237,1173,270],[1175,267,1203,253,1164,298,1189,283,1203,278,1213,281,1218,290,1213,300,1208,302,1198,287],
+        [1219,229,1202,241,1191,264,1176,343,1162,386,1156,387,1136,366],
+        [1138,258,1150,273],[1138,289,1148,307]
+      ],[
+        [1057,37,1062,57],[1074,74,1080,98],[1053,82,1055,103,1064,118],
+        [1086,39,1105,44,1110,52,1118,79,1114,86,1098,89,1086,82,1087,69,1093,62,1098,75],
+        [1091,104,1098,117],[1033,157,1060,144,1096,129,1107,127,1085,151,1113,139,1085,171,1103,162,1085,184,1116,167,1084,197,1042,250],
+        [1085,198,1094,210,1113,193,1128,188,1135,200],
+        [1064,253,1049,278,1055,287],[1081,267,1078,291,1106,263,1099,243,1127,259,1103,323,1050,382,1068,358,1094,361,1134,379,1120,384],
+        [1052,291,1064,309]
+      ],
+      [
+        [986,25,977,47,979,62,990,46,1014,30,1017,35,1007,56,962,124,973,105,991,91,1016,80,1027,79,1034,84,1035,98,1028,108,1014,110,1003,107,1009,105,1008,94],
+        [1041,116,1027,126,1006,133,984,135,964,130,944,121,929,101,915,72,917,66,930,67],
+        [976,167,1002,154,1018,155,1022,158,1025,201,1021,222,1016,232,1001,232,981,224,982,209,1003,166,975,202,938,249,908,290],
+        [992,180,1005,183,994,204,1014,201,993,221],
+        [970,257,996,248,990,290],[1000,264,1013,274],
+        [986,296,966,333,960,354,963,362,977,361,990,354,995,331,1022,337,1025,348,1022,358,1011,371,998,381,981,386]
+      ],[
+        [828,105,832,96,850,77,866,63,884,55,895,54,900,58,898,69,890,78,883,76,875,61],
+        [874,34,871,71,868,181,868,248,862,287,847,314,821,348,820,354,854,337,881,318,879,312,862,297],
+        [810,250,815,252,827,269,844,316,863,374,882,340,894,329,906,330,914,339,915,347,902,357]
+      ],[
+        [746,51,740,75,754,56,773,39,778,46,774,56,761,67],
+        [762,29,767,62,773,91,770,102,753,113,730,119,715,119,704,115,701,110,707,101,722,93,737,92,774,100,819,113,826,118,819,122,786,136,759,151,742,168,727,198,736,181,744,184,748,201,765,171,777,152,786,146,795,160,814,167,821,177,819,191,805,205,797,205,798,184,802,168,786,193,773,196,776,186,786,183,803,189],
+        [709,192,711,205],[718,217,729,233],[780,216,763,230,746,264],[775,234,793,244],[776,236,775,263,782,270,790,267],
+        [747,281,726,322,748,306,719,354,706,393],[720,353,727,376,735,358,742,366,745,349,753,360],
+        [759,308,762,330],[802,283,794,288,783,305,778,326,789,322,778,347,799,338,761,389],[799,296,807,308],[786,364,809,375,804,385]
+      ],[
+        [646,38,649,29,665,25,676,30,658,49,676,45,621,94,649,72,685,57,705,56,698,64,670,73,654,78,679,89,657,96,686,78,689,93,684,104,661,116,641,124,662,102],
+        [677,61,672,111,664,166,663,244,667,301],[629,220,630,260,646,243,668,225,711,202,703,190],[690,163,694,185,693,246,688,253,672,254],[674,227,684,240],
+        [630,307,634,317,646,319,602,384],[624,349,631,356,642,361,640,372,627,384,636,365,693,305,711,268,672,363,665,361,662,348,665,339,677,330,689,331,701,343,698,361,690,374,668,390]
+      ],
+      [
+        [539,30,534,53,535,67,539,71,553,62,579,34,568,59,578,60,554,99,575,73,591,62,612,58,619,61,613,68,582,84,560,121,566,113,598,104],
+        [595,104,591,137,587,155,578,159,569,155,567,145,574,132,582,127,586,140,599,145],
+        [578,159,562,180,542,212,505,250],[532,223,539,247],
+        [607,191,600,199,582,207,562,212,564,199,572,188,581,182,585,186,584,206,576,231,567,251,551,264],[577,234,613,252,607,255],
+        [588,260,580,284,594,294],[588,263,594,314,605,332,578,328,552,338,539,345,519,346,517,312,520,346,542,331,592,307,552,351,565,348,556,364,571,363,576,370,572,380,560,388,540,377,548,378,561,363],
+        [589,348,599,360]
+      ],[
+        [450,24,457,36,477,33,449,58,411,106,418,100,458,80,495,67,513,66,523,72,521,80,509,82,490,77,474,53,462,57,452,76,472,87,463,102,472,113,466,121,481,126],
+        [472,127,460,144,461,151,476,157,462,155,446,165,423,170,400,202,387,202,413,166],
+        [470,155,499,147,522,155,486,167,447,180,477,168,454,196,472,189,449,213,470,203,455,226,473,234,469,194,469,230,450,228,459,220,480,225],
+        [447,252,466,267,457,275],[423,274,408,316,404,318],
+        [421,275,448,267,483,260,508,265,512,270,501,278,471,281,438,290,438,302,471,278,451,305,463,300,453,317,470,313,432,347,476,322,447,354,482,335,439,387],[458,365,496,377,474,379]
+      ],[
+        [354,15,362,34],[388,46,315,77,308,74,305,61,308,48,322,32,330,28,338,34,342,80,344,148],
+        [354,73,291,156],[330,123,348,118,413,140,416,144,390,138],
+        [308,195,367,180],[339,188,336,172,341,168,380,176],[368,148,368,159,355,181],
+        [360,195,337,210,352,203,340,227,365,211,357,261,342,251,339,241,348,239,368,247,369,255,334,287,313,300,278,301,316,299,342,284],
+        [279,301,298,323,324,365,323,374,314,379,296,383,290,377,292,362,306,339,331,316,355,303,361,303,361,319,354,332,349,331,338,315,339,364,347,373,356,372,373,361,386,340,389,244,396,190]
+      ],[
+        [196,40,208,55],[208,56,189,88,193,95,208,86,218,95,222,109,217,144,209,160,206,145,210,119,221,101,243,86,263,83,272,87,279,103,276,114,268,119,261,114,253,91,254,54,260,32,247,59,241,92,247,188,244,263,239,314,234,373],
+        [261,154,281,160]
+      ]
     ];
-    function edge(path,y){
-      let k=0;
-      while(y>path[k+3])k+=2;
-      return path[k]+(path[k+2]-path[k])*(y-path[k+1])/(path[k+3]-path[k+1]);
-    }
-    // Extract the opacity once for the whole strip. Only the column at
-    // the brush and the preceding one still have drying pigment.
-    const pixels=pen.getImageData(0,0,strip.width,strip.height),ink=pixels.data;
-    for(let j=0;j<ink.length;j+=4){
-      ink[j+3]=255*clamp((153-ink[j+1])/94);
-      ink[j]=18;ink[j+1]=23;ink[j+2]=20;
-    }
-    pen.putImageData(pixels,0,0);
-    const cols=[];
-    for(let i=0;i<gaps.length-1;i++){
-      const a=gaps[i],b=gaps[i+1];
-      const left=2*a[0],width=2*b[0]-left;
-      const rows=Array.from({length:strip.height},(_,y)=>[
-        Math.round(2*edge(a,y/2)),Math.round(2*edge(b,y/2))
-      ]);
-      const outline=new Path2D();
-      for(let k=0;k<a.length;k+=2)outline.lineTo(2*a[k],2*a[k+1]);
-      for(let k=b.length-2;k>=0;k-=2)outline.lineTo(2*b[k],2*b[k+1]);
-      cols.unshift({left,width,rows,outline});
-    }
-    const tip=surface(Math.max(...cols.map(c=>c.width))+256,strip.height);
-    const brush=tip.getContext('2d'),frame=brush.createImageData(tip.width,tip.height);
-    function write(col,position,pressure){
-      const p=frame.data;
-      p.fill(0);
-      for(let y=0;y<tip.height&&y<position+21;y++){
-        const [lo,hi]=col.rows[y];
-        const bend=35*sin(.035*y);
-        for(let x=lo;x<hi;x++){
-          const k=4*(y*strip.width+x);
-          if(!ink[k+3])continue;
-          const age=position-y-bend*(.5-(x-lo)/(hi-lo))-((x*67+y*79)%11);
-          if(age<0)continue;
-          const j=4*(y*tip.width+x-col.left+128);
-          const v=clamp(1-age/(326+148*pressure));
-          p[j]=18+(179+37*pressure)*v;p[j+1]=23+19*v;p[j+2]=20+4*v;
-          p[j+3]=ink[k+3];
+
+    // Give each ink fibre a time along the nearest brush run. Keep the
+    // first pass through a crossing, so returning strokes never cut holes
+    // in an earlier one. Blanks in a dry stroke stay blank.
+    const edges=[1518,1400,1308,1202,1129,1042,911,818,724,629,526,405,296,182];
+    const gutter=94; // leave a break where the excerpt starts again
+    function trace(){
+      const radius=26,distance=new Uint16Array(W*H);
+      for(let i=0;i<distance.length;i++){
+        if(source[4*i+1]<159)distance[i]=radius*radius+1;
+      }
+      const when=new Uint16Array(W*H);
+      let clock=1;
+      const columns=runs.map((paths,i)=>{
+        const start=clock;
+        let lo=W,hi=0;
+        for(const path of paths){
+          let x=2*path[0],y=2*path[1]-29;
+          for(let k=2;k<path.length;k+=2){
+            const dx=2*path[k]-x,dy=2*path[k+1]-29-y;
+            const length=Math.hypot(dx,dy),steps=Math.ceil(length/3);
+            for(let j=0;j<=steps;j++){
+              const cx=Math.round(x+dx*j/steps),cy=Math.round(y+dy*j/steps);
+              lo=Math.min(lo,cx-radius);hi=Math.max(hi,cx+radius+1);
+              // Slow down in pools of ink and fly across fine links.
+              const at=cy*W+cx;
+              const weight=clamp((160-source[4*at+1])/92);
+              if(j)clock+=length/steps*(.21+.35*weight);
+              for(let row=Math.max(0,cy-radius);row<=Math.min(H-1,cy+radius);row++){
+                const dy2=(row-cy)**2;
+                for(let d=-radius,p=row*W+cx-radius;d<=radius;d++,p++){
+                  const r=dy2+d*d;
+                  if(r>=distance[p])continue;
+                  if(distance[p]<36&&clock-when[p]>30)continue;
+                  // The centre of the nib arrives before its outer hairs.
+                  distance[p]=r;
+                  when[p]=Math.ceil(clock+Math.min(18,.064*r+(p%7)*.45));
+                }
+              }
+            }
+            x+=dx;y+=dy;
+          }
+          clock+=22; // lift
         }
+        const end=clock;
+        clock+=110; // carry the hand to the top of the next line
+        const width=2*(edges[i]-edges[i+1])+(i===runs.length-1?gutter:0);
+        return {start,end,lo,hi,right:2*edges[i],width};
+      });
+      for(const col of columns){
+        const {start,end,lo,hi}=col;
+        const dry=surface(hi-lo,H),dc=dry.getContext('2d');
+        const frame=dc.createImageData(dry.width,H),p=frame.data;
+        const pixels=[],times=[],tones=[];
+        for(let y=0,j=0;y<H;y++){
+          for(let x=lo,k=y*W+x;x<hi;x++,k++,j+=4){
+            if(when[k]<start||when[k]>end)continue;
+            const g=source[k*4+1],tone=(g-64)*.43;
+            p[j]=31+tone;p[j+1]=29+tone;p[j+2]=25+tone;
+            p[j+3]=255*clamp((159-g)/88);
+            pixels.push(j);times.push(when[k]);tones.push(g);
+          }
+        }
+        dc.putImageData(frame,0,0);
+        col.dry=dry;col.pixels=Uint32Array.from(pixels);
+        col.times=Uint16Array.from(times);col.tones=Uint8Array.from(tones);
+      }
+      return {columns,period:clock-1};
+    }
+    const {columns,period}=trace();
+    const tip=surface(Math.max(...columns.map(c=>c.dry.width)),H);
+    const brush=tip.getContext('2d');
+    const frame=brush.createImageData(tip.width,H);
+    function write(col,time,beat){
+      const {pixels,times,tones,dry}=col,p=frame.data;
+      p.fill(0);
+      for(let i=0;i<pixels.length;i++){
+        const age=time-times[i];
+        if(age<=0)continue;
+        const j=pixels[i],row=Math.floor(j/(4*dry.width));
+        const g=tones[i];
+        const k=j+4*row*(tip.width-dry.width);
+        // Fresh ink is denser and cooler. Pressure darkens the fibres
+        // at the nib without recolouring an entire character.
+        const wet=clamp(1-age/225),load=beat*clamp(1-age/62);
+        const tone=(g-64)*.43*(1-.54*wet);
+        p[k]=31+tone-22*wet;p[k+1]=29+tone-14*wet;p[k+2]=25+tone-7*wet;
+        p[k+3]=255*clamp((159-g)/88*(1+.3*wet+.48*load))*clamp(age/4);
       }
       brush.putImageData(frame,0,0);
+      return tip;
     }
-    const sheet=surface(620,340);
-    develop(sheet,(p,i,x,y)=>{
-      const g=13*(random(i)-.5)+1.8*sin(x*.027+sin(y*.013))+1.8*sin(y*.03);
-      p[i]=239+g;p[i+1]=230+g;p[i+2]=210+g;p[i+3]=255;
-    });
+
+    // Hold the sheet while the brush descends. Ease the next column
+    // into the writing area as the hand lifts. Travel stops in silence.
+    const scale=.371,span=2*(edges[0]-edges.at(-1))+gutter;
+    const origin=Math.max(165,Math.min(w*.34,w-475));
+    let last=-1,scroll=0;
     return (t,flow,level,bands,hits,{beat,travel})=>{
-      ctx.drawImage(sheet,0,0,w,360);
-      const position=travel*1.61+.74,index=Math.floor(position)%cols.length;
-      const u=position%1,s=.397;
-      ctx.translate(w*.25-(1-u)*cols[index].width*s,30);
-      ctx.scale(s,s);
-      let x=0;
-      for(let n=0;x<w/s+128;n++){
-        const col=cols[(index-n+2*cols.length)%cols.length];
-        if(n<2){
-          write(col,(n+u)*815,beat);
-          ctx.drawImage(tip,x-128,0);
-          // Small wet transfers on the fibers directly under the nib.
-          if(n===0&&u<.92&&beat>.01){
-            const y=Math.floor(u*815),[lo,hi]=col.rows[y];
-            for(let j=0;j<92;j++){
-              const at=lo+Math.floor(random(17*j)*(hi-lo));
-              if(ink[4*(y*strip.width+at)+3]<110)continue;
-              const r=random(j)**4*42;
-              ctx.globalAlpha=.74*beat;
-              disc(x+at-col.left+r*cos(j),y+.69*r*sin(j),1+random(j+13)**6*6,'#ab3418');
-            }
-            ctx.globalAlpha=1;
-          }
-        }else{
-          ctx.save();ctx.translate(x-col.left,0);
-          ctx.clip(col.outline);ctx.drawImage(strip,0,0);ctx.restore();
-        }
-        x+=col.width;
+      ctx.drawImage(paper,0,0,w,360);
+      const distance=columns[6].start-1+travel*455;
+      const time=distance%period+1,cycle=Math.floor(distance/period)*span;
+      let index=0;
+      while(columns[index+1]?.start<=time)index++;
+      const col=columns[index],end=columns[index+1]?.start??period+1;
+      const u=clamp((time-col.start)/(end-col.start));
+      const turn=clamp((u-.35)/.65);
+      const advance=col.width*(.3*u+.7*turn*turn*(3-2*turn));
+      const target=cycle+advance-col.right,dt=t-last;
+      if(t===0||dt<0||dt>.35)scroll=target;
+      else scroll+=(target-scroll)*(1-Math.exp(-dt*9));
+      last=t;
+      ctx.translate(origin+(scroll-cycle)*scale,(360-H*scale)/2);
+      ctx.scale(scale,scale);
+      for(let n=0;n<columns.length;n++){
+        const j=(index-n+columns.length)%columns.length,c=columns[j];
+        const wrap=j>index;
+        const x=c.lo+(wrap?span:0);
+        if(origin+(scroll-cycle+x)*scale>w)break;
+        const now=time+(wrap?period:0);
+        ctx.drawImage(now>c.end+225?c.dry:write(c,now,beat),x,0);
       }
     };
   }

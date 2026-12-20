@@ -166,7 +166,8 @@ function createScene(canvas,scene,respectMotion=true){
     const [opacity,edge,ink,caption]=
       scene==='bamboo'?[.86,'#def1ef45','#031714','#031714']:
       scene==='sail'?[.69,'#deeee996','#092c34','#09262e']:
-      scene==='koi'||scene==='cursive'||scene==='plum'?[.47,'#f9efd7c4','#8e2516','#672516']:
+      scene==='cursive'?[.43,'#f9efd7c4','#1f1d19','#1f1d19']:
+      scene==='koi'||scene==='plum'?[.47,'#f9efd7c4','#8e2516','#672516']:
       [.49,'#041c1ccd','#fff2cf','#ffda92'];
     const scale=Math.max(.26,Math.min(.46,h/850,w/1350));
     ctx.save();

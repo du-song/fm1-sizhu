@@ -75,7 +75,7 @@ Click the waveform icon next to **Download** to open the visualizer. You can swi
 | Snow Bamboo | The melody steers the snowfall, and stronger accents send gusts across the grove. Pale stems sway behind the darker branches as they shake snow from their leaves. |
 | Plum Blossom | A breeze follows the melody through Wang Shishen’s plum tree. Accents bend the flowering twigs and lift loose petals, which turn and drift as the wind changes. |
 | Seven Strings | Pitch chooses which silk strings vibrate on the guqin. The thirteen inlays mark the harmonics. |
-| Cursive | Zhu Yunming’s script appears down the page, one column at a time from right to left. Fresh ink dries from red to black. Silence holds the brush still. |
+| Cursive | The music sets the pace of the brush along paths traced from Zhu Yunming’s scroll. Accents deepen the fresh ink. The paper eases right as each column ends, and silence holds the brush still. |
 | Waveform | The gold line shows 25 milliseconds of the mix with automatic vertical scaling. Delayed samples fan out behind it in fine threads that spread on each attack. The RMS reading gives the level in dBFS. |
 | Spectrum | The red line shows the live spectrum from 55 Hz to 16 kHz. Earlier measurements form ridges against a scrolling spectrogram. The peak label gives the strongest frequency and its nearest note, which can be an overtone. |
 
