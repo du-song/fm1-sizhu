@@ -6,8 +6,8 @@
  <div class="intro">
   <div class="tutorial">Interactive synthesizer tutorial</div>
   <h1>How a note<br>becomes <em>sound.</em></h1>
-  <p>Why does A4 sound different on a plucked guzheng and a bowed erhu? <span class="interactive">Try both in your browser without connecting a synthesizer.</span></p>
-  <p>SiZhu is open-source firmware for the <span class="deviceName">M-VAVE FM-1</span> synthesizer. Follow one note from the keyboard through SiZhu’s synthesis engine to the speaker.</p>
+  <p>SiZhu is open-source firmware for the <span class="deviceName">M-VAVE FM-1</span> synthesizer. Follow one note through its sound engine from the keyboard to the speaker.</p>
+  <p>Listen to the same A4 on guzheng, erhu, dizi and piano. <span class="interactive">Switch instruments in any chapter to compare them. No device required.</span></p>
  </div>
  <figure class="art" aria-label="Instrument selected for the example">
  @@art@@
@@ -22,6 +22,7 @@
    <button data-slot="0" aria-pressed="true">Guzheng <span lang="zh-Hans">古筝</span></button>
    <button data-slot="1" aria-pressed="false">Erhu <span lang="zh-Hans">二胡</span></button>
    <button data-slot="2" aria-pressed="false">Dizi <span lang="zh-Hans">竹笛</span></button>
+   <button data-slot="3" aria-pressed="false">Piano <span lang="zh-Hans">钢琴</span></button>
   </div>
   <div class="choices pitches" role="group" aria-label="Pitch">
    <button data-note="69" aria-pressed="true">A4 <span>440 Hz</span></button>
@@ -60,11 +61,11 @@
  <div class="kicker"><span>02</span> Synthesis<a class="up interactive" href="#top">Contents ↑</a></div>
  <h2>What gives the <span data-bind="lower"></span> its sound?</h2>
  <div class="pair lead">
-  <p>The main vibration, or <b>fundamental</b>, repeats <b><span data-bind="frequency"></span> times a second</b> for <span data-bind="pitch"></span>. Each cycle takes <span data-bind="period"></span> ms. SiZhu steps through that cycle, calculating one sound level, or <b>sample</b>, at a time. Its position in the cycle is called phase.</p>
-  <p>Vibrations at whole-number multiples of the fundamental are called <b>harmonics</b>. They add up to form a waveform. We recognize an instrument’s <b>timbre</b> by the relative strengths of its harmonics, how they change over time, the brief attack transient and any noise. <span class="interactive">Switch instruments at the same pitch and listen to the start of the note.</span><span class="printOnly">A pluck, a bow stroke and a breath sound different even at the same pitch.</span></p>
+  <p>The main vibration, or <b>fundamental</b>, repeats about <b><span data-bind="frequency"></span> times a second</b> for <span data-bind="pitch"></span>. Each cycle takes <span data-bind="period"></span> ms. SiZhu steps through that cycle, calculating one sound level, or <b>sample</b>, at a time. Its position in the cycle is called phase.</p>
+  <p>Vibrations at whole-number multiples of the fundamental are called <b>harmonics</b>. They add up to form a waveform. We recognize an instrument’s <b>timbre</b> by the relative strengths of its harmonics, how they change over time, the brief attack transient and any noise. <span class="interactive">Switch instruments at the same pitch and listen to the start of the note.</span><span class="printOnly">A pluck, a bow stroke, a breath and a hammer strike sound different even at the same pitch.</span></p>
  </div>
  <figure class="synthesis">
-  <div class="figtop"><strong><span data-bind="name"></span> · the first 10 milliseconds</strong><code data-bind="fn"></code></div>
+  <div class="figtop"><strong><span data-bind="name"></span> · the first 10 milliseconds</strong><span data-bind="action"></span></div>
   <div class="tracerow">
    <div>
 <h3 id="toneTitle"></h3>
@@ -139,18 +140,19 @@
 <canvas class="experiment wave" id="oscWave" role="img" aria-label="Ten milliseconds of sound from the selected time"></canvas>
 <canvas class="experiment spectrum" id="oscFreq" role="img" aria-label="Spectrum and harmonic peaks at the selected time"></canvas>
 <p class="reading" role="status" id="oscRead"></p>
-<figcaption>Play excerpt starts at the selected time and lasts 0.2 seconds. TONE controls the SiZhu instrument. For the four basic waveforms, the browser adds sine waves up to the indicated harmonic. Each graph uses its own peak as a reference. Spectrum levels are in relative decibels (dB).</figcaption></figure>
+<figcaption>Play excerpt starts at the selected time and lasts 0.2 seconds. Try changing the brightness with <span data-bind="brightness"></span>. For the four basic waveforms, the browser adds sine waves up to the indicated harmonic. Each graph uses its own peak as a reference. Spectrum levels are in relative decibels (dB).</figcaption></figure>
 <details><summary>Why does a square wave have almost no even harmonics?</summary>
 <p>The second half of an ideal square wave is the inverse of the first. The even harmonics cancel. A triangle wave also has only odd harmonics, but the higher ones fade much faster. A sawtooth contains both odd and even harmonics. A sine wave contains one frequency.</p>
 <p>To avoid <b>aliasing</b>, the browser generates only components below 22,050 Hz. It applies a Hann window to 4,096 samples starting at the selected time, then takes a fast Fourier transform (FFT). Frequency bins are about 10.77 Hz apart. With a finite window, even a single frequency can spread into nearby bins.</p></details></section>
 <section id="harmonics" class="chapter lab">
- <div class="kicker"><span>04</span> Adding harmonics<a class="up interactive" href="#top">Contents ↑</a></div>
+ <div class="kicker"><span>04</span> Harmonics and partials<a class="up interactive" href="#top">Contents ↑</a></div>
  <h2>Take a note apart and put it back together</h2>
  <div class="pair lead">
-  <p>The fundamental is <b>H1</b>. H2 vibrates twice as fast, H3 three times as fast. Add their values at the same instant. Matching signs reinforce each other, opposite signs cancel in part or in full. This is <b>superposition</b>.</p>
-  <p class="interactive">Choose H1 only, then Loop mix. Add H2 and H3 one at a time. Drag the red line to see how each value contributes to the sum. Keep the same harmonics on and switch instruments to compare their strengths.</p>
+  <p>A <b>partial</b> is one frequency component of a sound. Partials at whole-number multiples of the fundamental are harmonics. Add the waves at any instant. Matching signs reinforce each other, opposite signs cancel in part or in full. This is <b>superposition</b>.</p>
+  <p class="interactive">Choose First only, then Loop mix. Add the next two rows one at a time. Drag the red line to inspect the sum. Switch instruments to compare the same components. H marks a harmonic band and P a piano partial. The first row is the fundamental.</p>
   <p class="printOnly">These components come from the same time window. Differences in amplitude and phase give each instrument its own waveform.</p>
  </div>
+ <p data-piano="yes" hidden>Stiff piano strings stretch the upper partials slightly sharp. This is <b>inharmonicity</b>. Set inharmonicity to zero for exact multiples, then return to 100% for the SiZhu tuning. To hear <b>beating</b>, loop the fundamental, switch from one string to three and slowly increase detune. The strings drift in and out of phase.</p>
  <figure class="labbox partials">
   <div class="labhead">
    <strong><span data-bind="name"></span> · <span data-bind="pitch"></span> <span class="softText" id="hCount"></span></strong>
@@ -158,27 +160,37 @@
 <button type="button" class="primary" id="hearMix">Loop mix</button>
 <button type="button" class="secondary" id="hearDry">Hear original</button></div>
   </div>
+  <div class="pianoPanel" data-piano="yes" hidden>
+   <div class="knobs">
+    <label>Unison strings<select id="unison"><option value="1">1 string</option><option value="2">2 strings</option><option value="3" selected>3 strings</option></select></label>
+    <div class="fader"><label for="detune">Detune<output id="detuneVal" for="detune"></output></label><input type="range" id="detune" min="0" max="10" step="0.5" value="3"></div>
+    <div class="fader"><label for="stretch">Inharmonicity<output id="stretchVal" for="stretch"></output></label><input type="range" id="stretch" min="0" max="100" value="100"></div>
+    <button type="button" class="secondary" id="resetPiano">Reset tuning</button>
+   </div>
+   <canvas id="beats" role="img" aria-label="Level of the selected piano partials over two seconds"></canvas>
+   <figcaption>Two seconds of the mix. Listen for the dips. The controls here affect only this mix. The dashed reference below keeps the original tuning and hammer noise.</figcaption>
+  </div>
   <div class="hTools interactive">
-   <div class="labactions" aria-label="Harmonic presets" role="group">
-    <button data-preset="1">H1 only</button>
-<button data-preset="6">H1–6</button>
+   <div class="labactions" aria-label="Component presets" role="group">
+    <button data-preset="1">First only</button>
+<button data-preset="6">First six</button>
 <button data-preset="all">All on</button>
 <button data-preset="0">Clear</button>
    </div>
    <div class="hView">
 <label><input id="hZoom" type="checkbox">Zoom each row</label>
-<label>Show <select id="hGroup" aria-label="Harmonics to display"></select></label></div>
+<label>Show <select id="hGroup" aria-label="Components to display"></select></label></div>
   </div>
   <div class="hgrid hCaptions"><span>Frequency</span><span>Same time window</span><span>Relative level</span><span>At cursor</span><span>Solo</span></div>
   <div id="hRows"></div>
   <div class="hgrid hOthers" id="hOthers" hidden>
    <span>Other selected</span>
-<canvas id="otherWave" role="img" aria-label="Sum of selected harmonics outside this group"></canvas><span id="otherCount"></span><span id="otherValue" class="mono"></span>
+<canvas id="otherWave" role="img" aria-label="Sum of selected components outside this group"></canvas><span id="otherCount"></span><span id="otherValue" class="mono"></span>
   </div>
   <div class="hgrid hResult">
    <div><b>Sum</b>
 <div class="refLabel">Original</div></div>
-   <canvas id="sumPlot" role="img" aria-label="Sum of selected harmonics and original waveform on the same scale"></canvas>
+   <canvas id="sumPlot" role="img" aria-label="Sum of selected components and original waveform on the same scale"></canvas>
    <div class="sumbox"><b id="sumValue" class="mono"></b><span id="refValue" class="mono"></span></div>
   </div>
   <div class="hgrid scrub interactive">
@@ -192,10 +204,11 @@
  <p class="labnote" id="hFinding"></p>
  <p>Changing the relative phase of the harmonics shifts their peaks into or out of alignment. In a steady tone, if the amplitude of each harmonic stays the same, two very different-looking waveforms can sound almost identical.</p>
  <details>
-  <summary>Why do all the harmonics together still sound a little different?</summary>
-  <p>This is an experiment in <b>additive synthesis</b>. The page extracts narrow bands around integer multiples of the fundamental from two seconds of dry SiZhu audio. Each band behaves roughly like a sine wave with changing amplitude and phase. Each band can contain contributions from several parts of the model.</p>
+  <summary>Why do all the components together still sound a little different?</summary>
+  <p>This is an experiment in <b>additive synthesis</b>. For guzheng, erhu and dizi the page extracts narrow bands around integer multiples of the fundamental from two seconds of dry SiZhu audio. Each band behaves roughly like a sine wave with changing amplitude and phase. Each band can contain contributions from several parts of the model.</p>
   <p>A pluck, bow noise and breath noise also put energy between harmonics. Narrowband analysis smooths rapid changes, too. The sum is an approximation. The dashed original retains those details.</p>
-  <p>At 44,100 samples per second, each center frequency must stay below the 22,050 Hz Nyquist frequency. That gives A4 up to 50 harmonics and A5 up to 25. Some are very quiet or outside the range of your ears or speakers. Higher selections are remembered when you return to A4.</p>
+  <p>At 44,100 samples per second, each center frequency must stay below the 22,050 Hz Nyquist frequency. For these three instruments that gives A4 up to 50 harmonics and A5 up to 25. Some are very quiet or outside the range of your ears or speakers. Higher selections are remembered when you return to A4.</p>
+  <p>For piano, each row plays a group of sine oscillators directly from the model. The frequency shown is the center of the group. The model skips some weak partials, so the numbers can jump. The sum omits the hammer noise. Each partial has a fast and a slow decay, and higher partials fade sooner.</p>
   <p>Solo plays one component without changing the checkboxes. Quiet components get up to 12 dB of extra gain in solo. The mix and the original use the same fixed gain. A short crossfade prevents clicks as you change the mix.</p>
  </details>
 </section>
@@ -211,6 +224,7 @@
 <div class="labactions">
  <button type="button" class="secondary" id="resetenv">Preset</button>
 <button type="button" class="secondary" id="clearStages">Four stages</button>
+<button type="button" class="secondary" id="flatEnv">Hear source</button>
 <button class="primary" data-study="env" data-text="Play ADSR" id="playenv" aria-pressed="false">Play ADSR</button></div></div>
 <div class="sprogress" aria-hidden="true"><i id="envProgress"></i></div>
 <div class="knobs k2">
@@ -218,7 +232,7 @@
 <label for="gateMs">Gate length<output for="gateMs" id="gateMsVal">1300</output></label><input type="range" min="50" max="2600" value="1300" step="10" id="gateMs"></div>
 <div class="fader">
 <label for="strike">Velocity<output for="strike" id="strikeVal">100</output></label><input type="range" min="1" max="127" value="100" step="1" id="strike"></div></div>
-<canvas class="experiment tall" id="envPlot" role="img" aria-label="Gate, ADSR gain and actual sound on one timeline"></canvas>
+<canvas class="experiment tall" id="envPlot" role="img" aria-label="Gate, sustained source, ADSR gain and actual sound on one timeline"></canvas>
 <div class="knobs k4">
 <div class="fader">
 <label for="attack">Attack · ATK<output for="attack" id="attackVal">72</output></label><input type="range" min="0" max="127" value="72" step="1" id="attack"></div>
@@ -229,15 +243,15 @@
 <div class="fader">
 <label for="release">Release · REL<output for="release" id="releaseVal">84</output></label><input type="range" min="0" max="127" value="84" step="1" id="release"></div></div>
 <p class="reading" role="status" id="envRead"></p>
-<figcaption>Time starts at key down. The green line follows the firmware envelope. The orange trace shows dry audio on a fixed scale. A, D and R use nominal times from the firmware. S sets a level. If you lift the key during attack or decay, release starts at the current level.</figcaption></figure>
+<figcaption>The blue trace shows the instrument with the key held and gain at full sustain. Choose Hear source to listen. Green shows ADSR gain. Orange shows the actual output. Both waveforms share a scale. Try a slow attack and listen for the missing hammer strike or pluck.</figcaption></figure>
 <div class="stageGloss">
 <p><b>A · Attack</b>Gain rises to its peak after key down.</p>
 <p><b>D · Decay</b>Gain moves toward the sustain level.</p>
 <p><b>S · Sustain</b>A target level. How long you hold the key determines how long it lasts.</p>
 <p><b>R · Release</b>Gain fades toward zero after key up.</p></div>
-<details><summary>Why does the guzheng fade with sustain turned all the way up?</summary>
-<p>The simulated string loses energy after a pluck. A moving bow or a steady breath can keep feeding energy into the erhu or dizi. The envelope multiplies whatever sound the instrument is producing at that instant.</p>
-<p>All three factory presets set SUS to 127. Compare the root mean square (RMS) amplitude of the original A4 clips at 100–200 ms and 1,100–1,200 ms. At velocity 100, the guzheng retains about 11% of its earlier amplitude, the erhu 87% and the dizi 99%.</p>
+<details><summary>Why do the piano and guzheng fade with sustain turned all the way up?</summary>
+<p>The simulated string loses energy after a pluck or a hammer strike. A moving bow or a steady breath can keep feeding energy into the erhu or dizi. The envelope multiplies whatever sound the instrument is producing at that instant.</p>
+<p>All four factory presets set SUS to 127. Compare the root mean square (RMS) amplitude of the original A4 clips at 100–200 ms and 1,100–1,200 ms. At velocity 100, the guzheng retains about 11% of its earlier amplitude, the piano 24%, the erhu 87% and the dizi 99%.</p>
 <p>The firmware updates the envelope every 32 samples. Attack rises in linear steps. Decay and release approach their targets exponentially. The times come from the firmware tables. Control steps and a release adjustment in the dizi model can affect the actual duration.</p></details></section>
 <section id="modulation" class="chapter lab study">
 <div class="kicker"><span>06</span> Filters and modulation<a class="up interactive" href="#top">Contents ↑</a></div>
@@ -262,10 +276,10 @@
 <label for="cutHz">Cutoff<output for="cutHz" id="cutHzVal">560</output></label><input type="range" min="0" max="1000" value="560" step="1" id="cutHz"></div>
 <div class="fader">
 <label for="qValue">Resonance · Q<output for="qValue" id="qValueVal">0.8</output></label><input type="range" min="0.4" max="8" value="0.8" step="0.1" id="qValue"></div></div>
-<canvas class="experiment response" id="response" role="img" aria-label="Filter response at the fundamental, second and third harmonics"></canvas>
+<canvas class="experiment response" id="response" role="img" aria-label="Filter response at the fundamental, second and third partials"></canvas>
 <canvas class="experiment wave" id="filtered" role="img" aria-label="Original and filtered waveforms at the same instant"></canvas>
 <p class="reading" role="status" id="filterRead"></p>
-<figcaption>The upper plot shows frequency response. Below, the dashed dry signal and the solid filtered signal share a scale. A browser biquad filter processes the dry SiZhu signal for this experiment. The firmware’s TONE parameter shapes each instrument in its own way.</figcaption></figure>
+<figcaption>The upper plot shows frequency response. Below, the dashed dry signal and the solid filtered signal share a scale. A browser biquad filter processes the dry SiZhu signal for this experiment. On the instrument itself, CUT controls the piano’s low-pass filter. TONE shapes the other instruments.</figcaption></figure>
 <div class="minititle" id="routing">
 <h3>Let a signal turn the knob</h3>
 <p><b>Modulation</b> uses a signal to vary a parameter. A low-frequency oscillator (LFO) repeats. Route it to pitch for vibrato or amplitude for tremolo. Then use an envelope for a change that unfolds just once per note.</p></div>
@@ -289,10 +303,10 @@
 <label for="vib">Vibrato · VIB<output for="vib" id="vibVal">0</output></label><input type="range" min="0" max="127" value="0" step="1" id="vib"></div></div>
 <canvas class="experiment tall" id="modPlot" role="img" aria-label="Control signal, destination and final sound on a common timeline"></canvas>
 <p class="reading" role="status" id="modRead"></p>
-<figcaption>These are firmware control values. PIT shows the pitch offset entering the instrument model. AMP shows gain. FLT changes TONE. Play bypass removes the extra routing while keeping the instrument’s own playing technique.</figcaption></figure>
+<figcaption>These are firmware control values. PIT shows the pitch offset entering the instrument model. AMP shows gain. FLT changes <span data-bind="brightness"></span>. Play bypass removes the extra routing while keeping the instrument’s own playing technique.</figcaption></figure>
 <details><summary>How do rate and depth differ?</summary>
 <p>Rate sets how often the signal repeats. Depth sets how far the target moves. Choose amplitude, hold the rate steady and change depth. Then do the reverse. Sample and hold picks a random value for each cycle. Negative depth reverses the direction of pitch or tone changes.</p>
-<p>The envelope already shapes amplitude, so the additional ENV destinations here are PIT and FLT. ENV takes its ADSR settings from chapter 05. VIB controls the instrument model’s own vibrato. It simulates string vibrato on the guzheng and erhu, and breath vibrato on the dizi. Set modulation depth to zero, then move VIB to hear this effect on its own.</p></details></section>
+<p>The envelope already shapes amplitude, so the additional ENV destinations here are PIT and FLT. ENV takes its ADSR settings from chapter 05. <span data-piano="no">VIB controls the instrument model’s own vibrato. It simulates string vibrato on the guzheng and erhu, and breath vibrato on the dizi. Set modulation depth to zero, then move <span data-piano="no">VIB to hear this effect on its own.</span><span data-piano="yes" hidden>The piano’s strings already beat against each other. Route an LFO to amplitude, then play the bypass. Hear how the regular modulation differs from the changing pulses in the original.</span></p></details></section>
 <section id="mixing" class="chapter lab study">
 <div class="kicker"><span>07</span> Polyphony, mixing and dynamics<a class="up interactive" href="#top">Contents ↑</a></div>
 <h2>How do several instruments share a sound?</h2>
@@ -313,7 +327,7 @@
 <button type="button" data-control="chord" data-key="nine" aria-pressed="false">Nine notes</button></div></div>
 <div class="tracks">
 <div class="track">
-<div class="trackName"><strong>Guzheng</strong>
+<div class="trackName"><strong data-bind="name"></strong>
 <button class="solo" id="soloT0" aria-pressed="false" aria-label="Solo the guzheng">Solo</button></div>
 <div class="btnset keys" id="keys0" role="group" aria-label="Guzheng notes">
 <button id="key00" aria-pressed="false" data-voice="0"></button>
@@ -324,7 +338,7 @@
 <div class="fader">
 <label for="pan0">Pan · PAN<output for="pan0" id="pan0Val">0</output></label><input type="range" min="-64" max="63" value="0" step="1" id="pan0"></div></div>
 <div class="track">
-<div class="trackName"><strong>Erhu</strong>
+<div class="trackName"><select id="track1" aria-label="Track 2 instrument"></select>
 <button class="solo" id="soloT1" aria-pressed="false" aria-label="Solo the erhu">Solo</button></div>
 <div class="btnset keys" id="keys1" role="group" aria-label="Erhu notes">
 <button id="key10" aria-pressed="false" data-voice="3"></button>
@@ -335,7 +349,7 @@
 <div class="fader">
 <label for="pan1">Pan · PAN<output for="pan1" id="pan1Val">0</output></label><input type="range" min="-64" max="63" value="0" step="1" id="pan1"></div></div>
 <div class="track">
-<div class="trackName"><strong>Dizi</strong>
+<div class="trackName"><select id="track2" aria-label="Track 3 instrument"></select>
 <button class="solo" id="soloT2" aria-pressed="false" aria-label="Solo the dizi">Solo</button></div>
 <div class="btnset keys" id="keys2" role="group" aria-label="Dizi notes">
 <button id="key20" aria-pressed="false" data-voice="6"></button>
@@ -347,7 +361,7 @@
 <label for="pan2">Pan · PAN<output for="pan2" id="pan2Val">0</output></label><input type="range" min="-64" max="63" value="0" step="1" id="pan2"></div></div></div>
 <canvas class="experiment stereo" id="stereo" role="img" aria-label="Left and right waveforms on a shared amplitude scale"></canvas>
 <p class="reading" role="status" id="bandRead"></p>
-<figcaption>Select a note or a chord on each track. A crossed-out note has lost its voice. Allocation runs left to right, then top to bottom. All notes sound together and release after 1.28 seconds. A4 and A5 shift the register of the ensemble. The single-instrument selector leaves the three tracks intact.</figcaption></figure>
+<figcaption>Select a note or a chord on each track. A crossed-out note has lost its voice. Allocation runs left to right, then top to bottom. All notes sound together and release after 1.28 seconds. A4 and A5 shift the register of the ensemble. The top selector sets track 1. Choose the other two instruments here.</figcaption></figure>
 <div class="minititle" id="mastering">
 <h3>What happens when the mix gets too loud?</h3>
 <p><b>Dynamic range</b> is the span from the weakest usable level to the strongest. Raise the gain until the peaks cross the digital limit. Hard clipping cuts them flat. SiZhu uses a peak limiter followed by soft clipping to round the peaks.</p></div>
@@ -587,11 +601,11 @@
 <div class="sourceNotes">
  <details>
   <summary>Audio, diagrams and source notes</summary>
-  <p>The six reference dry clips came from the <b>SiZhu firmware engine</b> in <code>fm1-sizhu</code> at <code>bdd570e</code>, run locally with <code>src/tests/hostsim.c</code>. Each uses the factory instrument settings, equal tuning, one centered voice, velocity 100 and no track effects. The browser plays the first two seconds of the mix at half scale. The two channels are identical, so the player uses one channel.</p>
-  <p>Chapters 03, 05, 06 and 07 run a local WebAssembly build of SiZhu at <code>aa951c8</code>. It uses the firmware’s host preset loader, synthesis engine and mixer, with probes for envelope and modulation signals. All six reference notes match the original dry clips sample for sample. The browser supplies the basic waveforms, spectral analysis, biquad filter and hard clipping comparison. The envelope route uses chapter 05’s ADSR settings. The master stage uses the ensemble above it.</p>
+  <p>The browser renders eight dry examples with SiZhu’s firmware. Each uses one factory sound, equal temperament, a centered track, velocity 100 and no track effects. The player uses the first two seconds of one channel at half amplitude. Both channels are identical.</p>
+  <p>A local WebAssembly module runs the firmware’s preset loader, synthesis and mixer and records envelope and modulation signals. The browser supplies the basic waveforms, spectral analysis, biquad filter and hard clipping comparison. The envelope route uses chapter 05’s ADSR settings. The master stage uses the ensemble above it.</p>
   <p>Firmware copyright belongs to the respective authors. Felucca © 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments · <a href="https://github.com/du-song/fm1-sizhu/tree/main/src">Source tree</a> · <a download="GPL-3.0.txt" href="/license.txt">GPL-3.0-only license</a> · <a href="https://github.com/du-song/fm1-sizhu/tree/main/web/sound">Firmware bridge and build script</a>.</p>
-  <p>The pitch and noise traces capture values immediately before and at the noise addition in <code>sz_pluck</code>, <code>sz_erhu</code> and <code>sz_wind</code>. The resulting mix matched the original engine sample for sample. The small FM-1 display is simplified. The device, logo, erhu and dizi drawings use SiZhu project artwork.</p>
-  <p>For the implementation, see <code>src/firmware/src/</code> in <a href="https://github.com/du-song/fm1-sizhu/tree/main/src/firmware">the firmware tree</a>. <code>seq.c</code> and <code>voice.c</code> route notes. <code>eng_sizhu.c</code> synthesizes them. <code>fx.c</code> and <code>audio.c</code> mix and pack the output. <code>bsp/boards/fm1/fm1_audio.h</code> defines the hardware clock and format.</p>
+  <p>The guzheng, erhu and dizi traces show the pitched signal and noise before mixing. For piano we render the strings and hammer separately. The small FM-1 display is simplified. The device, logo, erhu and dizi drawings use SiZhu project artwork.</p>
+  <p>For the implementation, see <code>src/firmware/src/</code> in <a href="https://github.com/du-song/fm1-sizhu/tree/main/src/firmware">the firmware tree</a>. <code>seq.c</code> and <code>voice.c</code> route notes. <code>eng_sizhu.c</code> and <code>eng_sample.c</code> synthesize them. <code>fx.c</code> and <code>audio.c</code> mix and pack the output. <code>bsp/boards/fm1/fm1_audio.h</code> defines the hardware clock and format.</p>
   <p>For the speaker model, current follows the signal in an ideal resistive load. A damped spring and mass represent the cone, with an illustrative resonance of 300 Hz and damping ratio of 0.55. The air diagram shows a one-dimensional traveling wave driven by the cone. The analog path and moving-coil drawing explain the operating principle. They are schematic, with no assumptions about the exact FM-1 driver, amplifier circuit or stereo wiring. See <a href="https://www.analog.com/media/en/technical-documentation/dsp-book/dsp_book_Ch3.pdf">Analog Devices on conversion</a>, <a href="https://mems-teach-labs.pages.oit.duke.edu/controls-labs/site/labs/loudspeaker/loudspeaker/">Duke’s loudspeaker lab</a> and <a href="https://www.physicsclassroom.com/mmedia/waves/edl.cfm">The Physics Classroom on longitudinal waves</a>.</p>
  </details>
  <a class="back" href="#top">Back to top ↑</a>

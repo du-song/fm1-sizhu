@@ -9,22 +9,28 @@ const lang=document.documentElement.lang;
 const tr=(en,zh)=>lang==='en'?en:zh;
 const audioData=JSON.parse($('sounds').textContent);
 const models=[
- {name:tr("Guzheng","古筝"), zh:"古筝", type:tr("Plucked zither","弹拨乐器"), action:tr("A plucked string","指甲拨动琴弦"), fn:"sz_pluck()", art:"zhengArt",
+ {name:tr("Guzheng","古筝"), zh:"古筝", type:tr("Plucked zither","弹拨乐器"), action:tr("A plucked string","指甲拨动琴弦"), art:"zhengArt",
   toneTitle:tr("Ringing string","琴弦振动"), toneText:tr("The model reads two repeating wave shapes, one soft and one bright. It blends them and adds a slightly detuned vibration.","模型读取两种单周期波形（single-cycle waveforms），一种柔和，一种明亮。把两者混合后，再叠加一个略微失谐（detuned）的振动。"),
   noiseTitle:tr("Fingernail contact","指甲触弦"), noiseText:tr("A brief burst of filtered noise gives the pluck its crisp edge. Watch it shrink across this short window.","短暂的滤波噪声（filtered noise）让拨弦（plucking）的起音听起来清脆。看这条波形，它在短短几毫秒内就弱了下来。"),
   shapeText:tr("The bright attack dies away quickly. The string continues to ring as the model gradually removes energy.","明亮的音头（attack transient）很快消退，琴弦还在振动。模型让振动能量逐渐衰减（decay），留下绵长的余音（decay tail）。"),
   listenText:tr("The guzheng is loudest just after the pluck. Listen for the sound fading even while the key is still down.","古筝刚拨响时声音最强。听一听，琴键还没松开，筝声就已经开始减弱了。")},
- {name:tr("Erhu","二胡"), zh:"二胡", type:tr("Bowed fiddle","拉弦乐器"), action:tr("A bowed string","弓毛摩擦琴弦"), fn:"sz_erhu()", art:"erhuArt",
+ {name:tr("Erhu","二胡"), zh:"二胡", type:tr("Bowed fiddle","拉弦乐器"), action:tr("A bowed string","弓毛摩擦琴弦"), art:"erhuArt",
   toneTitle:tr("Bowed string","运弓带动琴弦"), toneText:tr("The model blends soft and firm bow tones. An extra vibration at twice the fundamental adds brightness.","模型混合了轻拉和重拉时的两种琴声，再叠加二次谐波（second harmonic），让音色更明亮。"),
   noiseTitle:tr("Bow friction","弓毛摩擦"), noiseText:tr("Filtered noise gives the bow its grainy catch. The vibrating string changes the strength of that rasp.","滤波噪声（filtered noise）模拟弓毛刚咬住琴弦时的沙沙声。随着琴弦振动，弓毛摩擦声（bow noise）也时强时弱。"),
   shapeText:tr("Filters mimic the bridge and soundbox. The bow keeps feeding energy to the string while the note is held.","滤波器（filter）模拟琴码（bridge）和琴筒（soundbox）的共鸣（resonance）。按住琴键时，琴弓持续给琴弦补充能量，让声音延续下去。"),
   listenText:tr("The bow builds a sustained sound. Listen for the slight wavering in pitch as the preset’s vibrato develops.","随着琴弓拉动，琴声逐渐饱满并持续下去。仔细听二胡揉弦时逐渐出现的音高颤动（vibrato）。")},
- {name:tr("Dizi","竹笛"), zh:"竹笛", type:tr("Bamboo flute","吹管乐器"), action:tr("A vibrating air column","笛管内的空气柱振动"), fn:"sz_wind()", art:"diziArt",
+ {name:tr("Dizi","竹笛"), zh:"竹笛", type:tr("Bamboo flute","吹管乐器"), action:tr("A vibrating air column","笛管内的空气柱振动"), art:"diziArt",
   toneTitle:tr("Air column","空气柱振动"), toneText:tr("The model adds sine waves at the fundamental and at two, three and four times that frequency, plus higher harmonics.","模型将基频、二倍频、三倍频和四倍频的正弦波（sine waves）叠加，再加入更高次的谐波。"),
   noiseTitle:tr("Breath and buzz","气声与笛膜振动"), noiseText:tr("Filtered noise supplies the breath. The air-column vibration varies its strength to imitate the flute membrane’s buzz.","模型用滤波噪声（filtered noise）模拟气声（breath noise）。气声的强弱随空气柱（air column）的振动而变化，模拟笛膜（dimo）的嗡鸣。"),
   shapeText:tr("The model smooths the mix and changes its level with breath pressure as the tone settles.","模型把混合后的波形处理得更平滑。随着笛声趋于稳定，音量随吹气压力而变化。"),
-  listenText:tr("Listen for the air at the onset. The tone stays strong while the player blows, then quickly fades after the key goes up.","留意笛声刚响起时的气声（breath noise）。持续吹气时，笛声保持响亮。松开琴键后，声音很快就消失了。")}
+  listenText:tr("Listen for the air at the onset. The tone stays strong while the player blows, then quickly fades after the key goes up.","留意笛声刚响起时的气声（breath noise）。持续吹气时，笛声保持响亮。松开琴键后，声音很快就消失了。")},
+ {name:tr("Piano","钢琴"), zh:"钢琴", type:tr("Struck strings","击弦乐器"), action:tr("A hammer strikes strings","琴槌敲击琴弦"), art:"pianoArt",
+  toneTitle:tr("Three strings","三根琴弦"), toneText:tr("For this note, one hammer strikes three strings tuned almost to unison. SiZhu adds sine waves for each string. Higher components fade faster.","这个音由一把琴槌同时敲响三根音高相近的弦。丝竹用多条正弦波（sine waves）叠加出每根弦的振动，频率越高的分量衰减得越快。"),
+  noiseTitle:tr("Hammer impact","琴槌撞击"), noiseText:tr("A short burst of low-pass filtered noise supplies the soft thud at the start. Watch it fade while the strings keep ringing.","一小段经过低通滤波（low-pass filtering）的噪声模拟琴槌击弦时的闷响。它很快消失，琴弦仍在振动。"),
+  shapeText:tr("The strike and the ringing strings pass through a filter and an amplitude envelope together.","琴槌声和琴弦振动叠加后，一起经过滤波器（filter）和振幅包络（amplitude envelope）处理。"),
+  listenText:tr("Hold the note and listen past the attack. The bright edge fades first, leaving a softer, gently pulsing tone.","留意起音（attack）之后的变化。明亮的高频先衰减，余音变得柔和，音量微微起伏。")}
 ];
+const pianoSelected=()=>slot===3;
 let slot=0,note=69,freq=440,pitch='A4',data,pcm;
 const fmt=n=>n.toLocaleString(tr('en-US','zh-CN'));
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -53,12 +59,15 @@ function makeArt(){
 }
 function choose(){
  const m=models[slot];freq=note===69?440:880;pitch=note===69?'A4':'A5';
- data=audioData[slot+'-'+note];
+ data=audioData[slot+'-'+note]??={};
+ if(pianoSelected()&&!data.tone)Object.assign(data,studio.pianoTraces());
+ for(const el of all('[data-piano]'))el.hidden=el.dataset.piano!==(pianoSelected()?'yes':'no');
  pcm=data.pcm??=studio.reference();
- const fields={...m,pitch,note,lower:m.name.toLowerCase(),frequency:freq,period:(1000/freq).toFixed(2),samples:(rate/freq).toFixed(2)};
+ const fields={...m,brightness:pianoSelected()?"CUT":"TONE",pitch,note,lower:m.name.toLowerCase(),frequency:freq,period:(1000/freq).toFixed(2),samples:(rate/freq).toFixed(2)};
  all('[data-bind]').forEach(e=>e.textContent=fields[e.dataset.bind]);
  for(let id of ['noiseTitle','toneTitle','toneText','noiseText','shapeText','listenText'])$(id).textContent=m[id];
  for(let inst of models)$(inst.art).setAttribute('visibility',inst===m?'visible':'hidden');
+ $('birds').setAttribute('visibility',pianoSelected()?'hidden':'visible');
  $('artName').innerHTML=m.zh[0]+'<tspan x="0" dy="35">'+m.zh[1]+'</tspan>';
  $('displayInst').textContent=m.name.toUpperCase();
  $('displayPitch').textContent=pitch;
@@ -213,25 +222,38 @@ const selected=Array.from({length:50},(_,i)=>i<6);
 let bank=[],rowStart=0,groupSize=6,summed,others,probeStart=0,span=0,position=.235;
 let shortNote,fxData,fxType='echo',wetAlone=false,labStart=0;
 const pine='#135848',brick='#ac4427',paleInk='#577a70',ash='#82988d';
+function partName(h){return (pianoSelected()?'P':'H')+h}
 function initLab(){
- bank=decompose(pcm,freq,rate);
+ bank=pianoSelected()?studio.pianoBank():decompose(pcm,freq,rate);
  summed=new Float32Array(pcm.length);others=new Float32Array(pcm.length);
  shortNote=data.buses??=studio.returns();
  if(rowStart>=bank.length)rowStart=0;
  $('hGroup').replaceChildren();
  for(let i=0;i<bank.length;i+=groupSize){
-  const last=Math.min(i+groupSize,bank.length);
-  $('hGroup').add(new Option('H'+(i+1)+(i+1===last?'':' – H'+last),i));
+  const last=Math.min(i+groupSize,bank.length)-1;
+  $('hGroup').add(new Option(partName(bank[i].h)+(i===last?'':' – '+partName(bank[last].h)),i));
  }
  $('hGroup').value=rowStart;
  makeRows();computeSum();renderFx();setLabPlaying();
 }
+function tunePiano(){
+ bank=studio.pianoBank();
+ makeRows();changeSum(true);setLabPlaying();
+}
+for(const id of ['stretch','unison','detune'])$(id).oninput=tunePiano;
+$('resetPiano').onclick=()=>{
+ $('stretch').value=100;$('unison').value=3;$('detune').value=3;
+ tunePiano();
+};
 function makeRows(){
- const html=bank.slice(rowStart,rowStart+groupSize).map(({h,hz})=>
-  '<div class="hgrid hRow" id="row'+h+'"><label><input type="checkbox" id="use'+h+'" data-h="'+h+tr('" aria-label="Include H','" aria-label="叠加第 ')+h+tr(', ',' 次谐波，')+hz+tr(' Hz"><span><b>H',' 赫兹"><span><b>H')+h+(h===1?tr(' · Root',' 基音'):'')+'</b><small>'+fmt(hz)+' Hz</small></span></label>'+
-  '<canvas id="part'+h+tr('" role="img" aria-label="H','" role="img" aria-label="第 ')+h+tr(' waveform"></canvas><span id="strength',' 次谐波的波形"></canvas><span id="strength')+h+'" class="ratio mono"></span><span id="value'+h+'" class="mval mono"></span>'+
-  '<button type="button" class="solo" data-solo="'+h+tr('" aria-label="Solo H','" aria-label="独听第 ')+h+tr('" aria-pressed="false">Solo</button></div>',' 次谐波" aria-pressed="false">独听</button></div>')
- ).join('');
+ const html=bank.slice(rowStart,rowStart+groupSize).map(({h,hz})=>{
+  const name=partName(h),display=fmt(Number(hz.toFixed(1)))+' Hz';
+  return `<div class="hgrid hRow" id="row${h}"><label><input type="checkbox" id="use${h}" data-h="${h}">
+   <span><b>${name}${h===1?tr('',' 基音'):''}</b><small>${display}</small></span></label>
+   <canvas id="part${h}" role="img" aria-label="${name+tr(' waveform',' 波形')}"></canvas>
+   <span id="strength${h}" class="ratio mono"></span><span id="value${h}" class="mval mono"></span>
+   <button type="button" class="solo" data-solo="${h}" aria-label="${tr('Solo ','独听 ')+name}" aria-pressed="false">${tr('Solo','独听')}</button></div>`;
+ }).join('');
  $('hRows').innerHTML=html;
  all('[data-h]').forEach(el=>{
   const i=Number(el.dataset.h)-1;el.checked=selected[i];
@@ -239,11 +261,11 @@ function makeRows(){
  });
  all('[data-solo]').forEach(el=>el.onclick=()=>listen('solo'+el.dataset.solo));
 }
-function checkedCount(){return bank.reduce((n,h,i)=>n+Number(selected[i]),0)}
+function checkedCount(){return bank.reduce((n,item)=>n+Number(selected[item.h-1]),0)}
 function computeSum(){
  summed.fill(0);others.fill(0);let extra=0;
  for(let i=0;i<bank.length;i++){
-  if(!selected[i])continue;
+  if(!selected[bank[i].h-1])continue;
   const part=bank[i].part;
   for(let j=0;j<part.length;j++)summed[j]+=part[j];
   if(i<rowStart||i>=rowStart+groupSize){
@@ -251,6 +273,7 @@ function computeSum(){
    for(let j=0;j<part.length;j++)others[j]+=part[j];
   }
  }
+ if(pianoSelected())studio.drawBeats();
  const count=checkedCount();
  $('hCount').textContent=tr(count+' / '+bank.length+' selected','已选 '+count+' / '+bank.length+' 个分量');
  $('hOthers').hidden=!extra;$('otherCount').textContent=extra+tr(' more',' 条');
@@ -261,15 +284,16 @@ function computeSum(){
  });
  all('[data-preset]').forEach(el=>{
   const n=el.dataset.preset==='all'?bank.length:Number(el.dataset.preset);
-  el.setAttribute('aria-pressed',count===n&&selected.slice(0,n).every(Boolean));
+  el.setAttribute('aria-pressed',count===n&&bank.slice(0,n).every(item=>selected[item.h-1]));
  });
  updateWindow();
 }
-function changeSum(){
+function changeSum(tuning=false){
  const active=mode;
  computeSum();
  if((active==='mix'||active==='reference')&&checkedCount())listen('mix',true);
- else if(active==='mix'||active==='reference'||active.startsWith('solo'))stopAudio();
+ else if(active.startsWith('solo'))tuning?listen(active,true):stopAudio();
+ else if(active==='mix'||active==='reference')stopAudio();
  $('hAnnounce').textContent=$('hCount').textContent;
 }
 function relativeText(percent){return (percent>=10?Math.round(percent):percent<.05?'＜0.1':percent.toFixed(1))+'%'}
@@ -289,8 +313,11 @@ function updateWindow(){
  }
  const loud=bank.slice(1).reduce((a,b)=>a.rms>b.rms?a:b);
  const start=+$('hWindow').value;
- $('hCaption').textContent=tr('About two cycles of the fundamental, starting at ','图中从第 ')+start+tr(' ms. ',' 毫秒开始，显示约两个基音周期。')+($('hZoom').checked?tr('Each row is enlarged separately to reveal weaker components. ','各行单独放大，方便看清较弱的分量。'):tr('These harmonics share a vertical scale. ','本组谐波用相同的纵轴比例，可直接比较振幅。'))+tr('Relative levels use root mean square (RMS) amplitude over this window, with H1 at 100%. The solid sum and dashed original use the same scale. The equation shows rounded samples.','相对振幅按这段时间内的均方根值（root mean square，RMS）计算，H1 为 100%。底部实线和虚线比例相同。等式中的数值取整显示。');
- $('hFinding').textContent=models[slot].name+tr(' ','的 ')+pitch+tr(' · The strongest harmonic above the fundamental here is H',' 在这段时间里，除基音外最强的是 H')+loud.h+tr(' (','（')+fmt(loud.hz)+tr(' Hz), about ',' Hz），振幅约为基音的 ')+relativeText(loud.relative)+tr(' of H1. ','。')+(checkedCount()===0?tr('Every component is off, so the sum is zero.','当前所有分量都已关闭，相加结果是一条零线。'):!selected[0]&&checkedCount()>1?tr('H1 is off. If you still hear the original pitch, the remaining harmonics may suggest a missing fundamental.','基音已关闭。即使如此，其他谐波仍可能让人听出原先的音高。这叫缺失基音效应（missing fundamental effect）。'):checkedCount()===1&&!selected[0]?tr('Only one upper harmonic is on. Compare its pitch with the original.','当前只留了一条高次谐波。听听它的音高比原音高了多少。'):tr('Switch H','试着开关 H')+loud.h+tr(' on and off and listen for a change in brightness.','，听听它怎样改变声音的明亮程度。'));
+ $('hCaption').textContent=tr('About two cycles of the fundamental, starting at ','图中从第 ')+start+tr(' ms. ',' 毫秒开始，显示约两个基音周期。')+($('hZoom').checked?tr('Each row is enlarged separately to reveal weaker components. ','各行单独放大，方便看清较弱的分量。'):tr('These components share a vertical scale. ','本组分量用相同的纵轴比例，可直接比较振幅。'))+tr('Relative levels use root mean square (RMS) amplitude over this window, with the fundamental at 100%. The solid sum and dashed original use the same scale. The equation shows rounded samples.','相对振幅按这段时间内的均方根值（root mean square，RMS）计算，基音为 100%。底部实线和虚线比例相同。等式中的数值取整显示。');
+ if(pianoSelected()){
+  const fourth=bank.find(item=>item.h===4).hz;
+  $('hFinding').textContent=tr('At '+pitch+', four times the target frequency is '+fmt(4*freq)+' Hz. P4 is centered at '+fourth.toFixed(1)+' Hz. Solo P4 and vary inharmonicity to hear the shift.',pitch+' 的目标频率乘以四是 '+fmt(4*freq)+' Hz。当前第四分音 P4 的中心频率为 '+fourth.toFixed(1)+' Hz。独听 P4，改变非谐性，听音高怎样移动。');
+ }else $('hFinding').textContent=models[slot].name+tr(' ','的 ')+pitch+tr(' · The strongest harmonic above the fundamental here is H',' 在这段时间里，除基音外最强的是 H')+loud.h+tr(' (','（')+fmt(loud.hz)+tr(' Hz), about ',' Hz），振幅约为基音的 ')+relativeText(loud.relative)+tr(' of H1. ','。')+(checkedCount()===0?tr('Every component is off, so the sum is zero.','当前所有分量都已关闭，相加结果是一条零线。'):!selected[0]&&checkedCount()>1?tr('H1 is off. If you still hear the original pitch, the remaining harmonics may suggest a missing fundamental.','基音已关闭。即使如此，其他谐波仍可能让人听出原先的音高。这叫缺失基音效应（missing fundamental effect）。'):checkedCount()===1&&!selected[0]?tr('Only one upper harmonic is on. Compare its pitch with the original.','当前只留了一条高次谐波。听听它的音高比原音高了多少。'):tr('Switch H','试着开关 H')+loud.h+tr(' on and off and listen for a change in brightness.','，听听它怎样改变声音的明亮程度。'));
  drawHarmonics();
 }
 function unitValue(v){const n=Math.round(v)||0;return (n>0?'+':'')+fmt(n)}
@@ -438,7 +465,7 @@ function setLabPlaying(){
  all('[data-solo]').forEach(el=>{
   const active=+el.dataset.solo===solo;
   el.setAttribute('aria-pressed',active);el.textContent=active?tr('Stop','停止'):tr('Solo','独听');
-  el.setAttribute('aria-label',tr((active?'Stop solo H':'Solo H')+el.dataset.solo,(active?'停止独听':'独听')+'第 '+el.dataset.solo+' 次谐波'));
+  el.setAttribute('aria-label',tr(active?'Stop solo ':'Solo ',active?'停止独听 ':'独听 ')+partName(el.dataset.solo));
  });
  $('fxCursor').hidden=mode!=='fx';
  if(!mode)$('fxCursor').style.left='0%';
@@ -468,7 +495,7 @@ async function listen(kind,restart=false){
  stopAudio();
  if(same&&!restart)return;
  const solo=kind.startsWith('solo')?Number(kind.slice(4)):0;
- if((kind==='mix'&&!checkedCount())||solo>bank.length)return;
+ if((kind==='mix'&&!checkedCount())||(solo&&!bank.some(item=>item.h===solo)))return;
  const id=token;mode=kind;
  try{
   $('audioError').hidden=true;
@@ -477,10 +504,11 @@ async function listen(kind,restart=false){
   if(id!==token)return;
   const full=kind==='full',loop=kind==='mix'||kind==='reference',isFx=kind==='fx';
   const lesson=studio.sound(kind);
-  const values=isFx?fxData.out:solo?bank[solo-1].part:kind==='mix'?summed:pcm;
+  const isolated=solo&&bank.find(item=>item.h===solo);
+  const values=isFx?fxData.out:solo?isolated.part:kind==='mix'?summed:pcm;
   const len=lesson?lesson.left.length:kind==='pure'?Math.round(rate*1.28):values.length;
   const buffer=lesson?studio.buffer(lesson):context.createBuffer(1,len,rate),out=buffer.getChannelData(0);
-  const scale=(isFx?1/112000:solo?Math.min(4/65536,.135/(bank[solo-1].peak||1)):1/65536);
+  const scale=(isFx?1/112000:solo?Math.min(4/65536,.135/(isolated.peak||1)):1/65536);
   if(!lesson)for(let i=0;i<len;i++)out[i]=kind==='pure'?.115*Math.sin(TAU*i*freq/rate)*Math.min(1,i/480,(len-1-i)/760):
    values[i]*scale*(full||kind==='reference'?1:Math.min(1,(len-1-i)/450));
   const node=context.createBufferSource(),gain=context.createGain();
@@ -644,7 +672,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){move(false);stopAud
 function drawAll(){
  trace('tone',data.tone,'#1d6556');trace('noise',data.noise,'#b64f2d');
  trace('combined',Array.from(pcm.subarray(0,441)),'#103b32');
- envelope();samples();speakerFrame();drawHarmonics();drawFx();studio.redraw();
+ envelope();samples();speakerFrame();drawHarmonics();if(pianoSelected())studio.drawBeats();drawFx();studio.redraw();
 }
 // Local firmware exercises. All output is rendered before playback, at the device rate.
 const studio=(()=>{
@@ -670,7 +698,7 @@ function group(id,key){
 }
 function values(obj){for(const [k,v] of Object.entries(obj))$(k).value=v}
 function setClip(id,array,right=null,scale=1/65536){
- clips[id]={left:array,right,scale,parent:({fragment:'osc',noFilter:'filter',noMod:'mod'})[id]||id};
+ clips[id]={left:array,right,scale,parent:({fragment:'osc',source:'env',noFilter:'filter',noMod:'mod'})[id]||id};
 }
 function draw(id,fn){painters[id]=fn;fn()}
 function redraw(){Object.values(painters).forEach(f=>f())}
@@ -701,7 +729,7 @@ function changed(...names){
   else timer=setTimeout(()=>{if(mode===original)listen(original,true)},135);
  }
 }
-for(const [id,key] of [['snippet','fragment'],['filterDry','noFilter'],['modDry','noMod']]){
+for(const [id,key] of [['flatEnv','source'],['snippet','fragment'],['filterDry','noFilter'],['modDry','noMod']]){
  const b=$(id);b.dataset.study=key;b.dataset.text=b.textContent;
 }
 all('[data-study]').forEach(b=>b.onclick=()=>listen('lesson-'+b.dataset.study));
@@ -711,9 +739,9 @@ function create(){
  const x=new WebAssembly.Instance(module,{wasi_snapshot_preview1:{random_get:()=>0}}).exports;
  x._initialize();x.begin();return x;
 }
-const tables=create(),presets=[0,1,2].map(i=>{
+const tables=create(),presets=models.map((_,i)=>{
  tables.part(0,i,104,0,100);
- return {env:ord.map((_,j)=>tables.lookup(4,j)),tone:tables.lookup(3,0),vib:[0,50,25][i]};
+ return {env:ord.map((_,j)=>tables.lookup(4,j)),tone:tables.lookup(3,0),vib:[0,50,25,0][i]};
 });
 const msOf=n=>tables.lookup(0,n)/10;
 function deinterleave(x,n){
@@ -731,6 +759,41 @@ function solo({key=note,velocity=100,params={},gate=1280,duration=2000,count=blo
  for(let i=0;i<n;i++)wave[i]=raw[2*i];
  for(let i=0;i<count;i++)for(let k=0;k<6;k++)curves[k][i]=points[i*6+k];
  return {wave,curves,on,count,n};
+}
+// Probe the actual piano oscillators. Tables are in level order and can
+// omit weak partials, so keep the model's numbers when sorting by pitch.
+function pianoPart(strings,detune,stretch,only,frames){
+ const x=create();
+ x.part(0,slot,104,0,100);
+ x.piano(strings,Math.round((2**(detune/1200)-1)*65536),stretch,only);
+ x.press(0,note);
+ x.render(Math.ceil(frames/32),blocks(1280));
+ const raw=new Int32Array(x.memory.buffer,x.samples(),2*frames);
+ const part=new Float32Array(frames);
+ for(let j=0;j<frames;j++)part[j]=raw[2*j];
+ if(only===0){
+  const centers={};
+  for(let i=0;i<x.partial_count();i++)centers[x.partial_number(i)]=x.partial_hz(i);
+  return {part,centers};
+ }
+ if(only<0)return {part};
+ return {part,h:x.partial_number(only-1),hz:x.partial_hz(only-1),peak:peak(part)};
+}
+function pianoTraces(){
+ const {part:tone,centers}=pianoPart(3,3,100,0,441);
+ return {tone,centers,noise:pianoPart(0,0,100,-1,441).part};
+}
+function pianoBank(){
+ const strings=val('unison'),detune=val('detune'),stretch=val('stretch');
+ $('detune').disabled=strings===1;
+ out('stretch',stretch+'%');
+ out('detune',strings===1?'—':'±'+detune+tr(' cents',' 音分'));
+ const key=[strings,detune,stretch].join('/');
+ if(data.tuning!==key){
+  data.bank=Array.from({length:Object.keys(data.centers).length},(_,i)=>pianoPart(strings,detune,stretch,i+1,pcm.length)).sort((a,b)=>a.h-b.h);
+  data.tuning=key;
+ }
+ return data.bank;
 }
 // Charts keep the time axis aligned between control and audio.
 function chart(id){
@@ -843,10 +906,11 @@ function basic(shape,f,maxH){
  return a;
 }
 let sourceKey='',oscData,lastTone=106,partials=16;
+function brightnessLabel(){return pianoSelected()?tr('Cutoff · CUT','截止频率 · CUT'):tr('Tone · TONE','音色 · TONE')}
 function setShape(key){
  if(controls.shape==='real')lastTone=val('synthTone');else if(controls.shape!=='sine')partials=val('synthTone');
  group('shape',key);const real=key==='real';
- field('synthTone',real?tr('Tone · TONE','音色 · TONE'):tr('Harmonic limit','最高谐波次数'));
+ field('synthTone',real?brightnessLabel():tr('Harmonic limit','最高谐波次数'));
  $('synthTone').min=real?0:1;$('synthTone').max=real?127:40;$('synthTone').disabled=key==='sine';
  $('synthTone').value=real?lastTone:key==='sine'?1:partials;
 }
@@ -865,10 +929,11 @@ function renderOsc(){
  out('transpose',pp(val('transpose'))+' · '+noteName(key));out('synthTone',real?String(a):'H'+a);
  out('oscTime',val('oscTime')+' ms');
  setClip('osc',oscData);setClip('fragment',oscData.slice(start,start+8820));
- const descr={real:models[slot].name+' · TONE '+a,sine:tr('Sine','正弦波'),triangle:tr('Triangle','三角波'),square:tr('Square','方波'),saw:tr('Sawtooth','锯齿波')}[type];
+ const descr={real:models[slot].name+(pianoSelected()?' · CUT ':' · TONE ')+a,sine:tr('Sine','正弦波'),triangle:tr('Triangle','三角波'),square:tr('Square','方波'),saw:tr('Sawtooth','锯齿波')}[type];
  put('oscDisplay',(real?models[slot].name:descr)+' · '+noteName(key));
  const main=bins.indexOf(peakMag(bins));
  put('oscRead',descr+tr(' · The target fundamental is ','，目标基频为 ')+hz(f)+tr(', or about ','，每周期约 ')+dec(1000/f)+tr(' ms per cycle. ',' 毫秒。')+(type==='sine'?tr('Only the fundamental is present.','这里只包含基频。'):real?tr('The strongest frequency bin is near ','这段声音的最强频率格在 ')+fmt(round(main*rate/4096))+tr(' Hz.',' Hz 附近。'):'H'+a+tr(' is the upper limit. ',' 是上限。')+(type==='saw'?tr('Both odd and even harmonics are available.','奇次和偶次都参与叠加。'):tr('Only odd harmonics contribute.','只叠加奇次谐波。'))));
+ if(real&&pianoSelected())$('oscRead').textContent+=tr(' H1–H8 mark exact multiples for comparison. The piano peaks can sit slightly higher.',' H1–H8 标记整数倍频率，便于对照。钢琴的峰值可能略偏高。');
  draw('osc',()=>{shortPlot('oscWave',oscData,start,tr('Waveform · 10 ms','波形 · 10 ms'));drawSpectrum(bins,f)});
 }
 function peakMag(a){let m=-Infinity;for(const v of a)m=Math.max(m,v);return m}
@@ -883,6 +948,9 @@ function renderEnv(){
  const params=ord.map(val),[a,d,s,r]=params,gate=val('gateMs'),velocity=val('strike');
  const seconds=Math.min(5,Math.max(2,Math.ceil((gate+msOf(r)*1.3+100)/250)/4));
  const {wave,curves,on,count}=solo({params,velocity,gate,duration:seconds*1000});
+ // Keep excitation going for the full comparison, even past key up.
+ const natural=solo({params:[0,0,127,0],velocity,gate:6000,count}).wave;
+ setClip('source',natural);
  const fa=msOf(a),fd=msOf(d),fr=msOf(r),at=gate/1000;
  const factory=params.every((v,i)=>v===presets[slot].env[i]);
  put('envPreset',factory?tr('Preset ADSR','预设 ADSR'):params.every((v,i)=>v===stages[i])?tr('Four stages','四段示例'):tr('Custom ADSR','自定 ADSR'));
@@ -893,7 +961,7 @@ function renderEnv(){
  put('envRead',tr('At key up, gain is about ','松键时，包络增益约为最大值的 ')+atOff+tr('% of maximum. ','%。')+stage+(seconds===5&&fr+gate>5000?tr(' This preview fades out at five seconds.','本次只画出并试听前 5 秒，长尾音会淡出。'):tr(' Shorten the gate to move the start of release.','试着缩短按键时长，观察释放从哪里开始。')));
  draw('env',()=>{
   const {h,left,right,g,X,label,curve,time,gridline,trace,small}=chart('envPlot');
-  const stop=on/count,Y=h*.64,top=91,base=Y-16;
+  const stop=on/count,Y=h*.69,top=h*.45,base=Y-16;
   const endA=Math.min(stop,fa/1000/seconds),endD=Math.min(stop,(fa+fd)/1000/seconds);
   const bnds=[0,endA,endD,stop,1],tags=small?['A','D','S','R']:[tr('Attack','A 起音'),tr('Decay','D 衰减'),tr('Sustain','S 延音'),tr('Release','R 释放')];
   time(seconds,h-25,28);
@@ -904,6 +972,9 @@ function renderEnv(){
   }
   label(tr('Gate','门信号 · Gate'),left,12,dark,'left',true);label(tr('Key up ','松键 ')+dec(at)+' s',right,12,rust,'right');
   g.beginPath();g.moveTo(left,56);g.lineTo(left,34);g.lineTo(X(stop),34);g.lineTo(X(stop),56);g.lineTo(right,56);g.strokeStyle=rust;g.lineWidth=2;g.stroke();
+  label(tr('Held source','持续按键的声源'),left,72,'#376d92','left',true);
+  trace(natural,(top+52)/2,(top-112)/2,24000,'#376d92');
+  label('ADSR',left,top-28,dark,'left',true);
   g.setLineDash([3,4]);line(g,left,base-(base-top)*s/128,right,base-(base-top)*s/128,gray);g.setLineDash([]);
   curve(curves[0],top,base,0,32768);gridline(stop,25,h-24,rust,true);
   label(tr('Dry signal','实际干声'),left,Y+4,dark,'left',true);
@@ -926,7 +997,9 @@ function renderFilter(){
   const w=TAU*f/rate,c=Math.cos(w),s=Math.sin(w),c2=Math.cos(2*w),s2=Math.sin(2*w);
   return db(Math.hypot(b0+b1*c+b2*c2,b1*s+b2*s2)/Math.hypot(1+a1*c+a2*c2,a1*s+a2*s2));
  }
- put('filterRead',tr('Gain at H1 (','基音 ')+hz(freq)+tr(') is ',' 的增益为 ')+pp(dec(response(freq)))+tr(' dB. At H3 (',' dB，三次谐波 ')+hz(freq*3)+tr(') it is ',' 的增益为 ')+pp(dec(response(3*freq)))+tr(' dB. ',' dB。')+(type==='band'?tr('Sweep the center frequency past different harmonics. Which stands out?','把中心频率移过不同谐波，听哪一个最突出。'):tr('Lower gain makes a frequency quieter.','增益越低，相应的频率就越弱。')));
+ const center=n=>pianoSelected()?data.centers[n]:n*freq;
+ const gain=n=>partName(n)+' ('+hz(center(n))+') '+pp(dec(response(center(n))))+' dB';
+ put('filterRead',tr('Gain · ','增益 · ')+gain(1)+' / '+gain(3)+' · '+(type==='band'?tr('Sweep the center frequency across the peaks. Which stands out?','把中心频率移过不同的峰，听哪一个最突出。'):tr('Lower gain makes a frequency quieter.','增益越低，相应的频率就越弱。')));
  draw('filter',()=>{
   const {g,h,small,left,right,X,label,gridline,axis}=chart('response');
   const fx=f=>Math.log(f/50)/Math.log(400),Y=d=>30+(h-60)*(20-cap(d,-45,20))/65;
@@ -939,7 +1012,7 @@ function renderFilter(){
   g.beginPath();for(let i=0;i<=500;i++)g.lineTo(X(i/500),Y(response(50*400**(i/500))));
   g.strokeStyle=pine;g.lineWidth=2.25;g.stroke();
   for(let n=1;n<=3;n++){
-   const x=X(fx(freq*n)),y=Y(response(freq*n));circle(g,x,y,3.5,rust);label('H'+n,x,y-12,rust,'center',true);
+   const x=X(fx(center(n))),y=Y(response(center(n)));circle(g,x,y,3.5,rust);label(partName(n),x,y-12,rust,'center',true);
   }
   shortPlot('filtered',filtered,5292,'120–130 ms',pcm);
  });
@@ -951,12 +1024,13 @@ function modLayout(reset){
  const dest=$('target').value;
  $('speed').disabled=$('lfoWave').disabled=!lfo;
  $('depth').min=dest==='amp'?0:-64;$('depth').max=dest==='amp'?127:63;
- if(reset)$('depth').value={amp:106,tone:45,pitch:8}[dest];
+ if(reset)$('depth').value={amp:106,tone:pianoSelected()?-45:45,pitch:8}[dest];
  field('depth',tr('Depth · ','深度 · ')+{amp:'AMP',tone:'FLT',pitch:'PIT'}[dest]);
 }
 function renderMod(){
  const lfo=$('ctrlSource').value==='lfo',dest=$('target').value,depth=val('depth');
- const params={5:val('speed'),6:val('lfoWave'),12:val('vib')};
+ const params={5:val('speed'),6:val('lfoWave')};
+ if(!pianoSelected())params[12]=val('vib');
  if(!lfo)ord.forEach((id,k)=>params[k]=val(id));
  const index=lfo?{pitch:7,amp:9,tone:8}[dest]:dest==='tone'?11:10;
  const base=solo({params}).wave;
@@ -971,7 +1045,7 @@ function renderMod(){
   const x=dest==='pitch'?(alive?(curves[2][i]-note*16)/16:0):dest==='amp'?curves[3][i]/32768*100:cap(presets[slot].tone+curves[4][i],0,127);
   target[i]=x;if(alive){lo=Math.min(lo,x);hi=Math.max(hi,x)}
  }
- const name={pitch:tr('Pitch shift','音高偏移'),amp:tr('Gain','振幅增益'),tone:tr('Tone','音色参数')}[dest],unit={pitch:tr(' semitones',' 半音'),amp:'%',tone:''}[dest];
+ const name={pitch:tr('Pitch shift','音高偏移'),amp:tr('Gain','振幅增益'),tone:pianoSelected()?tr('Cutoff','截止参数'):tr('Tone','音色参数')}[dest],unit={pitch:tr(' semitones',' 半音'),amp:'%',tone:''}[dest];
  const range=dec(lo)+tr(' to ',' 至 ')+dec(hi)+unit;
  put('modRead',(lfo?tr('The LFO cycles about ','LFO 每秒循环约 ')+f+tr(' times per second. ',' 次。'):tr('Using the ADSR settings from chapter 05 with a 1.28 s gate. ','控制源沿用第 05 章的 ADSR 设置，按键时长固定为 1.28 秒。'))+name+tr(' ranges from ','的实际范围为 ')+range+tr('. ','。')+(depth===0?tr('At zero depth the bypass sounds the same.','调制深度为零，此时与对照相同。'):tr('Choose Play bypass to compare.','点「听无调制版」作对比。')));
  setClip('mod',wave);setClip('noMod',base);
@@ -994,13 +1068,22 @@ let chord=new Set(voicings.three),only=-1,bandX,bandLen,rawMix,lastSlot=-1;
 function setChord(k){
  group('chord',k);chord=new Set(voicings[k]);only=-1;
 }
+for(let i=1;i<3;i++){
+ const select=$('track'+i);
+ models.forEach((m,j)=>select.add(new Option(m.name,j)));
+ select.value=i;
+}
 function renderBand(){
+ const parts=[slot,val('track1'),val('track2')];
  const x=create(),keys=[-12,-8,-5,-5,0,4,0,4,7].map(n=>note+n);
  bandX=x;
  const use=i=>only<0||only===i;
  for(let i=0;i<3;i++){
   const level=val('level'+i),pan=val('pan'+i),ratio=tables.lookup(2,level)/4096;
-  x.part(i,i,level,pan,100);press($('soloT'+i),only===i);
+  const name=models[parts[i]].name;
+  $('soloT'+i).setAttribute('aria-label',tr('Solo track '+(i+1)+' · ','独听第 '+(i+1)+' 轨 · ')+name);
+  $('keys'+i).setAttribute('aria-label',name+tr(' notes','轨的音符'));
+  x.part(i,parts[i],level,pan,100);press($('soloT'+i),only===i);
   out('level'+i,level+' · '+(ratio?db(ratio).toFixed(1)+' dB':tr('Silent','静音')));
   out('pan'+i,pan===0?tr('Center','居中'):(pan<0?tr('L ','左 '):tr('R ','右 '))+abs(pan));
  }
@@ -1011,8 +1094,8 @@ function renderBand(){
   const i=floor(j/3),b=$('key'+i+(j%3)),taken=used[j]&&!x.kept(i,n);
   b.textContent=noteName(n);press(b,chord.has(j));
   b.classList.toggle('taken',taken);b.classList.toggle('quiet',!use(i));
-  b.setAttribute('aria-label',models[i].name+' '+noteName(n)+(taken?tr(', voice reassigned','，已让出发声单元'):''));
-  if(taken)lost.push(models[i].name+' '+noteName(n));
+  b.setAttribute('aria-label',models[parts[i]].name+' '+noteName(n)+(taken?tr(', voice reassigned','，已让出发声单元'):''));
+  if(taken)lost.push(models[parts[i]].name+' '+noteName(n));
   if(used[j]&&!taken)active.push(j);
  });
  const n=x.render(blocks(2000),blocks(1280));
@@ -1021,7 +1104,7 @@ function renderBand(){
  put('voiceBudget',active.length+' / '+x.nvoices()+tr(' voices',' 个发声单元'));
  const pkL=peak(l),pkR=peak(r),lev=p=>p?db(p/32768).toFixed(1)+' dBFS':tr('Silent','静音');
  $('playband').disabled=$('playmaster').disabled=pkL===0&&pkR===0;
- put('bandRead',tr((!active.length?'Select a note to start. ':lost.length?lost.join(', ')+' gave up its voice. ':only>=0?'Solo · '+models[only].name+'. ':active.length+(active.length===1?' note. ':' notes together. '))+'Left peak '+lev(pkL)+', right peak '+lev(pkR)+'.',(!active.length?'当前没有发声的音，请选一个音符。':lost.length?lost.join('、')+' 让出了发声单元。':only>=0?'仅听'+models[only].name+'轨。':'当前有 '+active.length+' 个音同时发声。')+'左声道峰值 '+lev(pkL)+'，右声道峰值 '+lev(pkR)+'。'));
+ put('bandRead',tr((!active.length?'Select a note to start. ':lost.length?lost.join(', ')+' gave up its voice. ':only>=0?'Solo · '+models[parts[only]].name+'. ':active.length+(active.length===1?' note. ':' notes together. '))+'Left peak '+lev(pkL)+', right peak '+lev(pkR)+'.',(!active.length?'当前没有发声的音，请选一个音符。':lost.length?lost.join('、')+' 让出了发声单元。':only>=0?'仅听'+models[parts[only]].name+'轨。':'当前有 '+active.length+' 个音同时发声。')+'左声道峰值 '+lev(pkL)+'，右声道峰值 '+lev(pkR)+'。'));
  draw('band',()=>{
   const {h,left,right,time,trace,label}=chart('stereo');
   time(2,h-25);label(tr('Left · L','左声道 · L'),left,12,dark,'left',true);label(lev(pkL),right,12,light,'right');
@@ -1072,9 +1155,12 @@ function renderMaster(toPeak=false){
 function reload(){
  const switched=lastSlot!==slot;
  if(switched){
-  if(lastSlot<0)setEnvelope(false);
+  if(lastSlot<0)setEnvelope(true);
   else if(ord.every((id,j)=>val(id)===presets[lastSlot].env[j]))ord.forEach((id,j)=>$(id).value=presets[slot].env[j]);
   lastTone=presets[slot].tone;if(controls.shape==='real')$('synthTone').value=lastTone;
+  if(controls.shape==='real')field('synthTone',brightnessLabel());
+  $('target').querySelector('[value=tone]').textContent=pianoSelected()?tr('Cutoff · FLT','截止频率 · FLT'):tr('Tone · FLT','音色 · FLT');
+  $('vib').closest('.fader').hidden=pianoSelected();
   $('vib').value=presets[slot].vib;
  }
  lastSlot=slot;
@@ -1110,7 +1196,7 @@ for(const id of ['osc','env','filter','mod','band','master']){
   if(id==='env')setEnvelope(true);
   if(id==='filter'){group('filterMode','low');values({cutHz:560,qValue:0.8})}
   if(id==='mod'){values({ctrlSource:'lfo',target:'pitch',lfoWave:0,speed:86,vib:presets[slot].vib});modLayout(true)}
-  if(id==='band'){setChord('three');values({level0:104,level1:104,level2:104,pan0:0,pan1:0,pan2:0})}
+  if(id==='band'){setChord('three');values({track1:1,track2:2,level0:104,level1:104,level2:104,pan0:0,pan1:0,pan2:0})}
   if(id==='master'){group('limiter','native');values({push:9});renderMaster(true);changed('master');return}
   refresh(id);
  };
@@ -1138,7 +1224,12 @@ function returns(){
   return Int16Array.from(new Int32Array(x.memory.buffer,x.samples(),n));
  });
 }
-return {reload,playing,redraw,sound,buffer,reference,returns};
+function drawBeats(){
+ const {h,time,trace}=chart('beats');
+ time(2,h-24,2);
+ trace(summed,(h-24)/2,(h-28)/2,Math.max(1,peak(summed)),pine);
+}
+return {drawBeats,pianoTraces,pianoBank,reload,playing,redraw,sound,buffer,reference,returns};
 })();
 
 

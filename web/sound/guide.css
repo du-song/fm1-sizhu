@@ -750,6 +750,34 @@ h3{line-height:1.36}
 @media print{&:lang(en) .study h2{font-size:26px}&:lang(en) .stageGloss p{font-size:11px}&:lang(en) .study .lead p{font-size:13px}&:lang(en) .track{grid-template-columns:80px 120px 1fr 1fr}}
 
 .mast{height:auto;padding-block:19px}
+[data-piano][hidden]{display:none!important}
+.pianoPanel{border-block:1px solid var(--line);padding-bottom:14px;margin-block:18px}
+.pianoPanel .knobs{grid-template-columns:auto 1fr 1fr auto;align-items:end}
+.pianoPanel select{display:block;width:100%;margin-top:5px}
+.pianoPanel label{font-size:14px;font-weight:550}
+.pianoPanel input[type=range]{width:100%}
+#beats{width:100%;height:114px}
+#envPlot{height:435px}
+.trackName select{font-size:14px;padding:6px 4px}
+@media screen and (min-width:1071px){
+ .studio .track{grid-template-columns:158px 185px repeat(2,minmax(0,1fr))}
+ &:lang(en) .studio .track{grid-template-columns:175px 185px repeat(2,minmax(0,1fr))}
+}
+@media screen and (min-width:736px) and (max-width:1130px),screen and (max-width:520px){
+ .player .choices:not(.pitches) button span{display:none}
+}
+@media screen and (max-width:735px){
+ .pianoPanel .knobs{grid-template-columns:1fr 1fr;gap:15px;align-items:center}
+ .pianoPanel .fader{grid-column:1/-1}
+ .pianoPanel button{grid-column:2;grid-row:1;align-self:end}
+ .player .choices:not(.pitches) button{padding-inline:4px}
+ #envPlot{height:392px}
+}
+@media print{
+ #envPlot{height:310px}
+ .pianoPanel .knobs{display:none}
+ .studio .trackName select{display:block!important;border:0;appearance:none}
+}
 .chapterNav a{color:var(--ink)}
 @media screen and (min-width:1071px){.chapterNav{gap:10px}}
 }

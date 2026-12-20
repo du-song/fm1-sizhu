@@ -35,7 +35,7 @@ module.exports = async function soundGuide(browser, base) {
     assert.equal(await page.locator('.chapterNav a').count(),10);
     assert.equal(await page.locator('header nav a').count(),5);
     assert.equal(await page.locator('link[href*="/assets/site-"]').count(),0);
-    for(const slot of [0,1,2]){
+    for(const slot of [0,1,2,3]){
       await page.click('[data-slot="'+slot+'"]');
       for(const note of [81,69]){
         await page.click('[data-note="'+note+'"]');
@@ -43,10 +43,38 @@ module.exports = async function soundGuide(browser, base) {
         assert.equal(await page.getAttribute('#ledger','visibility'),note===81?'visible':'hidden');
         await play('#hear');
         assert.equal(await page.evaluate(()=>window.lastAudio.length),88200);
-        assert.match(await page.innerText('#hCount'),note===69?/\/ 50/:/\/ 25/);
+        assert.match(await page.innerText('#hCount'),slot===3?(note===69?/\/ 12/:/\/ 7/):note===69?/\/ 50/:/\/ 25/);
       }
     }
+    assert.ok(await page.isHidden('#vib'));
+    assert.match(await page.innerText('[for=synthTone]'),/CUT/);
+    assert.match(await page.innerText('#row4'),/1,764.6/);
+    await page.locator('#stretch').press('Home');
+    assert.match(await page.innerText('#row4'),/1,760 Hz/);
+    await page.selectOption('#hGroup','6');
+    await play('[data-solo="14"]');
     await page.click('[data-preset="1"]');
+    const pulse=await wave('#beats');
+    await play('#hearMix');
+    const samples=()=>page.evaluate(()=>Array.from(window.lastAudio.getChannelData(0).slice(22050,22150)));
+    const threeStrings=await samples();
+    await page.selectOption('#unison','1');
+    assert.ok(await page.isDisabled('#detune'));
+    assert.notEqual(await wave('#beats'),pulse);
+    await play('#hearMix');
+    assert.notDeepEqual(await samples(),threeStrings);
+    await page.click('#resetPiano');
+    assert.equal(await page.inputValue('#unison'),'3');
+    await page.locator('#detune').press('End');
+    assert.notEqual(await wave('#beats'),pulse);
+    await page.click('#resetPiano');
+    await page.selectOption('#track1','3');
+    await page.selectOption('#track2','0');
+    await page.click('[data-key="nine"]');
+    assert.match(await page.innerText('#voiceBudget'),/8 \/ 8/);
+    assert.equal(await page.locator('.keys .taken').count(),1);
+    await page.click('#noteMode');
+    await play('#flatEnv');
     const fundamental=await wave('#sumPlot');
     await page.check('#use2');
     assert.notEqual(await wave('#sumPlot'),fundamental);
@@ -81,8 +109,15 @@ module.exports = async function soundGuide(browser, base) {
       assert.equal(await page.getAttribute('header .logo','href'),prefix+'/');
       assert.equal(await page.getAttribute('footer [data-sound]','href'),prefix+'/sound/');
       await page.setViewportSize({width:320,height:800});
+      await page.click('[data-slot="3"]');
+      assert.ok(await page.isVisible('#stretch'));
+      assert.match(await page.innerText('.trackName strong'),/Piano|钢琴|鋼琴/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320,lang);
       await play('#hearMix');
+      await page.click('[data-slot="1"]');
+      assert.ok(await page.isHidden('#stretch'));
+      assert.ok(await page.isVisible('#vib'));
+      assert.match(await page.innerText('[for=synthTone]'),/TONE/);
     }
     assert.deepEqual(errors,[]);
   } finally {

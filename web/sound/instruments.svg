@@ -13,7 +13,7 @@
   <circle cx="394" cy="145" r="123" fill="url(#sun)" opacity=".94"/>
   <circle cx="394" cy="145" r="133" fill="none" stroke="#b25737" stroke-opacity=".36" stroke-width=".8" stroke-dasharray="1.2 4"/>
   <g id="ribbons" mask="url(#fade)" fill="none"></g>
-  <g stroke="#21483b" stroke-width="1.65" stroke-linecap="round" fill="none">
+  <g id="birds" stroke="#21483b" stroke-width="1.65" stroke-linecap="round" fill="none">
    <path d="M177 68q10 -2 15 4q1 -8 14 -11M219 49q8 -1 12 3q1 -5 10 -7M163 91q9 -2 12 3q2 -6 11 -8"/>
   </g>
   <g id="zhengArt" transform="translate(315 177) scale(.75) translate(-310 -186)">
@@ -40,6 +40,47 @@
   </g>
   <image id="erhuArt" href="/media/bowed.svg" x="35" y="7" width="565" height="310" visibility="hidden"/>
   <image id="diziArt" href="/media/winds.svg" x="27" y="0" width="570" height="315" visibility="hidden"/>
+  <g id="pianoArt" visibility="hidden" transform="translate(152 40) scale(.93)" stroke-linejoin="round">
+   <defs>
+    <linearGradient id="lacquer" x2=".92" y2=".34">
+     <stop stop-color="#152b2b"/><stop offset=".34" stop-color="#364643"/><stop offset=".45" stop-color="#2a3936"/><stop offset="1" stop-color="#151e20"/>
+    </linearGradient>
+    <linearGradient id="brass"><stop stop-color="#875734"/><stop offset=".48" stop-color="#f7d596"/><stop offset="1" stop-color="#be8744"/></linearGradient>
+    <pattern id="octave" width="42" height="23" patternUnits="userSpaceOnUse">
+     <rect width="42" height="23" fill="#fff3cf"/>
+     <path d="M0 0V23M6 0V23M12 0V23M18 0V23M24 0V23M30 0V23M36 0V23" stroke="#463d31" stroke-width=".78"/>
+     <path d="M5 0V14M13 0V14M23 0V14M30 0V14M37 0V14" stroke="#101d1e" stroke-width="3.8"/>
+    </pattern>
+   </defs>
+   <ellipse cx="186" cy="268" rx="240" ry="28" fill="url(#cast)"/>
+   <path d="M26 18L69 2H401V244L365 260H26Z" fill="#122123" stroke="#112426" stroke-width="3"/>
+   <path d="M361 21L401 4V243L361 260Z" fill="#37433d"/>
+   <g transform="translate(0 21)" stroke="#0e1b1a" stroke-width="2">
+    <rect x="26" width="338" height="240" fill="url(#lacquer)"/>
+    <path d="M22 0L64 -18H406L365 0Z" fill="#45534a"/>
+    <path d="M22 0H366V6H22ZM366 0L406 -18V-12L366 6Z" fill="#172627"/>
+    <path d="M31 9H357V91H31ZM42 154H347V225H42Z" fill="url(#lacquer)"/>
+    <path d="M38 15H350V86H38ZM49 160H340V219H49Z" fill="none" stroke="#657362" stroke-width="1"/>
+    <path d="M40 18H348M49 163H340M26 232H359" stroke="#c9a069" stroke-width="1"/>
+    <path d="M87 50H289L285 87H92Z" fill="#1b2a2a"/>
+    <path d="M89 53H287M98 82H279" stroke="#b69058" stroke-width="1"/>
+    <use href="#flower" x="189" y="67"/>
+    <path d="M31 95H359L343 119H9Z" fill="url(#lacquer)"/>
+    <path d="M25 108H355M16 115H346" stroke="url(#brass)" stroke-width="2"/>
+    <path d="M25 144H50Q23 163 22 187L19 249H7V144ZM321 144H345V249H332L329 182Q328 166 321 144Z" fill="url(#lacquer)"/>
+    <path d="M9 249H19V256H9ZM332 249H344V256H332Z" fill="url(#brass)"/>
+    <path d="M8 118H345L333 139H-5ZM-5 139H334V152H-5Z" fill="#202d2b"/>
+    <path d="M334 139L367 110V127L334 152Z" fill="#3b4c42"/>
+    <path d="M-4 145H333" stroke="url(#brass)" stroke-width="1"/>
+    <g transform="translate(31 119) skewX(-26) scale(1 .83)" stroke="none">
+     <rect width="312" height="23" fill="url(#octave)" x="-12"/>
+     <path d="M-12 0H300" stroke="#993c29" stroke-width="2"/>
+    </g>
+    <path d="M8 138H320V141H8Z" fill="#d5bb8e" stroke-width=".7"/>
+    <path d="M170 217H216V235H170Z" fill="#0f191a"/>
+    <path d="M176 227L161 243Q158 248 168 246L182 227ZM190 227L178 243Q176 248 185 246L196 227ZM204 227L196 243Q195 248 204 246L210 227Z" fill="url(#brass)" stroke-width="1"/>
+   </g>
+  </g>
   <g transform="translate(68 47)">
    <text id="artName" lang="zh-Hans" x="0" y="0" text-anchor="middle" font-family="STKaiti,KaiTi,serif" font-size="30" fill="#163f35"></text>
    <rect x="-10" y="57" width="20" height="27" rx="2" fill="#b44425"/>
