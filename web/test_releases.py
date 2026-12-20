@@ -87,7 +87,7 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(raw, main)
                 self.assertEqual(info['editor'], packages[0][0]['editor'])
                 self.assertEqual(info['filename'], 'sizhu-main-abcd1234.fwsc')
-                self.assertTrue(info['url'].endswith('/commit/' + commit))
+                self.assertEqual(info['url'], f'https://github.com/{target.repository}/tree/{commit}')
                 self.assertNotEqual(info['sha'], packages[0][0]['sha'])
                 path.write_bytes(stable)
                 with self.assertRaisesRegex(ValueError, 'Local checksum mismatch'):

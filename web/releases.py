@@ -83,7 +83,7 @@ def firmware_package(tag, expected=None, *, commit=None):
     if commit:
         # The source engine often has the same device identity as a published release.
         info.update(tag='main', commit=commit, filename=f'sizhu-main-{commit[:8]}.fwsc',
-                    url=f'https://github.com/{repository}/commit/{commit}')
+                    url=f'https://github.com/{repository}/tree/{commit}')
     return info, raw
 
 

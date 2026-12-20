@@ -616,7 +616,7 @@ async function sampleTests(p){
     assert.equal(await p.innerText('#releaseStatus'),'');
     assert.equal(await p.innerText('#versions option:checked'),'Latest main build');
     assert.equal(main.filename,'sizhu-main-'+main.commit.slice(0,8)+'.fwsc');
-    assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/commit/'+main.commit);
+    assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/tree/'+main.commit);
     assert.ok((await p.innerText('#mainWarning')).includes(main.commit.slice(0,8)));
     assert.ok((await p.textContent('#hash')).includes(main.sha));
     await zh();assert.match(await p.innerText('#mainWarning'),/实验版/);
