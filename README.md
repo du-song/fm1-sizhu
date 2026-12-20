@@ -2,9 +2,9 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色，涵盖中国乐器和呼麦。HOME 页的四个旋钮随乐器切换演奏技法。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。
+丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色，涵盖中国乐器和呼麦。HOME 页的四个旋钮随乐器切换演奏技法。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌，在口弦上控制舌位。
 
-SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). Its 54 real-time models include Chinese instruments and Khoomei throat singing. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
+SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). Its 54 real-time models include Chinese instruments and Khoomei throat singing. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu, flutter tonguing on dizi and tongue position on Kouxian (jaw harp).
 
 [项目网站 Website](https://sizhu.rollingcode.org/) · [编曲室 Studio](https://sizhu.rollingcode.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.rollingcode.org/instruments/) · [备份与安装 Backup & install](https://sizhu.rollingcode.org/firmware/)
 
@@ -29,6 +29,12 @@ The FM-1 shows instrument names and techniques in Simplified Chinese. The drawin
 这些细节由[声音引擎](src/firmware/src/eng_sizhu.c)实时计算。比如古琴滑音时，音高变化和手指擦弦声共用同一条时间曲线。可以录下旋钮动作，也可以只给某一步设定技法。
 
 On a guqin slide, the [synthesis engine](src/firmware/src/eng_sizhu.c) uses the same finger movement to shape both the pitch and the scrape of the finger against the string. You can record knob movements or set a technique for a single step.
+
+**[在编曲室试听口弦与呼麦 · Hear Kouxian and Khoomei in Studio](https://sizhu.rollingcode.org/studio/#score=name=KOUXIAN&bpm=72&div=1/8&t=249:D2,-,-,0,A2,-,D2,-,0,0,0,0,D2,-,A2,-&t=250:0,0,0,0,0,0,0,0,D3,-,-,-,-,-,-,-)**
+
+口弦先独奏，呼麦唱出长音后，口弦再加入。在 FM-1 上选口弦，弹 D2 并按住。趁簧片还在振动，用 K2（口型）调节低频共鸣，用 K3（舌位）改变高处的哨音。换成呼麦，按住 D3，慢慢转动 K2（泛音），就能在持续的低音上唱出旋律。
+
+The jaw harp plays alone, then returns over a sustained vocal drone. On the FM-1, select Kouxian and hold D2. As the reed rings, turn K2 (mouth shape) to shift the lower resonance and K3 (tongue position) to move the higher whistle. Switch to Khoomei, hold D3 and turn K2 (harmonics) slowly to play a melody above the drone.
 
 [全部技法与演奏提示 All four controls for each instrument](doc/USAGE.md#playing-techniques) · [乐器索引 Full catalog](https://sizhu.rollingcode.org/catalog/)
 
@@ -75,10 +81,10 @@ SiZhu uses [its own project format, SZP1](doc/SZP1.md). It cannot load stock FM-
 
 | 分类 | 乐器 | Instruments |
 |---|---|---|
-| 弹拨与击弦<br>Plucked & struck strings | 古琴、古筝、独弦琴、箜篌、琵琶、柳琴、阮（中阮、大阮）、月琴、三弦、民间热瓦普、低音热瓦普、扬琴 | Guqin, Guzheng, Duxianqin, Konghou, Pipa, Liuqin, Ruan (Zhongruan, Daruan), Yueqin, Sanxian, Folk rawap, Bass rawap, Yangqin |
+| 弹拨与击弦<br>Plucked & struck | 古琴、古筝、独弦琴、箜篌、琵琶、柳琴、阮（中阮、大阮）、月琴、三弦、民间热瓦普、低音热瓦普、口弦、扬琴 | Guqin, Guzheng, Duxianqin, Konghou, Pipa, Liuqin, Ruan (Zhongruan, Daruan), Yueqin, Sanxian, Folk rawap, Bass rawap, Kouxian (jaw harp), Yangqin |
 | 拉弦<br>Bowed strings | 二胡、高胡、中胡、大胡、板胡、京胡、椰胡、二弦、坠胡、马头琴 | Erhu, Gaohu, Zhonghu, Dahu, Banhu, Jinghu, Yehu, Erxian, Zhuihu, Morin khuur |
-| 吹管<br>Winds | 竹笛（梆笛、曲笛）、侗笛、洞箫、排箫、埙、笙、中音笙、低音笙、芦笙、葫芦丝、巴乌、唢呐、管子、小筚篥 | Dizi (Bangdi, Qudi), Dongdi, Dongxiao, Paixiao, Xun, Sheng, Alto sheng, Bass sheng, Lusheng, Hulusi, Bawu, Suona, Guanzi, Small bili |
-| 打击乐<br>Percussion | 编钟、碰铃、编磬、大鼓、堂鼓、板鼓、排鼓、手鼓、大锣、小锣、云锣、钹、小钹、木鱼、南梆子 | Bronze bells, Paired bells, Stone chimes, Large drum, Tanggu, Bangu, Paigu, Hand drum, Large gong, Small gong, Yunluo, Cymbals, Small cymbals, Wooden fish, Nanbangzi |
+| 吹管与人声<br>Winds & voice | 竹笛（梆笛、曲笛）、侗笛、洞箫、排箫、埙、笙、中音笙、低音笙、芦笙、葫芦丝、巴乌、唢呐、管子、小筚篥、呼麦 | Dizi (Bangdi, Qudi), Dongdi, Dongxiao, Paixiao, Xun, Sheng, Alto sheng, Bass sheng, Lusheng, Hulusi, Bawu, Suona, Guanzi, Small bili, Khoomei (throat singing) |
+| 打击乐<br>Percussion | 编钟、碰铃、编磬、大鼓、堂鼓、板鼓、排鼓、手鼓、大锣、小锣、云锣、钹、小钹、木鱼、南梆子、打击乐组 | Bronze bells, Paired bells, Stone chimes, Large drum, Tanggu, Bangu, Paigu, Hand drum, Large gong, Small gong, Yunluo, Cymbals, Small cymbals, Wooden fish, Nanbangzi, Percussion kit |
 | 环境音<br>Soundscapes | 竹风、细雨、海岸、草原、大漠、山泉、庭院、月夜 | Bamboo, Rain, Shore, Steppe, Desert, Spring, Courtyard, Night |
 
 ## 源码与构建 Source and builds
