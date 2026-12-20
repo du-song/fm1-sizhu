@@ -192,7 +192,7 @@
  </figure>
  <details>
 <summary>丝竹怎样确定音高？</summary>
-  <p>按十二平均律<span class="gloss" lang="en">（twelve-tone equal temperament）</span>，频率<span class="gloss" lang="en">（frequency）</span> = 440 × 2<sup>（MIDI 音符编号 − 69）/ 12</sup> Hz。每秒采样 44,100 次，基音的一个周期就占 44,100 ÷ <span data-bind="frequency"></span> ≈ <b><span data-bind="samples"></span> 个采样点</b>。升高一个八度<span class="gloss" lang="en">（octave）</span>，频率翻倍，每周期的采样点数就减半。</p>
+  <p>按十二平均律<span class="gloss" lang="en">（twelve-tone equal temperament）</span>，频率 = 440 × 2<sup>（MIDI 音符编号 − 69）/ 12</sup> Hz。每秒采样 44,100 次，基音的一个周期就占 44,100 ÷ <span data-bind="frequency"></span> ≈ <b><span data-bind="samples"></span> 个采样点</b>。升高一个八度<span class="gloss" lang="en">（octave）</span>，频率翻倍，每周期的采样点数就减半。</p>
   <p>函数 <code>pitch_inc</code> 查表得到相位步长<span class="gloss" lang="en">（phase increment）</span><span id="increment"></span>。每生成一个采样值，32 位相位累加器<span class="gloss" lang="en">（phase accumulator）</span>就前进这么多。每走满 2³² 个单位，计数器就绕回起点。在起音阶段或模拟音高颤动<span class="gloss" lang="en">（vibrato）</span>时，模型还可以微调步长，让音高略有变化。</p>
  </details>
 </section>
@@ -675,7 +675,7 @@
 <div class="sourceNotes">
  <details>
   <summary>音频、图解与资料来源</summary>
-  <p>开头可选的六段干声均由<b>丝竹<span class="gloss" lang="en">（SiZhu）</span>固件的合成引擎</b>生成。我们在本地用 <code>src/tests/hostsim.c</code> 运行 <code>fm1-sizhu</code> 的 <code>bdd570e</code> 版本，采用乐器出厂预设<span class="gloss" lang="en">（factory preset）</span>和十二平均律。每段只有一个音，声像居中，力度为 100，音轨效果器关闭。浏览器播放混音的前两秒，振幅设为原值的一半。左右声道完全相同，因此只需播放其中一个声道。</p>
+  <p>开头可选的六段干声均由<b>丝竹<span class="gloss" lang="en">（SiZhu）</span>固件的合成引擎</b>生成。我们在本地用 <code>src/tests/hostsim.c</code> 运行 <code>fm1-sizhu</code> 的 <code>bdd570e</code> 版本，采用乐器出厂预设和十二平均律。每段只有一个音，声像居中，力度为 100，音轨效果器关闭。浏览器播放混音的前两秒，振幅设为原值的一半。左右声道完全相同，因此只需播放其中一个声道。</p>
   <p>第 03、05、06、07 章内置丝竹固件的本地 WebAssembly 模块，由 <code>fm1-sizhu</code> 的 <code>aa951c8</code> 版编译，使用主机模拟器的预设初始化、合成和混音代码，并记录每个控制块中的包络和调制信号。六个基准单音与开头的干声逐采样一致。基础振荡器波形、频谱分析、二阶滤波器和硬削波对照由网页计算。实验互相独立，调制的 ENV 路径沿用第 05 章的 ADSR，主输出沿用三轨合奏。</p>
   <p>固件版权归原作者所有。Felucca © 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments · <a href="https://github.com/du-song/fm1-sizhu/tree/main/src">对应源码</a> · <a download="GPL-3.0.txt" href="/license.txt">GPL-3.0-only 许可文本</a> · <a href="https://github.com/du-song/fm1-sizhu/tree/main/web/sound">本页的固件接口与编译脚本</a>。</p>
   <p>有音高的信号和噪声的波形分别取自 <code>sz_pluck</code>、<code>sz_erhu</code> 和 <code>sz_wind</code> 中叠加噪声前的信号及所加入的噪声。经逐点比对，采集这些数据前后的混音结果完全一致。图中的 FM-1 屏幕经过简化。设备、标志、二胡和竹笛的插图取自丝竹项目。</p>
