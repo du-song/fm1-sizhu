@@ -247,7 +247,7 @@ Git tracks the scores and manifest. The generated `.szp1.fun` and `.mp3` files i
 
 ## GitHub Releases
 
-The [site builder](releases.py) queries the [GitHub Releases API](https://api.github.com/repos/du-song/fm1-sizhu/releases) and bundles stable SiZhu firmware in descending version order. The installer requires the protected slot replacement command introduced in SZ45. It skips earlier firmware, drafts, prereleases and unrelated assets. For a new release, upload the matching package (for example, `sizhu-sz0046.fwsc` for `sz0046`) before publishing. No list edit is needed.
+The [site builder](releases.py) queries the [GitHub Releases API](https://api.github.com/repos/du-song/fm1-sizhu/releases) and bundles stable SiZhu firmware in descending version order. The installer requires the protected slot replacement command introduced in SZ45. It skips earlier firmware, drafts, prereleases and unrelated assets. For a new release, upload the matching package (for example, `sizhu-sz0052.fwsc` for `sizhu-0052`) before publishing. Older `szNNNN` tags remain supported. When both tags exist for a version, their firmware checksums must match and the installer shows a single entry.
 
 The highest numbered stable release with a matching package is selected by default. The build checks each package against GitHub’s SHA-256 digest, the expected size and the FM-1 product ID for that tag. It fails if verification fails or no releases qualify. The browser checks the selected package again before installation.
 

@@ -2,21 +2,20 @@
 import json
 import os
 from pathlib import Path
-import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
 source = root / 'src'
 sys.path.insert(0, str(source / 'tools'))
-from sizhu_identity import release_for_tag
+from sizhu_identity import RELEASE_TAG, release_for_tag
 
 repository = 'du-song/fm1-sizhu'
 
 
 def release_key(value):
-    match = re.fullmatch(r'sz([0-9]{4})', value)
+    match = RELEASE_TAG.fullmatch(value)
     if not match:
-        raise ValueError('Expected a GitHub tag in the format szNNNN')
+        raise ValueError('Expected a GitHub tag in the format sizhu-NNNN or szNNNN')
     tag = f'sz{int(match[1])}'
     release_for_tag(tag)
     return tag

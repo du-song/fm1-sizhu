@@ -32,18 +32,18 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 Run `make firmware` from the repository root or use the following command from `src/`.
 
 ```sh
-./build.sh --release sz0046
+./build.sh --release sizhu-0052
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-The display and MIDI editor report `SiZhu SZ46`. The app and package use
-`FM-1_89640046`. Publish `sizhu-sz0046.fwsc` under the GitHub tag `sz0046`.
+The display and MIDI editor report `SiZhu SZ52`. The app and package use
+`FM-1_89640052`. Publish `sizhu-sz0052.fwsc` under the GitHub tag `sizhu-0052`.
 By default, `make firmware` and the simulator use the source engine recorded in
 the [music manifest](../web/music/library/manifest.json). Set `SIZHU_RELEASE`
 to a four-digit tag when preparing a new version, for example
-`SIZHU_RELEASE=sz0046 make firmware`. Regenerate the music library with
+`SIZHU_RELEASE=sizhu-0052 make firmware`. Regenerate the music library with
 the same setting when updating its engine. The website discovers firmware
 and checksums from GitHub Releases at build time.
 
@@ -51,10 +51,31 @@ Run `python3 tools/gen_sizhu.py` after changing the generator and include
 the updated `firmware/src/sizhu_waves.h` with the source changes.
 
 Run `python3 tests/sizhu_package.py` after compiling to check the package against
-the linked app and loader. The example writes `build/sizhu-sz0046.fwsc`.
-`build/release-sz0046/` contains the package, the app
-(`sizhu-sz0046-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
+the linked app and loader. The example writes `build/sizhu-sz0052.fwsc`.
+`build/release-sz0052/` contains the package, the app
+(`sizhu-sz0052-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
 `LICENSES/` (the package contains Apache-2.0 SDK files, so the licence texts travel with it).
+
+## RemoteFM1
+
+Run `make rfm1` from the repository root to build and test a host package. For SZ52 the output is
+`src/build/rfm1/sizhu-0052.rfm1`. Import it into RemoteFM1 with **Add firmware…**.
+The host stores a separate 1 MiB flash image. Use the usual `.fwsc` file for hardware installation.
+
+This target needs the Python dependencies above, Git, a native C compiler and Zig 0.13.0.
+Set `ZIG` to the executable path if needed. It uses the same release selection as the simulator
+and needs neither Docker nor the JieLi SDK. The first build fetches the [FM1VST](https://github.com/Quixotic7/FM1VST)
+revision in [UPSTREAM.lock](UPSTREAM.lock). For an offline build, set `FM1VST` to a local checkout at that revision.
+
+The build runs the upstream format checker and wasm3 player. It checks audio, LCD updates,
+live HOME labels, Studio's MIDI identity requests and a saved track selection across boots.
+The virtual MIDI port is named `Felucca`, as on the hardware. Hosts with Web MIDI editor support
+can open [Studio](https://sizhu.rollingcode.org/studio/) through the [catalog metadata](../RemoteFM1Metadata.json).
+Firmware updates and USB disk access are unavailable inside the module.
+
+For distribution, build from a clean checkout of the release commit and attach the tested
+`.rfm1` alongside the `.fwsc`. The build embeds the source revision, credits and license texts.
+Catalog inclusion is managed separately by [RemoteFM1FW](https://github.com/Quixotic7/RemoteFM1FW/blob/main/docs/AUTHOR-RFM1.md).
 
 ## Tests and documentation
 

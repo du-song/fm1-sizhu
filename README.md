@@ -61,6 +61,12 @@ In [Studio](https://sizhu.rollingcode.org/studio/), start with a [library sketch
 
 If you have a score in jianpu (numbered notation), staff notation or another format, use an LLM assistant to read the [transcription guide](https://sizhu.rollingcode.org/llms.txt), convert the music to a SiZhu score and give you a link. Open the link to load the score in Studio, where you can play and edit it.
 
+## 在 RemoteFM1 中演奏 Play in RemoteFM1
+
+[下载丝竹 SZ52 的 .rfm1 文件](https://github.com/du-song/fm1-sizhu/releases/download/sizhu-0052/sizhu-0052.rfm1)，在 [RemoteFM1](https://github.com/Quixotic7/RemoteFM1) 中选择 **Add firmware…** 导入。可以直接用屏幕键盘演奏，无需刷写 FM-1。在 HOME 页转动 PRESETS 切换乐器，K1–K4 的英文标签随之更新。
+
+[Download SiZhu SZ52 for RemoteFM1](https://github.com/du-song/fm1-sizhu/releases/download/sizhu-0052/sizhu-0052.rfm1), then choose **Add firmware…** in [RemoteFM1](https://github.com/Quixotic7/RemoteFM1) to import it. You can play the on-screen keyboard without flashing an FM-1. On HOME, turn PRESETS to switch instruments and watch the English labels on K1–K4 change.
+
 ## 备份与安装 Backup and installation
 
 **切换固件前，请先完整备份设备。** 实测从丝竹切换到原厂 V15 再切回时，当前工程被重置，D 槽被清空。单个工程文件不含用户采样。请在电脑版 Chrome 或 Edge 中打开[固件页](https://sizhu.rollingcode.org/zh-hans/firmware/)，先备份再安装。恢复原厂固件时，选择「恢复原厂固件」并提供 M-VAVE 官方的 `FM-1.fwsc` 文件。

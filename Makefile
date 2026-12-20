@@ -46,3 +46,7 @@ browser:
 	node web/test.cjs
 
 verify-music: music
+
+.PHONY: rfm1
+rfm1: headers
+	python3 src/rfm1/build.py

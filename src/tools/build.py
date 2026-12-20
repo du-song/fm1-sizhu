@@ -33,7 +33,7 @@ LDR = OUT / "loader"
 sys.path.insert(0, str(SRC / "tools"))
 import fm1pkg_make  # noqa: E402
 import lz4blk  # noqa: E402
-from sizhu_identity import release_for_tag  # noqa: E402
+from sizhu_identity import RELEASE_TAG, release_for_tag  # noqa: E402
 
 APP_XIP = 0x02000120                # app.bin offset 0 in the XIP map; the SPL jumps here
 APP_SLOT = fm1pkg_make.APP_SLOT
@@ -391,13 +391,13 @@ def main():
     global PRODUCT, VERSION
     ap = argparse.ArgumentParser()
     ap.add_argument("--headers-only", action="store_true", help="Generate simulator headers without the hardware SDK")
-    ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sz0046 (FM-1_89640046)")
+    ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sizhu-0052 (FM-1_89640052)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     name = "felucca.fwsc"
     if a.release:
         version = a.release.lower()
-        sz = re.fullmatch(r"sz([0-9]{4})", version)
+        sz = RELEASE_TAG.fullmatch(version)
         m = re.fullmatch(r"(\d)\.(\d)(?:\.\d){0,2}(-[a-z0-9]+)?", version)
         if sz or (m and (m[3] or "").startswith("-sz")):
             tag = f"sz{int(sz[1])}" if sz else m[3][1:]
@@ -412,7 +412,7 @@ def main():
             PRODUCT, VERSION = "FM-1_9" + m[1] + m[2], "v" + version
             stem, directory = f"felucca-{a.release}", f"release-{a.release}"
         else:
-            ap.error(f"Invalid release {a.release!r}, expected szNNNN or X.Y[.Z[.W]][-suffix]")
+            ap.error(f"Invalid release {a.release!r}, expected sizhu-NNNN, szNNNN or X.Y[.Z[.W]][-suffix]")
         name = f"{stem}.fwsc"
     if a.headers_only:
         generate()

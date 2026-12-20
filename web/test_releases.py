@@ -45,7 +45,25 @@ class ReleaseTests(unittest.TestCase):
                 release(51, assets=release(52)['assets']), release(53)]
         rows[-1]['assets'][0]['state'] = 'starter'
         with patch.object(releases, 'github_releases', return_value=rows):
-            self.assertEqual(releases.published_firmware(), {'sz70': 'a' * 64})
+            self.assertEqual(releases.published_firmware(), {'sz70': ('sz0070', 'a' * 64)})
+
+    def test_sz52_release_alias(self):
+        old, new = release(52), release(52, tag_name='sizhu-0052')
+        raw = b'x' * releases.PACKAGE_SIZE
+        for row in old, new:
+            row['assets'][0]['digest'] = 'sha256:' + hashlib.sha256(raw).hexdigest()
+        for rows, expected in (([old], 'sz0052'), ([new], 'sizhu-0052'),
+                               ([old, new], 'sizhu-0052'), ([new, old], 'sizhu-0052')):
+            with (self.subTest(expected=expected),
+                  patch.object(releases, 'github_releases', return_value=rows),
+                  patch.object(releases, 'urlopen', return_value=io.BytesIO(raw)) as get,
+                  patch.object(releases, 'product_of', return_value='FM-1_89640052')):
+                (info, _), = releases.firmware_packages()
+                self.assertEqual(info['tag'], 'sz52')
+                self.assertTrue(get.call_args.args[0].endswith(f'/{expected}/sizhu-sz0052.fwsc'))
+        with patch.object(releases, 'github_releases', return_value=[new, release(52)]):
+            with self.assertRaisesRegex(ValueError, 'Conflicting'):
+                releases.published_firmware()
 
     def test_invalid_metadata(self):
         for changes in [dict(size=1), dict(digest=None), dict(digest='sha256:bad')]:
@@ -65,6 +83,8 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(list(releases.published_firmware()), ['sz45'])
 
     def test_source_override(self):
+        with patch.dict('os.environ', SIZHU_RELEASE='sizhu-0052'):
+            self.assertEqual(target.source_target(), 'sz52')
         with patch.dict('os.environ', SIZHU_RELEASE='sz0100'):
             self.assertEqual(target.source_target(), 'sz100')
 
@@ -78,7 +98,7 @@ class ReleaseTests(unittest.TestCase):
             (path.parent / 'SHA256SUMS').write_text(f'{hashlib.sha256(main).hexdigest()}  {path.name}\n')
             with (patch.object(releases, 'target', 'sz51'),
                   patch.object(releases, 'image', return_value=path),
-                  patch.object(releases, 'published_firmware', return_value={'sz51': digest, 'sz50': digest}),
+                  patch.object(releases, 'published_firmware', return_value={'sz51': ('sz0051', digest), 'sz50': ('sz0050', digest)}),
                   patch.object(releases, 'urlopen', side_effect=[io.BytesIO(stable), io.BytesIO(stable)]),
                   patch.object(releases, 'product_of', side_effect=['FM-1_89640051'] * 2 + ['FM-1_89640050'])):
                 packages = list(releases.firmware_packages(main_commit=commit))

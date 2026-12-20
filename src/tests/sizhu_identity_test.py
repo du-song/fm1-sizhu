@@ -29,9 +29,10 @@ class IdentityTest(unittest.TestCase):
                 release_for_tag(tag)
 
     def test_release_names(self):
-        for number in (42, 100, 1000, 9999):
+        for number in (42, 51, 52, 100, 1000, 9999):
             release = release_for_tag(f"sz{number}")
-            self.assertEqual(release.github_tag, f"sz{number:04d}")
+            prefix = "sz" if number < 52 else "sizhu-"
+            self.assertEqual(release.github_tag, f"{prefix}{number:04d}")
             self.assertEqual(release.stem, f"sizhu-sz{number:04d}")
             self.assertEqual(release.directory, f"release-sz{number:04d}")
             self.assertEqual(release.editor, f"SiZhu SZ{number}")

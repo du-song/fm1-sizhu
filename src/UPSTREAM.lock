@@ -5,3 +5,4 @@ AC79_SDK https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git d179b4484759423312073
 JieLi jieli-linux-toolchains-20260730.1 pi32v2/bin/clang sha256 c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f
 firmware/bsp/chip/usb_host.c https://github.com/substatica/flutter-fm1.git 74d1f102d922a716f2e1be88763abd14a3b8dffe patches/bsp/0001-usb-host-msc.patch (USB stick; "ux" renamed "udx")
 firmware/fatfs https://github.com/charlesvestal/fm1-base.git 4ac1a169be2d95da77b4b82c9fddfcf78f64ac68 lib/fatfs (FatFs R0.16 patch 2; SiZhu ffconf.h, DirBuf and LfnBuf in the pool)
+FM1VST https://github.com/Quixotic7/FM1VST.git b76c291adecb616d6e66bad3b4e080fc0e947db2

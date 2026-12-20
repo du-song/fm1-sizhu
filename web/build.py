@@ -10,7 +10,7 @@ from releases import firmware_packages
 from sizhu_identity import release_for_tag
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--local-firmware', nargs='?', const=release_for_tag(target).github_tag,
-                    type=release_key, metavar='szNNNN', help='Bundle a local package (default: simulator version)')
+                    type=release_key, metavar='sizhu-NNNN', help='Bundle a local package (default: simulator version)')
 parser.add_argument('--main-commit', metavar='SHA', help='Include the firmware built from this main commit')
 args=parser.parse_args()
 web = src/'vendor'

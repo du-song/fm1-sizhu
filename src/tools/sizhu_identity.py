@@ -4,6 +4,10 @@ import re
 from typing import NamedTuple
 
 
+# The public tag changed at SZ52. Both tags can exist for the same binary.
+RELEASE_TAG = re.compile(r"(?:sz|sizhu-)([0-9]{4})")
+
+
 class Release(NamedTuple):
     github_tag: str
     stem: str
@@ -13,7 +17,9 @@ class Release(NamedTuple):
 
     @property
     def directory(self):
-        return "release-" + self.github_tag.removeprefix("v")
+        if self.legacy:
+            return "release-" + self.version.removeprefix("v")
+        return "release-" + self.stem.removeprefix("sizhu-")
 
     @property
     def engine_define(self):
@@ -39,4 +45,5 @@ def release_for_tag(tag):
     if not match or int(match[1]) < 42:
         raise ValueError(f"Invalid SiZhu release {tag!r}, expected sz40 through sz9999")
     number = match[1].zfill(4)
-    return Release(f"sz{number}", f"sizhu-sz{number}", f"FM-1_8964{number}", f"SiZhu {tag.upper()}")
+    github_tag = f"sizhu-{number}" if int(number) >= 52 else f"sz{number}"
+    return Release(github_tag, f"sizhu-sz{number}", f"FM-1_8964{number}", f"SiZhu {tag.upper()}")
