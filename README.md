@@ -2,9 +2,9 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色，涵盖中国乐器和呼麦。HOME 页的四个旋钮随乐器切换演奏技法。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌，在口弦上控制舌位。
+丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色。HOME 页的四个旋钮随乐器切换演奏技法。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。
 
-SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). Its 54 real-time models include Chinese instruments and Khoomei throat singing. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu, flutter tonguing on dizi and tongue position on Kouxian (jaw harp).
+SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). It synthesizes 54 sounds in real time. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
 
 [项目网站 Website](https://sizhu.rollingcode.org/) · [编曲室 Studio](https://sizhu.rollingcode.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.rollingcode.org/instruments/) · [备份与安装 Backup & install](https://sizhu.rollingcode.org/firmware/)
 
@@ -29,12 +29,6 @@ The FM-1 shows instrument names and techniques in Simplified Chinese. The drawin
 这些细节由[声音引擎](src/firmware/src/eng_sizhu.c)实时计算。比如古琴滑音时，音高变化和手指擦弦声共用同一条时间曲线。可以录下旋钮动作，也可以只给某一步设定技法。
 
 On a guqin slide, the [synthesis engine](src/firmware/src/eng_sizhu.c) uses the same finger movement to shape both the pitch and the scrape of the finger against the string. You can record knob movements or set a technique for a single step.
-
-**[在编曲室试听口弦与呼麦 · Hear Kouxian and Khoomei in Studio](https://sizhu.rollingcode.org/studio/#score=name=KOUXIAN&bpm=72&div=1/8&t=249:D2,-,-,0,A2,-,D2,-,0,0,0,0,D2,-,A2,-&t=250:0,0,0,0,0,0,0,0,D3,-,-,-,-,-,-,-)**
-
-口弦先独奏，呼麦唱出长音后，口弦再加入。在 FM-1 上选口弦，弹 D2 并按住。趁簧片还在振动，用 K2（口型）调节低频共鸣，用 K3（舌位）改变高处的哨音。换成呼麦，按住 D3，慢慢转动 K2（泛音），就能在持续的低音上唱出旋律。
-
-The jaw harp plays alone, then returns over a sustained vocal drone. On the FM-1, select Kouxian and hold D2. As the reed rings, turn K2 (mouth shape) to shift the lower resonance and K3 (tongue position) to move the higher whistle. Switch to Khoomei, hold D3 and turn K2 (harmonics) slowly to play a melody above the drone.
 
 [全部技法与演奏提示 All four controls for each instrument](doc/USAGE.md#playing-techniques) · [乐器索引 Full catalog](https://sizhu.rollingcode.org/catalog/)
 
