@@ -4,8 +4,9 @@
 <p id="engineStatus" role="status" data-error="Could not load audio. Reload the page to try again.">Loading the sound engine…</p>
 <div class="wrap hero">
  <div class="intro">
+  <div class="tutorial">Interactive synthesizer tutorial</div>
   <h1>How a note<br>becomes <em>sound.</em></h1>
-  <p><span class="interactive">Play a note below. </span>Follow <span class="interactive">it</span><span class="printOnly">one note</span> from the FM-1 keyboard through SiZhu’s sound engine, then watch the speaker move the air.</p>
+  <p>Why does A4 sound different on a guzheng and an erhu? <span class="interactive">Play both below. </span>Follow the signal from the FM-1 keyboard through SiZhu to the speaker.</p>
  </div>
  <figure class="art" aria-label="Instrument selected for the example">
  @@art@@

@@ -10,9 +10,9 @@ from catalog.render import render_catalog
 src = Path(__file__).resolve().parent
 sound = src / 'sound'
 sound_meta = {
-    'en': ('How a note becomes sound', 'Play a note, shape its harmonics and follow it through the SiZhu sound engine to a moving speaker.'),
-    'zh-Hans': ('从琴键到声音', '弹一个音，调整谐波，跟着信号走过丝竹的合成引擎，观察扬声器如何推动空气。'),
-    'zh-Hant': ('從琴鍵到聲音', '彈一個音，調整諧波，跟著訊號走過絲竹的合成引擎，觀察揚聲器如何推動空氣。'),
+    'en': ('How a note becomes sound', 'Learn how a synthesizer works in this interactive SiZhu tutorial. Compare instruments, mix harmonics and shape a note from key to speaker.'),
+    'zh-Hans': ('从琴键到声音', '丝竹合成器原理说明。对比古筝和二胡的音色，调节谐波、包络和滤波器，跟着一个音符从琴键走到扬声器。'),
+    'zh-Hant': ('從琴鍵到聲音', '絲竹合成器原理說明。比較古箏和二胡的音色，調整諧波、包絡和濾波器，跟著一個音符從琴鍵走到揚聲器。'),
 }
 paths = ['/catalog/', '/sound/', '/zh-hans/sound/', '/zh-hant/sound/']
 

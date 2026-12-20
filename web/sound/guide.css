@@ -45,6 +45,10 @@ code{font-size:.9em;overflow-wrap:anywhere}
 .chapterNav{gap:clamp(19px,2.5vw,38px);margin-left:auto}
 .chapterNav a{text-decoration:none;font-size:14px;font-weight:520}
 .hero{display:grid;grid-template-columns:48% 52%;align-items:center;padding:36px 0 39px}
+.tutorial{margin-bottom:13px;color:var(--red);font-size:12px;font-weight:650;line-height:1.4;letter-spacing:.12em;text-transform:uppercase}
+.tutorial:lang(zh){font-size:14px;letter-spacing:.07em;text-transform:none}
+.tutorial .gloss{color:inherit}
+@media(max-width:380px){.tutorial{font-size:11px;letter-spacing:.09em}}
 .intro{z-index:1;position:relative}
 .intro p{font-size:clamp(17px,1.45vw,20px);line-height:1.5;color:var(--soft);margin-top:25px;max-width:460px}
 .art{position:relative}

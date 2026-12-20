@@ -4,8 +4,9 @@
 <p id="engineStatus" role="status" data-error="声音引擎加载失败，请刷新页面重试。">正在加载声音引擎…</p>
 <div class="wrap hero">
  <div class="intro">
+  <div class="tutorial">合成器原理说明</div>
   <h1>一个音符<br>怎样变成<em>声音？</em></h1>
-  <p><span class="interactive">选一件乐器，点一下「播放」。</span>从 FM-1 的琴键到你的耳朵，跟着一个音符，看看丝竹怎样合成声音，扬声器又怎样推动空气。</p>
+  <p>同样是 A4，为什么古筝和二胡听起来不一样？<span class="interactive">先听古筝，再切换到二胡试试。</span>从 FM-1 的琴键到扬声器，看看丝竹怎样合成声音。</p>
  </div>
  <figure class="art" aria-label="当前选中的乐器">
  @@art@@

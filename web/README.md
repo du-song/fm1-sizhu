@@ -9,7 +9,7 @@
 | [Instruments](https://sizhu.rollingcode.org/instruments/) | Browse the 54 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/instruments/#scenes). |
 | [Studio](https://sizhu.rollingcode.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
 | [Guide](https://sizhu.rollingcode.org/guide/) | Learn the keyboard layouts, performance controls and backup procedure. |
-| [How a note becomes sound](https://sizhu.rollingcode.org/sound/) | Play guzheng, erhu and dizi notes, mix harmonics, adjust the synthesizer and follow the signal to a speaker. |
+| [How a synthesizer works](https://sizhu.rollingcode.org/sound/) · [合成器原理说明](https://sizhu.rollingcode.org/zh-hans/sound/) | This interactive tutorial follows a note from the keyboard to the speaker. Compare guzheng, erhu and dizi sounds, mix harmonics and adjust the envelope and filters. |
 
 The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
 

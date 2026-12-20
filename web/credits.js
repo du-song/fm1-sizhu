@@ -6,7 +6,7 @@ function siteCredits(local){
   '示例草稿参考所附乐谱编配。试听和模拟器均采用丝竹合成引擎。',
   '範例草稿參考所附樂譜編配。試聽和模擬器均採用絲竹合成引擎。')+
   '</p><p>'+
-  local('Studio artwork adapted from the Cleveland Museum of Art','编曲室画面取材自克利夫兰艺术博物馆馆藏','編曲室畫面取材自克里夫蘭藝術博物館館藏')+' (CC0)<br>'+
+  local('Studio artwork','编曲室画作','編曲室畫作')+'<br>'+
   [
     ['1933.220',local('Mi Youren','米友仁')],
     ['1968.213',local('Xie Shichen','谢时臣','謝時臣')],

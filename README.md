@@ -8,6 +8,8 @@ SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://gi
 
 [项目网站 Website](https://sizhu.rollingcode.org/) · [编曲室 Studio](https://sizhu.rollingcode.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.rollingcode.org/instruments/) · [备份与安装 Backup & install](https://sizhu.rollingcode.org/firmware/)
 
+**[合成器原理说明](https://sizhu.rollingcode.org/zh-hans/sound/) · [How a synthesizer works (English)](https://sizhu.rollingcode.org/sound/)**
+
 **[在编曲室试听同一句旋律 · Hear one phrase three ways](https://sizhu.rollingcode.org/studio/#score=name=THREE&bpm=80&div=1/8&t=2:D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0&t=33:0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0&t=97:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0)**
 
 点「试听」，依次听古筝、二胡和竹笛。选中二胡轨，在「技法与更多参数」里选「整轨默认值」，调高弓压再听一遍。无需连接 FM-1。
