@@ -1099,10 +1099,14 @@ function createStudioPaintings(ctx,width,height){
       return {columns,period:clock-1};
     }
     const {columns,period}=trace();
-    const tip=surface(Math.max(...columns.map(c=>c.dry.width)),H);
-    const brush=tip.getContext('2d');
-    const frame=brush.createImageData(tip.width,H);
-    function write(col,time,beat){
+    // WebKit can defer drawImage until both wet columns have been painted.
+    // Keep the current strokes and the preceding line's drying ink separate.
+    const tipWidth=Math.max(...columns.map(c=>c.dry.width));
+    const tips=Array.from({length:2},()=>{
+      const brush=surface(tipWidth,H).getContext('2d');
+      return {brush,frame:brush.createImageData(tipWidth,H)};
+    });
+    function write(col,time,beat,{brush,frame}){
       const {pixels,times,tones,dry}=col,p=frame.data;
       p.fill(0);
       for(let i=0;i<pixels.length;i++){
@@ -1110,7 +1114,7 @@ function createStudioPaintings(ctx,width,height){
         if(age<=0)continue;
         const j=pixels[i],row=Math.floor(j/(4*dry.width));
         const g=tones[i];
-        const k=j+4*row*(tip.width-dry.width);
+        const k=j+4*row*(tipWidth-dry.width);
         // Fresh ink is denser and cooler. Pressure darkens the fibres
         // at the nib without recolouring an entire character.
         const wet=clamp(1-age/225),load=beat*clamp(1-age/62);
@@ -1119,7 +1123,7 @@ function createStudioPaintings(ctx,width,height){
         p[k+3]=255*clamp((159-g)/88*(1+.3*wet+.48*load))*clamp(age/4);
       }
       brush.putImageData(frame,0,0);
-      return tip;
+      return brush.canvas;
     }
 
     // Hold the sheet while the brush descends. Ease the next column
@@ -1149,7 +1153,8 @@ function createStudioPaintings(ctx,width,height){
         const x=c.lo+(wrap?span:0);
         if(origin+(scroll-cycle+x)*scale>w)break;
         const now=time+(wrap?period:0);
-        ctx.drawImage(now>c.end+225?c.dry:write(c,now,beat),x,0);
+        const wet=tips[n]&&now<=c.end+225;
+        ctx.drawImage(wet?write(c,now,beat,tips[n]):c.dry,x,0);
       }
     };
   }

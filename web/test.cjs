@@ -806,6 +806,29 @@ async function sampleTests(p){
     }
     return frames.size;
   }),7);
+  // WebKit can read canvas sources at the end of the frame. Replaying the
+  // draws then must leave the same strokes as drawing each one immediately.
+  assert.ok(await p.evaluate(()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=360;canvas.height=184;
+    const ctx=canvas.getContext('2d'),draw=ctx.drawImage.bind(ctx);
+    const paint=createStudioPaintings(ctx,canvas.width,canvas.height);
+    const queue=[];
+    ctx.drawImage=(...args)=>{
+      const transform=ctx.getTransform();
+      queue.push(()=>{ctx.setTransform(transform);draw(...args);});
+      draw(...args);
+    };
+    for(const t of [0,.1,2,0]){
+      ctx.resetTransform();queue.length=0;
+      paint('cursive',t,0,0,[],[],{beat:0,travel:t});
+      const immediate=canvas.toDataURL();
+      ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(const replay of queue)replay();
+      if(canvas.toDataURL()!==immediate)return false;
+    }
+    return true;
+  }),'Deferred drawing must not repeat the previous column of cursive script');
   await click('#visualModes [data-scene="wave"]');
   // The brush wordmark must be in the canvas itself for video exports.
   assert.ok(await p.evaluate(()=>{
