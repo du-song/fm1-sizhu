@@ -16,7 +16,7 @@
   <g stroke="#21483b" stroke-width="1.65" stroke-linecap="round" fill="none">
    <path d="M177 68q10 -2 15 4q1 -8 14 -11M219 49q8 -1 12 3q1 -5 10 -7M163 91q9 -2 12 3q2 -6 11 -8"/>
   </g>
-  <g id="zhengArt">
+  <g id="zhengArt" transform="translate(315 177) scale(.75) translate(-310 -186)">
    <ellipse cx="310" cy="258" rx="277" ry="31" fill="url(#cast)" transform="rotate(-5 310 258)"/>
    <g transform="translate(307 186) rotate(-5) skewX(7) scale(1 1.12)">
     <path d="M-261 -49 Q-281 -1 -276 55L-274 70Q-90 91 261 59L275 40 271 -53Z" fill="#432019" stroke="#361d18" stroke-width="2"/>
