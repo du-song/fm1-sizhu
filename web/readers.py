@@ -15,9 +15,9 @@ sound_meta = {
     'zh-Hant': ('從琴鍵到聲音', '絲竹合成器原理說明。比較古箏和二胡的音色，調整諧波、包絡和濾波器，跟著一個音符從琴鍵走到揚聲器。'),
 }
 sound_alt = {
-    'en': 'SiZhu · How a note becomes sound. A golden waveform flows from a guzheng across a moonlit lake.',
-    'zh-Hans': '丝竹《从琴键到声音》。金色的波形从古筝的琴弦延伸到月光下的湖面。',
-    'zh-Hant': '絲竹《從琴鍵到聲音》。金色的波形從古箏的琴弦延伸到月光下的湖面。',
+    'en': 'A golden waveform connects a glowing key on the FM-1 synthesizer to a guzheng string. The staggered bridges echo the moonlit peaks.',
+    'zh-Hans': '月下群山间，一道金色波形从 FM-1 合成器上亮起的琴键延伸到古筝的琴弦上，筝码错落如山峰。',
+    'zh-Hant': '月下群山間，一道金色波形從 FM-1 合成器上亮起的琴鍵延伸到古箏的琴弦上，箏碼錯落如山峰。',
 }
 paths = ['/catalog/', '/sound/', '/zh-hans/sound/', '/zh-hant/sound/']
 
@@ -59,7 +59,7 @@ def files(template, shared, table, target, asset, urls):
         title, description = sound_meta[lang]
         # Render navigation and metadata exactly as in pages.files, including language links.
         top = template.split('</head>')[0].replace(urls['site'], urls['frame'])
-        for key, value in dict(head=pages.shared_head('sound-social.jpg', sound_alt[lang]),
+        for key, value in dict(head=pages.shared_head('sound-social.jpg?v=2', sound_alt[lang]),
                                title=title + ' · SiZhu', description=description, url=shared['origin'] + path,
                                locale=pages.LOCALES[lang], links=pages.head_links(page, shared),
                                structured='').items():
