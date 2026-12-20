@@ -18,7 +18,7 @@ const models=[
   toneTitle:tr("Bowed string","运弓带动琴弦"), toneText:tr("The model blends soft and firm bow tones. An extra vibration at twice the fundamental adds brightness.","模型混合了轻拉和重拉时的两种琴声，再叠加二次谐波（second harmonic），让音色更明亮。"),
   noiseTitle:tr("Bow friction","弓毛摩擦"), noiseText:tr("Filtered noise gives the bow its grainy catch. The vibrating string changes the strength of that rasp.","滤波噪声（filtered noise）模拟弓毛刚咬住琴弦时的沙沙声。随着琴弦振动，弓毛摩擦声（bow noise）也时强时弱。"),
   shapeText:tr("Filters mimic the bridge and soundbox. The bow keeps feeding energy to the string while the note is held.","滤波器（filter）模拟琴码（bridge）和琴筒（soundbox）的共鸣（resonance）。按住琴键时，琴弓持续给琴弦补充能量，让声音延续下去。"),
-  listenText:tr("The bow builds a sustained sound. Listen for the slight wavering in pitch as the preset’s vibrato develops.","随着琴弓拉动，琴声逐渐饱满并持续下去。仔细听，预设中的揉弦（vibrato）会让音高微微起伏。")},
+  listenText:tr("The bow builds a sustained sound. Listen for the slight wavering in pitch as the preset’s vibrato develops.","随着琴弓拉动，琴声逐渐饱满并持续下去。仔细听二胡揉弦时逐渐出现的音高颤动（vibrato）。")},
  {name:tr("Dizi","竹笛"), zh:"竹笛", type:tr("Bamboo flute","吹管乐器"), action:tr("A vibrating air column","笛管内的空气柱振动"), fn:"sz_wind()", art:"diziArt",
   toneTitle:tr("Air column","空气柱振动"), toneText:tr("The model adds sine waves at the fundamental and at two, three and four times that frequency, plus higher harmonics.","模型将基频、二倍频、三倍频和四倍频的正弦波（sine waves）叠加，再加入更高次的谐波。"),
   noiseTitle:tr("Breath and buzz","气声与笛膜振动"), noiseText:tr("Filtered noise supplies the breath. The air-column vibration varies its strength to imitate the flute membrane’s buzz.","模型用滤波噪声（filtered noise）模拟气声（breath noise）。气声的强弱随空气柱（air column）的振动而变化，模拟笛膜（dimo）的嗡鸣。"),
@@ -62,8 +62,12 @@ function choose(){
  $('artName').innerHTML=m.zh[0]+'<tspan x="0" dy="35">'+m.zh[1]+'</tspan>';
  $('displayInst').textContent=m.name.toUpperCase();
  $('displayPitch').textContent=pitch;
- $('displayOct').textContent=note===69?tr('OCT 0','八度 0'):tr('OCT +1','八度 +1');
- $('octaveCaption').textContent=note===69?tr('Standard octave','原音区'):tr('Octave shifted up by one','升高一个八度');
+ const raised=note===81;
+ $('displayOct').textContent=raised?tr('OCT +1','八度 +1'):tr('OCT 0','八度 0');
+ $('octaveCaption').textContent=raised?'OCT +1':'OCT 0';
+ $('octaveUp').setAttribute('fill',raised?'#f4ba62':'#fffaee');
+ $('staffNote').setAttribute('transform','translate(73 '+(raised?6:41)+') rotate(-20)');
+ $('ledger').setAttribute('visibility',raised?'visible':'hidden');
  $('increment').textContent=fmt(Math.floor(freq/rate*2**32));
  all('[data-slot]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.slot===slot));
  all('[data-note]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.note===note));
@@ -358,7 +362,7 @@ const fxText={
  dry:tr('Listen for the gap between the release and the next attack. Tempo changes the spacing, while each dry note keeps its original length.','没有加入效果声。听每次起音和松键后的间隙。改变速度时，每个短音（short note）的长度保持不变。'),
  echo:tr('Delay returns the sound half a beat later. Feedback sends some of that echo back through the delay line, so each repeat gets softer.','延迟（delay）把声音推迟半拍再送回来。反馈（feedback）把一部分回声再次送入延迟线，重复声逐次减弱。'),
  room:tr('Room reverb blends a dense series of reflections into a fading tail. The tempo changes how much the tails overlap.','房间混响（room reverb）把密集的反射声叠在一起，形成逐渐变弱的尾音。改变速度会改变尾音重叠的程度。'),
- chorus:tr('Chorus adds a slightly delayed copy of the sound. As the delay varies, the two waveforms alternately reinforce and cancel each other.','合唱（chorus）把原声和一份延迟时间缓慢变化的副本叠在一起，波峰会时而相加，时而相减。')
+ chorus:tr('SiZhu uses a sine-wave LFO to vary a short delay. As the delay grows, the copy dips in pitch. As it shrinks, the pitch rises. Toggle Wet only to compare the copy with the mix.','丝竹用正弦波 LFO 调制合唱（chorus）的延迟时间。延迟变长时，副本的音高略降，延迟变短时则略升。切换「只听湿声」，比较副本和混合后的声音。')
 };
 function renderFx(){
  const bpm=+$('tempo').value,beat=Math.floor(rate*60/bpm),len=3*beat+2*rate;
@@ -1007,17 +1011,17 @@ function renderBand(){
   const i=floor(j/3),b=$('key'+i+(j%3)),taken=used[j]&&!x.kept(i,n);
   b.textContent=noteName(n);press(b,chord.has(j));
   b.classList.toggle('taken',taken);b.classList.toggle('quiet',!use(i));
-  b.setAttribute('aria-label',models[i].name+' '+noteName(n)+(taken?tr(', voice reassigned','，已让出声部'):''));
+  b.setAttribute('aria-label',models[i].name+' '+noteName(n)+(taken?tr(', voice reassigned','，已让出发声单元'):''));
   if(taken)lost.push(models[i].name+' '+noteName(n));
   if(used[j]&&!taken)active.push(j);
  });
  const n=x.render(blocks(2000),blocks(1280));
  bandLen=n;rawMix=new Int32Array(x.memory.buffer,x.inputs(),2*n);
  const [l,r]=deinterleave(x,n);setClip('band',l,r);
- put('voiceBudget',active.length+' / '+x.nvoices()+tr(' voices',' 个声部'));
+ put('voiceBudget',active.length+' / '+x.nvoices()+tr(' voices',' 个发声单元'));
  const pkL=peak(l),pkR=peak(r),lev=p=>p?db(p/32768).toFixed(1)+' dBFS':tr('Silent','静音');
  $('playband').disabled=$('playmaster').disabled=pkL===0&&pkR===0;
- put('bandRead',tr((!active.length?'Select a note to start. ':lost.length?lost.join(', ')+' gave up its voice. ':only>=0?'Solo · '+models[only].name+'. ':active.length+(active.length===1?' note. ':' notes together. '))+'Left peak '+lev(pkL)+', right peak '+lev(pkR)+'.',(!active.length?'当前没有发声的音，请选一个音符。':lost.length?lost.join('、')+' 让出了声部。':only>=0?'仅听'+models[only].name+'轨。':'当前有 '+active.length+' 个音同时发声。')+'左声道峰值 '+lev(pkL)+'，右声道峰值 '+lev(pkR)+'。'));
+ put('bandRead',tr((!active.length?'Select a note to start. ':lost.length?lost.join(', ')+' gave up its voice. ':only>=0?'Solo · '+models[only].name+'. ':active.length+(active.length===1?' note. ':' notes together. '))+'Left peak '+lev(pkL)+', right peak '+lev(pkR)+'.',(!active.length?'当前没有发声的音，请选一个音符。':lost.length?lost.join('、')+' 让出了发声单元。':only>=0?'仅听'+models[only].name+'轨。':'当前有 '+active.length+' 个音同时发声。')+'左声道峰值 '+lev(pkL)+'，右声道峰值 '+lev(pkR)+'。'));
  draw('band',()=>{
   const {h,left,right,time,trace,label}=chart('stereo');
   time(2,h-25);label(tr('Left · L','左声道 · L'),left,12,dark,'left',true);label(lev(pkL),right,12,light,'right');
@@ -1072,7 +1076,6 @@ function reload(){
   else if(ord.every((id,j)=>val(id)===presets[lastSlot].env[j]))ord.forEach((id,j)=>$(id).value=presets[slot].env[j]);
   lastTone=presets[slot].tone;if(controls.shape==='real')$('synthTone').value=lastTone;
   $('vib').value=presets[slot].vib;
-  field('vib',[tr('Vibrato · VIB','揉弦 · VIB'),tr('Vibrato · VIB','揉弦 · VIB'),tr('Breath vibrato · VIB','气震音 · VIB')][slot]);
  }
  lastSlot=slot;
  renderOsc();renderEnv();renderFilter();modLayout(false);renderMod();renderBand();

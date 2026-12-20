@@ -6,7 +6,8 @@
  <div class="intro">
   <div class="tutorial">Interactive synthesizer tutorial</div>
   <h1>How a note<br>becomes <em>sound.</em></h1>
-  <p>Why does A4 sound different on a guzheng and an erhu? <span class="interactive">Play both below. </span>Follow the signal from the FM-1 keyboard through SiZhu to the speaker.</p>
+  <p>Why does A4 sound different on a plucked guzheng and a bowed erhu? <span class="interactive">Try both in your browser without connecting a synthesizer.</span></p>
+  <p>SiZhu is open-source firmware for the <span class="deviceName">M-VAVE FM-1</span> synthesizer. Follow one note from the keyboard through SiZhu’s synthesis engine to the speaker.</p>
  </div>
  <figure class="art" aria-label="Instrument selected for the example">
  @@art@@
@@ -39,103 +40,12 @@
   <div>
    <div class="kicker"><span>01</span> The key<a class="up interactive" href="#top">Contents ↑</a></div>
    <h2>A key starts a voice.</h2>
-   <p>In this example, the FM-1 maps the key to <b><span data-bind="pitch"></span> (MIDI <span data-bind="note"></span>)</b>. It sends a note-on event with that number and a velocity of 100 out of 127. Velocity sets how strongly the instrument plays.</p>
-   <p>Track 1 already knows which instrument to use. SiZhu gives the note a <b>voice</b>, a small set of values that remembers the pitch, playing strength and how far the sound has progressed. Four tracks share eight voices.</p>
+   <p>The FM-1 puts the piano’s black keys in the top row and the white keys in the bottom row. By default, the white keys start on F3 and the highlighted key plays A4. Press OCT+ once and that same key plays A5.</p>
+   <p>For <b><span data-bind="pitch"></span></b>, the FM-1 sends a <b>Note On</b> event with MIDI note number <span data-bind="note"></span> and a velocity of 100 out of 127. Velocity controls how strongly the instrument plays.</p>
+   <p>Track 1 uses the instrument you selected above. SiZhu assigns the note a <b>voice</b> to track its pitch, velocity and progress. Four tracks share eight voices, so up to eight notes can sound at once.</p>
   </div>
   <figure class="device">
-   <svg class="panel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 346" fill="none" stroke="#234a40" stroke-width="1.8">
-  <defs>
-    <style>
-      .panel text{stroke:none;fill:#234a40;font:9px Helvetica,Arial,sans-serif;text-anchor:middle}
-      .master .panel text{font-size:8px}
-      .play .panel text{font-size:10px}
-      .accent{fill:#b74a2d}
-    </style>
-    <g id="knob">
-      <circle cy="3.5" r="16.2" fill="#122e26"/>
-      <circle r="16.2" fill="#346357"/>
-      <circle cy="-.6" r="13" stroke="#598274" stroke-width=".85"/>
-    </g>
-    <path id="pointer" d="M0 -14.4v7" stroke="#fffaee" stroke-width="2.8" stroke-linecap="round"/>
-    <rect id="button" width="36" height="35" rx="6" fill="#fffaee"/>
-    <g id="white">
-      <rect width="28" height="48" rx="14" fill="#fffaee"/>
-      <path d="M14 11v15" stroke="#b1b69f" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g id="black">
-      <rect width="28" height="48" rx="14" fill="#234a40"/>
-      <path d="M14 11v15" stroke="#a8bba6" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g id="octave">
-      <use href="#white"/><use href="#white" x="34"/><use href="#white" x="68"/>
-      <use href="#white" x="102"/><use href="#white" x="136"/><use href="#white" x="170"/><use href="#white" x="204"/>
-      <use href="#black" x="17" y="-54"/><use href="#black" x="51" y="-54"/><use href="#black" x="85" y="-54"/>
-      <use href="#black" x="153" y="-54"/><use href="#black" x="187" y="-54"/>
-    </g>
-  </defs>
-  <rect x="4" y="11" width="592" height="332" rx="22" fill="#8fa99a"/>
-  <rect x="4" y="3" width="592" height="332" rx="22" fill="#e6e8d8"/>
-  <rect x="144" y="17" width="171" height="171" rx="15" fill="#234a40"/>
-  <g class="panelMaster">
-    <text x="45" y="24">MASTER</text><text x="105" y="24">SELECT</text>
-    <text x="45" y="89">PRESETS</text><text x="105" y="89">ALGORITHM</text>
-    <g transform="translate(45 49)"><use href="#knob"/><use href="#pointer" transform="rotate(-50)"/></g>
-    <g transform="translate(105 49)"><use href="#knob"/><use href="#pointer" transform="rotate(20)"/></g>
-    <g transform="translate(45 114)"><use href="#knob"/><use href="#pointer" transform="rotate(55)"/></g>
-    <g transform="translate(105 114)"><use href="#knob"/><use href="#pointer" transform="rotate(140)"/></g>
-  </g>
-  <g class="panelPlay">
-    <text x="362" y="24" class="accent">K1</text><text x="427" y="24">K2</text>
-    <text x="492" y="24">K3</text><text x="557" y="24">K4</text>
-    <path d="M338 62a25 25 0 1 1 48 0" stroke="#b74a2d" stroke-width="2.3" stroke-linecap="round"/>
-    <g transform="translate(362 56)">
-      <circle cy="3.5" r="16.2" fill="#122e26"/>
-      <circle r="16.2" fill="#f4ba62"/>
-      <circle cy="-.6" r="13" stroke="#ffe2a2" stroke-width=".85"/>
-      <path d="M0 -14.4v7" transform="rotate(34)" stroke-width="2.8" stroke-linecap="round"/>
-    </g>
-    <g transform="translate(427 56)"><use href="#knob"/><use href="#pointer" transform="rotate(-22)"/></g>
-    <g transform="translate(492 56)"><use href="#knob"/><use href="#pointer" transform="rotate(-120)"/></g>
-    <g transform="translate(557 56)"><use href="#knob"/><use href="#pointer" transform="rotate(78)"/></g>
-  </g>
-  <rect x="19" y="151" width="112" height="37" rx="9" fill="#b8c6b4"/>
-  <rect x="330" y="100" width="250" height="88" rx="10" fill="#b8c6b4"/>
-  <g stroke-width="1.3">
-    <g class="panelPlay" transform="translate(24 156)">
-      <rect width="49" height="25" rx="5" fill="#fffaee"/><text x="24" y="16">OCT−</text>
-      <rect x="53" width="49" height="25" rx="5" fill="#fffaee"/><text x="77" y="16">OCT+</text>
-    </g>
-    <g transform="translate(336 106)">
-      <use href="#button"/><text x="18" y="21">FX</text>
-      <use href="#button" x="40"/><text x="58" y="21">SCL</text>
-      <use href="#button" x="80"/><text x="98" y="21">ENV</text>
-      <use href="#button" x="120"/><text x="138" y="21">LFO</text>
-      <use href="#button" x="160"/><text x="178" y="21">EDIT</text>
-      <use href="#button" x="200"/><text x="218" y="21">GLO</text>
-    </g>
-    <g transform="translate(336 146)">
-      <use href="#button"/><text x="18" y="21">HOME</text>
-      <use href="#button" x="40"/><text x="58" y="21">SAVE</text>
-      <use href="#button" x="80"/><text x="98" y="21">ARP</text>
-      <use href="#button" x="120"/><text x="138" y="21">SEQ</text>
-      <rect x="160" width="36" height="35" rx="6" fill="#f4ba62"/>
-      <path d="M173 11v13l12-6.5Z" fill="#234a40" stroke="none"/>
-      <use href="#button" x="200"/><circle cx="218" cy="18" r="4" class="accent" stroke="none"/>
-    </g>
-    <rect x="17" y="202" width="566" height="120" rx="14" fill="#d1dbc9"/>
-    <use href="#octave" x="31" y="265"/><use href="#octave" x="269" y="265"/>
-    <use href="#white" x="507" y="265"/><use href="#white" x="541" y="265"/>
-    <use href="#black" x="524" y="211"/>
-  </g>
-<g style="stroke:none">
-<text x="229" y="52" id="displayInst" style="font: bold 23px Helvetica;fill:#f7ebce"></text>
-<text x="229" y="117" id="displayPitch" style="font: 64px Georgia;fill:#ffce83"></text>
-<text x="229" y="155" id="displayOct" style="font: 16px Menlo,monospace;fill:#d7e7d8"></text>
-</g><rect id="keyCap" x="337" y="265" width="28" height="48" rx="14" fill="#bd4c2a"/>
-<path d="M351 276v15" stroke="#f8e8ce" stroke-width="3" stroke-linecap="round"/>
-</svg>
-
-   <figcaption>FM-1 · <span data-bind="pitch"></span> key highlighted · <span id="octaveCaption"></span></figcaption>
+   @@keyboard@@
   </figure>
  </div>
  <div class="flow" aria-label="Path from a note event to sound">
@@ -151,7 +61,7 @@
  <h2>What gives the <span data-bind="lower"></span> its sound?</h2>
  <div class="pair lead">
   <p>The main vibration, or <b>fundamental</b>, repeats <b><span data-bind="frequency"></span> times a second</b> for <span data-bind="pitch"></span>. Each cycle takes <span data-bind="period"></span> ms. SiZhu steps through that cycle, calculating one sound level, or <b>sample</b>, at a time. Its position in the cycle is called phase.</p>
-  <p>Vibrations at multiples of the fundamental, called <b>harmonics</b>, change the shape of the wave. Noise and changes in strength give each instrument its character, or <b>timbre</b>. <span class="interactive">Switch instruments at the same pitch and listen to the start of the note.</span><span class="printOnly">A pluck, a bow stroke and a breath sound different even at the same pitch.</span></p>
+  <p>Vibrations at whole-number multiples of the fundamental are called <b>harmonics</b>. They add up to form a waveform. We recognize an instrument’s <b>timbre</b> by the relative strengths of its harmonics, how they change over time, the brief attack transient and any noise. <span class="interactive">Switch instruments at the same pitch and listen to the start of the note.</span><span class="printOnly">A pluck, a bow stroke and a breath sound different even at the same pitch.</span></p>
  </div>
  <figure class="synthesis">
   <div class="figtop"><strong><span data-bind="name"></span> · the first 10 milliseconds</strong><code data-bind="fn"></code></div>
@@ -280,6 +190,7 @@
   <div class="sr" id="hAnnounce" role="status"></div>
  </figure>
  <p class="labnote" id="hFinding"></p>
+ <p>Changing the relative phase of the harmonics shifts their peaks into or out of alignment. In a steady tone, if the amplitude of each harmonic stays the same, two very different-looking waveforms can sound almost identical.</p>
  <details>
   <summary>Why do all the harmonics together still sound a little different?</summary>
   <p>This is an experiment in <b>additive synthesis</b>. The page extracts narrow bands around integer multiples of the fundamental from two seconds of dry SiZhu audio. Each band behaves roughly like a sine wave with changing amplitude and phase. Each band can contain contributions from several parts of the model.</p>
@@ -381,12 +292,12 @@
 <figcaption>These are firmware control values. PIT shows the pitch offset entering the instrument model. AMP shows gain. FLT changes TONE. Play bypass removes the extra routing while keeping the instrument’s own playing technique.</figcaption></figure>
 <details><summary>How do rate and depth differ?</summary>
 <p>Rate sets how often the signal repeats. Depth sets how far the target moves. Choose amplitude, hold the rate steady and change depth. Then do the reverse. Sample and hold picks a random value for each cycle. Negative depth reverses the direction of pitch or tone changes.</p>
-<p>The envelope already shapes amplitude, so the additional ENV destinations here are PIT and FLT. ENV takes its ADSR settings from chapter 05. The instrument’s own VIB control adds string vibrato on guzheng and erhu, or breath vibrato on dizi, alongside the extra LFO.</p></details></section>
+<p>The envelope already shapes amplitude, so the additional ENV destinations here are PIT and FLT. ENV takes its ADSR settings from chapter 05. VIB controls the instrument model’s own vibrato. It simulates string vibrato on the guzheng and erhu, and breath vibrato on the dizi. Set modulation depth to zero, then move VIB to hear this effect on its own.</p></details></section>
 <section id="mixing" class="chapter lab study">
 <div class="kicker"><span>07</span> Polyphony, mixing and dynamics<a class="up interactive" href="#top">Contents ↑</a></div>
 <h2>How do several instruments share a sound?</h2>
 <div class="pair lead">
-<p>One key starts a <b>voice</b>. Sounding several at once is called <b>polyphony</b>. SiZhu shares eight voices across four tracks. Try all nine notes on these three tracks and see which note gives up its voice.</p>
+<p>One key starts a <b>voice</b>. Sounding several at once is called <b>polyphony</b>. SiZhu shares eight voices across four tracks. Select Nine notes to hear all three tracks and see which note gives up its voice.</p>
 <p><b>Mixing</b> adds the tracks together. Level sets how strongly each contributes. Pan distributes it between left and right. Solo a track, then add the others. Headphones help you hear where each instrument sits.</p></div>
 <figure class="labbox studio" id="bandBox">
 <div class="labhead"><strong>Three tracks <span id="voiceBudget" class="softText"></span></strong>
@@ -459,13 +370,13 @@
 <p class="reading" role="status" id="masterRead"></p>
 <figcaption>Both rows show the same 20 ms from the channel with the larger local peak. Input is above, output below. The dashed red lines mark digital full scale (0 dBFS). The two rows scale separately. Extra gain and hard clipping are teaching controls. Playback volume is reduced after processing in both modes.</figcaption></figure>
 <details><summary>Why can the ninth note silence another?</summary>
-<p>When the voice pool fills, SiZhu first looks for a released voice. For ordinary polyphonic chords with all keys held, it protects the lowest note on each track and looks for an older note among the others. This is called <b>voice stealing</b>.</p>
+<p>When all eight voices are busy, a new note takes over a voice from an earlier note. This is called <b>voice stealing</b>. SiZhu first looks for a note still ringing after key release. With all keys held in this example, it protects the lowest note on each track and replaces the oldest of the remaining notes.</p>
 <p>The demo runs the firmware’s voice allocator, track mixer and master output with track effects off. Extra gain before the master stage makes overload distortion easier to hear. The stereo limiter reduces both channels together when either one peaks.</p></details></section>
 <section id="fxTempo" class="chapter lab">
  <div class="kicker"><span>08</span> Tempo and effects<a class="up interactive" href="#top">Contents ↑</a></div>
  <h2>Same pitch, different timing and space</h2>
  <div class="pair lead">
-  <p><b>Tempo</b> sets when the sequencer triggers each note. Here it plays one quarter note per beat. Double the beats per minute (BPM) and the time between attacks halves.</p>
+  <p><b>Tempo</b> sets when the sequencer triggers each note. This example uses 4/4 time. Each quarter-note beat triggers one short note. Double the beats per minute (BPM) and the time between attacks halves.</p>
   <p>SiZhu sends part of the dry signal to its <b>effects</b> (FX) and mixes the wet return back in. A synchronized delay follows the beat. Reverb decays at its own pace.</p>
  </div>
  <figure class="labbox fxbox">
@@ -512,7 +423,7 @@
 <p>Delay time is set to an eighth note. At 120 BPM a beat lasts 500 ms and the first echo arrives 250 ms later. At 60 BPM it takes 500 ms. At both tempos the target pitch remains <span data-bind="frequency"></span> Hz.</p></div>
   <div>
 <h3>Listen past beat four</h3>
-<p>Compare dry sound, delay and reverb at one tempo. The dry notes end quickly. Delay produces distinct repeats. Reverb leaves a diffuse tail. Chorus adds a slightly delayed copy for a fuller sound.</p></div>
+<p>Compare dry sound, delay and reverb at one tempo. The dry notes end quickly. Delay produces distinct repeats. Reverb leaves a diffuse tail. Chorus uses a low-frequency oscillator (LFO) to slowly vary the delay of a copy of the sound. Small differences in timing and pitch between the copy and the original make the mix sound fuller.</p></div>
  </div>
  <details>
 <summary>Which parts come from the firmware?</summary>

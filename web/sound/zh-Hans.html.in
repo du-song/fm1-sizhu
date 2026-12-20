@@ -6,7 +6,8 @@
  <div class="intro">
   <div class="tutorial">合成器原理说明</div>
   <h1>一个音符<br>怎样变成<em>声音？</em></h1>
-  <p>同样是 A4，为什么古筝和二胡听起来不一样？<span class="interactive">先听古筝，再切换到二胡试试。</span>从 FM-1 的琴键到扬声器，看看丝竹怎样合成声音。</p>
+  <p>同样是 A4，为什么古筝和二胡听起来不一样？<span class="interactive">在下方切换乐器就能试听，无需连接设备。</span></p>
+  <p>丝竹（SiZhu）是 <span class="deviceName">M-VAVE FM-1</span> 合成器的开源固件。以它的民乐合成引擎为例，看看一个音符怎样从琴键传到扬声器。</p>
  </div>
  <figure class="art" aria-label="当前选中的乐器">
  @@art@@
@@ -39,102 +40,12 @@
   <div>
    <div class="kicker"><span>01</span> 琴键<a class="up interactive" href="#top">目录 ↑</a></div>
    <h2>按下琴键的那一刻</h2>
-   <p>你按下的琴键对应 <b><span data-bind="pitch"></span></b>，MIDI 音符编号<span class="gloss" lang="en">（MIDI note number）</span>为 <span data-bind="note"></span>。FM-1 发出一条起音消息<span class="gloss" lang="en">（Note On）</span>，告诉合成引擎<span class="gloss" lang="en">（synthesis engine）</span>要演奏哪个音、用多大<b>力度</b><span class="gloss" lang="en">（velocity）</span>。这里的力度为 100，最大值为 127。</p>
-   <p>第 1 轨已经选好了乐器。丝竹为这个音符分配一个<b>发声单元</b><span class="gloss" lang="en">（voice）</span>，记录音高<span class="gloss" lang="en">（pitch）</span>、力度和发声进度。四条音轨<span class="gloss" lang="en">（track）</span>共用八个发声单元，最多能同时演奏八个音。这就是八复音<span class="gloss" lang="en">（8-note polyphony）</span>。</p>
+   <p>FM-1 的上排按键对应钢琴黑键，下排对应白键。默认音区的第一个白键是 F3，图中标红的 A 键对应 A4。按一次 OCT+，同一个键就升高一个八度，变成 A5。</p>
+   <p>演奏 <b><span data-bind="pitch"></span></b> 时，FM-1 发出一条起音消息<span class="gloss" lang="en">（Note On）</span>。其中的 MIDI 音符编号<span class="gloss" lang="en">（MIDI note number）</span>为 <span data-bind="note"></span>，<b>力度</b><span class="gloss" lang="en">（velocity）</span>为 100，最大值为 127。</p>
+   <p>第 1 轨使用你在上方选中的乐器。丝竹为这个音符分配一个<b>发声单元</b><span class="gloss" lang="en">（voice）</span>，记录音高<span class="gloss" lang="en">（pitch）</span>、力度和发声进度。四条音轨<span class="gloss" lang="en">（track）</span>共用八个发声单元，最多能同时演奏八个音。这就是八复音<span class="gloss" lang="en">（8-note polyphony）</span>。</p>
   </div>
   <figure class="device">
-   <svg class="panel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 346" fill="none" stroke="#234a40" stroke-width="1.8">
-  <defs>
-    <style>
-      .panel text{stroke:none;fill:#234a40;font:9px Helvetica,Arial,sans-serif;text-anchor:middle}
-      .master .panel text{font-size:8px}
-      .play .panel text{font-size:10px}
-      .accent{fill:#b74a2d}
-    </style>
-    <g id="knob">
-      <circle cy="3.5" r="16.2" fill="#122e26"/>
-      <circle r="16.2" fill="#346357"/>
-      <circle cy="-.6" r="13" stroke="#598274" stroke-width=".85"/>
-    </g>
-    <path id="pointer" d="M0 -14.4v7" stroke="#fffaee" stroke-width="2.8" stroke-linecap="round"/>
-    <rect id="button" width="36" height="35" rx="6" fill="#fffaee"/>
-    <g id="white">
-      <rect width="28" height="48" rx="14" fill="#fffaee"/>
-      <path d="M14 11v15" stroke="#b1b69f" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g id="black">
-      <rect width="28" height="48" rx="14" fill="#234a40"/>
-      <path d="M14 11v15" stroke="#a8bba6" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g id="octave">
-      <use href="#white"/><use href="#white" x="34"/><use href="#white" x="68"/>
-      <use href="#white" x="102"/><use href="#white" x="136"/><use href="#white" x="170"/><use href="#white" x="204"/>
-      <use href="#black" x="17" y="-54"/><use href="#black" x="51" y="-54"/><use href="#black" x="85" y="-54"/>
-      <use href="#black" x="153" y="-54"/><use href="#black" x="187" y="-54"/>
-    </g>
-  </defs>
-  <rect x="4" y="11" width="592" height="332" rx="22" fill="#8fa99a"/>
-  <rect x="4" y="3" width="592" height="332" rx="22" fill="#e6e8d8"/>
-  <rect x="144" y="17" width="171" height="171" rx="15" fill="#234a40"/>
-  <g class="panelMaster">
-    <text x="45" y="24">MASTER</text><text x="105" y="24">SELECT</text>
-    <text x="45" y="89">PRESETS</text><text x="105" y="89">ALGORITHM</text>
-    <g transform="translate(45 49)"><use href="#knob"/><use href="#pointer" transform="rotate(-50)"/></g>
-    <g transform="translate(105 49)"><use href="#knob"/><use href="#pointer" transform="rotate(20)"/></g>
-    <g transform="translate(45 114)"><use href="#knob"/><use href="#pointer" transform="rotate(55)"/></g>
-    <g transform="translate(105 114)"><use href="#knob"/><use href="#pointer" transform="rotate(140)"/></g>
-  </g>
-  <g class="panelPlay">
-    <text x="362" y="24" class="accent">K1</text><text x="427" y="24">K2</text>
-    <text x="492" y="24">K3</text><text x="557" y="24">K4</text>
-    <path d="M338 62a25 25 0 1 1 48 0" stroke="#b74a2d" stroke-width="2.3" stroke-linecap="round"/>
-    <g transform="translate(362 56)">
-      <circle cy="3.5" r="16.2" fill="#122e26"/>
-      <circle r="16.2" fill="#f4ba62"/>
-      <circle cy="-.6" r="13" stroke="#ffe2a2" stroke-width=".85"/>
-      <path d="M0 -14.4v7" transform="rotate(34)" stroke-width="2.8" stroke-linecap="round"/>
-    </g>
-    <g transform="translate(427 56)"><use href="#knob"/><use href="#pointer" transform="rotate(-22)"/></g>
-    <g transform="translate(492 56)"><use href="#knob"/><use href="#pointer" transform="rotate(-120)"/></g>
-    <g transform="translate(557 56)"><use href="#knob"/><use href="#pointer" transform="rotate(78)"/></g>
-  </g>
-  <rect x="19" y="151" width="112" height="37" rx="9" fill="#b8c6b4"/>
-  <rect x="330" y="100" width="250" height="88" rx="10" fill="#b8c6b4"/>
-  <g stroke-width="1.3">
-    <g class="panelPlay" transform="translate(24 156)">
-      <rect width="49" height="25" rx="5" fill="#fffaee"/><text x="24" y="16">OCT−</text>
-      <rect x="53" width="49" height="25" rx="5" fill="#fffaee"/><text x="77" y="16">OCT+</text>
-    </g>
-    <g transform="translate(336 106)">
-      <use href="#button"/><text x="18" y="21">FX</text>
-      <use href="#button" x="40"/><text x="58" y="21">SCL</text>
-      <use href="#button" x="80"/><text x="98" y="21">ENV</text>
-      <use href="#button" x="120"/><text x="138" y="21">LFO</text>
-      <use href="#button" x="160"/><text x="178" y="21">EDIT</text>
-      <use href="#button" x="200"/><text x="218" y="21">GLO</text>
-    </g>
-    <g transform="translate(336 146)">
-      <use href="#button"/><text x="18" y="21">HOME</text>
-      <use href="#button" x="40"/><text x="58" y="21">SAVE</text>
-      <use href="#button" x="80"/><text x="98" y="21">ARP</text>
-      <use href="#button" x="120"/><text x="138" y="21">SEQ</text>
-      <rect x="160" width="36" height="35" rx="6" fill="#f4ba62"/>
-      <path d="M173 11v13l12-6.5Z" fill="#234a40" stroke="none"/>
-      <use href="#button" x="200"/><circle cx="218" cy="18" r="4" class="accent" stroke="none"/>
-    </g>
-    <rect x="17" y="202" width="566" height="120" rx="14" fill="#d1dbc9"/>
-    <use href="#octave" x="31" y="265"/><use href="#octave" x="269" y="265"/>
-    <use href="#white" x="507" y="265"/><use href="#white" x="541" y="265"/>
-    <use href="#black" x="524" y="211"/>
-  </g>
-<g style="stroke:none">
-<text x="229" y="52" id="displayInst" style="font: 600 28px &quot;PingFang SC&quot;,sans-serif;fill:#f7ebce"></text>
-<text x="229" y="117" id="displayPitch" style="font: 64px Georgia;fill:#ffce83"></text>
-<text x="229" y="155" id="displayOct" style="font: 16px Menlo,monospace;fill:#d7e7d8"></text>
-</g><rect id="keyCap" x="337" y="265" width="28" height="48" rx="14" fill="#bd4c2a"/>
-<path d="M351 276v15" stroke="#f8e8ce" stroke-width="3" stroke-linecap="round"/>
-</svg>
-   <figcaption>FM-1 · 图中标出了 <span data-bind="pitch"></span> 键 · <span id="octaveCaption"></span></figcaption>
+   @@keyboard@@
   </figure>
  </div>
  <div class="flow" aria-label="从起音消息到听见声音的四个步骤">
@@ -150,7 +61,7 @@
  <h2><span data-bind="lower"></span>的音色从哪儿来？</h2>
  <div class="pair lead">
   <p>以 <span data-bind="pitch"></span> 为例，<b>基音</b><span class="gloss" lang="en">（fundamental tone）</span>每秒振动 <b><span data-bind="frequency"></span> 次</b>，每个周期<span class="gloss" lang="en">（period）</span>约为 <span data-bind="period"></span> 毫秒。丝竹一步步算出各个时刻的信号值，也就是<b>采样值</b><span class="gloss" lang="en">（sample）</span>。<b>相位</b><span class="gloss" lang="en">（phase）</span>表示当前走到了周期中的哪个位置。</p>
-  <p>基音的频率叫作基频<span class="gloss" lang="en">（fundamental frequency）</span>。频率是基频整数倍的振动叫作<b>谐波</b><span class="gloss" lang="en">（harmonics）</span>。谐波叠加后改变了波形<span class="gloss" lang="en">（waveform）</span>，再加上噪声<span class="gloss" lang="en">（noise）</span>和强弱变化，就形成了独特的<b>音色</b><span class="gloss" lang="en">（timbre）</span>。<span class="interactive">保持音高不变，切换乐器，仔细听起音<span class="gloss" lang="en">（attack）</span>的差别。</span><span class="printOnly">音高相同时，拨弦、拉弓和吹奏的起音<span class="gloss" lang="en">（attack）</span>也各不相同。</span></p>
+  <p>基音的频率叫作基频<span class="gloss" lang="en">（fundamental frequency）</span>。频率是基频整数倍的振动叫作<b>谐波</b><span class="gloss" lang="en">（harmonics）</span>。谐波叠加成波形<span class="gloss" lang="en">（waveform）</span>。各次谐波的相对强弱以及它们随时间的变化，都会影响<b>音色</b><span class="gloss" lang="en">（timbre）</span>。起音瞬态<span class="gloss" lang="en">（attack transient）</span>和噪声<span class="gloss" lang="en">（noise）</span>也是辨别乐器的重要线索。<span class="interactive">保持音高不变，切换乐器，仔细听起音<span class="gloss" lang="en">（attack）</span>的差别。</span><span class="printOnly">音高相同时，拨弦、拉弓和吹奏的起音<span class="gloss" lang="en">（attack）</span>也各不相同。</span></p>
  </div>
  <figure class="synthesis">
   <div class="figtop"><strong><span data-bind="name"></span> · 起音的前 10 毫秒</strong><code data-bind="fn"></code></div>
@@ -279,6 +190,7 @@
   <div class="sr" id="hAnnounce" role="status"></div>
  </figure>
  <p class="labnote" id="hFinding"></p>
+ <p>改变各次谐波的相对相位<span class="gloss" lang="en">（relative phase）</span>，会让波峰错开或重合。对于持续稳定的音，如果各次谐波的振幅不变，即使叠加后的波形看起来很不同，听起来也可能几乎一样。</p>
  <details>
   <summary>为什么全部开启，仍然和原声有差别？</summary>
   <p>这里用<b>加法合成</b><span class="gloss" lang="en">（additive synthesis）</span>做听觉实验。网页从丝竹的两秒干声中，围绕基频的各个整数倍提取窄带分量<span class="gloss" lang="en">（narrowband components）</span>。它们的振幅和相位<span class="gloss" lang="en">（phase）</span>会随时间变化。每条分量近似一条不断变化的正弦波，不等同于固件内部的一路振荡器。</p>
@@ -356,7 +268,7 @@
 <figcaption>上图是频率响应<span class="gloss" lang="en">（frequency response）</span>。下图虚线为干声，实线为滤波结果。下图使用同一纵轴比例。这个二阶滤波器（biquad filter）由网页加在丝竹干声之后。丝竹合成引擎的 TONE 按乐器模型改变音色，与这里的截止频率和 Q 有不同含义。</figcaption></figure>
 <div class="minititle" id="routing">
 <h3>让另一个信号替你拧旋钮</h3>
-<p><b>调制</b><span class="gloss" lang="en">（modulation）</span>让一个信号控制另一个参数。<b>低频振荡器</b><span class="gloss" lang="en">（low-frequency oscillator，LFO）</span>反复起伏。把它送到音高会产生<b>颤音</b><span class="gloss" lang="en">（vibrato）</span>，送到振幅会产生<b>震音</b><span class="gloss" lang="en">（tremolo）</span>。切换到包络作为来源，听听随一次按键展开的变化。</p></div>
+<p><b>调制</b><span class="gloss" lang="en">（modulation）</span>让一个信号控制另一个参数。<b>低频振荡器</b><span class="gloss" lang="en">（low-frequency oscillator，LFO）</span>反复起伏。用它调制音高，声音就会忽高忽低，产生<b>音高颤动</b><span class="gloss" lang="en">（vibrato）</span>。用它调制振幅，声音就会忽强忽弱，产生<b>音量颤动</b><span class="gloss" lang="en">（tremolo）</span>。切换到包络作为来源，听听随一次按键展开的变化。</p></div>
 <figure class="labbox studio" id="modBox">
 <div class="labhead"><strong><span data-bind="name"></span> · <span data-bind="pitch"></span> <span class="softText">丝竹调制路径</span></strong>
 <div class="labactions">
@@ -374,18 +286,18 @@
 <div class="fader">
 <label for="depth">深度 · PIT<output for="depth" id="depthVal">8</output></label><input type="range" min="-64" max="63" value="8" step="1" id="depth"></div>
 <div class="fader">
-<label for="vib">乐器揉弦 · VIB<output for="vib" id="vibVal">0</output></label><input type="range" min="0" max="127" value="0" step="1" id="vib"></div></div>
+<label for="vib">音高颤动 · VIB<output for="vib" id="vibVal">0</output></label><input type="range" min="0" max="127" value="0" step="1" id="vib"></div></div>
 <canvas class="experiment tall" id="modPlot" role="img" aria-label="控制源、目标参数和最终声音在同一时间轴上的变化"></canvas>
 <p class="reading" role="status" id="modRead"></p>
 <figcaption>图中读取固件的控制值。PIT 显示送入乐器模型的音高偏移，AMP 显示实际增益，FLT 改变模型的 TONE。对照按钮只移除额外的调制路径，保留乐器自身的演奏参数。</figcaption></figure>
 <details><summary>速率和深度有什么区别？</summary>
 <p>速率（rate）决定一秒内起伏几次，深度（depth）决定偏移多大。试试把目标切到振幅，先固定速率改变深度，再固定深度改变速率。波形菜单中的采样保持<span class="gloss" lang="en">（sample and hold，S&H）</span>会随机取值，并保持到下一周期。负深度会反转音高或音色的变化方向。</p>
-<p>丝竹的 ENV 默认就控制振幅，因此选择 ENV 后，这里只提供额外的 PIT、FLT 两个目标。ENV 使用第 05 章的四个包络参数。乐器的 VIB 控制古筝和二胡的揉弦<span class="gloss" lang="en">（vibrato）</span>，以及竹笛的气震音<span class="gloss" lang="en">（breath vibrato）</span>。这些变化可能与图中额外的 LFO 同时发生。</p></details></section>
+<p>丝竹的 ENV 默认就控制振幅，因此选择 ENV 后，这里只提供额外的 PIT、FLT 两个目标。ENV 使用第 05 章的四个包络参数。VIB 控制乐器模型自身的音高颤动。古筝和二胡模拟揉弦<span class="gloss" lang="en">（string vibrato）</span>，竹笛模拟气震音<span class="gloss" lang="en">（breath vibrato）</span>。把上方的调制深度调到零，再拖动 VIB，就能单独听到这种变化。</p></details></section>
 <section id="mixing" class="chapter lab study">
 <div class="kicker"><span>07</span> 复音、混音与动态范围<a class="up interactive" href="#top">目录 ↑</a></div>
 <h2>几件乐器合奏时，波形怎样相加？</h2>
 <div class="pair lead">
-<p>一次按键会占用一个<b>声部</b><span class="gloss" lang="en">（voice）</span>。能同时发出多个音叫作<b>复音</b><span class="gloss" lang="en">（polyphony）</span>。丝竹四轨共享八个声部。这里用三轨，每轨可以选择三个音，试着按满九个，看看哪个音让出了位置。</p>
+<p>一次按键会占用一个<b>发声单元</b><span class="gloss" lang="en">（voice）</span>。能同时发出多个音叫作<b>复音</b><span class="gloss" lang="en">（polyphony）</span>。四条音轨共用八个发声单元。这里用三轨，每轨可以选择三个音。点「九音测试」，看看哪个音让出了发声单元。</p>
 <p><b>混音</b><span class="gloss" lang="en">（mixing）</span>把各轨信号加到一起。<b>电平</b><span class="gloss" lang="en">（level）</span>决定这一轨有多强，<b>声像</b><span class="gloss" lang="en">（pan）</span>决定左右声道各分到多少。先独听<span class="gloss" lang="en">（solo）</span>一轨，再加入其他乐器。戴耳机更容易听出左右位置。</p></div>
 <figure class="labbox studio" id="bandBox">
 <div class="labhead"><strong>三轨合奏 <span id="voiceBudget" class="softText"></span></strong>
@@ -435,7 +347,7 @@
 <label for="pan2">声像 · PAN<output for="pan2" id="pan2Val">0</output></label><input type="range" min="-64" max="63" value="0" step="1" id="pan2"></div></div></div>
 <canvas class="experiment stereo" id="stereo" role="img" aria-label="左右声道的合奏波形，使用相同的振幅比例"></canvas>
 <p class="reading" role="status" id="bandRead"></p>
-<figcaption>每轨的三个按钮可切换单音<span class="gloss" lang="en">（single note）</span>或和弦<span class="gloss" lang="en">（chord）</span>。被划掉的音已让出声部。每次按从上到下、从左到右的次序触发，全部音同时开始，1.28 秒后松键。上方 A4 / A5 决定合奏的音区，单件乐器选择不改变这三轨。</figcaption></figure>
+<figcaption>每轨的三个按钮可切换单音<span class="gloss" lang="en">（single note）</span>或和弦<span class="gloss" lang="en">（chord）</span>。被划掉的音已让出发声单元。每次按从上到下、从左到右的次序触发，全部音同时开始，1.28 秒后松键。上方 A4 / A5 决定合奏的音区，单件乐器选择不改变这三轨。</figcaption></figure>
 <div class="minititle" id="mastering">
 <h3>合奏声太大，波峰会怎样？</h3>
 <p><b>动态范围</b><span class="gloss" lang="en">（dynamic range）</span>描述可用的最弱与最强电平之间的跨度。提高增益，信号峰值<span class="gloss" lang="en">（peak level）</span>就会逼近数字上限。<b>硬削波</b><span class="gloss" lang="en">（hard clipping）</span>直接截平越界的波峰。丝竹先用<b>限幅器</b><span class="gloss" lang="en">（limiter）</span>压低峰值，再用<b>软削波</b><span class="gloss" lang="en">（soft clipping）</span>让波峰平滑地弯下来。</p></div>
@@ -458,13 +370,13 @@
 <p class="reading" role="status" id="masterRead"></p>
 <figcaption>自动选取这 20 毫秒内峰值较高的声道。上图显示输入，下图显示同一段输出。红色虚线表示<b>数字满刻度</b><span class="gloss" lang="en">（full scale，0 dBFS）</span>。两行纵轴分别缩放，便于看清截平的波峰。增益滑杆与硬削波是教学对照。两种试听均在处理后降低播放音量。</figcaption></figure>
 <details><summary>为什么第九个音会让其他音消失？</summary>
-<p>声部用尽时，固件会先寻找已经松键的声部。普通复音和弦中，如果所有琴键都按住，固件会优先保留每轨最低音，寻找其他较早触发的音替换。这叫<b>声部抢占</b><span class="gloss" lang="en">（voice stealing）</span>。</p>
-<p>这里直接调用固件的声部分配<span class="gloss" lang="en">（voice allocation）</span>、音轨混合和主输出函数。为便于对比，各轨关闭音轨效果。额外增益加在主输出处理之前，便于听清过载<span class="gloss" lang="en">（overload）</span>产生的失真<span class="gloss" lang="en">（distortion）</span>。限幅器把左右声道关联起来，任一声道出现大峰值时，两边都会一起降增益。</p></details></section>
+<p>八个发声单元都被占用时，新音需要接替一个旧音。这叫<b>发声单元抢占</b><span class="gloss" lang="en">（voice stealing）</span>。丝竹会优先替换已经松键、尾音还没结束的音。在这组合奏中，如果所有琴键都按住，丝竹会保留每轨的最低音，再替换其余音中最早触发的那个。</p>
+<p>这里直接调用固件的发声单元分配<span class="gloss" lang="en">（voice allocation）</span>、音轨混合和主输出函数。为便于对比，各轨关闭音轨效果。额外增益加在主输出处理之前，便于听清过载<span class="gloss" lang="en">（overload）</span>产生的失真<span class="gloss" lang="en">（distortion）</span>。限幅器把左右声道关联起来，任一声道出现大峰值时，两边都会一起降增益。</p></details></section>
 <section id="fxTempo" class="chapter lab">
  <div class="kicker"><span>08</span> 速度与效果<a class="up interactive" href="#top">目录 ↑</a></div>
- <h2>音高不变，节奏和空间变了</h2>
+ <h2>音高不变，速度和空间变了</h2>
  <div class="pair lead">
-  <p><b>速度</b><span class="gloss" lang="en">（tempo）</span>决定音序器<span class="gloss" lang="en">（sequencer）</span>何时触发下一个音。这里每拍弹一次，一拍是一个四分音符<span class="gloss" lang="en">（quarter note）</span>。每分钟的拍数<span class="gloss" lang="en">（beats per minute，BPM）</span>翻倍，两次起音的间隔就减半。</p>
+  <p><b>速度</b><span class="gloss" lang="en">（tempo）</span>决定音序器<span class="gloss" lang="en">（sequencer）</span>何时触发下一个音。这里采用 4/4 拍，以四分音符<span class="gloss" lang="en">（quarter note）</span>为一拍，每拍触发一个短音。每分钟的拍数<span class="gloss" lang="en">（beats per minute，BPM）</span>翻倍，两次起音的间隔就减半。</p>
   <p><b>效果器</b><span class="gloss" lang="en">（effects，FX）</span>处理合成后的声音。丝竹把一部分干声送到效果器，得到湿声<span class="gloss" lang="en">（wet signal）</span>，再把两者混合。同步回声<span class="gloss" lang="en">（tempo-synced delay）</span>会跟着拍速改变间隔，混响<span class="gloss" lang="en">（reverb）</span>则按自己的速度衰减。</p>
  </div>
  <figure class="labbox fxbox">
@@ -511,7 +423,7 @@
 <p>回声的延迟时间<span class="gloss" lang="en">（delay time）</span>设为八分音符<span class="gloss" lang="en">（eighth note）</span>。120 BPM 时每拍 500 毫秒，第一声回声在 250 毫秒后出现。改成 60 BPM，它就要等 500 毫秒。两种拍速下，每个短音的目标音高都是 <span data-bind="frequency"></span> Hz。</p></div>
   <div>
 <h3>再听第四拍之后</h3>
-<p>在相同拍速下，对比干声、回声和混响。干声很快结束，回声能数出一次次重复，混响的尾音<span class="gloss" lang="en">（reverb tail）</span>则逐渐散去。合唱<span class="gloss" lang="en">（chorus）</span>把稍有延迟的副本混入原声，让一个音听起来更厚。</p></div>
+<p>在相同拍速下，对比干声、回声和混响。干声很快结束，回声能数出一次次重复，混响的尾音<span class="gloss" lang="en">（reverb tail）</span>则逐渐散去。合唱<span class="gloss" lang="en">（chorus）</span>用低频振荡器（LFO）缓慢改变副本的延迟时间。副本和原声之间有了细微的时间差和音高差，混在一起听起来就更厚实。</p></div>
  </div>
  <details>
 <summary>哪些声音来自丝竹固件？</summary>

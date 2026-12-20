@@ -39,6 +39,8 @@ module.exports = async function soundGuide(browser, base) {
       await page.click('[data-slot="'+slot+'"]');
       for(const note of [81,69]){
         await page.click('[data-note="'+note+'"]');
+        assert.equal(await page.innerText('.pitchInfo strong'),note===69?'A4 · 440 Hz':'A5 · 880 Hz');
+        assert.equal(await page.getAttribute('#ledger','visibility'),note===81?'visible':'hidden');
         await play('#hear');
         assert.equal(await page.evaluate(()=>window.lastAudio.length),88200);
         assert.match(await page.innerText('#hCount'),note===69?/\/ 50/:/\/ 25/);

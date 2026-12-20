@@ -50,6 +50,7 @@ def files(template, shared, table, target, asset, urls):
 
     asset('soundTC', convert(js).encode(), 'js')
     art = (sound / 'instruments.svg').read_text()
+    keyboard = (sound / 'keyboard.html.in').read_text().strip()
     traces = (sound / 'traces.json').read_text()
     assert '<' not in traces
     alternates = {lang: prefix + '/sound/' for lang, prefix in shared['languages'].items()}
@@ -73,7 +74,7 @@ def files(template, shared, table, target, asset, urls):
         article = (sound / ('en.html.in' if lang == 'en' else 'zh-Hans.html.in')).read_text()
         if lang == 'zh-Hant':
             article = convert(article)
-        article = article.replace('@@art@@', art)
+        article = article.replace('@@art@@', art).replace('@@keyboard@@', keyboard)
         script_url = urls['soundTC' if lang == 'zh-Hant' else 'sound']
         article += f'<script id="sounds" type="application/json">{traces}</script>\n'
         article += f'<script defer data-engine="{urls["soundEngine"]}" src="{script_url}"></script>'
