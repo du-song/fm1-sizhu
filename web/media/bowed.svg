@@ -1,28 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 162">
-<defs>
-<linearGradient id="wood" x2=".22" y2="1"><stop stop-color="#512e25"/><stop offset=".38" stop-color="#af603a"/><stop offset=".62" stop-color="#703326"/><stop offset="1" stop-color="#391f1c"/></linearGradient>
-<linearGradient id="silk" x2=".85" y2=".45"><stop stop-color="#c88b49"/><stop offset=".44" stop-color="#f9dda2"/><stop offset="1" stop-color="#db9f58"/></linearGradient>
-<pattern id="grain" width="9" height="14" patternUnits="userSpaceOnUse"><path d="M0 0q2 7 0 14M3 0v14M5 0q-1 7 0 14M8 0v14" fill="none" stroke="#8b4a28" stroke-width=".5" opacity=".3"/></pattern>
-</defs>
-<ellipse cx="146" cy="143" rx="91" ry="6" fill="#533c25" opacity=".08"/>
-<g stroke-linejoin="round" stroke-linecap="round" stroke="#472d21" stroke-width="1.2">
-<g transform="translate(104 106) rotate(59)">
-<path d="M-4-179l7-7 3 4-5 13 2 175-6 3Z" fill="url(#wood)"/>
-<path d="M-4-178l5 1M-4-154h5M-4-124h5M-3-98h5" stroke="#edc289"/>
-<path d="M-5-162h20v-3l15-1v8l-15-1v-2H-5ZM-5-137h22v-3l14-1v8l-14-1v-2H-5Z" fill="url(#wood)"/>
-<path d="M16-165v6m3-6v6m9-7v8m-10 18v6m3-6v6m8-7v8" stroke="#efc075"/>
-<path d="M-17-2l25-14 22 6 9 44-33 22-22-10Z" fill="url(#wood)"/>
-<path d="M-17 0L9-16l21 5 5 7L9-8-15 7zM-13 21l24-14 23 6 1 5-24-6-24 14Z" fill="#351f1d"/>
-<path d="M-16 32L8 17l25 6 4 22-22 15-25-5Z" fill="#c49c63"/>
-<path id="skin" d="M-12 33L8 21l22 5 3 17-19 13-21-5Z" fill="#51332a"/>
-<use href="#skin" fill="url(#grain)"/>
-<path d="M-11 51l20 7m-24-38l28-16 20 5" fill="none" stroke="#e7af60"/>
-<path d="M4 38h10v4H4z" fill="#fae8ac"/>
-<path d="M-3-159L0-99 8 39 12 57M1-136L2-99 10 39 14 57" stroke="#fff6cd" stroke-width=".8"/>
-
-</g>
-<path d="M31 47Q132 77 260 125L272 121" stroke="#764023" fill="none" stroke-width="3"/>
-<path d="M31 47l3 9 226 73 12-8" stroke="#bc8b50" fill="none"/>
-<path d="M34 54l223 73" stroke="#fff7df" stroke-width="2"/>
-<path d="M32 47l19 6" stroke="#412a22" stroke-width="5"/></g>
+ <title>二胡</title>
+ <desc>六角琴筒前蒙琴皮，两弦从弦轴的细端经过千斤、琴码，固定在琴托前端。弓毛穿在两弦之间。</desc>
+ <defs>
+  <linearGradient id="neck">
+   <stop stop-color="#301e19"/><stop offset=".19" stop-color="#643123"/><stop offset=".38" stop-color="#954f2e"/><stop offset=".68" stop-color="#512920"/><stop offset="1" stop-color="#2b1916"/>
+  </linearGradient>
+  <linearGradient id="rose" x2=".14" y2="1">
+   <stop stop-color="#422118"/><stop offset=".24" stop-color="#8e4127"/><stop offset=".4" stop-color="#bd7650"/><stop offset=".61" stop-color="#8b4028"/><stop offset="1" stop-color="#3f2019"/>
+  </linearGradient>
+  <radialGradient id="skin" cx=".35" cy=".28" r=".85">
+   <stop stop-color="#deb06c"/><stop offset=".67" stop-color="#925b33"/><stop offset="1" stop-color="#684327"/>
+  </radialGradient>
+  <pattern id="scales" width="2.35" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+   <path d="M.05 0H2.3L1.68 .82H.64ZM.05 2H2.3L1.68 1.18H.64ZM0 .24L.43 1 0 1.76ZM2.35 .24L1.93 1 2.35 1.76Z" fill="#402621" opacity=".83"/>
+  </pattern>
+  <path id="face" d="M-5.55-11.05L5.55-10.15 11.1.45 5.55 11.05 -5.55 10.15 -11.1-.45Z"/>
+  <g id="peg" transform="rotate(-16)" stroke-width=".47">
+   <path d="M-7.7-.62L3-1.05Q7-1.25 12-1.97L14-1.9Q14.65 0 14 1.9L12 1.97Q7 1.25 3 1.05L-7.7 .62Q-8.25 0-7.7-.62Z" fill="url(#rose)"/>
+   <path d="M3.6-.48L12-1.24M5 .28L12 .5" fill="none" stroke="#e2a35e" stroke-width=".32"/>
+   <path d="M12.2-1.9V1.9" stroke-width=".72" stroke="#edc780"/>
+   <path d="M-6.3-.7V.82M-5.6-.7V.85M-4.9-.77V.84" stroke="#ce9657"/>
+  </g>
+  <path id="inside" d="M-.9-110.4L1-62L-2.45-.5 -1 12.4"/>
+  <path id="outside" d="M-.15-97.6L1.85-61.4L-.5-.35 .25 12.4"/>
+  <path id="bowhair" transform="rotate(-15 -1 -11.7)" d="M-76-17.33L91-4.8"/>
+ </defs>
+ <ellipse cx="147" cy="151" rx="35" ry="2.4" opacity=".12" fill="#653521"/>
+ <g transform="translate(139 135) rotate(3)" stroke="#381f19" stroke-linejoin="round" stroke-linecap="round" stroke-width=".65">
+  <!-- The hexagonal face is transverse to the axis of the resonator. -->
+  <path d="M-5 9L10 4L21 4.9L22 9.4L6.4 14.85L-6.35 13.8Z" fill="#3c211c"/>
+  <path d="M5 10L20.2 5L22 9.4L6.4 14.85Z" fill="url(#rose)"/>
+  <path d="M-6.35 13.8L-5.5 10.05L5.55 10.9L6.4 14.85Z" fill="url(#neck)"/>
+  <use href="#face" transform="translate(15 -5)" fill="#391e19"/>
+  <path d="M-5.55-11.05L9.45-16.05L20.55-15.15L5.55-10.15Z" fill="#79422b"/>
+  <path d="M5.55-10.15L20.55-15.15L26.1-4.55L11.1.45Z" fill="url(#rose)"/>
+  <path d="M11.1.45L26.1-4.55L20.55 6.05L5.55 11.05Z" fill="#57261d"/>
+  <path d="M6-10.2L20.3-14.95M11.1.32L25.8-4.6" stroke="#e9a962" stroke-width=".42"/>
+  <path d="M6.9-15.2L18.2-14.3L23.7-3.8L18.2 6.8M8.6-15.75L19.6-14.8L25.1-4.2L19.6 6.4" fill="none" stroke="#47221b" stroke-width=".9"/>
+  <path d="M-5.55-11.05L-3.6-11.7L7.6-10.8L13.15-.2L7.6 10.4L5.55 11.05" fill="#c69552"/>
+  <use href="#face" fill="#d9ad6c"/>
+  <use href="#face" transform="scale(.94)" fill="url(#skin)" stroke-width=".42"/>
+  <use href="#face" transform="scale(.94)" fill="url(#scales)" stroke="none"/>
+  <path d="M-4.6 1.5L3.5 2 2.3 7.2 -3.3 6.8Z" fill="#271e1c" stroke-width=".4"/>
+  <path d="M-1.3 10.6L.9 10.8L.85 13.3L-1.4 13.1Z" fill="#2a1814"/>
+  <ellipse rx="2.24" ry="2.17" fill="#d38c43" stroke-width=".42"/>
+  <path d="M-3.14.21L-2.3-1.32H.53L.9.87L-2.1 1.21Z" fill="#ffdc8a" stroke-width=".45"/>
+  <!-- Neck passes through the barrel near its front. Both peg grips face the back. -->
+  <path d="M3.5-12.1L3.15-113.2C3-121 6.6-126.1 12.3-127.6L14.1-124.4C8.3-122.5 7.25-118.2 7.25-113.1L7.1-13Q5.9-11.5 3.5-12.1Z" fill="url(#neck)"/>
+  <path d="M4.35-14L4.05-112Q3.65-124 12.4-126.6" stroke="#d79759" stroke-width=".36" fill="none"/>
+  <path d="M11.2-127.3L12.4-124M12.75-128L14-124.2" stroke="#e7bc72" stroke-width=".8"/>
+  <path d="M13-128.1Q16.5-128.9 16.3-124.8L14.1-123.9Z" fill="#f4dda7"/>
+  <use href="#peg" x="5.1" y="-112"/>
+  <use href="#peg" x="5.1" y="-99"/>
+  <path d="M3.25-113.6L7.1-114.5V-110L3.25-109.4ZM3.3-100.65L7.2-101.6V-97L3.3-96.4Z" fill="url(#neck)" stroke-width=".35"/>
+  <path d="M3.1-106L7.2-106.9M3.1-104.8L7.2-105.7M3.3-93L7.2-93.9" stroke="#e8b572" stroke-width=".5"/>
+  <!-- The far string, hair, near string and bamboo stick overlap in that order. -->
+  <g fill="none">
+   <use href="#inside" stroke="#4a2a18" stroke-width=".87"/>
+   <use href="#inside" stroke="#f5d79c" stroke-width=".37"/>
+   <use href="#bowhair" stroke="#92643b" stroke-width="1.89"/>
+   <use href="#bowhair" stroke="#ffebbc" stroke-width="1.17"/>
+   <use href="#outside" stroke="#341e16" stroke-width=".96"/>
+   <use href="#outside" stroke="#ffe8b5" stroke-width=".42"/>
+   <g transform="rotate(-15 -1 -11.7)">
+   <path d="M-76-17.3L-77.6-13.2Q-1-8.7 80-.1Q90 .9 91-4.8" stroke="#4c281d" stroke-width="1.85"/>
+   <path d="M-54-12Q4-8.3 81-.35Q89 .5 90.75-4.8" stroke="#ae592c" stroke-width="1.02"/>
+   <path d="M-81.8-13.5L-60-12.2" stroke="#2e1e19" stroke-width="2.8"/>
+   <path d="M-81.5-14.8L-81.8-12.5M-77-14.5L-77.2-12.2M-61.6-13.5L-61.8-11M-60.5-13.4L-60.7-11M72-2L71.85-.3" stroke="#e7b36a" stroke-width=".85"/>
+   <path d="M-76.7-17.3L-68-16.65M88-5L91-4.8" stroke="#38221d" stroke-width="2"/>
+   </g>
+  </g>
+  <path d="M3.3-64L.7-62.35L.9-61.1L4.7-60.8" fill="#e1c285" stroke-width=".43"/>
+  <path d="M3.1-65.1L7.4-65.8L7.45-61.9L3.25-61.25Z" fill="#f6dba0" stroke-width=".4"/>
+  <path d="M3.4-64.1L7.4-64.7M3.5-62.6L7.4-63.25" stroke="#ad7842" stroke-width=".36"/>
+ </g>
 </svg>

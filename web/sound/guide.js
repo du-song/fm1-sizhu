@@ -43,11 +43,11 @@ function makeArt(){
  let str='';
  for(let i=0;i<21;i++){
   const z=i/20,y=-48+z*88,left=-215-12*Math.sin(1.5*z),end=200+6*Math.sin(z*2);
-  const x=-162+281*z+5*Math.sin(i*.66),py=y-8-5*Math.sin(z*Math.PI);
+  const x=-164+310*z+2*Math.sin(i*.66),py=y-7-1.6*Math.sin(z*Math.PI);
   const line='M'+left+' '+y+'L'+x+' '+py+'L'+end+' '+(y-4*z);
-  str+='<path d="'+line+'" stroke="#703413" stroke-width="1.55" opacity=".48" transform="translate(0 1)" fill="none"/>'+
-    '<g transform="translate('+x+' '+py+')"><path d="M-8 13L-2 0H2L9 13 5 13 0 8 -4 13Z" fill="#49251c" stroke="#32170f" stroke-width=".85"/><path d="M-3 0H3" stroke="#fff3c0" stroke-width="1.7"/></g>'+
-    '<path d="'+line+'" stroke="'+(i%5===2?'#426f5a':'#fff2c0')+'" stroke-width="'+(.78+.54*z)+'" fill="none"/>';
+  str+='<path d="'+line+'" stroke="#703413" stroke-width="1.2" opacity=".32" transform="translate(0 1)" fill="none"/>'+
+    '<g transform="translate('+x+' '+py+')"><path d="M-6.5 11L-1.6 0H1.6L6.5 11 3.4 11 0 6 -3.4 11Z" fill="#49251c" stroke="#32170f" stroke-width=".85"/><path d="M-2 0H2" stroke="#fff3c0" stroke-width="1.7"/></g>'+
+    '<path d="'+line+'" stroke="'+(i%5===3?'#426f5a':'#fff2c0')+'" stroke-width="'+(1.35-.63*z)+'" fill="none"/>';
  }
  $('strings').innerHTML=str;
 }

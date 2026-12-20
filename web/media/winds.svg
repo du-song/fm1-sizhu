@@ -1,23 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 162">
-<defs>
-<linearGradient id="wood" x2=".22" y2="1"><stop stop-color="#512e25"/><stop offset=".38" stop-color="#af603a"/><stop offset=".62" stop-color="#703326"/><stop offset="1" stop-color="#391f1c"/></linearGradient>
-<linearGradient id="silk" x2=".85" y2=".45"><stop stop-color="#c88b49"/><stop offset=".44" stop-color="#f9dda2"/><stop offset="1" stop-color="#db9f58"/></linearGradient>
-<pattern id="grain" width="9" height="14" patternUnits="userSpaceOnUse"><path d="M0 0q2 7 0 14M3 0v14M5 0q-1 7 0 14M8 0v14" fill="none" stroke="#8b4a28" stroke-width=".5" opacity=".3"/></pattern>
-</defs>
-<ellipse cx="146" cy="143" rx="91" ry="6" fill="#533c25" opacity=".08"/>
-<g stroke-linejoin="round" stroke-linecap="round" stroke="#472d21" stroke-width="1.2">
-<g transform="translate(150 78) rotate(-22)">
-<rect x="-128" y="-8" width="255" height="16" rx="5" fill="url(#silk)"/>
-<path d="M-124 5H123M-124-6H124M-124-4H124" stroke="#8c5123" opacity=".55" stroke-width=".8"/>
-<path d="M-120-8h14V8h-14zm228 0h12V8h-12z" fill="#452e24"/>
-<path d="M-128-6v12m255-12v12" stroke="#fbebc9" stroke-width="3"/>
-<path d="M-114-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M-99-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M-62-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M-45-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M-29-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M-9-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M37-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M75-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M100-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/><path d="M114-8V8m2-16V8" stroke="#59251e" stroke-width="1.6"/>
-<ellipse cx="-79" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="-22" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="0" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="15" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="28" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="45" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="58" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="70" cy="-2" rx="3.4" ry="3.1" fill="#3c261b" stroke="#a76e38"/><ellipse cx="88" cy="-2" rx="1.5" ry="1.6" fill="#3c261b" stroke="#a76e38"/><ellipse cx="94" cy="-2" rx="1.5" ry="1.6" fill="#3c261b" stroke="#a76e38"/>
-<path d="M-53-5v7" stroke="#fff6d5" stroke-width="8"/>
-<path d="M84 8q-1 20-20 24l-9 4" stroke="#ab3928" fill="none"/>
-<path d="M55 36c8-13 11-2 1 1-14 4-6-12-1-1z" fill="none" stroke="#b53627" stroke-width="2"/>
-<circle cx="50" cy="40" r="3.5" fill="#d3a453"/>
-<path d="M47 40q-18 3-42-1l1 12q19 2 41-6z" fill="#b93927" stroke="#ab3325"/>
-<path d="M45 42Q24 47 5 41M45 44Q25 51 7 47" fill="none" stroke="#e68a55"/>
-</g></g>
+ <title>竹笛</title>
+ <desc>C 调曲笛。吹孔和六个按音孔之间贴着半透明的笛膜，笛尾的红穗从背面的出音孔垂下。</desc>
+ <defs>
+  <linearGradient id="bamboo" x2="0" y2="1">
+   <stop stop-color="#965427"/><stop offset=".16" stop-color="#e5a354"/>
+   <stop offset=".32" stop-color="#ffdc91"/><stop offset=".56" stop-color="#e4aa5d"/>
+   <stop offset=".85" stop-color="#af622d"/><stop offset="1" stop-color="#774126"/>
+  </linearGradient>
+  <linearGradient id="thread" x2="0" y2="1">
+   <stop stop-color="#381d1d"/><stop offset=".32" stop-color="#8d4534"/>
+   <stop offset=".66" stop-color="#552322"/><stop offset="1" stop-color="#32191a"/>
+  </linearGradient>
+  <linearGradient id="bone" x2="0" y2="1">
+   <stop stop-color="#d6b075"/><stop offset=".3" stop-color="#fff6d5"/>
+   <stop offset=".63" stop-color="#f9e4b7"/><stop offset="1" stop-color="#b68b52"/>
+  </linearGradient>
+  <linearGradient id="silk" x2="1" y2=".2">
+   <stop stop-color="#93231b"/><stop offset=".44" stop-color="#d44526"/><stop offset=".72" stop-color="#bb3322"/><stop offset="1" stop-color="#8b211b"/>
+  </linearGradient>
+  <g id="wrap">
+   <path d="M-3-13Q-.7 0-3 13H3Q5.3 0 3-13Z" fill="url(#thread)" stroke="#4f231b" stroke-width=".85"/>
+   <path d="M-1-13Q1.3 0-1 13" fill="none" stroke="#e6a454" stroke-width="1"/>
+  </g>
+  <g id="hole">
+   <ellipse rx="5.6" ry="5.25" fill="#fccd7a"/>
+   <ellipse cy="-.55" rx="5" ry="4.52" fill="#3c2015"/>
+   <path d="M-4.3.9Q-.6 4.5 4.25 1Q.3 6.6-4.3.9" fill="#885026"/>
+  </g>
+ </defs>
+ <ellipse cx="145" cy="143" rx="92" ry="5" fill="#533c25" opacity=".08"/>
+ <!-- Suspended from the unseen rear pair of vents. -->
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M239 36Q245 54 231 68M243 34Q245 58 231 68" fill="none" stroke="#a72c1c" stroke-width="1.1"/>
+  <g transform="translate(231 68) rotate(14)">
+   <path d="M0 5C-4-2-11 1-8 4S2 2 0-4C-2 2 5 8 8 4S4-2 0 5ZM0 1L3 4 0 7-3 4Z" fill="none" stroke="#882516" stroke-width="2.1"/>
+   <path d="M0 5C-4-2-11 1-8 4S2 2 0-4C-2 2 5 8 8 4S4-2 0 5Z" fill="none" stroke="#e3552c" stroke-width=".95"/>
+   <path d="M-2 12C-4 26 -8 34 -21 48Q-15 54-7 55C-1 43 3 27 2.1 12Z" fill="url(#silk)" stroke="#942c18" stroke-width=".66"/>
+   <path d="M-1 15Q-4 36-18 49M.4 16Q-2 36-13 51M1.3 19Q-.8 39-10 52" fill="none" stroke="#ff9956" stroke-width=".65"/>
+   <circle cy="9.2" r="3" fill="#e6ab42" stroke="#784120" stroke-width=".8"/>
+   <path d="M-2.4 13H2.4M-2.6 14.7H2.6" stroke="#883220" stroke-width="1.25"/>
+   <path d="M-2.5 14H2.5" stroke="#efbc59" stroke-width=".58"/>
+  </g>
+ </g>
+ <!-- Dimensions in mm, C qudi per T/ZZB 3115—2023 tables 1–3. -->
+ <g transform="translate(148 80) rotate(-24) scale(.4) translate(-335 0)">
+  <rect width="670" y="-13" height="26" rx="2" fill="url(#bamboo)" stroke="#62371d" stroke-width="1.8"/>
+  <path d="M8-9H662M8 7H662M8 10H662" stroke="#98511e" opacity=".6" stroke-width="1"/>
+  <path d="M9-5H660" stroke="#fff0b1" opacity=".62" stroke-width="1.15"/>
+  <g fill="url(#bone)" stroke="#653720" stroke-width="1.4">
+   <rect width="13" y="-13" height="26" rx="2"/>
+   <rect x="656" width="14" y="-13" height="26" rx="2"/>
+  </g>
+  <use href="#wrap" x="21"/><use href="#wrap" x="31"/>
+  <use href="#wrap" x="87"/><use href="#wrap" x="147"/>
+  <use href="#wrap" x="185"/><use href="#wrap" x="234"/>
+  <use href="#wrap" x="269"/><use href="#wrap" x="313"/>
+  <use href="#wrap" x="347"/><use href="#wrap" x="374"/>
+  <use href="#wrap" x="418"/><use href="#wrap" x="451"/>
+  <use href="#wrap" x="509"/><use href="#wrap" x="545"/>
+  <use href="#wrap" x="576"/><use href="#wrap" x="618"/>
+  <use href="#wrap" x="644"/>
+  <g transform="translate(210 -1.5)">
+   <use href="#hole" transform="scale(1.1 1.02)"/>
+   <g transform="translate(80.37)">
+    <use href="#hole" transform="scale(.89 .9)"/>
+    <path d="M-10-8L9-8.5 10 9.5 -9 9Z" fill="#fffde2" fill-opacity=".72" stroke="#c29e66" stroke-width=".8"/>
+    <path d="M-7-3L7-3.3M-7 0L7-.3M-6 3L6 2.7" stroke="#fffcdd" stroke-width=".7" opacity=".72"/>
+   </g>
+   <g id="fingerholes">
+    <use href="#hole" x="178.6"/><use href="#hole" x="193.8"/><use href="#hole" x="224.2"/>
+    <use href="#hole" x="262.2"/><use href="#hole" x="281.2"/><use href="#hole" x="319.2"/>
+   </g>
+   <use href="#hole" x="398"/><use href="#hole" x="418"/>
+  </g>
+ </g>
 </svg>
