@@ -23,6 +23,13 @@ HAN = re.compile('[㐀-鿿]+')
 ASSISTANTS = '/llms.txt'
 
 
+def shared_head(image='sizhu-social.jpg?v=2',
+                alt='丝竹 SiZhu · Chinese instruments for FM-1. A golden pipa beside a moonlit lake and bamboo.'):
+    """Use one 1280 × 640 JPEG and description for both social card formats."""
+    template = (src / 'shared-head.html').read_text().strip()
+    return template.replace('@@social-image@@', html.escape(image)).replace('@@social-alt@@', html.escape(alt))
+
+
 def start_tag(tag, attrs):
     return '<' + tag + ''.join(' ' + k if v is None else f' {k}="{html.escape(v, quote=True)}"' for k, v in attrs.items()) + '>'
 
@@ -181,6 +188,7 @@ def prerender(data):
 
 def files(template, data, hant, version, extra=()):
     """The page files, sitemap.xml, robots.txt and 404.html. extra: other addresses for the sitemap."""
+    template = template.replace('@@head@@', shared_head())
     shared = prerender(data)
     origin, site = shared['origin'], {}
     for page in shared['pages']:
