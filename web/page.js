@@ -9,9 +9,12 @@ const songBytes=s=>s.bytes || from64(s.direct);
 const songLabel=s=>[term(s.title),term(s.zhInst)||s.en].filter(Boolean).join(' · ');
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
 function download(name,obj) {
+  saveBlob(name+'.json',new Blob([JSON.stringify(obj,null,obj.format==='sizhu-project'?2:0)],{type:'application/json'}));
+}
+function saveBlob(name,blob){
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,obj.format==='sizhu-project'?2:0)],{type:'application/json'}));
-  a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  a.href=URL.createObjectURL(blob);
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 let lastNotice=[];
 function notice(text='',error=false,percent) {

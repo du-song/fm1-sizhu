@@ -1,26 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Isolated virtual hardware. Each dialog gets a new RAM and flash image.
-function registerSimulator(){
+function instantiateFM1({module,project,samples,seed}){
+  const ex=new WebAssembly.Instance(module,{wasi_snapshot_preview1:{
+    random_get(ptr,n){
+      if(n>seed.length)return 1;
+      new Uint8Array(ex.memory.buffer,ptr,n).set(seed.subarray(0,n));
+      return 0;
+    }
+  }}).exports;
+  ex._initialize();
+  const mem=ex.memory.buffer;
+  new Uint8Array(mem,ex.sim_bytes(),3840).set(project);
+  for(const {slot,bytes} of samples){
+    const ptr=ex.sim_sample(slot-1);
+    if(!ptr)throw Error('Invalid sample slot');
+    new Uint8Array(mem,ptr,0x14000).set(bytes);
+  }
+  return ex;
+}
+function registerSimulator(instantiateFM1){
   class SiZhu extends AudioWorkletProcessor {
-    constructor({processorOptions:{module,project,studio,seed,samples}}){
+    constructor({processorOptions}){
       super();
-      const ex=new WebAssembly.Instance(module,{wasi_snapshot_preview1:{
-        random_get(ptr,n){
-          if(n>seed.length)return 1;
-          new Uint8Array(ex.memory.buffer,ptr,n).set(seed.subarray(0,n));
-          return 0;
-        }
-      }}).exports;
-      ex._initialize();
+      const {studio}=processorOptions;
+      const ex=instantiateFM1(processorOptions);
       const mem=ex.memory.buffer;
-      new Uint8Array(mem,ex.sim_bytes(),3840).set(project);
-      for(const {slot,bytes} of samples){
-        const ptr=ex.sim_sample(slot-1);
-        if(!ptr)throw Error('Invalid sample slot');
-        new Uint8Array(mem,ptr,0x14000).set(bytes);
-      }
       if((studio?ex.sim_studio(studio.page):ex.sim_init())!==sampleRate)throw Error('FM-1 initialization failed');
       this.studio=studio;
+      if(studio)this.duration=ex.sim_frames()/sampleRate;
       this.ex=ex;
       this.lcd=new Uint16Array(mem,ex.sim_screen(),240*240);
       this.left=new Float32Array(mem,ex.web_out_l(),1024);
@@ -62,7 +69,7 @@ function registerSimulator(){
       l.set(this.left.subarray(0,l.length));r.set(this.right.subarray(0,r.length));
       if(currentTime>=this.next){
         if(this.studio){
-          this.port.postMessage({steps:[0,1,2,3].map(t=>this.ex.sim_track_step(t))});
+          this.port.postMessage({duration:this.duration,steps:[0,1,2,3].map(t=>this.ex.sim_track_step(t))});
         }else{
           const fb=this.lcd.slice();
           this.port.postMessage({fb,step:this.ex.sim_step(),tempo:this.ex.sim_tempo(0)},[fb.buffer]);
@@ -158,18 +165,20 @@ function closeEngine(sim){
   sim.audio?.close();
   sim.audio=sim.node=sim.gain=null;
 }
-async function startEngine(sim,project,studio,volume,onFrame,fail){
+function simulatorModule(){
+  return simModule??=assetBytes('simWasm').then(bytes=>WebAssembly.compile(bytes))
+    .catch(err=>{simModule=null;throw err;});
+}
+async function startEngine(sim,project,studio,volume,onFrame,fail,onReady){
   try{
     const audio=sim.audio=new AudioContext({sampleRate:44100});
-    const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+registerSimulator.toString()+')()');
-    simModule??=assetBytes('simWasm').then(bytes=>WebAssembly.compile(bytes))
-      .catch(err=>{simModule=null;throw err;});
-    await Promise.all([audio.resume(),audio.audioWorklet.addModule(url),simModule]);
+    const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+registerSimulator.toString()+')('+instantiateFM1.toString()+')');
+    const [,,module]=await Promise.all([audio.resume(),audio.audioWorklet.addModule(url),simulatorModule()]);
     if(sim.closed)return;
     const bytes=project();
     const node=sim.node=new AudioWorkletNode(audio,'sizhu-fm1',{
       numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],
-      processorOptions:{project:bytes,samples:Project.samples(bytes),studio,module:await simModule,seed:crypto.getRandomValues(new Uint8Array(64))}
+      processorOptions:{project:bytes,samples:Project.samples(bytes),studio,module,seed:crypto.getRandomValues(new Uint8Array(64))}
     });
     node.onprocessorerror=fail;
     node.port.onmessage=({data})=>{
@@ -178,6 +187,7 @@ async function startEngine(sim,project,studio,volume,onFrame,fail){
       else onFrame(data);
     };
     sim.gain=audio.createGain();sim.gain.gain.value=volume;
+    onReady?.(sim);
     node.connect(sim.gain).connect(audio.destination);
   }catch(e){if(!sim.closed)fail(e);}
 }

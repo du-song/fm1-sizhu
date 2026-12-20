@@ -88,6 +88,7 @@ const staticLabels=[...document.querySelectorAll('[data-zh]')].map(node=>[node,n
 function translateHeader(){
   document.documentElement.lang=language;
   for(const [node,en] of staticLabels)node.innerHTML=local(en,node.dataset.zh,node.dataset.zhHant);
+  $('visualToggle').title=$('visualToggle').textContent.trim();
   // Each link to a page of the site goes to that page in the current language.
   for(const a of document.querySelectorAll('a[href^="/"]')){
     const to=a.target==='_blank'?null:readPath(a.pathname);

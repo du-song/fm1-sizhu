@@ -84,6 +84,23 @@ EXPORT int sim_studio(int page) {
     }
     return fs;
 }
+// Length of one preview pass, including an unpaired swung step.
+EXPORT unsigned sim_frames(void){
+    track_t *t=&trk[studio_clock];
+    unsigned period=div_samples(t->p[P_SDIV]),frames=0;
+    for(unsigned i=0;i<t->p[P_SLEN];i++)frames+=step_samples(t,period,i);
+    return frames;
+}
+EXPORT void *sim_midi(void){
+    note_count=0;
+    capture_notes=1;
+    return notes;
+}
+EXPORT int sim_midi_count(void){
+    unsigned n=note_count;
+    note_count=0;
+    return n>NELEM(notes)?-1:(int)n;
+}
 /* Use the sequencer's own wrap counter even for one-step patterns, tempo
  * changes and live loop toggles. The dialog simulator keeps its own transport. */
 EXPORT int sim_studio_render(unsigned n,int loop) {

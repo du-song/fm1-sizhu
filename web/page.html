@@ -46,13 +46,30 @@
 <div id="studio" class="panel" role="region" aria-labelledby="draftLabel">
   <div id="liveBar" hidden><button id="liveSync"></button><span id="liveHelp" role="status"></span></div>
   <div class="draftTop">
-    <label id="draftLabel" for="draftSong" data-zh="选一份草稿" data-zh-hant="選一份草稿">Choose a sketch</label>
+    <label id="draftLabel" for="draftSong" data-zh="草稿">Draft</label>
     <select id="draftSong"></select>
     <button id="draftNew" data-zh="新建" data-zh-hant="新增">New</button>
     <label class="bpm"><input id="draftBpm" type="number" min="40" max="240" required> BPM</label>
     <label class="playOption"><input id="draftPageOnly" type="checkbox"><span data-zh="只听本页" data-zh-hant="只聽本頁">This page only</span></label>
     <label class="playOption"><input id="draftLoop" type="checkbox"><span data-zh="循环" data-zh-hant="循環">Loop</span></label>
-    <button id="draftPlay" class="solid"></button>
+    <div class="draftTransport">
+      <button id="draftPlay" class="solid"></button>
+      <button id="draftDownload" aria-haspopup="dialog"><span data-icon="download"></span><span data-zh="下载" data-zh-hant="下載">Download</span></button>
+      <button id="visualToggle" aria-expanded="false" aria-controls="visualStage">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path stroke="#7ce5bf" d="M2 7v4M6 3v12"/><path stroke="#fee6a9" d="M10 6v6M14 1v16"/><path stroke="#ffa68e" d="M18 5v8M22 8v2"/>
+        </svg>
+        <span data-zh="可视化" data-zh-hant="視覺效果">Visualizer</span>
+      </button>
+    </div>
+  </div>
+  <div id="visualStage" hidden>
+    <div id="visualModes" role="group" aria-labelledby="visualToggle">
+      <button data-scene="hills" aria-pressed="true" data-zh="山水">Moonrise</button>
+      <button data-scene="wave" aria-pressed="false" data-zh="波形">Waveform</button>
+      <button data-scene="bands" aria-pressed="false" data-zh="频谱" data-zh-hant="頻譜">Spectrum</button>
+    </div>
+    <canvas id="visualCanvas" aria-hidden="true"></canvas>
   </div>
   <div class="sequence">
     <div class="timeline"><span id="draftPosition"></span><div id="draftPages"></div></div>
@@ -79,7 +96,7 @@
     <button id="draftRedo" data-zh="重做" data-zh-hant="重做">Redo</button>
     <button id="draftReset" data-zh="恢复原稿" data-zh-hant="還原原稿">Reset</button>
     <button id="draftCompare" data-zh="听原稿" data-zh-hant="聽原稿">Hear original</button>
-    <button id="draftSave"><span data-icon="download"></span><span data-zh="下载草稿" data-zh-hant="下載草稿">Save JSON</span></button>
+    <button id="draftSave"><span data-icon="download"></span><span data-zh="保存 JSON" data-zh-hant="儲存 JSON">Save JSON</span></button>
     <button id="draftInstall" data-zh="安装到 FM-1" data-zh-hant="安裝到 FM-1">Install on FM-1</button>
   </div>
   <p id="draftHint" role="status"></p>
@@ -144,7 +161,7 @@
 <p data-zh="连接兼容的 FM-1，点击“与真机同步”。真机会停止播放并将当前工程读到新草稿。用真机播放键听调整效果。切换真机工程前请结束同步。" data-zh-hant="連接相容的 FM-1，點選「與實機同步」。實機會停止播放，並將目前的專案讀入新草稿。按實機的播放鍵即可聽到調整效果。切換實機上的專案前，請先結束同步。">Connect a compatible FM-1 and choose Sync with FM-1. Playback stops while Studio reads the current project into a new draft. Press PLAY on the FM-1 to hear edits. End sync before changing projects on the device.</p>
 </details>
 <details class="guide"><summary data-zh="文件与兼容性" data-zh-hant="檔案與相容性">Files and compatibility</summary>
-<p data-zh="下载草稿、原稿或可识别的槽位，得到按永久乐器 ID 和技法 ID 保存的丝竹文本 JSON。也能导入旧 Felucca 项目 JSON 和 3,840 字节的 SZP1 .fun。导入标准 MIDI 文件时，可选择最多四个音轨、起始小节和每个音轨的乐器。关闭页面前请下载草稿。" data-zh-hant="下載草稿、原稿或可識別的槽位，會得到以永久樂器 ID 和技法 ID 儲存的絲竹文字格式 JSON。也可以匯入舊版 Felucca 專案 JSON 和 3,840 位元組的 SZP1 .fun。匯入標準 MIDI 檔案時，可以選擇最多四個音軌、起始小節和每個音軌的樂器。關閉頁面前請先下載草稿。">Drafts, sketches and recognized slots download as SiZhu text JSON with instrument and technique IDs. Older Felucca project JSON and 3,840-byte SZP1 .fun files also import. For a Standard MIDI File, select a maximum of four tracks, the start bar and the instrument for each track. Save drafts before closing the page.</p>
+<p data-zh="下载草稿、原稿或可识别的槽位，得到按永久乐器 ID 和技法 ID 保存的丝竹文本 JSON。也能导入旧 Felucca 项目 JSON 和 3,840 字节的 SZP1 .fun。导入标准 MIDI 文件时，可选择最多四个音轨、起始小节和每个音轨的乐器。关闭页面前请保存草稿 JSON。" data-zh-hant="下載草稿、原稿或可識別的槽位，會得到以永久樂器 ID 和技法 ID 儲存的絲竹文字格式 JSON。也可以匯入舊版 Felucca 專案 JSON 和 3,840 位元組的 SZP1 .fun。匯入標準 MIDI 檔案時，可以選擇最多四個音軌、起始小節和每個音軌的樂器。關閉頁面前請先下載草稿。">Drafts, sketches and recognized slots download as SiZhu text JSON with instrument and technique IDs. Older Felucca project JSON and 3,840-byte SZP1 .fun files also import. For a Standard MIDI File, select a maximum of four tracks, the start bar and the instrument for each track. Save drafts before closing the page.</p>
 <p data-zh="编曲室还能打开精简乐谱：一个小型 JSON 文件，或以 #score= 开头的链接。AI 助手可以按乐谱转写。给助手的说明在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener&quot; href=&quot;/llms.txt&quot;&gt;sizhu.rollingcode.org/llms.txt&lt;/a&gt;，细节见&lt;a target=&quot;_blank&quot; rel=&quot;noopener&quot; href=&quot;/doc/SCORE-FORMAT.md&quot;&gt;乐谱格式说明&lt;/a&gt;。" data-zh-hant="編曲室還能開啟精簡樂譜：一個小型 JSON 檔案，或以 #score= 開頭的連結。AI 助理可以依樂譜轉寫。給助理的說明在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener&quot; href=&quot;/llms.txt&quot;&gt;sizhu.rollingcode.org/llms.txt&lt;/a&gt;，細節請見&lt;a target=&quot;_blank&quot; rel=&quot;noopener&quot; href=&quot;/doc/SCORE-FORMAT.md&quot;&gt;樂譜格式說明&lt;/a&gt;。">Studio also opens a compact score: a small JSON file, or a link that starts with #score=. An AI assistant can write one from a score sheet. The instructions for assistants are at <a target="_blank" rel="noopener" href="/llms.txt">sizhu.rollingcode.org/llms.txt</a>, and the <a target="_blank" rel="noopener" href="/doc/SCORE-FORMAT.md">score format</a> has all the details.</p>
 <p data-zh="模拟器和设备传输仍用 SZP1。无法识别的槽位会按原始 Felucca 格式归档。" data-zh-hant="模擬器和裝置傳輸仍使用 SZP1。無法識別的槽位會以原始 Felucca 格式封存。">The simulator and device transfers use SZP1. Unrecognized slots keep their original data in a Felucca archive.</p>
 <p data-zh="完整备份包含用户采样，可在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://hugelton.github.io/Felucca/webapp/editor/&quot;&gt;Felucca 编辑器&lt;/a&gt;中恢复。连接前请关闭其他 MIDI 编辑器。" data-zh-hant="完整備份包含使用者取樣，可在 &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://hugelton.github.io/Felucca/webapp/editor/&quot;&gt;Felucca 編輯器&lt;/a&gt;中還原。連接前請關閉其他 MIDI 編輯器。">Complete backups include user samples. Restore them in the <a target="_blank" rel="noopener noreferrer" href="https://hugelton.github.io/Felucca/webapp/editor/">Felucca editor</a>. Close other MIDI editors before connecting here.</p>
@@ -154,6 +171,22 @@
 </main>
 <dialog id="dialog" aria-labelledby="question"><h2 id="question"></h2><div id="body"></div>
 <div class="actions"><button id="cancel">Cancel</button><button class="solid" id="accept">Install</button></div></dialog>
+<dialog id="mediaDialog" aria-labelledby="mediaTitle">
+  <h2 id="mediaTitle" data-zh="下载作品" data-zh-hant="下載作品">Download music</h2>
+  <p id="mediaSummary"></p>
+  <div id="mediaFormats">
+    <button data-format="mid"><b>MID</b><span><strong>MIDI</strong><small data-zh="四轨音符、力度与速度，不含音色和采样" data-zh-hant="四軌音符、力度與速度，不含音色和取樣">Four tracks, velocities and tempo. No sounds or samples.</small></span></button>
+    <button data-format="audio"><b id="audioFormat"></b><span><strong data-zh="音频" data-zh-hant="音訊">Audio</strong><small id="audioHint"></small></span></button>
+    <button data-format="video"><b id="videoFormat"></b><span><strong data-zh="视频" data-zh-hant="影片">Video</strong><small id="videoHint"></small></span></button>
+    <label id="mediaVisual"><span data-zh="视频画面" data-zh-hant="影片畫面">Video scene</span><select id="mediaScene"></select></label>
+  </div>
+  <div id="mediaProgress" hidden>
+    <canvas id="mediaCanvas" hidden></canvas>
+    <progress id="mediaMeter" max="1" aria-labelledby="mediaTitle"></progress>
+  </div>
+  <div id="mediaStatus" role="status"></div>
+  <div class="actions"><button id="mediaCancel" data-zh="取消">Cancel</button></div>
+</dialog>
 <dialog id="sim" aria-labelledby="simName">
 <div class="simtop"><div><div class="small" data-zh="FM-1 网页模拟器 · @@target@@" data-zh-hant="FM-1 網頁模擬器 · @@target@@">FM-1 Web Simulator · @@target@@</div><h2 id="simName"></h2></div>
 <button id="simClose" data-zh="关闭" data-zh-hant="關閉">Close</button></div>

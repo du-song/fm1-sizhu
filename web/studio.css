@@ -3,7 +3,7 @@
 .draftTop,.inspector,.draftActions{padding:16px 20px;flex-wrap:wrap}
 .draftTop{background:#123f37;color:#fffefa}
 #studio select,#draftBpm{min-width:0;width:100%;margin:0;height:38px;padding:6px 9px;border-radius:8px}
-#draftLabel{font-size:12px;color:#c5ddcf}
+#draftLabel,#visualToggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #studio #draftSong{flex:1;font-weight:600;background:#ffffff0d;color:inherit;border-color:#ffffff52}
 #draftSong option{color:var(--ink);background:#fff}
 #draftPlay,#draftPlay:hover:enabled{background:#f6d9a6;color:#183f36}
@@ -49,7 +49,6 @@
 .starterTitle{margin:29px 0 14px}
 .edit{background:#eaf1e8;border-color:transparent;color:var(--green)}
 @container (max-width:730px){
-  #draftLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .lane span{display:none}
   .draftTop,.inspector,.draftActions,.sequence{padding-inline:12px}
   #draftHint{margin-inline:12px}
@@ -61,9 +60,7 @@
 }
 @container (max-width:600px){
   .draftTop,.inspector{gap:8px}
-  #studio #draftSong{flex-basis:100%}
   #draftPlay{padding-inline:8px}
-  .bpm{margin-right:auto}
   #draftPages{display:grid;grid-template-columns:repeat(4,1fr)}
   #draftGrid .cell{font-size:clamp(9px,3cqw,12px)}
   #draftGrid{gap:2px}
@@ -86,7 +83,7 @@
   #draftPlay .icon{width:13px}
 }
 @container (max-width:315px){
-  #draftPlay{flex-basis:100%;font-size:13px}
+  #draftPlay{font-size:13px}
   .draftTop{column-gap:10px}
 }
 #draftGrid .marked{position:relative}
@@ -181,7 +178,6 @@
 #advanced .fields label{overflow-wrap:anywhere}
 #advanced .controlRow .fader{min-width:0}
 @container (max-width:600px){
-  #studio #draftSong{flex:1 1 calc(100% - 80px)}
   #draftNew{padding-inline:8px}
   #studio .inspector{display:grid;grid-template-columns:1fr 1.35fr auto}
   .inspector .pitchControl{grid-column:span 2}
@@ -208,3 +204,46 @@
   .advTabs button{font-size:11px}
   .advTabs:not(:has(>:nth-child(8))) button:first-child{grid-column:span 2}
 }
+
+.draftTransport{display:flex;gap:6px;white-space:nowrap}
+#draftDownload,#visualToggle{background:#ffffff0d;color:inherit;border-color:#ffffff52;padding-inline:10px}
+#draftDownload:hover:enabled,#visualToggle:hover:enabled{background:#30574f}
+#visualToggle[aria-expanded=true]{background:#0e332f;border-color:#7ce5bf99}
+#visualToggle::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#visualToggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#visualStage{background:#071f25}
+#visualModes{display:flex;justify-content:center;gap:2px;padding:5px 0;background:#0e332f}
+#visualModes button{background:none;border:0;font-size:12px;min-height:30px;padding:4px 12px;border-radius:16px;color:#c4ded4}
+#visualModes button:hover{background:#ffffff18}
+#visualModes button[aria-pressed=true]{background:#d1eee0;color:#103c32}
+#visualCanvas{display:block;width:100%;height:clamp(184px,32cqw,300px)}
+@container (max-width:780px){
+  .draftTop{gap:6px}
+  #draftDownload,#visualToggle{padding-inline:7px;gap:5px}
+  #visualToggle svg{width:20px}
+}
+@container (max-width:705px){
+  #studio #draftSong{flex:1 1 calc(100% - 80px)}
+  .bpm{margin-right:auto}
+}
+@container (max-width:600px){
+  #visualModes button{padding:4px 7px;font-size:11px;min-height:34px}
+  .draftTransport{margin-left:auto}
+}
+@container (max-width:540px){
+  .draftTransport{flex-basis:100%}
+  .draftTransport button{flex:1}
+  #visualToggle{flex:0 0 54px}
+}
+#mediaDialog h2{margin:0}
+#mediaSummary,#mediaStatus{font-size:13px;color:var(--mid);overflow-wrap:anywhere}
+#mediaFormats{display:grid;gap:9px}
+#mediaFormats button{justify-content:flex-start;text-align:left;gap:13px;padding:12px;background:#f4f7f1}
+#mediaFormats button:hover:enabled{background:#e6efe6;border-color:#84aa96}
+#mediaFormats button b{flex:0 0 54px;text-align:center;background:#164b41;color:#fffefa;padding:8px 0;border-radius:7px;font-size:12px}
+#mediaFormats button small{display:block;color:var(--mid);font-size:12px;font-weight:400}
+#mediaVisual{justify-content:flex-end;font-size:13px;padding:2px 0;white-space:nowrap}
+#mediaScene{width:auto;min-width:110px;margin:0;padding:5px 8px}
+#mediaMeter,#mediaCanvas{width:100%;accent-color:var(--green)}
+#mediaCanvas{border-radius:9px}
+#mediaStatus:not(:empty){margin-top:10px}

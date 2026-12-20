@@ -26,6 +26,7 @@ function createStudio(){
   const kind=pos=>(bytes()[pos+4]>>3)&3;
   const hearing=()=>original?draft.source:bytes();
 
+  const visual=createVisualizer();
   const advanced=createAdvanced(()=>({b:bytes(),track,step,part,playing:!!engine,editable:editable(track)}),edit,pitch);
   function syncPage(){
     const allowed=tracks.every(t=>editable(t)&&length(t)===length(0)&&bytes()[base(t)+30]===bytes()[base(0)+30]);
@@ -131,7 +132,7 @@ function createStudio(){
       live.active?local('End sync to switch engines or load Felucca sounds.','结束同步后可切换引擎或载入 Felucca 音色。','結束同步後即可切換引擎或載入 Felucca 音色。'):
       !isSz?local('Factory sounds replace sound settings. Undo restores your edits.','出厂音色会替换音色设置，可撤销。','出廠音色會取代音色設定，可復原。'):
       original?local('Playing the original. Edit a step to return to your draft.','正在播放原稿。编辑任意一步即可切回草稿。','正在播放原稿。編輯任意一步即可切回草稿。'):
-      local('Select a cell to edit it. Save a copy before reloading this page.','点格子改音符。草稿仅在当前页面保留，刷新前请下载。','點選格子即可修改音符。草稿只保留在目前頁面，重新整理前請先下載。');
+      local('Select a cell to edit it. Save your draft as JSON before reloading.','点格子改音符。草稿仅在当前页面保留，刷新前请保存 JSON。','點選格子即可修改音符。草稿只保留在目前頁面，重新整理前請先儲存 JSON。');
   }
   function transport(){
     $('draftPlay').innerHTML=icon(engine?'stop':'play')+(engine?local('Stop','停止'):local('Play','试听','試聽'));
@@ -207,15 +208,16 @@ function createStudio(){
     if(!engine)return;
     closeEngine(engine);
     engine=null;original=false;
-    markPlayback([]);transport();inspector();
+    markPlayback([]);visual.reset();transport();inspector();
   }
   function play(){
     player.pause();
+    visual.reset();
     engine={options:{page:pageOnly.checked?start():-1,loop:loop.checked}};
     transport();
     startEngine(engine,hearing,engine.options,.8,({steps,ended})=>{
       if(ended)stop();
-      else markPlayback(steps);
+      else {markPlayback(steps);visual.frame(engine.gain);}
     },()=>{
       stop();
       $('draftHint').textContent=local('Could not play this project. Check the file or try Chrome or Edge.','无法试听。请检查工程文件，或使用 Chrome 或 Edge。','無法試聽。請檢查專案檔案，或使用 Chrome 或 Edge。');
@@ -319,6 +321,7 @@ function createStudio(){
     const lead=model(0);
     return {...song,title:song.title+local(' (draft)','（草稿）'),zhInst:lead?.zh,bytes:bytes()};
   }
+  $('draftDownload').onclick=()=>openMediaDownload(bytes(),pageOnly.checked?start():-1,stop);
   $('draftSave').onclick=()=>downloadSong(copy());
   $('draftInstall').onclick=()=>task(()=>installSong(copy()));
   // A WATCH refresh must not replace a partially typed number or name.

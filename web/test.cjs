@@ -280,6 +280,34 @@ async function sampleTests(p){
   await click('#draftPlay');
   await click('#advanced summary');
   console.log('PASS: Studio engines, FM6, drum lanes, FX, and sample JSON round trip.');
+  await p.check('#draftPageOnly');await p.check('#draftLoop');
+  const downloadMedia=async format=>{
+    await click('#draftDownload');
+    assert.match(await p.innerText('#mediaSummary'),/Current page/);
+    const [media]=await Promise.all([p.waitForEvent('download'),click('[data-format="'+format+'"]')]);
+    await p.waitForSelector('#mediaDialog',{state:'hidden'});
+    return fs.readFileSync(await media.path());
+  };
+  const mid=await downloadMedia('mid');
+  assert.equal(mid.toString('ascii',0,4),'MThd');
+  const parts=await p.evaluate(bytes=>Midi.parse(new Uint8Array(bytes)).parts,Array.from(mid));
+  assert.equal(parts[0].notes[0].pitch,60);
+  assert.ok(parts.find(x=>x.channel===9).notes.length>=2);
+  const audioExt=await p.evaluate(()=>recordingType(false)?.ext);
+  if(audioExt){
+    const audio=await downloadMedia('audio');
+    assert.ok(audio.length>1000);
+    if(audioExt==='m4a'){
+      assert.equal(audio.toString('ascii',4,8),'ftyp');
+      assert.ok(audio.includes('mp4a'));
+      assert.ok(!audio.includes('vide'));
+    }else assert.equal(audio.readUInt32BE(0),0x1a45dfa3);
+  }
+  if(await p.evaluate(()=>!!recordingType(true))){
+    const video=await downloadMedia('video');
+    assert.ok(video.length>1000 && (video.toString('ascii',4,8)==='ftyp'||video.readUInt32BE(0)===0x1a45dfa3));
+  }
+  console.log('PASS: Studio media downloads with page selection and loop enabled.');
   const review=async()=>{
     await click(button);await load();await p.fill('#sampleName','Voice');
     const [file]=await Promise.all([p.waitForEvent('download'),click('#accept')]);
@@ -677,8 +705,45 @@ async function sampleTests(p){
   await click('#draftGrid [data-track="2"][data-step="0"]');
   await click('#draftPageOnly');
   await click('#draftLoop');
+  // Play and edit through mode changes, collapse and a page restart.
+  assert.equal(await p.isVisible('#visualStage'),false);
+  assert.ok(await p.evaluate(()=>{
+    const toggle=$('visualToggle'),download=$('draftDownload');
+    return toggle.previousElementSibling===download && toggle.offsetTop===download.offsetTop &&
+      document.querySelector('.draftTop').getBoundingClientRect().bottom===document.querySelector('.sequence').getBoundingClientRect().top;
+  }));
+  await p.hover('#visualToggle');
+  // Let the shared button background transition finish before checking contrast.
+  assert.ok(await p.evaluate(async()=>{
+    const toggle=$('visualToggle');
+    await Promise.all(toggle.getAnimations().map(a=>a.finished));
+    const style=getComputedStyle(toggle);
+    const luminance=color=>color.match(/\d+/g).slice(0,3).reduce((sum,value,i)=>{
+      const s=value/255;
+      return sum+[.2126,.7152,.0722][i]*(s<=.04045?s/12.92:((s+.055)/1.055)**2.4);
+    },0);
+    return (luminance(style.color)+.05)/(luminance(style.backgroundColor)+.05)>=4.5;
+  }));
+  await click('#visualToggle');
+  assert.equal(await p.getAttribute('#visualToggle','aria-expanded'),'true');
+  await click('#visualModes [data-scene="wave"]');
+  const waveChanges=()=>{
+    const c=$('visualCanvas'),ctx=c.getContext('2d');
+    // Bright pixels outside the middle strip are the live trace, not the grid.
+    const top=ctx.getImageData(0,0,c.width,Math.floor(c.height*.48)).data;
+    return top.some((v,i)=>i%4===1&&v>145);
+  };
+  assert.equal(await p.evaluate(waveChanges),false);
   await click('#draftPlay');
   await p.waitForSelector('#draftGrid .sounding');
+  await p.waitForFunction(waveChanges);
+  await click('#visualModes [data-scene="bands"]');
+  assert.equal(await p.getAttribute('#visualModes [data-scene="bands"]','aria-pressed'),'true');
+  await click('#visualToggle');
+  assert.equal(await p.isVisible('#visualStage'),false);
+  assert.ok(await p.locator('#draftGrid .sounding').count());
+  await click('#visualToggle');
+  await click('#visualModes [data-scene="hills"]');
   await click('#pitchUp');
   assert.equal(await p.inputValue('#draftPitch'),'43');
   await p.selectOption('#draftPitch','72');
@@ -694,6 +759,10 @@ async function sampleTests(p){
   await click('#draftPages [data-start="8"]');
   await p.waitForSelector('#draftGrid [data-step="9"].sounding');
   await click('#draftPlay');
+  await p.setViewportSize({width:320,height:770});
+  assert.ok(await p.evaluate(()=>$('studio').scrollWidth<=$('studio').clientWidth));
+  await click('#visualToggle');
+  await p.setViewportSize({width:1320,height:900});
   assert.equal(await p.locator('#draftGrid .sounding').count(),0);
   await click('#draftPages [data-start="0"]');
   await p.selectOption('#draftPitch','tie');
