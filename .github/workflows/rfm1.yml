@@ -1,0 +1,91 @@
+name: Build and publish SiZhu for RemoteFM1
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test the RemoteFM1 image
+    if: >-
+      github.repository == 'du-song/fm1-sizhu' &&
+      (github.event_name != 'release' ||
+       (!github.event.release.prerelease && startsWith(github.event.release.tag_name, 'sizhu-')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Unlike the Pages build, a release image must come from the tagged commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check the release identity
+        id: target
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          tag="$(python web/target.py --build)"
+          if [[ ! "$tag" =~ ^sizhu-[0-9]{4}$ || ( -n "$RELEASE_TAG" && "$RELEASE_TAG" != "$tag" ) ]]; then
+            echo "::error::Release tag must match the source target $tag."
+            exit 1
+          fi
+          echo "image=$tag.rfm1" >> "$GITHUB_OUTPUT"
+      - name: Build and exercise the packaged image in wasm3
+        env:
+          IMAGE: ${{ steps.target.outputs.image }}
+        run: |
+          python -m pip install --only-binary=:all: -r src/requirements.txt ziglang==0.13.0
+          export ZIG="$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')"
+          make rfm1
+          cd src/build/rfm1
+          sha256sum "$IMAGE" > "$IMAGE.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fm1-sizhu-rfm1
+          path: |
+            src/build/rfm1/${{ steps.target.outputs.image }}
+            src/build/rfm1/${{ steps.target.outputs.image }}.sha256
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  publish:
+    name: Attach the tested image to the stable release
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fm1-sizhu-rfm1
+      - name: Verify the tag and upload missing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          sha256sum --check "$TAG.rfm1.sha256"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID")"
+          jq -e --arg tag "$TAG" '.tag_name == $tag and (.draft or .prerelease | not)' <<< "$release" >/dev/null
+          for file in "$TAG.rfm1" "$TAG.rfm1.sha256"; do
+            existing="$(jq -r --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")"
+            if [[ -z "$existing" ]]; then
+              gh release upload "$TAG" "$file" --repo "$GITHUB_REPOSITORY"
+            elif [[ "$existing" != "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]; then
+              echo "::error::An asset with different contents already exists for $file."
+              exit 1
+            fi
+          done

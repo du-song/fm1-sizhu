@@ -73,8 +73,14 @@ The virtual MIDI port is named `Felucca`, as on the hardware. Hosts with Web MID
 can open [Studio](https://sizhu.rollingcode.org/studio/) through the [catalog metadata](../RemoteFM1Metadata.json).
 Firmware updates and USB disk access are unavailable inside the module.
 
-For distribution, build from a clean checkout of the release commit and attach the tested
-`.rfm1` alongside the `.fwsc`. The build embeds the source revision, credits and license texts.
+The [RemoteFM1 workflow](../.github/workflows/rfm1.yml) builds and tests the image on
+pushes to `main`, manual runs and stable `sizhu-NNNN` releases. Download the image and
+its SHA-256 checksum from **Artifacts → fm1-sizhu-rfm1** for 14 days after a successful run.
+
+Publishing a stable GitHub release attaches the tested `.rfm1` and `.rfm1.sha256` files
+automatically. The tag must match `python3 web/target.py --build` at the tagged commit.
+The image embeds the source revision, credits and license texts. Reruns skip matching
+assets and fail on a checksum conflict. The hardware package and `SHA256SUMS` stay unchanged.
 Catalog inclusion is managed separately by [RemoteFM1FW](https://github.com/Quixotic7/RemoteFM1FW/blob/main/docs/AUTHOR-RFM1.md).
 
 ## Tests and documentation
