@@ -367,6 +367,8 @@ async function sampleTests(p){
   await p.goto(process.env.INSTALLER_URL||'http://127.0.0.1:8796');
   const latest=await p.evaluate(()=>firmware[0]);
   const githubTag='sz'+latest.tag.slice(2).padStart(4,'0');
+  // SZ52 is the first release under a sizhu-NNNN tag (src/tools/sizhu_identity.py).
+  const releaseTag=tag=>(Number(tag.slice(2))<52?'sz':'sizhu-')+tag.slice(2).padStart(4,'0');
   assert.equal(latest.editor,'SiZhu '+latest.tag.toUpperCase());
   assert.equal(latest.product,'FM-1_8964'+githubTag.slice(2));
   assert.ok(await p.evaluate(()=>window.isSecureContext && catalogData.urls.simWasm));
@@ -608,7 +610,7 @@ async function sampleTests(p){
     return path;
   };
   const file='sizhu-'+githubTag+'.fwsc';
-  assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/'+githubTag+'/'+file);
+  assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/'+releaseTag(latest.tag)+'/'+file);
   let releaseFile=await downloadFirmware();
   if(process.env.TEST_GITHUB_DOWNLOADS==='1'){
     await click('#firmware summary');
@@ -668,7 +670,7 @@ async function sampleTests(p){
     assert.equal(await p.innerText('#releaseStatus'),'');
     await downloadFirmware();
     const tag='sz'+other.slice(2).padStart(4,'0');
-    assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/'+tag+'/sizhu-'+tag+'.fwsc');
+    assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/'+releaseTag(other)+'/sizhu-'+tag+'.fwsc');
     await p.selectOption('#versions',latest.tag);
     assert.ok(await p.isEnabled('#flash'));
   }else if(!main)await click('#clearFirmware');
@@ -939,6 +941,16 @@ async function sampleTests(p){
   assert.match(await p.innerText('#demoCapText'),/SHIMMER/);
   await click('#demoPlay');
   assert.equal(await p.getAttribute('#demoPlay','aria-label'),'Play');
+  // Paused, the firmware's screen is not sent or drawn again.
+  assert.equal(await p.evaluate(async()=>{
+    const later=ms=>new Promise(r=>setTimeout(r,ms)),proto=CanvasRenderingContext2D.prototype,put=proto.putImageData;
+    let n=0;
+    await later(300);
+    proto.putImageData=function(...a){n++;return put.apply(this,a);};
+    await later(400);
+    proto.putImageData=put;
+    return n;
+  }),0);
   await p.reload();
   await click('[data-view="projects"]');await zh();
   await p.fill('#filter','ID 1');assert.equal(await p.locator('.row').count(),1);
@@ -1076,6 +1088,12 @@ async function sampleTests(p){
     [...smf([[[0,255,3,4,0xb4,0xad,0xb5,0x5e],...line(0,[[0,480,67]])],[[0,255,3,4,0xdf,0xef,0xc4,0xc5],...line(1,[[0,480,67]])]])]),
     [['揚琴','name',95],['唢呐','name',129]]);
   await p.setInputFiles('#files',[{name:'empty.mid',mimeType:'audio/midi',buffer:smf([[named('Silence')]])}]);await check(/no notes/);
+  // An impossible tempo and time signature: the first is left out, the second is 4/4. Notes without an end stay in linear time.
+  assert.deepEqual(await p.evaluate(([zero,open])=>{
+    const song=Midi.parse(Uint8Array.from(zero)),{bpm,length}=Midi.plan(song,{parts:[0],start:null,count:1,division:null});
+    return [song.tempo,song.meter,bpm,length,Midi.parse(Uint8Array.from(open)).parts[0].notes.length];
+  },[[...smf([[[0,255,81,3,0,0,0],[0,255,88,4,0,2,24,8],...line(0,quarters(16,67))]])],
+    [...smf([Array.from({length:16000},()=>[1,144,60,90])])]]),[120,[4,4],120,64,16000]);
   await p.setInputFiles('#files',resolve(__dirname,'music/library/047.szp1.fun'));await check(/Imported 1/);
   // A compact score becomes a project from the new-device project and the factory sounds.
   const compact={format:'sizhu-score',version:1,name:'TEST SCORE',title:'Test score',bpm:96,division:'1/8',bar:4,
@@ -1303,6 +1321,13 @@ async function sampleTests(p){
   assert.equal(await p.innerText('#body .warning'),warning);
   await click('#accept');await p.waitForFunction(()=>!busy,null,{timeout:20000});await check(/Installed and verified/);
   assert.deepEqual(await p.evaluate(()=>[fake.installed,fake.served]),[true,2]);
+  // The device is not found by the last check: the page lets the connection go, and a new one works.
+  await p.evaluate(()=>{device.identity+='?';});
+  await click('#flash');await click('#accept');
+  await p.waitForFunction(()=>$('question').textContent.startsWith('Install SiZhu'));
+  await click('#accept');await check(/Reconnect before installing/);
+  assert.deepEqual(await p.evaluate(()=>[device,fake.served]),[null,2]);
+  await click('#connect');await wait();await click('#refresh');await check(/Slots refreshed/);
   if(main){
     await p.selectOption('#versions','main');
     await click('#flash');await p.waitForSelector('dialog[open]');
@@ -1548,6 +1573,15 @@ async function sampleTests(p){
       assert.ok(await page.evaluate(check),old);
       await context.close();
     }
+    // A link with a cut percent sequence opens the page, and the scripts after the router run.
+    for(const [cut,view] of [['/studio/#50%','projects'],['/instruments/#%E5%BC','instruments']]){
+      const context=await browser.newContext(),page=await context.newPage();
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.goto(site+cut);
+      await page.waitForFunction(id=>!$(id).hidden,view);
+      assert.equal(await page.evaluate(()=>session),null);
+      await context.close();
+    }
     for(const [locale,address] of [['zh-CN','/zh-hans/guide/'],['zh-TW','/zh-hant/guide/'],['en-GB','/guide/']]){
       const context=await browser.newContext({locale}),page=await context.newPage();
       await page.goto(site+'/#guide');
@@ -1738,6 +1772,19 @@ async function sampleTests(p){
   await p.waitForFunction(()=>$('adv-value110').value==='19');
   assert.ok(await p.isDisabled('#draftUndo'));
   await setNumber('#draftBpm',177);
+  // The space between the slots is not a button: sync goes on.
+  await p.evaluate(()=>$('slots').click());await wait();
+  assert.ok(await p.evaluate(()=>live.active));
+  // Playback that ends under a held slider lets the slider go.
+  await click('#draftPlay');
+  assert.deepEqual(await p.evaluate(()=>{
+    const slider=$('adv-range110');
+    slider.value=19;slider.dispatchEvent(new Event('input',{bubbles:true}));
+    slider.value=20;slider.dispatchEvent(new Event('input',{bubbles:true}));
+    const held=studio.editing;
+    studio.stop();
+    return [held,studio.editing,$('draftUndo').disabled];
+  }),[true,false,false]);
   await click('#liveSync');await wait();
   assert.ok(await p.evaluate(()=>!live.active&&!fake.watch&&!fake.writeCount&&fake.moves.some(m=>m.join()==='3,1,0,177')));
   assert.equal(await p.locator('#draftInstrument option').count(),54);

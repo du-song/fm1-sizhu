@@ -120,8 +120,12 @@ const Midi=(()=>{
         if(status===255){
           const type=byte(),length=varlen(),body=data.subarray(pos,pos+length);
           if(type===3||type===4)names[type-3]||=text(body);
-          else if(type===81&&length===3&&!smpte)tempos.push([tick,6e7/(body[0]<<16|body[1]<<8|body[2])]);
-          else if(type===88&&length>=2)meters.push([tick,body[0],1<<body[1]]);
+          else if(type===81&&length===3&&!smpte){
+            const quarter=body[0]<<16|body[1]<<8|body[2];
+            if(quarter)tempos.push([tick,6e7/quarter]);
+          }
+          // An impossible time signature is 4/4, as in the FM-1's own player.
+          else if(type===88&&length>=2)meters.push(body[0]&&body[1]<=6?[tick,body[0],1<<body[1]]:[tick,4,4]);
           pos+=length;
         }else if(status===240||status===247){
           const length=varlen();
@@ -133,7 +137,9 @@ const Midi=(()=>{
           if(kind===9&&b){
             const n={tick,end:tick,pitch:a,velocity:b};
             partOf(ch).notes.push(n);
-            held.set(key,[...(held.get(key)??[]),n]);
+            const same=held.get(key);
+            if(same)same.push(n);
+            else held.set(key,[n]);
           }else if(kind===8||kind===9){
             const n=held.get(key)?.shift();
             if(n)n.end=tick;

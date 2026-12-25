@@ -8,12 +8,13 @@ function registerDemo(){
     constructor({processorOptions:{module,seed}}){
       super();
       this.module=module;this.seed=seed;
-      this.scene=null;this.playing=false;this.target=0;this.next=0;
+      this.scene=null;this.playing=false;this.target=0;this.next=0;this.live=false;
       this.port.onmessage=({data})=>{
         if(data.scene)this.load(data.scene);
         if('seek' in data)this.seek(data.seek);
         if('play' in data)this.playing=data.play;
         if(data.exit)this.done=true;
+        this.live=true;
       };
     }
     // A new device for each start: the firmware boots once in an instance.
@@ -79,7 +80,8 @@ function registerDemo(){
         this.render(Math.min(l.length,this.end-this.frame),l,r);
         if(this.frame>=this.end){this.playing=false;this.post(true);this.port.postMessage({ended:true});return true;}
       }
-      if(currentTime>=this.next){this.next=currentTime+1/30;this.post(true);}
+      // Paused, the picture stands still: one more post for the new state, then none.
+      if(this.live&&currentTime>=this.next){this.next=currentTime+1/30;this.live=this.playing;this.post(true);}
       return true;
     }
   }

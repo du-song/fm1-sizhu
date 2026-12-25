@@ -209,7 +209,10 @@ function createStudio(){
     if(!engine)return;
     closeEngine(engine);
     engine=null;original=false;
-    markPlayback([]);visual.reset();transport();inspector();
+    markPlayback([]);visual.reset();
+    // The inspector replaces a slider that is still held, so finish its drag here.
+    if(dragging)render();
+    else{transport();inspector();}
   }
   function play(){
     player.pause();

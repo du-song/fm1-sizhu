@@ -156,8 +156,11 @@ async function exportSlot(d,k) {
   download('SiZhu-'+slotName(k)+'-'+projectName(b)+'-'+stamp(),file);
   notice(()=>local('Exported slot '+slotName(k)+' as text JSON.','已导出槽位 '+slotName(k)+' 的文本 JSON。','已匯出槽位 '+slotName(k)+' 的文字格式 JSON。'));
 }
-$('slots').onclick=e=>task(async()=>{
-  const b=e.target.closest('button');if(!b)return;
+$('slots').onclick=e=>{
+  const b=e.target.closest('button');
+  if(b)task(()=>slotAction(b));
+};
+async function slotAction(b){
   const d=device,k=Number(b.dataset.export??b.dataset.load);
   await readSlots(d);
   requireOK(d.slots[k].length,'Slot is empty.');
@@ -170,7 +173,7 @@ $('slots').onclick=e=>task(async()=>{
   requireOK(equal(r,[0,k,1]),'Could not load this slot.');
   notice(()=>d.canPlay?local('Slot '+slot+' loaded. Click Play under Your FM-1.','已载入槽位 '+slot+'。点击“我的 FM-1”中的“播放”。','已載入槽位 '+slot+'。點選「我的 FM-1」中的「播放」。'):
     local('Slot '+slot+' loaded. Press PLAY on the FM-1.','已载入槽位 '+slot+'。请按 FM-1 上的 PLAY 键。','已載入槽位 '+slot+'。請按 FM-1 上的 PLAY 鍵。'));
-});
+}
 function draw() {
   const q=$('filter').value.toLowerCase().trim();
   const inGroup=(s,g)=>g==='All'||s.group===g;
@@ -555,8 +558,9 @@ async function installFirmware({label,product,editor,image,stock=false}){
   requireOK(device===d,'Device changed. Reconnect first.');
   checkPorts(access);
   const current=await d.updater.find(id=>id.text===d.identity);
+  // The search took over the connection's MIDI input. Close it also when the device was not found.
+  current?.link.close(); disconnect();
   requireOK(current && current.link.input.id===d.input.id && current.link.output.id===d.output.id,'The connected device changed. Reconnect before installing.');
-  current.link.close(); disconnect();
   const step=(key,n)=>{
     const labels={start:'Starting update',verify:'Verifying firmware',loader:'Waiting for the update loader',write:'Writing firmware',reboot:'Waiting for reboot',done:'Checking installed version'};
     const pct=key==='verify'?Math.min(.1,n/800):key==='write'?.1+.85*Math.min(1,n/1200):key==='loader'?.1:key==='start'?0:.98;
@@ -643,7 +647,9 @@ function route(){
   // A score link opens in Studio from each page: /#score=… is the published form.
   if(score!==null&&readPath(location.pathname)?.view!=='projects')history.replaceState(null,'',pagePath('projects')+location.hash);
   const at=readPath(location.pathname)||{view:'home',model:null};
-  const param=score===null?decodeURIComponent(location.hash.slice(1)):'';
+  let param='';
+  // A cut or mistyped link opens the page without its parameter.
+  if(score===null)try{param=decodeURIComponent(location.hash.slice(1));}catch{}
   studio.stop();player.pause();playing=null;
   const previous=activeView,previousModel=activeModel;
   if(previous==='projects')live.stop();
