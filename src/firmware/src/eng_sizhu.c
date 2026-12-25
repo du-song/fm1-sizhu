@@ -2106,6 +2106,22 @@ static __attribute__((noinline)) void sz_restart(sz_voice *s, voice_t *v, int32_
     }
 }
 
+/* A stroke or a pluck dies away long before its envelope ends. Its
+ * gains then stay at zero, and only the output filter keeps a resting
+ * value of -7 to 0 (its shift rounds down). This is a function of its
+ * own, because a test inside sz_cycles makes the compiler's loop there
+ * much longer. */
+static __attribute__((noinline)) int sz_silent(const sz_voice *s,unsigned id)
+{
+    unsigned kind=sz_bodies[id].kind;
+    if (kind==SZ_HIT) {
+        int rest=s->burst|s->bright|((s->smooth+7)&~7);
+        for (unsigned j=0;j<8;j++) rest|=s->level[j];
+        return !rest;
+    }
+    return kind==SZ_PICK && !(s->level[0]|(id==11?s->level[1]:id==0 || id==5?s->level[2]:0));
+}
+
 static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p=t->p+P_E0;
@@ -2149,6 +2165,10 @@ static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     else
         sz_cycles(s,v,out,n,m,p,tone,inc,kit);
     s->last=out[n-1]-mixed;
+    /* Free a released voice once it is silent, so that it does not take
+     * the place of another part's note. A held one stays: K1 can still
+     * strike it again. */
+    if (!v->gate && sz_silent(s,id)) v->active=0;
 }
 /* Instrument, position, brilliance, ring, tremolo, vibrato, excitation,
  * technique depth, attack, release. ASCII names for editor MIDI. */

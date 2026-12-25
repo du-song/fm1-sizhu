@@ -240,6 +240,34 @@ static void temperaments(void)
     printf("EQUAL and keyed sounds unchanged\n");
 }
 
+/* Released strokes and plucks free their voice once they are silent.
+ * A held or pedalled one stays. */
+static double voice_life(unsigned preset, int note, double hold)
+{
+    host_preset(trk,ENGI_SIZHU,preset);
+    for (int i=0;i<10000 && busy_now();i++) tick();
+    assert(!busy_now());
+    int release=(int)(hold*FS/CTL), b=0;
+    trk_note_on(trk,note,100);
+    for (;b<release;b++) { tick(); assert(gates(0)==1); }
+    trk_note_off(trk,note);
+    for (;busy_now();b++) { tick(); assert(b<release+10000); }
+    return (double)(b-release)*CTL/FS;
+}
+static void silent_voices(void)
+{
+    double longest=0;
+    for (int pad=0;pad<12;pad++) {
+        double life=voice_life(3,60+pad,.05);
+        if (life>longest) longest=life;
+    }
+    /* Only the ringing cymbals come near the envelope's 2.6 s. */
+    double wood=voice_life(3,62,.05), held_kit=voice_life(3,61,4), held_zheng=voice_life(0,60,16);
+    double short_zheng=voice_life(0,60,.2);
+    printf("Released voices: kit up to %.2f s, wood %.2f s, held kit %.3f s, held zheng %.3f s, zheng %.2f s\n",
+           longest,wood,held_kit,held_zheng,short_zheng);
+    assert(wood<1.5 && held_kit<.01 && held_zheng<.01 && short_zheng>2);
+}
 static void checks(void)
 {
     assert(sz_parts==1);
@@ -330,6 +358,7 @@ static void checks(void)
     for(int i=0;i<10000;i++) tick();
     assert(!busy_now());
     puts("30 s eight-voice sustain and release passed");
+    silent_voices();
     retriggers();
     temperaments();
 }
