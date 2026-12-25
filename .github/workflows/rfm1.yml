@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   release:
-    types: [published]
+    types: [released] # Also sent when a pre-release becomes stable.
   workflow_dispatch:
 
 permissions:
@@ -81,9 +81,10 @@ jobs:
           release="$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID")"
           jq -e --arg tag "$TAG" '.tag_name == $tag and (.draft or .prerelease | not)' <<< "$release" >/dev/null
           for file in "$TAG.rfm1" "$TAG.rfm1.sha256"; do
-            existing="$(jq -r --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")"
+            existing="$(jq -r --arg file "$file" '.assets[] | select(.name == $file and .state == "uploaded") | .digest' <<< "$release")"
             if [[ -z "$existing" ]]; then
-              gh release upload "$TAG" "$file" --repo "$GITHUB_REPOSITORY"
+              # --clobber replaces only an upload that stopped part-way.
+              gh release upload "$TAG" "$file" --clobber --repo "$GITHUB_REPOSITORY"
             elif [[ "$existing" != "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]; then
               echo "::error::An asset with different contents already exists for $file."
               exit 1
