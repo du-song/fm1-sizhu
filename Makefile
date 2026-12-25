@@ -3,7 +3,7 @@
 all: installer
 
 firmware:
-	sh src/build.sh --release "$$(python3 web/target.py --build)"
+	release="$$(python3 web/target.py --build)" && sh src/build.sh --release "$$release"
 
 docs:
 	python3 src/tools/sizhu_catalog.py
@@ -11,7 +11,7 @@ docs:
 	python3 web/llm.py
 
 headers:
-	sh src/build.sh --headers-only --release "$$(python3 web/target.py --build)"
+	release="$$(python3 web/target.py --build)" && sh src/build.sh --headers-only --release "$$release"
 
 simulator: headers
 	sh web/sim/build.sh

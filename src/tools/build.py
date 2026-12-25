@@ -395,7 +395,7 @@ def main():
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     name = "felucca.fwsc"
-    if a.release:
+    if a.release is not None:
         version = a.release.lower()
         sz = RELEASE_TAG.fullmatch(version)
         m = re.fullmatch(r"(\d)\.(\d)(?:\.\d){0,2}(-[a-z0-9]+)?", version)

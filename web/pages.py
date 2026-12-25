@@ -149,7 +149,7 @@ class Page(HTMLParser):
 
 
 def jsonld(data):
-    text = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'<')
+    text = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     return f'<script type="application/ld+json">{text}</script>'
 
 
