@@ -136,6 +136,33 @@ static void player_files(void)
     put("Zeta/play/h empty.mid", SMF, sizeof SMF);
 }
 
+/* Zeta/dense: more events at one tick than the player's queue holds. Zeta/names: 112 names too long for one page,
+ * and a short one that sorts last */
+static void crowded_files(void)
+{
+    static uint8_t ev[2600];
+    char name[160];
+    uint32_t n = 0, i;
+    check(f_mkdir("Zeta/dense"), "mkdir");
+    for (i = 0; i < 601u; i++) {                /* 300 notes on and off at tick 0, one more a quarter later */
+        ev[n++] = i == 600u ? 96 : 0;
+        ev[n++] = i & 1u ? 0x80 : 0x90;
+        ev[n++] = 60;
+        ev[n++] = 100;
+    }
+    memcpy(ev + n, "\x30\x80\x3C\0\0\xFF\x2F\0", 8);
+    smf_hdr(0, 1, 96), smf_trk(ev, n + 8u, 0);
+    put("Zeta/dense/dense.mid", smf, smf_n);
+    check(f_mkdir("Zeta/names"), "mkdir");
+    for (i = 0; i < 110u; i++) {
+        snprintf(name, sizeof name, "Zeta/names/a%03u%049d.mid", i, 0);
+        put(name, SMF, sizeof SMF);
+    }
+    snprintf(name, sizeof name, "Zeta/names/y%076d.mid", 0);
+    put(name, SMF, sizeof SMF);
+    put("Zeta/names/z.mid", SMF, sizeof SMF);
+}
+
 /* the patterns with a file (tests/ui_test.c test_stick_lead): in Zeta/lead, format 0, 96 a quarter, channel 1 a note
  * on each quarter (an eighth long); each event (tick, bytes) sorted by tick into one MTrk */
 static struct { uint32_t tick; uint8_t b[7], n; } lev[512];
@@ -260,6 +287,7 @@ int main(int argc, char **argv)
     check(f_chmod("System Volume Information", AM_HID | AM_SYS, AM_HID | AM_SYS), "chmod");
     check(f_mkdir("Zeta"), "mkdir");
     player_files();
+    crowded_files();
     lead_files();
     check(f_mkdir("Zeta/wav"), "mkdir");
     wav_file("Zeta/wav/voice.WaV", 44100, 2, 2, 8 * 44100);

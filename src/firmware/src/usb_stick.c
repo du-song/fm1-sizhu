@@ -239,6 +239,10 @@ static int stk_scan(void)
         if (stk_bound && stk_order(dir, name, stk_after_dir, stk_after) <= 0)
             continue;                                       /* on a page before this one */
         len = stk_len(name) + 1u;
+        if (stk_more && stk_n && stk_order(dir, name, (stk_off[stk_n - 1u] & STK_DIRBIT) != 0, stick_name(stk_n - 1u)) > 0) {
+            stk_more++;                                     /* what is left out sorts after the last one listed: the */
+            continue;                                       /* next page starts there (a short name may still fit) */
+        }
         while (stk_n && (stk_n >= STK_MAX || stk_used + len > STK_HEAP) &&
                stk_order(dir, name, (stk_off[stk_n - 1u] & STK_DIRBIT) != 0, stick_name(stk_n - 1u)) < 0)
             stk_drop_last();                                /* full: the last one makes room for an earlier one */

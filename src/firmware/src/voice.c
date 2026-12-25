@@ -405,9 +405,10 @@ static void loan_return(void) __attribute__((noinline));   /* (rare: one call at
 
 static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
 {
-    uint32_t any = 0, i, mode = trk_vmode(t);
+    uint32_t any = 0, i, mode;
     if (loan.k < NTRK && t == &trk[loan.k] && !loan.self)
         loan_return();                                  /* a note from elsewhere: the track's own sound first */
+    mode = trk_vmode(t);                                /* (its own VOICE too) */
     if (t->p[P_MUTE])
         return;
     if (t->xf_on || t->eng_req != t->engine) {          /* engine switch under way: after the fade */

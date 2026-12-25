@@ -330,17 +330,19 @@ static void mp_exec(const mp_ev_t *e)
  * own (tests/target_budget.py counts it alone) */
 static uint32_t __attribute__((noinline)) mp_block(uint32_t n)
 {
-    uint32_t end;
+    uint32_t end, due;
     if (!mp_isr_on)
         return 0;
-    end = mp_now + n;
+    due = end = mp_now + n;
     if (!mp_free && (int32_t)(end - mp_until) >= 0) {   /* the reader is behind: wait for it */
         end = (int32_t)(mp_until - 1u - mp_now) > 0 ? mp_until - 1u : mp_now;
+        due = (int32_t)(mp_until - end) > 0 ? mp_until : end;   /* (events at mp_until itself play: a queue full of
+                                                 * them would hold the reader and the clock for good) */
         mp_under++;
     }
     while (mp_qr != mp_qw) {
         const mp_ev_t *e = &mp_q[mp_qr % MP_Q];
-        if ((int32_t)(e->t - end) > 0)
+        if ((int32_t)(e->t - due) > 0)
             break;
         mp_exec(e);
         mp_qr++;
@@ -625,7 +627,9 @@ static int mp_open(void)
             }
             if (len > mp_size - pos - 8u)
                 return MPE_NOTMIDI;
-            pos += 8u + len + (len & 1u);
+            pos += 8u + len;
+            if ((len & 1u) && pos < mp_size)   /* (the pad byte: never past the end, so no wrap to 0) */
+                pos++;
         }
         if (!base)
             return MPE_NOTMIDI;
@@ -1376,6 +1380,7 @@ static void mp_poll(void)
     if (!mp_eof)
         return;
     if (mp_repeat == MPR_FILE && mp_end != mp_base) {   /* FILE: again from its end, no gap */
+        mp_free = 0;                            /* (REPEAT set after the end was queued: the clock waits again) */
         mp_rewind(mp_end);
         mp_fill();
         return;

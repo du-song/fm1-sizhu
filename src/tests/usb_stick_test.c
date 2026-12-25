@@ -121,6 +121,26 @@ static void folders(void)
     CHECK(stick_up() && stick_list() == 0);
 }
 
+/* names that fill the heap before STK_MAX entries: each file is on one page, in order */
+static void long_names(void)
+{
+    char before[STK_PATH] = "";
+    uint32_t total = 0, pages = 0, k;
+    CHECK(stick_enter((uint32_t)find("Zeta")) && stick_list() == 0);
+    CHECK(stick_enter((uint32_t)find("names")) && stick_list() == 0);
+    CHECK(stick_more() > 0 && stick_count() < STK_MAX);
+    do {
+        for (k = 0; k < stick_count(); k++) {
+            CHECK(strcmp(stick_name(k), before) > 0);
+            snprintf(before, sizeof before, "%s", stick_name(k));
+        }
+        total += stick_count();
+        pages++;
+    } while (stick_more() && pages < 9u && stick_next() == 0);
+    CHECK(total == 112u && !strcmp(before, "z.mid"));
+    CHECK(stick_up() && stick_up() && stick_list() == 0);
+}
+
 static void run(const char *path)
 {
     if (stick_image_load(path)) {
@@ -145,6 +165,7 @@ static void run(const char *path)
     CHECK(stick_mb() == 48u && !strcmp(stick_device(), "Test Stick"));
     list_root_and_read(path);
     folders();
+    long_names();
 
     /* pulled out: unmounted, the list gone */
     drive_ready = 0;

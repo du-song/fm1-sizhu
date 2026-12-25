@@ -10687,6 +10687,23 @@ static int test_stick_player(void)
     ok &= mp_until_stop(3000) && mpl_is(B, NELEM(B)) && mp_all_same();
     bad += check("player: the reader late: the clock waits (PLAYER WAITS in DETAILS), every event on time", ok);
 
+    mpl_n = 0;                                    /* more events at one time than the queue holds */
+    ok = mp_play("Zeta/dense", "dense.mid") == MPE_NONE && mp_until_stop(5000) && mpl_n == 602u && mp_silent();
+    for (i = 1; i < mpl_n && ok; i++)             /* in the file's order: on, off, on .. */
+        ok = mpl[i].op == (i & 1u ? MPO_OFF : MPO_ON) && (int32_t)(mpl[i].t - mpl[i - 1u].t) >= 0;
+    bad += check("player: 600 events at one time: all play, in order, and the file ends", ok && mp_all_same());
+
+    ok = mp_play("Zeta/play", "a tempo.mid") == MPE_NONE;   /* REPEAT FILE once the end is queued */
+    for (i = 0; i < 100u && !mp_free; i++)
+        mp_run(25, 1);
+    ok &= mp_free && mp_busy();
+    mp_repeat = MPR_FILE;
+    mp_run(25, 1);
+    ok &= !mp_free && mp_busy();
+    mp_repeat = MPR_OFF;
+    ok &= mp_until_stop(4000) && mp_all_same() && mp_silent();
+    bad += check("player: REPEAT FILE set near the end: the clock waits for the reader again", ok);
+
     su_open_row("a tempo.mid");                   /* the stick pulled out */
     mp_run(200, 1);
     drive_ready = 0;

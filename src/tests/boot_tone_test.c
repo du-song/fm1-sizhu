@@ -165,6 +165,26 @@ static void midi_first(void)
     for (unsigned i = 0; i < 5u; i++) CHECK(letter_shown(i), "early MIDI IN: letter %u", i);
 }
 
+/* a note of the UI on the lent track once the ring has died away: the track's own VOICE mode, not the loan's */
+static void mono_own(void)
+{
+    track_t *t = &trk[3];
+    boot(1);
+    run_to(800);
+    CHECK(loan.k == 3u && t->engine == ENGI_SIZHU, "the loan is on track 4");
+    loan.eng = ENGI_SIZHU;
+    loan_p[P_VOICE] = V_MONO;
+    for (unsigned i = 0; i < NVOICE; i++) {
+        t->v[i].active = t->v[i].gate = t->v[i].stage = 0;
+    }
+    trk_note_on(t, 62, 100);
+    trk_note_on(t, 65, 100);
+    CHECK(loan.k == 0xFFu && t->p[P_VOICE] == V_MONO, "a note gives the track back");
+    unsigned held = 0;
+    for (unsigned i = 0; i < NVOICE; i++) held += t->v[i].active && t->v[i].gate;
+    CHECK(held == 1u, "MONO: one voice for two keys (%u)", held);
+}
+
 /* a knob during the ring: the loan ends before its turn acts (panel_enc) */
 static void knob_ends(void)
 {
@@ -279,9 +299,9 @@ static int child(void (*f)(void))
 
 int main(void)
 {
-    static void (*const cases[])(void) = {clean_boot, key_ends, midi_ends, midi_first, knob_ends, start_ends,
+    static void (*const cases[])(void) = {clean_boot, key_ends, midi_ends, midi_first, mono_own, knob_ends, start_ends,
                                                 play_ends, load_ends, gates, letters_exact};
-    static const char *const names[] = {"clean boot", "a key", "MIDI IN", "MIDI IN first", "a knob",
+    static const char *const names[] = {"clean boot", "a key", "MIDI IN", "MIDI IN first", "a MONO track's own mode", "a knob",
                                                 "a sequencer start, track 3", "PLAY", "a load", "the gates",
                                                 "the letters"};
     int bad = 0;
