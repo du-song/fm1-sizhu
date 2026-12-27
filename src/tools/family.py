@@ -82,6 +82,13 @@ def rows(i):
         hi=min([j for j in a if j>=k] or [max(a)])
         t=(k-lo)/max(1,hi-lo)
         h=[(1-t)*x+t*y for x,y in zip((a[lo]+[1]*10)[:10],(a[hi]+[1]*10)[:10])]
+        if i==6:
+            # Broaden the upper string response at constant total
+            # power. Keep the relative balance of the lower modes.
+            scale=math.hypot(*h)*3/112
+            h[5]*=.85
+            for j,w in enumerate((1,1,.5,.25),start=6):
+                h[j]+=scale*w
         if i==17:
             w=[1.94, 1.25, 1.12, 1, 0.77, 0.62, 0.52, 0.5, 0.5, 0.5]
             h=[v*(1+0.55*(s-1)) for v,s in zip(h,w)]
