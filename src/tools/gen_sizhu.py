@@ -55,9 +55,11 @@ aliases={}
 # register, adjusted for the excitation filter. The lowest rawap row
 # continues the body resonance below the measured range.
 registers={
- 50:{53:[10,42,82,113,115,124,131,125,115,85,63,48,37,28,22,19],
-     65:[22,94,70,60,77,71,50,46,26,23,19,17,11,8],
-     76:[95,69,37,37,12,11,12,9,8,6,3],
+ # The low rawap course rings near the bridge band even after the
+ # higher pick harmonics die away. The upper string is fundamental-led.
+ 50:{53:[7,27,83,93,135,86,97,138,108,60,40,23,18,13,8,6],
+     65:[12,75,77,61,69,74,66,65,22,17,12,8,6,5],
+     76:[100,60,22,24,12,10,7,5,4,3,2],
      86:[100,37,8,5,5,4,2],
      98:[100,13,5,3,2]},
  54:{53:[100,45,30,12,8,8,6,4,3,2,2,1],65:[100,24,10,6,4,5,2.5,1.5,1,.6],
@@ -75,6 +77,11 @@ def erhu_lower(open_d):
     else:
         weights=[[21,47,22,21,32,22,10,6,4,3,3,2,1,1,1,1],
                  [15,39,23,25,41,29,14,9,8,6,4,3,2,1,1,1]]
+    # On the inner string the skin favours even H2 and the upper
+    # shoulder near H6. Preserve the pitch cue at light pressure.
+    if open_d:
+        ratio=[.85,1.1,.48,.39,.87,1.08,.8,.6,.65]
+        weights=[[round(x*(1+0.65*(ratio[min(i,8)]-1))) for i,x in enumerate(row)] for row in weights]
     pair=[]
     for w in weights:
         y=[round(sum(v*math.sin((j+1)*2*math.pi*i/128+phase[j])
@@ -132,6 +139,19 @@ def cycles(idx,note,limit):
     if idx in registers:
         row=registers[idx][note]
         a=[row[i] if i<len(row) else row[-1]*(len(row)/(i+1))**2 for i in range(len(a))]
+    # Smooth the transition to the upper positions before normalizing.
+    if idx==1 and note in (65, 76):
+        w=[1.65, 0.86, 0.58, 0.53, 0.42, 0.47]
+        a=[v*(1+0.55*(w[min(j,len(w)-1)]-1)) for j,v in enumerate(a)]
+    if idx==16 and note in (65, 76, 86):
+        w=[3.55, 1.45, 0.54, 0.72, 0.82, 0.8]
+        a=[v*(1+1*(w[min(j,len(w)-1)]-1)) for j,v in enumerate(a)]
+    if idx==5 and note in (65,):
+        w=[0.58, 0.99, 1.27, 1.36, 1.38, 1.2]
+        a=[v*(1+1*(w[min(j,len(w)-1)]-1)) for j,v in enumerate(a)]
+    # On the outer string keep the fourth mode independent of H2/H3.
+    if idx==1 and note==65:
+        a=[v*(1+0.65*(w-1)) for v,w in zip(a,[1.11,.47,.4,1.04,.72,.83]+[.94]*len(a))]
     if pick:
         soft=[v/(1+(i/3.9)**1.85) for i,v in enumerate(a)]
         loud=[v*(1+edge*(i/(i+7))) for i,v in enumerate(a)]
@@ -288,6 +308,48 @@ def main():
         wind_tables(f)
         high = erhu_high()
         print('static const int8_t sz_erhu_high[260] = {'+','.join(map(str,high+erhu_tip(high)))+'};',file=f)
+        # One phase set per course. Tables model response to a single
+        # periodic excitation at different playing positions. No samples.
+        def response(soft,firm):
+            from numpy import array,arange,pi,sin,abs as mag,rint
+            partials=array([soft,firm],float)
+            partials/=((partials**2).sum(axis=1)**.5)[:,None]
+            rng=random.Random(391)
+            best=100
+            for _ in range(64):
+                ph=array([0,-.27]+[rng.random()*2*pi for i in soft[2:]])
+                w=partials@sin(2*pi*arange(1,len(soft)+1)[:,None]*arange(128)/128+ph[:,None])
+                peak=mag(w).max()
+                if peak<best:
+                    buf=rint(w*min(67,124/peak)).astype(int)
+                    best=peak
+            a,b=buf.tolist()
+            return ','.join(map(str,a+[a[0]]+b+[b[0]]))
+        # The fifth of the inner string is the open outer string.
+        # The skin shoulder near H4 falls away as the finger rises.
+        neck=response([100,18,18,6,3,2,1,1,1,1],[91,22,21,39,10,5,4,3,1,1])
+        print('static const int8_t sz_erhu_neck[258] = {'+neck+'};',file=f)
+        # Low pipa courses. Compute two responses to a pluck on a
+        # stiff string. The bridge transfers more energy at the start,
+        # then the strongest losses are around the upper resonances.
+        print('static const int8_t sz_pipa_low[][258] = {',file=f)
+        for root in (116,155,194):
+            def modes(attack):
+                w=[]
+                for h in range(1,19):
+                    f=root*h
+                    def peak(center,width):
+                        return 1/(1+((f-center)/width)**2)
+                    radiation=f**3/(f**3+490**3)
+                    wood=.37+.92*peak(685,185)+1.06*peak(876,210)+.83*peak(1110,145)
+                    wood+=peak(1320,150)*(.94 if attack else .19)
+                    comb=.43+.57*abs(math.sin(h*math.pi*(.098 if attack else .119)))
+                    loss=1/(1+(f/(2400 if attack else 1440))**3)
+                    w.append(.045/h+radiation*wood*comb*loss/h**.25)
+                w[0]=max(w[0],max(w)*.16)
+                return w
+            print('    {'+response(modes(False),modes(True))+'},',file=f)
+        print('};',file=f)
         pair=erhu_lower(True)
         print('static const int8_t sz_erhu_d[258] = {'+','.join(map(str,pair[0]+pair[1]))+'};',file=f)
         print('static const int8_t sz_zheng[][258] = {',file=f)

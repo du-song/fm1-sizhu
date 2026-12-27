@@ -45,6 +45,32 @@ with tempfile.TemporaryDirectory() as tmp:
         drops.append(20*np.log10(rms(x[1000:7000])/max(.01,rms(x[-9000:]))))
     print('Held decay dB, early to ~3s',min(drops),max(drops))
     assert max(map(abs,errors))<10 and min(drops)>6
+
+# Jinghu. Compare the bridge resonance and the energy between partials
+# independently. A brighter EQ alone should not pass both checks.
+with tempfile.TemporaryDirectory() as tmp:
+    def jinghu(note,pressure):
+        x=render(ids.index(42),Path(tmp)/'jinghu.wav',note,0,0,0,pressure,96)
+        assert abs(cents(x,note))<10
+        x=x[6600:28650]
+        power=abs(np.fft.rfft(x*np.hanning(len(x))))**2
+        hz=np.fft.rfftfreq(len(x),1/44100)
+        h=hz/(440*2**((note-69)/12))
+        def level(mask):
+            return 10*np.log10(power[mask].sum()/power.sum())
+        gap=level((hz>1500)&(hz<12000)&(abs(h-np.rint(h))>.22))
+        return gap,level(abs(h-5)<.13),level(abs(h-6)<.13)
+
+    body={}
+    for note in [76,81,83,86]:
+        light,normal,firm=[jinghu(note,p) for p in [20,70,120]]
+        assert -36<normal[0]<-27 and light[0]+3<normal[0]<firm[0]-2
+        assert firm[0]<-22 and light[2]<firm[2]
+        body[note]=normal
+    assert -20<body[81][1]<-14 and -26<body[83][1]<-19
+    assert body[81][2]>body[83][2]+6
+    print('Jinghu bridge resonance, intonation and bow pressure passed')
+
 # Pluck D2 once. Opening the mouth moves the low focus from H5 to H10,
 # then moving the tongue moves just the upper focus from H16 to H30.
 with tempfile.TemporaryDirectory() as tmp:
@@ -115,13 +141,19 @@ render(-1,out/'Moon-Gate.wav')
 # The kit uses fixed pitches in pad order. Check strong early modes rather
 # than fitting a single F0 to an inharmonic gong or cymbal.
 kit = read(out / '03.wav')
-for ms, expected in [(0, 68), (710, 1855), (1150, 664), (1600, 613), (2870, 2369)]:
+for ms, expected in [(0, 68), (710, 1855), (1150, 664), (1600, 380), (1740, 343), (2870, 2369)]:
     a = int(ms * 44.1)
     z = kit[a:a + 2650]
     fft = abs(np.fft.rfft(z * np.hanning(len(z)), 65536))
     peak = np.argmax(fft) * 44100 / 65536
     print('Kit strike', ms, 'ms, strongest mode', round(peak), 'Hz')
     assert abs(peak - expected) < max(10, 0.045 * expected)
+# On the kit gong the central pitch must fall between two early windows.
+def boss(ms):
+    a = round(ms*44.1)
+    fft = abs(np.fft.rfft(kit[a:a+2650]*np.hanning(2650),44100))
+    return 280 + np.argmax(fft[280:421])
+assert 36 <= boss(1600) - boss(1950) <= 78
 # Check the three pitched lead sounds in representative registers.
 # D5, velocity 110: H2/H1 and H3/H1 medians from 41 annotated D5s
 # in the CCOM train set. Keep the same tolerance for all three leads.

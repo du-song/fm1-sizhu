@@ -13,6 +13,36 @@ static unsigned gates(unsigned p)
     for(int i=0;i<8;i++) count+=trk[p].v[i].active && trk[p].v[i].gate;
     return count;
 }
+/* A low pipa single stroke borrows the wheel oscillators. Never carry
+ * the selection into a new note, or change course during a pitch bend. */
+static void pipa_courses(void)
+{
+    host_preset(trk,ENGI_SIZHU,5);
+    voice_t *v=trk->v;
+    v->gate=1;
+    v->vel=103;
+    const int cases[][4]={
+        /* note, wheel, brush, bass */
+        {45,0,0,1},{45,96,0,0},{49,0,0,1},{49,0,96,0},
+        {54,0,0,1},{56,0,0,0},{55,0,0,1},{60,0,0,0}
+    };
+    for (unsigned j=0;j<NELEM(cases);j++) {
+        v->note=cases[j][0];
+        trk->p[P_E4]=cases[j][1];
+        trk->p[P_E7]=cases[j][2];
+        sz_start(trk,v);
+        vmod_t m={.amp1=24000,.envq15=32767};
+        for (int b=0;b<3;b++) {
+            int32_t out[CTL]={0};
+            m.pitch16=(b==0?v->note:b==1?58:48)*16;
+            m.inc=pitch_inc(m.pitch16);
+            sz_render(trk,v,out,CTL,&m);
+            assert(sz_slot(trk,v)->bass_pick==cases[j][3]);
+            m.amp0=m.amp1;
+        }
+    }
+    puts("Pipa low course, wheel, brush and bend checks passed");
+}
 static void retriggers(void)
 {
     int32_t out[CTL];
@@ -330,6 +360,7 @@ static void checks(void)
     for(int i=0;i<10000;i++) tick();
     assert(!busy_now());
     puts("30 s eight-voice sustain and release passed");
+    pipa_courses();
     retriggers();
     temperaments();
 }

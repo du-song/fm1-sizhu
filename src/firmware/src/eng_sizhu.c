@@ -51,7 +51,7 @@ _Static_assert(NELEM(sz_index)==NELEM(sz_bodies)+3,"cycle map");
 typedef struct {
     uint32_t phase[8], lfo, slow, age, rng, clock;
     int32_t level[8], burst, bright, drift, lp, bp, hiss, smooth, last;
-    uint8_t id, zone, technique, strike, fade;
+    uint8_t id, zone, technique, strike, fade, bass_pick;
 } sz_voice;
 ENG_MEM_FITS("SIZHU",sizeof(sz_voice)*NVOICE);
 static sz_voice *sz_slot(track_t *t, voice_t *v)
@@ -320,6 +320,14 @@ static __attribute__((noinline)) void sz_qin(sz_voice *s, voice_t *v, int32_t *o
     s->age=s->age<65536?s->age+n:s->age;
 }
 
+static __attribute__((noinline)) int sz_bow_friction(int grain,int key)
+{
+    /* Shorter stopped lengths expose more bow friction. Scale the
+     * existing pressure envelope before the release and safety clamp. */
+    grain+=(grain*clamp((key-66*16)*2,0,192))>>8;
+    return clamp(grain,0,32760);
+}
+
 /* Erhu: independently evolve bow speed, finger position and bridge load.
  * Reuse modal levels for the body filters and bow memory.
  * Pos and pressure are MIDI controls. The bridge pass band stays in Hz
@@ -341,6 +349,9 @@ static __attribute__((noinline)) void sz_erhu(sz_voice *s, voice_t *v,
         s->strike=(m->pitch16 < 66*16 || (s->zone==3 && m->pitch16<86*16));
         /* Latch at note-on. Slides and vibrato must never switch tables. */
         if (s->strike && m->pitch16>=84*16) s->strike=2;
+        /* A light bow on the outer course selects the softer
+         * bridge response until note-off. Keep the default unchanged. */
+        s->phase[3]=(pressure<60 && m->pitch16>=66*16 && m->pitch16<73*16);
         s->level[3]=(int)(s->rng>>28)-8;
         s->slow=s->rng;
     }
@@ -611,7 +622,9 @@ static __attribute__((noinline)) void sz_erhu(sz_voice *s, voice_t *v,
     if (!pull && follow>=-7 && follow<0) follow=0;
     s->phase[7]=(uint32_t)follow;
     if (follow) gain=clamp(gain+follow,4500,32760);
-    grain=clamp(grain,0,32760);
+    grain=sz_bow_friction(grain,key);
+    /* Reduce continuous hiss while retaining the contact transient. */
+    grain=(grain*(170+((s->burst*86)>>15)))>>8;
     band+=8+(hair>>4)+(draw>>12)+(grip>>3);
     int cutoff=clamp(55+tone+load/3-((inner*92)>>8),42,234);
     if (!v->gate) {
@@ -635,6 +648,17 @@ static __attribute__((noinline)) void sz_erhu(sz_voice *s, voice_t *v,
          * trim. Fade the compensation out over the first 32 velocities. */
         if (vel<32) gain+=((32760-gain)*(32-vel))>>7;
     }
+    /* Latch the outer course at note-on. Follow pitch within that
+     * course so a re-bow and the preceding slide have the same body.
+     * Crossfade phase-aligned sources at control rate. */
+    if (s->phase[3]) {
+        soft=sz_erhu_neck; hard=soft+129;
+        int fall=clamp((key-69*16)*8,0,240);
+        int force=clamp((load-52)*2+(vel-96)+(swell>>8),-60,64);
+        mix=clamp(226-((fall*245)>>8)+force+(s->bright>>9),8,256);
+        second=(second*clamp((69*16-key)*6,0,256))>>8;
+        gain=(gain*232)>>8;
+    }
     if (!s->zone) gain=(gain*228)>>8;
     int lp=s->level[0], bp=s->level[1], friction=s->level[2];
     for (unsigned i=0;i<n;i++) {
@@ -642,7 +666,7 @@ static __attribute__((noinline)) void sz_erhu(sz_voice *s, voice_t *v,
         s->phase[0]+=inc;
         int a=sz_read(soft,ph,half), b=sz_read(hard,ph,half);
         int y=a+(((b-a)*mix)>>8);
-        if (upper) y+=(((osc_sine(ph)>>1)-y)*upper)>>8;
+        y+=(((osc_sine(ph)>>1)-y)*upper)>>8;
         y+=(osc_sine(ph*2u+offset)*second)>>15;
         /* Grain is strongest as the bow catches and is weakly modulated
          * by the oscillating string throughout the stroke. */
@@ -854,12 +878,21 @@ static __attribute__((noinline)) void sz_pluck(sz_voice *s,voice_t *v,int32_t *o
 {
     int pi=s->id==5, roll=p[4], tool=p[6], depth=s->technique;
     int fan=pi?0:depth;
+    /* Latch a single bass stroke separately from the five-finger wheel.
+     * On bends stay with the string selected at the initial contact. */
+    if (pi && !s->age) s->bass_pick=v->note<56 && !roll && !depth;
+    int bass=pi && s->bass_pick && !s->zone;
+    int course=(v->note>=49)+(v->note>=54);
     unsigned half=s->zone>=3;
     unsigned off=half?774+(s->zone-3)*130:s->zone*258;
     const int8_t *soft=sz_wave[sz_index[s->id]]+off,*hard=soft+(half?65:129);
     int key=v->note;
     if (!pi && !half) {
         soft=sz_zheng_source(key,soft);
+        hard=soft+129;
+    }
+    if (bass) {
+        soft=sz_pipa_low[course];
         hard=soft+129;
     }
     const int8_t *touch=sz_touch+(off>>1);
@@ -903,6 +936,12 @@ static __attribute__((noinline)) void sz_pluck(sz_voice *s,voice_t *v,int32_t *o
         nail+=s->burst>>3;
         band+=36;
     }
+    if (bass) {
+        high+=((256-high)*178)>>8;
+        nail+=((s->burst*120)>>8);
+        band+=28;
+        mix=clamp((mix*164)>>8,0,256);
+    }
     int edge_mix=0;
     /* Low zheng strings. As a sustained tremolo settles, alternate the
      * bright edge of the returning nail and the softer outward contact.
@@ -941,6 +980,30 @@ static __attribute__((noinline)) void sz_pluck(sz_voice *s,voice_t *v,int32_t *o
     int amount=(pi?tool:40)*high>>8;
     /* Keep the leading edge present as the middle courses decay faster.
      * A repeated stroke or a rake already carries energy across attacks. */
+    uint32_t ring1=inc*2u+(inc>>9), ring2=inc*3u+(inc>>8);
+    if (bass && !roll && !depth) {
+        /* Reuse idle wheel oscillators for two stretched string modes.
+         * The higher mode dephases faster and loses energy first. */
+        unsigned lo=course==0?7u:course==1?6u:4u;
+        unsigned hi=course==0?11u:course==1?8u:6u;
+        if (inc<0x09000000u) {
+            ring1=inc*lo+(inc>>12)*34u;
+            ring2=inc*hi+(inc>>12)*97u;
+            if (!s->age) {
+                s->level[4]=4107;
+                s->level[5]=6926;
+            }
+        } else s->level[4]=s->level[5]=0;
+        mode=(mode*112)>>8;
+        other=inc+(inc>>14)*(19+tool);
+        amount+=((s->bright*37)>>15);
+        /* More headroom for the heavy string to rise out of the
+         * contact. The next course responds more immediately. */
+        if (!course) {
+            int grip=clamp(217-((int)s->age>>3),0,217);
+            snap-=((snap*grip)>>8);
+        }
+    }
     int boost=clamp(28+(key-53)*8,24,130);
     /* Restore power lost to the short finger stops. The opening
      * attack and single plucks retain their gain. A brush already
@@ -978,8 +1041,8 @@ static __attribute__((noinline)) void sz_pluck(sz_voice *s,voice_t *v,int32_t *o
         y+=((y>>2)*snap)>>13;
         if (pi && inc<0x28000000u) {
             y+=(osc_sine(s->phase[6])*s->level[4]+osc_sine(s->phase[7])*s->level[5])>>15;
-            s->phase[6]+=inc*2u+(inc>>9);
-            s->phase[7]+=inc*3u+(inc>>8);
+            s->phase[6]+=ring1;
+            s->phase[7]+=ring2;
         }
         box+=(vel*board)>>10;
         vel+=((y-box-(vel>>1))*board)>>10;
@@ -993,12 +1056,17 @@ static __attribute__((noinline)) void sz_pluck(sz_voice *s,voice_t *v,int32_t *o
         out[i]+=voice_amp((clamp(s->smooth,-32767,32767)*((level*trim)>>8))>>15,m,i)*2;
     }
     int fall=sz_pluck_loss(v,s,p);
+    if (bass && !roll) {
+        /* Let the nail impact recede into a quieter string tail. */
+        int initial=key<49 ? 144 : 300;
+        fall+=((s->bright*initial)>>15)-((fall*(key<49?34:72))>>8);
+    }
     int dec=level*fall+s->level[3];
     s->level[3]=dec&65535;
     if (!pi) s->level[6]=(int32_t)phase;
     s->lp=box; s->drift=vel;
-    s->level[4]=sz_fall(s->level[4],430);
-    if (pi) s->level[5]=sz_fall(s->level[5],490);
+    s->level[4]=sz_fall(s->level[4],bass?94:430);
+    if (pi) s->level[5]=sz_fall(s->level[5],bass?304:490);
     s->level[0]=level-(dec>>16);
     s->level[2]=sz_fall(target,fall);
     s->level[1]=sz_fall(s->level[1],pi?180:65);
@@ -1238,7 +1306,13 @@ static __attribute__((noinline)) void sz_strike(sz_voice *s,uint32_t *step,int *
         [SZ_TANGGU]=7,[SZ_XIAOLUO]=8,[SZ_PENGLING]=9,[SZ_BANGZI]=10,[SZ_PAIGU]=11,
         [SZ_SHOUGU]=12,[SZ_YUNLUO]=13,[SZ_XIAOBO]=14};
     unsigned index=rows[id];
-    const sz_modes *bank=&sz_struck[index];
+    /* Opera gong for the D# kit pad. The boss falls while the paired
+     * plate modes build and beat. Keep the standalone large gong. */
+    static const sz_modes opera={
+        {1670,3200,4890,4650,9200,9630,14200,20100},
+        {118,36,48,40,34,37,26,29},80,2
+    };
+    const sz_modes *bank=kit && id==30 ? &opera : &sz_struck[index];
     int rate=bank->decay*(kit?203-ring:212-ring);
     /* A glancing cymbal contact sustains the dispersed modes. */
     rate-=rim*54*((id==31)|(id==SZ_XIAOBO));
@@ -1290,7 +1364,10 @@ static __attribute__((noinline)) void sz_restrike(sz_voice *s,int hit)
             s->strike=(s->strike<<4)|(s->rng>>28);
         }
         for (unsigned j=0;j<8;j++) s->level[j]=attack+(s->rng>>20);
-    } else s->level[0]=26000+(s->rng>>20);
+    } else {
+        s->level[0]=26000+(s->rng>>20);
+        if (s->id==SZ_MINRAWAP && (s->strike^=1)) s->level[0]-=3800;
+    }
 }
 
 /* Update both decay slopes once per control block. Fractional remainders
@@ -1308,6 +1385,57 @@ static __attribute__((noinline)) int sz_yang_gain(sz_voice *s,int pitch,int ring
     s->level[0]-=dec>>16;
     s->level[3]=dec&65535;
     return gain;
+}
+
+/* Jinghu. Integrate bow contact separately from finger pitch. All persistent
+ * state here is private to this bowed model and is reset on its first block.
+ * Each coefficient is updated at control rate, never per audio sample. */
+static __attribute__((noinline)) int sz_jinghu_contact(sz_voice *s, int pitch,
+        int pressure, int velocity, int *amp)
+{
+    int *q=s->level;
+    if (!s->age) {
+        q[0]=pitch*256;
+        q[1]=pressure*256;
+        q[2]=0;
+        q[3]=0;
+        q[4]=0;
+    }
+    /* Rapid position changes and re-application of pressure displace the
+     * bridge. A long smooth glide should not retrigger the whole envelope. */
+    int movement=clamp(pitch-(q[0]>>8),-64,64);
+    int load=clamp(pressure-(q[1]>>8),-60,60);
+    q[0]+=(pitch*256-q[0])>>4;
+    q[1]+=(pressure*256-q[1])>>5;
+    int attack=clamp(2*(movement<0?-movement:movement)+3*load,0,100);
+    int contact=clamp((s->burst>>8)+attack,0,135);
+    q[2]+=(contact*256-q[2])>>(contact*256>q[2]?2:5);
+    int catchUp=q[2]>>8;
+
+    /* Two time scales for stick/slip and the slower pressure response of
+     * the skin. Do not use the varying load to detune the oscillator. */
+    int force=clamp(s->drift,-5400,5400);
+    q[3]+=(force-q[3])>>3;
+    q[4]+=(q[3]-q[4])>>6;
+    int pressureWave=clamp((q[3]-q[4])>>4,-112,112);
+    int body=clamp((q[4]>>4)+(velocity-95)/2+load,-85,85);
+    int colour=clamp(pressureWave+(movement>>1)+(load>>1),-100,100);
+    /* Wind up the bridge during the first stroke. Relative motion changes
+     * the strength of adjacent modes in opposite directions. */
+    int low=clamp((78*16-pitch)>>1,0,80);
+    int upper=clamp((pitch-79*16)>>1,0,64);
+    int relax=clamp((72-pressure)*2+(low>>1),-24,56);
+    int middle=clamp(100-((pitch>76*16?pitch-76*16:76*16-pitch)>>1),0,100);
+    int seat=clamp(35-(pitch-72*16>0?pitch-72*16:72*16-pitch),0,35);
+    amp[0]=(amp[0]*(253+relax-(colour>>2)-(catchUp>>3)-seat-(upper>>1))+128)>>8;
+    amp[1]=(amp[1]*(244+upper+body-(colour>>1)-seat*2)+128)>>8;
+    amp[2]=(amp[2]*(254+(colour>>1)-low/3+catchUp/3)+128)>>8;
+    amp[3]=(amp[3]*(245+upper+body-colour/2+catchUp/2)+128)>>8;
+    amp[4]=(amp[4]*(204+colour+catchUp/2-low/3)+128)>>8;
+    amp[5]=(amp[5]*(232+body-(colour>>1)+catchUp-(middle>>1))+128)>>8;
+    amp[6]=(amp[6]*(202+(colour>>1)+(catchUp>>1)-low/3)+128)>>8;
+    amp[7]=(amp[7]*(236+body-colour/2+catchUp-(middle>>2))+128)>>8;
+    return catchUp;
 }
 
 /* Register-dependent resonances. A shared oscillator bank, separate excitation
@@ -1398,10 +1526,27 @@ static __attribute__((noinline)) void sz_family(sz_voice *s,voice_t *v,int32_t *
     }
     if (bow || id==9 || id==18 || id==23)
         bend+=sz_slide(s->age,2880+pos*54,(2628*depth)>>7);
+    if (id==17) {
+        /* The short string follows small variations in bow force
+         * before the player's delayed vibrato takes over. */
+        int draw=clamp(s->drift,-5400,5400);
+        /* At the lower end the same pitch jitter smears several upper
+         * modes. Let contact pressure move their levels instead. */
+        int pitchFollow=clamp((m->pitch16-70*16)*3,44,256);
+        int pull=((draw*(160-delayed))>>13)*clamp(4+2*tool,4,256)/256;
+        bend+=((pull+(s->drift>>7))*pitchFollow>>8)-(s->drift>>7);
+        motion+=draw>>6;
+        /* The bridge responds over a different time scale from the finger.
+         * Keep this state local to Jinghu. The first stroke has no history. */
+        if (!s->age) s->level[6]=0;
+        s->level[6]+=(draw-s->level[6])>>4;
+        motion+=s->level[6]>>7;
+    }
     uint32_t inc=m->inc+(m->inc>>14)*(uint32_t)bend;
     /* Follow the sounding pitch through a slide. At high breath
      * depth the balance of upper modes shifts with pressure too. */
     int index=m->pitch16;
+    if (id==17) index+=clamp(bend>>6,-42,42);
     if (id==23) {
         int pressure=clamp(delayed-84,0,43);
         index+=((bend*18)>>10)+((motion*vib)>>10);
@@ -1428,6 +1573,11 @@ static __attribute__((noinline)) void sz_family(sz_voice *s,voice_t *v,int32_t *
     int edge=pick?shine+burst-78:motion/2-shine-burst/2-flutter/2;
     /* Keep the bridge audible after the initial pick transient. */
     if (id==9) edge=(edge*5)>>3;
+    if (id==17) {
+        if (!s->age) s->level[5]=edge*256;
+        s->level[5]+=(edge*256-s->level[5])>>3;
+        edge=s->level[5]>>8;
+    }
     int tint=clamp(256+color+edge,54,372);
     /* A soft xiao is nearly sinusoidal. Breath pressure excites the
      * second and third modes. Taper them in the upper register. */
@@ -1460,11 +1610,28 @@ static __attribute__((noinline)) void sz_family(sz_voice *s,voice_t *v,int32_t *
             settle=clamp(settle+((treble*released)>>5),0,248);
             second-=(clamp(treble,0,32)*clamp(36-shine,0,32))>>6;
         }
-        if (mix) settle=(settle*mix)>>7;
+        /* Keep the large ruan's low modes ringing together. The
+         * brightness envelope still follows velocity and damping. */
+        if (mix) settle=(settle*mix*clamp(index-42*16,24,256))>>15;
+    }
+    /* Changing contact pressure transfers energy between the fundamental
+     * and the upper modes on the short string. Excite the bridge at attack. */
+    int bowDrive=0;
+    if (id==17) {
+        bowDrive=clamp((motion>>1)+(s->level[6]>>6)+((tool-70)>>1)+(burst>>1),-74,86);
+        /* Bow force changes more slowly than the excitation itself. */
+        if (!s->age) s->level[7]=bowDrive*256;
+        s->level[7]+=(bowDrive*256-s->level[7])>>4;
+        bowDrive=s->level[7]>>8;
+        if (tool<70) bowDrive=(bowDrive*(14+tool*3))>>8;
     }
     int amp[10], freq=inc>>16;
     for (int j=0;j<10;j++) {
         int h=a[zone][j]*32+(a[zone+1][j]-a[zone][j])*frac;
+        if (id==17) {
+            int response=j<2 ? -(bowDrive>>1) : j<6 ? bowDrive : (bowDrive*3)>>1;
+            h=(h*(256+response))>>8;
+        }
         if (jet<256) {
             static const uint8_t quiet[10]={110,14,7,4,2,1,1,0,0,0};
             h+=((quiet[j]*32-h)*(256-jet))>>8;
@@ -1487,6 +1654,8 @@ static __attribute__((noinline)) void sz_family(sz_voice *s,voice_t *v,int32_t *
         amp[j]=(h*slope*limit+1048576)>>21;
     }
     if (fan) amp[1]+=((104-amp[1])*fan*clamp((32000-freq*2)>>4,0,256))>>15;
+    int catchUp=0;
+    if (id==17) catchUp=sz_jinghu_contact(s,index,tool,v->vel,amp);
     int gain=pick?s->level[0]:clamp(21300+ring*63+motion*43-flutter*90,4000,32767);
     /* The fast string motion couples to the bridge first. A weaker,
      * slowly decaying component keeps ringing between hammer strokes. */
@@ -1504,12 +1673,51 @@ static __attribute__((noinline)) void sz_family(sz_voice *s,voice_t *v,int32_t *
         /* Air precedes the pitch. The remaining hiss follows pressure. */
         noise=tool*9+((tool*motion)>>5)+((tool*(256-speak))>>4)+burst*2;
     }
+    if (id==17) {
+        /* Jinghu: bow hair drives a higher, broader band on the small
+         * skin. Keep the rasp coupled to the string and to bow pressure. */
+        int high=clamp((m->pitch16-67*16)>>1,0,128);
+        /* The initial catch relaxes into a quieter, finer rasp. */
+        band+=32-(shine>>2)+(motion>>4);
+        noise+=(tool*(high+32+shine))>>3;
+        noise+=(motion*noise)>>9;
+        /* More contact on a fresh stroke and less steady hiss at rest. */
+        noise+=(noise*clamp(shine+burst+(tool-70),-42,180))>>8;
+        noise+=((tool*clamp(81-(m->pitch16>>4),0,12))>>1);
+        noise=(noise*clamp(105+tool*2,120,342))>>8;
+    }
+    if (id==17) {
+        band+=clamp((catchUp>>2)+(s->level[3]>>8),-15,38);
+        /* A change of grip briefly adds friction before the next oscillation settles. */
+        int slide=clamp(index-(s->level[0]>>8),-48,48);
+        int moving=slide<0?-slide:slide;
+        /* A bow change lifts the hair for an instant. Keep its
+         * friction at the catch, then ease the static hiss. */
+        noise+=((noise*catchUp)>>8)+moving*64+catchUp*15;
+        noise=(noise*(218+((catchUp*44)>>7)))>>8;
+        noise+=clamp(88-tool,0,48)*7;
+        /* Leave headroom for overlapping bridge and string transients. */
+        gain=(gain*(242-(catchUp>>3)))>>8;
+        /* Counter the loss of body during a fast bow reversal. */
+        gain=clamp(gain+((gain*clamp((int)(s->burst>>7),0,210)*44)>>16),0,32767);
+    }
     if (hammer) noise+=((tool*shine)>>4);
     if (id==9) {
         /* Contact excites a short, higher band with a firm pick. */
         band+=tool>>1;
         noise+=((tool+32)*burst)>>1;
     }
+    /* Friction and breath follow the sounding register, including
+     * bends. The lower hu bodies favour the long-string end instead.
+     * Keep the existing grip envelope and per-voice noise source. */
+    if (id==14 || id==23 || id==25 || id==SZ_YEHU || id==SZ_ERXIAN)
+        noise+=(noise*clamp(index-60*16,0,160))>>7;
+    if (id==15 || id==SZ_DAHU)
+        noise+=(noise*clamp(77*16-index,0,160))>>7;
+    /* The bowed carrier can reach 66621 after amplitude modulation.
+     * Bound the combined grain product to signed 32-bit headroom. */
+    if (id==17) noise=(noise*176)>>8;
+    if (bow) noise=clamp(noise,0,32000);
     int drone=id==25?tool:0;
     uint32_t harmony=drone?pitch_inc(67*16):0;
     int cut=clamp(113+tone+(pos>>2),75,255);
@@ -1585,6 +1793,30 @@ static __attribute__((noinline)) int sz_gong_pitch(const sz_voice *s,int vel,int
     fast=(fast*fast)>>15;
     int pull=clamp(drive-53,0,70);
     return ((slow*(200+drive*6)+fast*(pull*35))>>15)-232;
+}
+
+/* One control tick per block. A heavy strike stretches the boss
+ * more strongly. A slower, opposite motion colours the plate. */
+static __attribute__((noinline)) void sz_kit_gong(const sz_voice *s,
+        uint32_t *step,int *amp,int *grain,int vel)
+{
+    int relax=(s->bright*s->bright)>>15;
+    relax=(relax*relax)>>15;
+    int stretch=(relax*(900+vel*28))>>15;
+    step[0]+=((step[0]>>14)*stretch);
+    step[1]-=((step[1]>>14)*((relax*840)>>15));
+    step[3]+=((step[3]>>14)*((relax*850)>>15));
+    int bloom=256-(relax>>7);
+    amp[0]=(amp[0]*(32+((s->bright*224)>>15)))>>8;
+    amp[1]=(amp[1]*(22+bloom))>>8;
+    amp[2]=(amp[2]*(135-(bloom>>4)))>>8;
+    amp[3]=(amp[3]*(66+(bloom>>1)))>>8;
+    amp[4]=(amp[4]*(50+(bloom>>1)))>>8;
+    amp[5]=(amp[5]*(24+(bloom>>1)))>>8;
+    amp[6]=(amp[6]*(18+(bloom>>1)))>>8;
+    amp[7]=(amp[7]*(18+(bloom>>1)))>>8;
+    int wash=(s->level[1]*(6+((bloom*126)>>8)))>>8;
+    *grain=clamp((*grain>>1)+wash,0,30000);
 }
 
 /* The midpoint of K2 favours the boss. At the far end the rim
@@ -1674,6 +1906,23 @@ static __attribute__((noinline)) int sz_contact(const sz_voice *s,int *amp,
     if (id==29 || id==SZ_BANGZI) grain+=(strength*(s->level[2]>>8))>>10;
     if (id==28) grain=(strength*(s->level[0]>>7))>>8;
     if (bo) grain=(grain*(128-(s->burst>>9)))>>7;
+    /* The stick leaves the head before the body stops vibrating.
+     * Derive the remaining skin noise from a damped body mode. At
+     * high rim force clamp before multiplying by the Q15 texture. */
+    if (id==27) {
+        grain+=(strength*(s->level[6]>>9))>>9;
+        grain=clamp(grain,0,31000);
+    }
+    /* Bangu: diffuse skin grain masks the hard, narrow resonances.
+     * On the clapper the initial wood knock precedes this grain. */
+    if (id==28) grain+=grain>>2;
+    if (id==SZ_BANGZI) grain=(grain*(160-(s->burst>>8)))>>7;
+    /* Tanggu: let the head pair ring while the upper modes lose
+     * their initial edge. Reuse the mallet envelope on every roll. */
+    if (id==SZ_TANGGU) {
+        int tilt=64+(s->burst>>9);
+        for (unsigned j=2;j<8;j++) amp[j]=(amp[j]*tilt)>>7;
+    }
     return grain;
 }
 
@@ -1736,7 +1985,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     }
     bend+=sz_gesture_pitch(s,id,qin_slide,depth,pos,lfo);
     bend+=sz_attack(s,id,vib);
-    if (id==30) bend+=sz_gong_pitch(s,v->vel,tool);
+    if (id==30 && !kit) bend+=sz_gong_pitch(s,v->vel,tool);
     /* Light taps settle close to the played note. Stronger strokes
      * approach it from below while the upper modes stay in place. */
     if (id==SZ_XIAOLUO) {
@@ -1779,6 +2028,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     int damping=128-ring;
     int fall=22+damping*damping/36+(int)v->note/4;
     if (id==SZ_DUXIAN) fall=(fall*3)>>2;
+    if (id==SZ_MINRAWAP) fall+=clamp((m->pitch16-60*16)>>2,0,84);
     if (damp) fall+=damp*6;
     /* The four strings start a fourth, fifth and octave above
      * the played root. Keep all four inside one allocator voice. */
@@ -1802,6 +2052,7 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     if (inc>0x48000000u) drone=0;
     if (hit) {
         int edge=id==SZ_XIAOLUO?clamp(2*rim-127,0,127):rim;
+        if (kit && id==30) ring=(ring*198)>>8;
         sz_strike(s,step,amp,inc,unbent,kit,ring,edge,pos,color,damp);
         if (id==SZ_XIAOLUO) sz_luo_contact(amp,rim,unbent);
     }
@@ -1816,12 +2067,14 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
     int airMix=16;
     int grain=hit ? sz_contact(s,amp,strength,v->vel,rim,&airMix) :
         ((strength*(s->burst>>7))>>noise_shift[b->kind][0])+(strength>>noise_shift[b->kind][1]);
+    if (kit && id==30) sz_kit_gong(s,step,amp,&grain,v->vel);
     int gain=32767;
     if ((id==19 || id==24) && tool)
         gain-=((32767-osc_sine(s->lfo*5u))*tool)>>9;
     if (id==21 && depth) gain-=((32767-osc_sine(s->lfo*3u))*depth)>>9;
     int level=pick?s->level[0]:(hit?32767:23200+ring*72);
     int band=b->band+(pos>>3);
+    if (kit && id==30) band=clamp(band+48,1,160);
     int bo=id==31 || id==SZ_XIAOBO;
     if (bo) band-=(rim>>3);
     int dbl=24;
@@ -1829,6 +2082,13 @@ static __attribute__((noinline)) void sz_cycles(sz_voice *s,voice_t *v,int32_t *
      * The wooden soundboard rings at the same pitch across the keyboard. */
     uint32_t third=inc<0x28aaaaaau ? inc*3u+(inc>>8) : 0;
     int body=(s->bright*1600)>>15;
+    if (id==SZ_MINRAWAP) {
+        /* The plectrum excites a short drumhead resonance. Keep the
+         * quieter return stroke distinct without resetting string phase. */
+        grain+=(air*s->bright)>>11;
+        band-=32;
+        if (roll && (s->strike&1)) mix=(mix*3)>>2;
+    }
     int resonance=(s->bright*2100)>>15;
     if (hit) level=(level*(70+(tool>>1)))>>7;
     /* Longer metal and clapper tails need headroom inside the kit. */
@@ -2082,6 +2342,7 @@ static __attribute__((noinline)) void sz_restart(sz_voice *s, voice_t *v, int32_
 {
     s->id=id;
     s->technique=gesture;
+    s->strike=0;
     s->age=s->clock=s->lfo=s->slow=0;
     s->lp=s->bp=s->hiss=s->drift=s->smooth=0;
     s->rng=v->age*2654435761u+v->note*97u+1u;
@@ -2155,58 +2416,58 @@ static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
 #define SZ(n,id,p,b,d,t,v,a,m,r,l) \
     {n,{id,p,b,d,t,v,a,m},{r,90,127,l},0,0,FX(0,(m)/5,(m)/4,15+(m)/5)}
 static const preset_t sz_bank[] = {
-    SZ("GUZHENG",0,74,106,92,0,0,0,0,0,98),
-    SZ("ERHU",1,82,97,86,0,50,78,0,51,60),
+    SZ("GUZHENG",0,74,78,92,0,0,0,0,0,98),
+    SZ("ERHU",1,82,97,86,0,50,78,0,71,60),
     SZ("ZHUDI",2,57,91,85,0,25,0,0,38,47),
     SZ("MIN KIT",3,34,96,75,0,0,98,0,0,100),
     SZ("GUQIN",4,108,46,115,0,6,0,0,3,106),
-    SZ("PIPA",5,34,119,58,0,0,0,0,0,76),
+    SZ("PIPA",5,34,127,63,0,0,28,0,0,76),
     SZ("RUAN",6,105,63,77,0,0,0,0,0,81),
     SZ("LIUQIN",7,26,124,51,0,0,0,0,0,41),
     SZ("SANXIAN",8,48,103,64,0,3,0,0,0,43),
-    SZ("YUEQIN",9,57,87,28,0,0,84,0,0,39),
-    SZ("KONGHOU",10,99,82,118,0,0,38,0,7,106),
-    SZ("YANGQIN",11,27,95,87,0,0,0,0,0,92),
+    SZ("YUEQIN",9,57,87,62,0,0,84,0,0,39),
+    SZ("KONGHOU",10,99,82,104,0,0,38,0,7,106),
+    SZ("YANGQIN",11,27,95,115,0,0,0,0,0,92),
     SZ("BIANZHONG",12,42,77,102,0,0,36,0,0,100),
     SZ("BIANQING",13,73,88,75,0,0,57,0,0,70),
-    SZ("GAOHU",14,98,102,98,0,46,68,0,21,35),
+    SZ("GAOHU",14,98,68,115,0,46,77,0,21,35),
     SZ("ZHONGHU",15,65,58,82,0,62,81,0,35,46),
-    SZ("BANHU",16,108,108,91,0,37,86,0,14,33),
+    SZ("BANHU",16,108,78,91,0,37,86,0,44,33),
     SZ("JINGHU",17,34,112,79,0,64,69,0,9,29),
     SZ("DONGXIAO",18,44,49,62,0,28,90,0,40,51),
     SZ("DONGDI",19,69,90,80,0,23,0,0,13,52),
     SZ("XUN",20,16,42,49,0,12,54,0,32,48),
-    SZ("PAIXIAO",21,84,77,41,0,14,110,0,10,34),
+    SZ("PAIXIAO",21,84,51,41,0,14,110,0,10,34),
     SZ("SHENG",22,28,65,105,0,4,28,0,24,49),
     SZ("SUONA",23,106,118,92,0,72,0,0,8,31),
-    SZ("GUANZI",24,47,102,75,0,36,0,0,12,28),
+    SZ("GUANZI",24,47,66,75,0,36,21,0,12,28),
     SZ("HULUSI",25,29,59,86,0,22,0,0,25,45),
     SZ("BAWU",26,39,67,67,0,43,0,0,18,41),
-    SZ("DAGU",27,96,82,78,0,0,78,0,0,82),
-    SZ("BANGU",28,27,97,73,0,0,117,0,0,32),
+    SZ("DAGU",27,96,89,64,0,0,114,0,0,82),
+    SZ("BANGU",28,27,61,73,0,0,127,0,0,32),
     SZ("MUYU",29,62,88,77,0,0,58,0,0,28),
-    SZ("DALUO",30,28,101,98,0,0,73,0,1,106),
-    SZ("BO",31,31,112,76,0,0,113,0,0,97),
+    SZ("DALUO",30,28,124,98,0,0,73,0,1,106),
+    SZ("BO",31,31,91,112,0,0,113,0,0,97),
     SZ("DUXIANQIN",SZ_DUXIAN,71,91,107,0,15,53,0,1,96),
     SZ("BASS RAWAP",SZ_RAWAP,65,108,72,0,0,93,0,0,70),
-    SZ("XIAO BILI",SZ_BILI,73,90,84,0,46,80,0,18,59),
+    SZ("XIAO BILI",SZ_BILI,76,72,84,0,46,116,0,18,59),
     SZ("BASS SHENG",SZ_BASS_SHENG,62,62,98,0,6,47,0,51,74),
     SZ("PENGLING",SZ_PENGLING,51,86,96,0,0,63,0,0,99),
     SZ("BANGZI",SZ_BANGZI,48,92,54,0,0,104,0,0,43),
     SZ("PAIGU",SZ_PAIGU,58,91,78,0,0,91,0,0,74),
     SZ("MATOUQIN",SZ_MATOU,66,75,106,0,30,69,0,56,71),
-    SZ("ZHUIHU",SZ_ZHUI,75,89,85,0,58,64,0,39,56),
+    SZ("ZHUIHU",SZ_ZHUI,75,89,85,0,58,92,0,39,56),
     SZ("LUSHENG",SZ_LUSHENG,49,91,95,0,5,30,0,40,54),
-    SZ("TANGGU",SZ_TANGGU,38,99,81,0,0,86,0,0,77),
-    SZ("XIAOLUO",SZ_XIAOLUO,31,111,87,0,0,93,0,0,97),
+    SZ("TANGGU",SZ_TANGGU,38,63,84,0,0,107,0,0,77),
+    SZ("XIAOLUO",SZ_XIAOLUO,26,75,87,0,0,93,0,0,97),
     SZ("SHOUGU",SZ_SHOUGU,44,86,66,0,0,92,0,0,72),
     SZ("YUNLUO",SZ_YUNLUO,46,92,94,0,0,58,0,0,98),
     SZ("DAHU",SZ_DAHU,60,64,84,0,52,78,0,44,52),
     SZ("RAWAP",SZ_MINRAWAP,58,112,72,0,0,96,0,0,62),
     SZ("YEHU",SZ_YEHU,62,60,84,0,56,70,0,30,44),
-    SZ("ERXIAN",SZ_ERXIAN,84,104,88,0,48,82,0,16,34),
+    SZ("ERXIAN",SZ_ERXIAN,84,85,88,0,48,109,0,16,34),
     SZ("XIAOBO",SZ_XIAOBO,34,116,70,0,0,108,0,0,90),
-    SZ("ALTO SHENG",SZ_ZHONGSHENG,56,70,100,0,5,40,0,42,64),
+    SZ("ALTO SHENG",SZ_ZHONGSHENG,56,56,100,0,5,40,0,71,64),
     SZ("KOUXIAN",SZ_KOUXIAN,64,84,95,88,44,64,0,0,89),
     SZ("KHOOMEI",SZ_KHOOMEI,64,81,96,78,40,83,0,56,71)
 };
