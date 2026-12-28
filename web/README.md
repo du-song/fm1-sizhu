@@ -263,7 +263,9 @@ Pushing to `main` or publishing a stable release runs [the site build workflow](
 
 To include the development option locally, use a clean checkout of `main` with the [firmware prerequisites](../src/BUILDING.md#prerequisites). Run `make firmware`, `make music` and `python3 web/build.py --main-commit "$(git rev-parse HEAD)"` in that checkout. The ordinary `make pages` build still requires only the web tools and bundles stable releases.
 
-Cloudflare handles deployment of [the live site](https://sizhu.rollingcode.org/) independently. Use **Run workflow** on `main` to repeat the checks and rebuild the ZIP. To check or retry a deployment, open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages).
+After the checks pass, a separate job deploys the same artifact to [Cloudflare Pages](https://fm1-sizhu.pages.dev/) for [sizhu.rollingcode.org](https://sizhu.rollingcode.org/). It skips publication if `main` has advanced. The ZIP stays available if deployment fails. To rebuild and publish manually, select **Run workflow** on `main`.
+
+Set the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN` in GitHub Actions. Give the token **Cloudflare Pages → Edit** access only for the hosting account. Only the deploy step receives these credentials. Missing credentials fail the deployment job.
 
 Each page names its address on `sizhu.rollingcode.org` as the canonical address. The `_headers` file adds `X-Robots-Tag: noindex` to responses from the `pages.dev` addresses, so only the project domain is listed.
 
