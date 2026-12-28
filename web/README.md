@@ -259,15 +259,13 @@ Choose a version and click **Download** to save its `.fwsc` file without connect
 
 ## Cloudflare Pages
 
-Pushing to `main` or publishing a stable release runs [the production workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow verifies the JieLi toolchain and SDK downloads, compiles the development firmware and checks the package against the linked app and loader. It builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
+Pushing to `main` or publishing a stable release runs [the site build workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow verifies the JieLi toolchain and SDK downloads, compiles the development firmware and checks the package against the linked app and loader. It builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
 To include the development option locally, use a clean checkout of `main` with the [firmware prerequisites](../src/BUILDING.md#prerequisites). Run `make firmware`, `make music` and `python3 web/build.py --main-commit "$(git rev-parse HEAD)"` in that checkout. The ordinary `make pages` build still requires only the web tools and bundles stable releases.
 
-A separate job deploys that same artifact to [fm1-sizhu.pages.dev](https://fm1-sizhu.pages.dev/) if its commit is still at the tip of `main`. Missing Cloudflare credentials produce a warning and skip publication. The build remains downloadable even if deployment fails. Use **Run workflow** on `main` for a manual retry.
+Cloudflare handles deployment of [the live site](https://sizhu.rollingcode.org/) independently. Use **Run workflow** on `main` to repeat the checks and rebuild the ZIP. To check or retry a deployment, open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages).
 
 Each page names its address on `sizhu.rollingcode.org` as the canonical address. The `_headers` file adds `X-Robots-Tag: noindex` to responses from the `pages.dev` addresses, so only the project domain is listed.
-
-GitHub Actions uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN`. Restrict the token to **Cloudflare Pages → Edit** for the hosting account. Only the deploy step receives the token. For rotation, replace the GitHub secret and run the workflow again.
 
 ### Manual deployment
 
@@ -275,7 +273,7 @@ GitHub Actions uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repo
 
 For a dashboard deployment, open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), create a Pages project with Direct Upload and upload the ZIP. For an existing project, choose **Create a new deployment**. Upload only the generated site.
 
-The existing [Cloudflare Pages project](https://fm1-sizhu.pages.dev/) uses Direct Upload on the production branch `main`. With a prepared simulator, run these commands from the repository root. Skip login when already authenticated.
+For manual upload to a Direct Upload project, run these commands from the repository root with a prepared simulator. Substitute your project name and production branch as needed. Skip login when already authenticated.
 
 ```sh
 npx wrangler@4 login --scopes account:read user:read pages:write
