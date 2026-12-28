@@ -106,6 +106,14 @@ def tables(f):
     print('static const uint8_t sz_colour[][28][10] = {',file=f)
     for i in ids:
         print('    { /* model',i,'*/',file=f)
-        for row in rows(i):print('        {'+','.join(map(str,row))+'},',file=f)
+        bank=list(rows(i))
+        if i in (49,51):
+            # Spread narrow bridge modes across adjacent positions. Preserve
+            # energy and still interpolate the resulting rows at play time.
+            src=[bank[0],*bank,bank[-1]]
+            for j,(a,b,c) in enumerate(zip(src,src[1:],src[2:])):
+                h=[x+2*y+z for x,y,z in zip(a,b,c)]
+                bank[j]=[round(112*x/math.hypot(*h)) for x in h]
+        for row in bank:print('        {'+','.join(map(str,row))+'},',file=f)
         print('    },',file=f)
     print('};',file=f)

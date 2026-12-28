@@ -241,7 +241,7 @@ winds=[
      [17,12,9,8,6,4,2]),
     ({60:[60,30,91,14,28],64:[54,40,100,12,37],66:[66,15,100,12,50],
       67:[66,8,100,13,64],68:[81,8,100,13,47],70:[95,7,92,14,20],72:[100,11,49,10,5],
-      74:[100,12,12,6,3],96:[100,12,8,3,1]},
+      74:[100,12,18,6,3],76:[100,12,12,6,3],96:[100,12,8,3,1]},
      [33,8,18,6,6,3,2])]
 def wind_tables(f):
     def energy(x):return math.sqrt(sum(v*v for v in x))
@@ -265,6 +265,9 @@ def wind_tables(f):
             hi=min(k for k in spec if k>=n)
             t=(n-lo)/max(1,hi-lo)
             x=[a+(b-a)*t for a,b in zip(spec[lo],spec[hi])]
+            # Interpolate through the narrow peak of the lower flute.
+            if spec is winds[1][0] and 75<=n<=78:
+                x=[(a+2*b+c)/4 for a,b,c in zip(spec[n-1],x,spec[n+1])]
             v=[round(a*122/energy(x)*(gain if i==4 else 1)) for i,a in enumerate(x)]
             assert max(v)<256
             print('        {'+','.join(map(str,v))+'},',file=f)
@@ -299,6 +302,50 @@ def erhu_tip(high):
         result.extend(cycle + [cycle[0]])
     return result
 
+def register_bank(idx, extra=()):
+    """Use common harmonic phases for every position, including both excitation weights.
+    Retain the in-band magnitudes. Minimize worst peak over all positions
+    together so that the blend neither nulls out nor needs a per-key limiter."""
+    import numpy as np
+    rows = [w[::2] if note>=86 else w for note,limit in
+            [(53,59),(65,70),(76,81),(86,92),(98,104)] for w in cycles(idx,note,limit)]
+    rows.extend(extra)
+    # Harmonics of an equivalent 128 sample period. Short tables have
+    # already been band limited. Discard only DC and the Nyquist bin.
+    mag = np.zeros((len(rows),65))
+    for h,cycle in enumerate(rows):
+        n = len(cycle)-1
+        mag[h,1:n//2] = abs(np.fft.rfft(cycle[:-1])[1:-1])*(128/n)
+    # The previous tables ended abruptly at the nominal split. Limit
+    # partials to the top of each new overlap, keeping a small bend margin.
+    tops = [60,74,82,96,104,68,74,84,88] if idx==1 else [64,75,86,97,104]
+    if idx==0: tops.extend([60,64,66,73,76])
+    if idx==5: tops.extend([51,55,60])
+    assert len(tops)*2==len(rows)
+    for k,top in enumerate(tops):
+        hz = np.arange(65)*440*2**((top-69)/12)
+        mag[2*k:2*k+2] *= np.clip((21000-hz)/3000,0.,1.)
+    rng = random.Random(3917+idx)
+    best = float('inf')
+    for _ in range(512):
+        phase = np.array([0.,0.]+[math.tau*rng.random() for _ in range(63)])
+        if idx==1:
+            phase[2] = -math.tau*11/256   # erhu's separately driven H2
+        if idx==4:
+            phase[2] = math.tau*31/256
+        x = np.fft.irfft(mag*(-1j*np.exp(1j*phase)))
+        peak = abs(x).max()
+        if peak<best:
+            best, chosen = peak, x
+    # Leave room for rounding in both interpolation stages.
+    out = []
+    for x,cycle in zip(chosen,rows):
+        w = np.rint(x[::128//(len(cycle)-1)]*min(1.,126/best)).astype(int).tolist()
+        assert max(map(abs,w))<=126
+        out.append(w+[w[0]])
+    return out
+
+
 def main():
     target=Path(__file__).resolve().parents[1]/'firmware/src/sizhu_waves.h'
     with target.open('w') as f:
@@ -307,7 +354,6 @@ def main():
         family.tables(f)
         wind_tables(f)
         high = erhu_high()
-        print('static const int8_t sz_erhu_high[260] = {'+','.join(map(str,high+erhu_tip(high)))+'};',file=f)
         # One phase set per course. Tables model response to a single
         # periodic excitation at different playing positions. No samples.
         def response(soft,firm):
@@ -328,11 +374,19 @@ def main():
         # The fifth of the inner string is the open outer string.
         # The skin shoulder near H4 falls away as the finger rises.
         neck=response([100,18,18,6,3,2,1,1,1,1],[91,22,21,39,10,5,4,3,1,1])
-        print('static const int8_t sz_erhu_neck[258] = {'+neck+'};',file=f)
+        tip = erhu_tip(high)
+        n = list(map(int,neck.split(',')))
+        extra = [*erhu_lower(True),n[:129],n[129:],high[:65],high[65:],tip[:65],tip[65:]]
+        aligned = {1: register_bank(1,extra)}
+        for idx in (4,7,8,16,19,20,21,24,32,33,34,35,39,40,41,50,54):
+            aligned[idx] = register_bank(idx)
+        for name,start,end in [('high',14,18),('neck',12,14),('d',10,12)]:
+            buf = [i for row in aligned[1][start:end] for i in row]
+            print(f'static const int8_t sz_erhu_{name}[{len(buf)}] = {{'+','.join(map(str,buf))+'};',file=f)
         # Low pipa courses. Compute two responses to a pluck on a
         # stiff string. The bridge transfers more energy at the start,
         # then the strongest losses are around the upper resonances.
-        print('static const int8_t sz_pipa_low[][258] = {',file=f)
+        low = []
         for root in (116,155,194):
             def modes(attack):
                 w=[]
@@ -348,15 +402,17 @@ def main():
                     w.append(.045/h+radiation*wood*comb*loss/h**.25)
                 w[0]=max(w[0],max(w)*.16)
                 return w
-            print('    {'+response(modes(False),modes(True))+'},',file=f)
-        print('};',file=f)
-        pair=erhu_lower(True)
-        print('static const int8_t sz_erhu_d[258] = {'+','.join(map(str,pair[0]+pair[1]))+'};',file=f)
-        print('static const int8_t sz_zheng[][258] = {',file=f)
-        for mid,top in [(57,58),(60,61),(62,63),(69,70),(73,75)]:
-            pair=cycles(0,mid,top)
-            print('    {'+','.join(map(str,pair[0]+pair[1]))+'},',file=f)
-        print('};',file=f)
+            values=list(map(int,response(modes(False),modes(True)).split(',')))
+            low.extend((values[:129],values[129:]))
+        bridge=[w for mid,top in [(57,58),(60,61),(62,63),(69,70),(73,75)]
+                for w in cycles(0,mid,top)]
+        for idx,name,extras in [(0,'zheng',bridge),(5,'pipa_low',low)]:
+            aligned[idx]=register_bank(idx,extras)
+            print('static const int8_t sz_'+name+'[][258] = {',file=f)
+            for i in range(10,len(aligned[idx]),2):
+                pair=aligned[idx][i:i+2]
+                print('    {'+','.join(map(str,pair[0]+pair[1]))+'},',file=f)
+            print('};',file=f)
         # Above MIDI 81 the source is already band-limited to at most
         # 11 partials. Store these cycles on a 64-point grid.
         print('static const int8_t sz_wave[][3*258+2*130] = {',file=f)
@@ -366,9 +422,13 @@ def main():
         legacy=[i for i in profiles if i!=45 and i not in family.anchors]
         for idx in legacy:
             print('    { /* model',idx,'*/',file=f)
-            for mid,top in [(53,59),(65,70),(76,81),(86,92),(98,104)]:
-                for w in cycles(idx,mid,top):
-                    print('        '+','.join(map(str,w[::2] if mid>=86 else w))+',',file=f)
+            if idx in aligned:
+                for w in aligned[idx][:10]:
+                    print('        '+','.join(map(str,w))+',',file=f)
+            else:
+                for mid,top in [(53,59),(65,70),(76,81),(86,92),(98,104)]:
+                    for w in cycles(idx,mid,top):
+                        print('        '+','.join(map(str,w[::2] if mid>=86 else w))+',',file=f)
             print('    },',file=f)
         print('};',file=f)
         print('static const int8_t sz_touch[] = {',file=f)
