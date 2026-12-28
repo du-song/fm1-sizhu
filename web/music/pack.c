@@ -37,9 +37,11 @@ int main(int argc,char **argv) {
         // Keep short ornaments straight. Sustained notes open up via motion.
         if(t->p[P_E5]>0)t->p[P_E5]=t->p[P_E5]*(i==0?3:1)/5;
         if(ensemble) {
-            int attack,release;
-            assert(scanf("%d%d",&attack,&release)==2);
+            int attack,release,ring;
+            assert(scanf("%d%d%d",&attack,&release,&ring)==3);
+            assert(ring>=-1 && ring<=127);
             t->p[P_ATK]=attack;t->p[P_REL]=release;
+            if(ring>=0)t->p[P_E3]=ring;
         }
         if(solo && i==0) {
             t->p[P_VOICE]=V_LEGATO;

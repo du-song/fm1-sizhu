@@ -85,6 +85,8 @@ def ensemble(d):
  for part in d['tracks']:
   ids.append(part['id'])
   fields.extend(part[k] for k in ('id','level','pan','gate','verb','color','attack','release'))
+  # A saved ring value takes precedence over later preset changes.
+  fields.append(part.get('ring',-1))
   lane=[[0,0,0,0,0] for _ in range(64)]
   for start,length,velocity,nudge,pitch,*second in part['notes']:
    assert len(second)<=1 and all(1<=v<=127 for v in [pitch,*second])
