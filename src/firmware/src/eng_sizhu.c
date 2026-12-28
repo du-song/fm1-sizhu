@@ -60,7 +60,19 @@ static sz_voice *sz_slot(track_t *t, voice_t *v)
 }
 static void sz_start(track_t *t, voice_t *v)
 {
-    sz_slot(t,v)->id = 255;
+    sz_voice *s=sz_slot(t,v);
+    /* The Jinghu string is still moving on a same-key bow change.
+     * Keep its phase and filter history. A fresh contact impulse
+     * articulates the stroke without holding a single sample. */
+    if (v->env_out && !s->fade && s->id==17 && t->p[P_E0]==17 && s->strike==v->note) {
+        int prior=s->phase[3] ? (int)s->phase[2] : v->env_out;
+        s->phase[1]=s->phase[2]=prior;
+        s->phase[3]=8;
+        s->burst=clamp(s->burst,4096+(((1<<24)-v->env)>>10),32767);
+        s->clock=0;
+        return;
+    }
+    s->id=255;
 }
 
 static inline int sz_read(const int8_t *wave, uint32_t phase, unsigned half)
@@ -1840,7 +1852,12 @@ static __attribute__((noinline)) void sz_family(sz_voice *s,voice_t *v,int32_t *
         noise+=(noise*clamp(77*16-index,0,160))>>7;
     /* The bowed carrier can reach 66621 after amplitude modulation.
      * Bound the combined grain product to signed 32-bit headroom. */
-    if (id==17) noise=(noise*204)>>8;
+    if (id==17) {
+        /* Limit the initial friction peak, leave sustained bow pressure
+         * and the pitched modes intact. */
+        int onset=clamp((s->burst>>7)+(catchUp>>1),0,256);
+        noise=(noise*(204-((onset*100)>>8)))>>8;
+    }
     if (bow) noise=clamp(noise,0,32000);
     int drone=id==25?tool:0;
     uint32_t harmony=drone?pitch_inc(67*16):0;
@@ -2490,7 +2507,7 @@ static __attribute__((noinline)) void sz_restart(sz_voice *s, voice_t *v, int32_
 {
     s->id=id;
     s->technique=gesture;
-    s->strike=0;
+    s->strike=id==17 ? v->note : 0;
     s->age=s->clock=s->lfo=s->slow=0;
     s->lp=s->bp=s->hiss=s->drift=s->smooth=0;
     s->rng=v->age*2654435761u+v->note*97u+1u;
@@ -2536,7 +2553,17 @@ static void sz_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     if (s->id!=id) sz_restart(s,v,out,n,m,id,gesture);
     s->technique+=clamp(gesture-s->technique,-6,6);
     vmod_t attack;
-    if (s->fade) {
+    if (id==17 && s->phase[3]) {
+        /* Only phase[0] oscillates on Jinghu. Use idle unison slots
+         * for the initial and previous gains and blocks remaining.
+         * A light re-bow can follow a loud note or vice versa. */
+        int left=--s->phase[3];
+        attack=*m;
+        attack.amp0=(int)s->phase[2];
+        attack.amp1=((int)s->phase[1]*left+m->amp1*(8-left))>>3;
+        s->phase[2]=attack.amp1;
+        m=&attack;
+    } else if (s->fade) {
         /* Keep the leading edge of plucks and strikes (one block).
          * Bows and winds take eight blocks, about 6 ms, to re-engage. */
         int kind=sz_bodies[id].kind;

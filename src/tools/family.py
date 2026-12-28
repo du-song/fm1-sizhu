@@ -99,6 +99,34 @@ def rows(i):
             bass=[.49,.83,.29,1.66,1.55,.84,.8,.59,.7,.7]
             neck=[1.27,1.19,.95,1.11,.93,.62,.72,.61,.48,.44]
             h=[v*(1+0.61*(low*(b-1)+mid*(n-1))) for v,b,n in zip(h,bass,neck)]
+        if i==14:
+            # Let the top string open progressively above the lower course.
+            amount=max(0,min(1,(k-76)/10))
+            amount=amount*amount*(3-2*amount)
+            h[0]*=1+amount*1.65
+            for j in range(4,10):
+                h[j]*=1-.4*amount
+            # Top-string bridge shoulder and treble roll-off.
+            f=440*2**((k-69)/12)
+            h[2]*=1+.42*math.exp(-((3*f-2540)/360)**2)*min(1,amount*3)-.54*amount*amount
+        if i==17:
+            # The small body favours H4/H5 over the lowest two modes.
+            body=max(0,min(1,(k-62)/5,(73-k)/4))
+            low=max(0,min(1,(76-k)/4))
+            cut=[.24,.49,.79,1.15,1.28,1.22,1.24,1.18,1.34,1.21]
+            h=[v*(1+0.84*body*(w-1)) for v,w in zip(h,cut)]
+            h[2]*=1+0.84*body*(.27-.62*low)
+        if i==51:
+            # Short strings open into a strong fundamental. Leave a
+            # modest bridge shoulder on the low string.
+            w=max(0,min(1,(k-64)/5,(76-k)/5))
+            row=[1.75,.32,.63,.24,.32,.56,.58,.63,.63,.64]
+            h=[v*(1+0.87*w*(r-1)) for v,r in zip(h,row)]
+            side=max(0,min(1,(k-72)/4,(82-k)/4))
+            h[1]*=1+0.87*side*.88
+            h[2]*=1-0.87*side*.45
+            wood=max(0,1-abs(k-68)/4)
+            h[2]*=1+0.87*wood*.94
         yield [round(112*x/math.hypot(*h)) for x in h]
 def tables(f):
     ids=list(anchors)
