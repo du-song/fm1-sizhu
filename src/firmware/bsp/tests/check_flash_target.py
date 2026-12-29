@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="fm1-flash-target-") as tmp:
                                      "-DFM1_FLASH_WRITE_REGIONS(X)=X(0x100000u,0x400000u)"])]:
         command(*cc, *flags, *opts, "-c", "examples/hwtest/hwtest.c", "-o", f"{dest}/{name}.o")
         extra = [f"{dest}/cpu1-entry.o"] if name in ("cpu1", "fallback") else []
-        command(f"{tc}/pi32v2/bin/ld", "-T", "examples/hwtest/app.ld",
+        command(f"{tc}/pi32v2/bin/ld", "--gc-sections", "-e", "_start", "-T", "examples/hwtest/app.ld",
                 f"{dest}/crt0.o", f"{dest}/vec.o", f"{dest}/isr.o", *extra,
                 f"{dest}/{name}.o", "-o", f"{dest}/{name}.elf")
         command(f"{tc}/common/bin/objdump", "-d", "-mcpu=r3", "-mattr=+fprev1", "-j", ".ram_text", f"{dest}/{name}.elf")
@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory(prefix="fm1-flash-target-") as tmp:
                 target = re.search(r": ([0-9a-f]+) >", line)
                 if target:
                     assert 0x1C00000 <= int(target[1], 16) < 0x1C80000, line
-        assert {"fl_jedec_ram", "fl_status_ram", "fl_erase4k_ram", "fl_prog_ram", "fl_read_ram"} <= found, found
+        assert {"fl_jedec_ram", "fl_erase4k_ram", "fl_prog_ram", "fl_read_ram"} <= found, found
         if name == "expanded":
             assert "fl_uid_ram" in found
         print(f"{name}: linked; flash RAM routines contain no calls or direct XIP branches")
@@ -89,7 +89,13 @@ with tempfile.TemporaryDirectory(prefix="fm1-flash-target-") as tmp:
             assert 0x1C00000 <= start and start + size <= 0x1C80000, line
             sections.add(m[1])
     assert sections == {".text", ".bss"}, sections
-    for line in (out / "loader.dis").read_text().splitlines():
+    # fm1_flash.h marks status and the asynchronous erase pair RAMFN_LDR.
+    # The compiler omits them in applications that do not call them.
+    loader = (out / "loader.dis").read_text()
+    for routine in ("fl_status_ram", "fl_erase4k_begin_ram", "fl_erase4k_end_ram"):
+        body = re.search(rf"^{routine}:$(.*?)(?=^[A-Za-z_][\w.$]*:$|\Z)", loader, re.M | re.S)
+        assert body and not re.search(r"\bcall\b", body[1]), routine
+    for line in loader.splitlines():
         if re.search(r"\b(?:call|goto)\b", line):
             target = re.search(r": ([0-9a-f]+) >", line)
             if target:
