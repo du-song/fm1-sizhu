@@ -186,6 +186,7 @@ const Project=(()=>{
     valid(mask&&(sz?slots.includes(slot):Number.isInteger(slot)&&slot>=0&&slot<254),'sound');
     const keep=engine(b,t)===id?null:events(b).filter(e=>!privateEvent(e,t));
     b[p+114]=id;b[p+115]=sz?0:slot;b[3808+t]=control_revisions[id];
+    b[3814+t]=b[3818+t]=0; // Loading a factory sound detaches the previous User Bank slot.
     for(const pos of [3760,3762])view(b).setUint16(pos+4*t,sz?slot:0,true);
     const defs=trackControls(b,t);
     mask.forEach((v,k)=>{
@@ -223,6 +224,7 @@ const Project=(()=>{
       const params=(start,end)=>Object.fromEntries(defs.slice(start,end).map(({key},i)=>[key,b[p+start+i]-64]));
       return {engineId:b[p+114],controlRevision:b[3808+t],preset:b[p+115],
         instrumentId,browseId:v.getUint16(3762+t*4,true),
+        ...(b[3818+t]?{userPreset:{slot:b[3818+t],tag:b[3814+t]}}:{}),
         ...(instrumentId?{body:params(107,110),techniques:params(110,114)}:{}),
         parameters:params(0,instrumentId?106:114),motionEnabled:!!(b[2921]&(1<<t)),
         steps:array(64,i=>readStep(b,offset(t,i))),fm6:readVoice(patch(b,t))};
@@ -286,6 +288,11 @@ const Project=(()=>{
         sound=>sound.name.toUpperCase()===a.preset.toUpperCase())?.slot:a.preset;
       b[p+115]=int(preset,0,255,'preset');
       b[3808+t]=int(a.controlRevision,1,255,'controlRevision');
+      if(a.userPreset!==undefined){
+        keys(a.userPreset,['slot','tag'],'userPreset');
+        b[3818+t]=int(a.userPreset.slot,1,32,'userPreset.slot');
+        b[3814+t]=int(a.userPreset.tag,0,255,'userPreset.tag');
+      }
       v.setUint16(3760+t*4,id,true);v.setUint16(3762+t*4,int(a.browseId,0,65535,'browseId'),true);
       const defs=trackControls(b,t);
       function params(obj,start,end){

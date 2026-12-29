@@ -244,13 +244,12 @@ static int framing(void)
     ed_service(); host_drain();
     bad += check("realtime bytes interleaved in SysEx do not enter the editor frame",
                  host_wire_n == 7u && host_wire[4] == ED_PING && host_wire[5] == 0);
-    if (sx_made != sx_taken) ota_frame_done(); host_wire_n = 0;
+    host_wire_n = 0;
     for (i = 0; i < sizeof aborted; i++) sysex_byte(aborted[i]);
     ed_service(); host_drain();
     bad += check("a non-realtime status aborts SysEx without changing parameters",
                  sx_made == sx_taken && !host_wire_n && TSEL->p[P_LEVEL] == TP[P_LEVEL].def);
     bad += check("a valid request works after an aborted frame", request(ED_PING, 0, 0) == 7u);
-    if (sx_made != sx_taken) ota_frame_done();
     midi_in_event(0x467DF004u);                          /* F0 7D 46 */
     midi_in_event(0x00004C04u);                          /* unfinished SysEx */
     midi_in_event(0x643C9009u);
@@ -887,9 +886,11 @@ static int usb_burst(void)
     k = usb_frame(f, put_frame(f, 1, 0, 256), u2);
     k += usb_frame(f, put_frame(f, 1, 256, 256), u2 + k);
     usb_feed(u2, k);
-    host_wire_n = 0; ed_service(); ed_service(); host_drain();
+    host_wire_n = 0; ed_service(); host_drain();
+    ok = wire_frames(ED_BACKUP_PUT, &x) == 1u && !x[2] && ed_bk_pos == 256u && sx_made != sx_taken;
+    host_wire_n = 0; ed_service(); host_drain();
     bad += check("pipelined backup: two queued pieces consumed in order",
-                 wire_frames(ED_BACKUP_PUT, &x) == 2u && !x[2] && ed_bk_pos == 512u && sx_made == sx_taken);
+                 ok && wire_frames(ED_BACKUP_PUT, &x) == 1u && !x[2] && ed_bk_pos == 512u && sx_made == sx_taken);
     n = put_frame(f, 1, 512, 256);
     usb_feed(u, usb_frame(f, n, u)); host_wire_n = 0; ed_service(); host_drain();
     bad += check("subsequent offset 512 succeeds after both queued writes",

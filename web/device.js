@@ -25,7 +25,7 @@ function projectFormat(b) {
   const valid=ok=>requireOK(ok,'Unsupported SZP1 instrument or control layout.');
   const isSz=t=>b[182+692*t]===sz;
   // Temperament 0 equal, 1 Pythagorean, 2 just; tonic 0 (C) to 11 (B), only with a temperament.
-  valid(b[3812]<3 && b[3813]<12 && (b[3812] || !b[3813]) && !b.slice(3814,3824).some(Boolean) && b[2920]<=128);
+  valid(b[3812]<3 && b[3813]<12 && (b[3812] || !b[3813]) && !b[3822] && !b[3823] && b[2920]<=128);
   valid(b[2921]<16 && b[2836]<=16);
   for(let i=0;i<b[2836];i++){
     const p=2840+5*i;
@@ -34,6 +34,7 @@ function projectFormat(b) {
   for(let t=0;t<4;t++){
     const off=68+692*t, id=v.getUint16(3760+4*t,true), cursor=v.getUint16(3762+4*t,true);
     valid(revs[b[off+114]]===b[3808+t]);
+    valid(b[3818+t]<=32 && (b[3818+t] || !b[3814+t]));
     valid(b.subarray(off,off+114).every(x=>x<=191));
     for(let i=0;i<64;i++){
       const p=off+116+i*9,m=b[p+4];
@@ -188,6 +189,12 @@ function instrumentsFit(d,b) {
     e.param!==106||!ids[e.track]||d.instruments.has(e.value));
 }
 async function checkProjectBank(d,b) {
+  // Earlier firmware treats the link bytes as reserved and locks an unsupported slot.
+  if(b.subarray(3818,3822).some(Boolean)){
+    const version=/^SiZhu SZ(\d+)$/.exec(d.version);
+    requireOK(version && Number(version[1])>=53,local('User Bank links require SZ53 or newer. Update the firmware before sending this project.',
+      '此工程关联了用户音色，请先更新到 SZ53 或更高版本再传输。','此專案關聯了使用者音色，請先更新至 SZ53 或更新版本再傳輸。'));
+  }
   await readInstrumentBank(d);
   requireOK(instrumentsFit(d,b),missingInstrument());
 }

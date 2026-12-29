@@ -6,7 +6,8 @@ import sizhu_registry as reg
 from sizhu_registry import check
 
 FM6, IDS, DIRECT, LOCK, REV = 3312, 3760, 3776, 3792, 3808
-TEMPER, TONIC, SPARE = 3812, 3813, 3814  # Temperament 0 equal, 1 Pythagorean, 2 just; tonic 0 (C) to 11 (B).
+UTAG, USER, SPARE = 3814, 3818, 3822
+TEMPER, TONIC = 3812, 3813  # Temperament 0 equal, 1 Pythagorean, 2 just; tonic 0 (C) to 11 (B).
 MOTION, E0 = 2920, 106
 SIZHU = reg.engine["engine_id"]
 U16 = struct.Struct("<H")
@@ -76,6 +77,7 @@ def validate_project(data):
         pos, pair = 68+692*t, IDS+4*t
         engine, preset = data[pos+114:pos+116]
         track = f"T{t+1}"
+        check(data[USER+t] <= 32 and (data[USER+t] or not data[UTAG+t]), f"{track} 用户音色关联错误")
         check(engine < len(reg.revisions), f"{track} 未知引擎 {engine}")
         check(max(data[pos:pos+114]) <= 191, f"{track} 参数越界")
         check(data[REV+t] == reg.revisions[engine], f"{track} 未知控制布局版本")

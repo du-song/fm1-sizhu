@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * SZP1 direct instrument IDs. Offsets and bit order: docs/SZP1.md.
+ * SZP1 direct instrument IDs. Offsets and bit order: doc/SZP1.md.
  * Only this boundary translates between the registry and local DSP slots. */
 #include "sizhu_index.h"
 #define SZP_MAGIC 0x31505A53u
 enum { SZP_IDS = PROJ_FM6_OFF + 448, SZP_DIRECT = SZP_IDS + 16,
        SZP_LOCK = SZP_DIRECT + 16, SZP_REV = SZP_LOCK + 16,
-       SZP_TEMPER = SZP_REV + NTRK, SZP_TONIC, SZP_SPARE };
+       SZP_TEMPER = SZP_REV + NTRK, SZP_TONIC, SZP_UTAG,
+       SZP_USER = SZP_UTAG + NTRK, SZP_SPARE = SZP_USER + NTRK };
 _Static_assert(P_COUNT == 114 && P_E0 == 106 && NTRK == 4 && MOTION_MAX == 128 &&
-               FM6_PACKED == 128 && SZP_REV + 16 == PROJ_NAME_OFF, "SZP1 layout");
+               FM6_PACKED == 128 && SZP_SPARE + 2 == PROJ_NAME_OFF, "SZP1 layout");
 
 static void szp_put(uint8_t *p, unsigned id) { p[0] = id; p[1] = id >> 8; }
 static unsigned szp_get(const uint8_t *p) { return p[0] | (p[1] << 8); }
@@ -40,6 +41,11 @@ static int szp_pack(uint8_t *b, const project_t *q, uint32_t motion_off)
         b[off+1] |= value >> 8;
     }
     for (unsigned t = 0; t < NTRK; t++) {
+        /* SZP1 already packs all seven bits of each FM6 value contiguously.
+         * Keep the optional User Bank links in the extension area instead. */
+        if (q->user[t] > UP_SLOTS || (!q->user[t] && q->utag[t])) return 0;
+        b[SZP_UTAG+t] = q->utag[t];
+        b[SZP_USER+t] = q->user[t];
         const proj_trk_t *a = &q->t[t];
         if (a->engine >= NENGINES) return 0;
         b[SZP_REV+t] = sz_rev[a->engine];
@@ -73,6 +79,9 @@ static int szp_unpack(project_t *q, const uint8_t *b)
     q->temper = b[SZP_TEMPER];
     q->tonic = b[SZP_TONIC];
     for (unsigned t = 0; t < NTRK; t++) {
+        q->user[t] = b[SZP_USER+t];
+        q->utag[t] = b[SZP_UTAG+t];
+        if (q->user[t] > UP_SLOTS || (!q->user[t] && q->utag[t])) return 0;
         proj_trk_t *a = &q->t[t];
         if (b[SZP_REV+t] != sz_rev[a->engine]) return 0;
         unsigned id = szp_get(b + SZP_IDS + 4*t), cursor = szp_get(b + SZP_IDS + 4*t + 2);

@@ -73,6 +73,7 @@ This example is not a complete file. `"…"` shows where the other keys are. A r
 |---|---|
 | `engineId` | The sound engine. SiZhu is 15. A track of a different engine has `instrumentId` 0 and no `body` or `techniques` |
 | `controlRevision` | The revision of the control layout. It is 1 |
+| `userPreset` | Optional User Bank name link since SZ53. Keep the exported `slot` (1–32) and `tag` (0–255) together. Omit it on new tracks or when sending to older devices. Removing the link preserves the track's stored sound settings. |
 | `preset` | The preset position that the FM-1 shows. A Felucca factory name also works on import. Changing this cursor leaves the sound parameters intact |
 | `instrumentId` | The permanent ID of the instrument that sounds. Refer to the [instrument table](INSTRUMENT-IDS.md) |
 | `browseId` | The position of the instrument browser. Set it to the same value as `instrumentId` |

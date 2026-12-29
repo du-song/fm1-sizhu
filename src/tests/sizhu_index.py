@@ -100,7 +100,7 @@ def reordered():
             (root / "sizhu_index.h").write_text(reg.make_header())
             (root / "shared.fun").write_bytes(shared)
             (root / "missing.fun").write_bytes(missing)
-            subprocess.run(["cc", "-w", "-I", root, "-Ibuild/gen", "-Ifirmware/src", "-Ifirmware/bsp/chip", "-Ifirmware/hal", "-Ifirmware/bsp/boards/fm1",
+            subprocess.run(["cc", "-O1", "-w", "-I", root, "-Ibuild/gen", "-Ifirmware/src", "-Ifirmware/bsp/chip", "-Ifirmware/hal", "-Ifirmware/bsp/boards/fm1",
                             "tests/sizhu_subset.c", "-lm", "-o", root / "codec"], check=True)
             subprocess.run([root / "codec", root / "shared.fun", root / "missing.fun"], check=True)
         reject(fixture(original[4]))
@@ -152,7 +152,7 @@ full[3312:3760] = codec.compress(patches)
 raw = signed(full)
 codec.validate_project(raw)
 assert codec.expand(raw[3312:3760]) == patches
-for offset,value in [(2920,129), (2928,3), (3808,2), (3812,3), (3813,1), (3813,12), (3814,1), (3823,1),
+for offset,value in [(2920,129), (2928,3), (3808,2), (3812,3), (3813,1), (3813,12), (3814,1), (3821,33), (3822,1), (3823,1),
                      (3792,255), (3760,0), (65,2)]:
     invalid = bytearray(raw)
     invalid[offset] = value
@@ -166,4 +166,11 @@ for temper,tonic in [(1,0), (1,11), (2,0), (2,7)]:
     codec.validate_project(bytes(tempered))
 full_path = pathlib.Path('build/full-motion.fun')
 full_path.write_bytes(raw)
-subprocess.run(['build/sizhu_index', full_path, *files],check=True)
+# Optional links coexist with a full motion table, tuning and all four FM6 patches.
+linked = bytearray(raw)
+linked[3812:3822] = bytes([2, 7, 0, 0, 127, 255, 0, 1, 16, 32])
+linked[-4:] = codec.fnv(linked[:-4])
+codec.validate_project(linked)
+linked_path = pathlib.Path('build/user-links.fun')
+linked_path.write_bytes(linked)
+subprocess.run(['build/sizhu_index', full_path, linked_path, *files],check=True)

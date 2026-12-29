@@ -425,7 +425,7 @@ async function sampleTests(p){
     await assert.rejects(p.evaluate(tuning=>parseProject({...exportFile(songBytes(songs[0]),0,'test'),tuning}),tuning),
       /Invalid project field/);
   }
-  for(const [offset,value] of [[3812,3],[3813,1],[3813,12],[3814,1],[3823,1]]){
+  for(const [offset,value] of [[3812,3],[3813,1],[3813,12],[3814,1],[3821,33],[3822,1],[3823,1]]){
     await assert.rejects(p.evaluate(([offset,value])=>{
       const b=songBytes(songs[0]).slice();
       if(offset===3813&&value===12)b[3812]=1;
@@ -434,6 +434,31 @@ async function sampleTests(p){
       projectFormat(b);
     },[offset,value]),/Unsupported SZP1/);
   }
+  // SZ53 links must survive JSON round trips without changing FM6, motion or tuning.
+  assert.deepEqual(await p.evaluate(async()=>{
+    const file=exportFile(songBytes(songs[0]),0,'test');
+    const links=[{slot:1,tag:0},{slot:16,tag:127},{slot:32,tag:255}];
+    links.forEach((link,t)=>file.tracks[t].userPreset=link);
+    file.tuning={temperament:'just',tonic:7};
+    const b=parseProject(file),out=exportFile(b,0,'test');
+    const d={version:'SiZhu SZ53',instruments:new Set(catalogData.engine.slots)};
+    await checkProjectBank(d,b);
+    const same=equal(parseProject(out),b);
+    Project.applySound(b,0,Project.factorySound(catalogData.engine.engine_id,catalogData.engine.slots[0]));
+    return [same,out.tracks.map(t=>t.userPreset||null),Array.from(b.slice(3812,3824))];
+  }),[true,[{slot:1,tag:0},{slot:16,tag:127},{slot:32,tag:255},null],[2,7,0,127,255,0,0,16,32,0,0,0]]);
+  for(const link of [{slot:0,tag:0},{slot:33,tag:1},{slot:1,tag:256},{slot:1}]){
+    await assert.rejects(p.evaluate(link=>{
+      const file=exportFile(songBytes(songs[0]),0,'test');
+      file.tracks[0].userPreset=link;
+      parseProject(file);
+    },link),/Invalid project field/);
+  }
+  await assert.rejects(p.evaluate(()=>{
+    const file=exportFile(songBytes(songs[0]),0,'test');
+    file.tracks[3].userPreset={slot:32,tag:0};
+    return writeProject({format:'direct',version:'SiZhu SZ52'},0,parseProject(file),null);
+  }),/SZ53/);
   // Only a release after SZ48 can take a project with a temperament.
   assert.deepEqual(await p.evaluate(()=>{
     const plain=songBytes(songs[0]).slice(),tempered=plain.slice();

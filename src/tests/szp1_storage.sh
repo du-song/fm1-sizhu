@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 failed=0
-for name in project_test motion_test fun10_test backup_test persistence_test editor_test; do
+for name in project_test motion_test fun10_test backup_test persistence_test editor_test issue_357_test; do
     cc -O1 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -Ifirmware/bsp/chip -Ifirmware/bsp/boards/fm1 -o build/$name tests/$name.c -lm
     if [ "$name" = backup_test ]; then
         python3 -c 'import hashlib, json, pathlib, subprocess

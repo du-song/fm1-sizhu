@@ -131,6 +131,7 @@ typedef struct {
     motion_store_t motion;
     uint8_t fm6[NTRK][FM6_PACKED];             /* each track's FM6 patch, packed (eng_fm6.c) */
     uint8_t mch[NTRK];                         /* 1.5.5: MIDI IN TRACK's channels, as song.mch (PROJ_MIDI_OFF) */
+    uint8_t user[NTRK], utag[NTRK];            /* User Bank slot + 1 and sound tag (SZP_USER, SZP_UTAG) */
     uint8_t temper, tonic;                     /* SiZhu: the temperament and its tonic, as song.temper and song.tonic
                                                 * (sizhu_project.h SZP_TEMPER) */
     char name[PROJ_NAME_LEN];                  /* the project's name: upper-case ASCII 32..126, 0-padded; "" = none */
@@ -230,6 +231,28 @@ static uint32_t proj_hash(const void *p, uint32_t n)   /* FNV-1a over n bytes */
     return s;
 }
 static uint32_t proj_sum(const project_t *p) { return proj_hash(p, sizeof *p - 4u); }
+#ifdef FELUCCA_UPRESET                          /* (host tests without upreset.c: no User Bank) */
+/* User Bank slot k's sound: a byte of its engine and values (not its name: a rename keeps it) */
+static uint8_t proj_user_tag(uint32_t k)
+{
+    const up_rec_t *r = up_rec(k);
+    uint32_t h = proj_hash(r->packed, r->ver >= 4u ? r->np : 2u * r->np);
+    return (uint8_t)((h ^ h >> 8 ^ h >> 16 ^ h >> 24) + r->engine);
+}
+/* track k of p, on engine e: its User Bank slot + 1 if that slot still holds the sound it had, else 0 */
+static uint8_t proj_user_of(const project_t *p, uint32_t k, uint32_t e)
+{
+    uint32_t u = p->user[k], re;
+    if (!u || !up_used(u - 1u) || proj_user_tag(u - 1u) != p->utag[k])
+        return 0;
+    re = up_rec(u - 1u)->engine;
+#if !FELUCCA_FM4
+    if (re == ENGI_DIGITAL)                             /* (a DIGITAL sound loads as FM6: up_load) */
+        re = ENGI_FM6;
+#endif
+    return (uint8_t)(re == e ? u : 0u);
+}
+#endif
 static int proj_ok(const project_t *q) { return q->magic == PROJ_MAGIC && q->size == sizeof *q &&
     q->sum == proj_sum(q) && chain_valid(&q->chain) && motion_valid(&q->motion); }
 
@@ -906,6 +929,12 @@ static void project_capture(project_t *p)
         for (uint32_t j = 0; j < P_COUNT; j++) p->t[i].p[j] = motion_base_value(&trk[i], j);
         p->t[i].engine = trk[i].eng_req;
         p->t[i].preset = trk[i].preset;
+#ifdef FELUCCA_UPRESET
+        if (trk[i].user && up_used(trk[i].user - 1u)) {
+            p->user[i] = trk[i].user;
+            p->utag[i] = proj_user_tag(trk[i].user - 1u);
+        }
+#endif
         memcpy(p->t[i].step, trk[i].step, sizeof trk[i].step);
         fm6_pack(fm6_patch[i], p->fm6[i]);
     }
@@ -1136,7 +1165,11 @@ static int project_restore_runtime(const project_t *input)
         const proj_trk_t *s = &p->t[k];
         uint32_t e = s->engine;                         /* (< NENGINES: proj_engines_ok) */
         t->eng_req = (uint8_t)e;
-        t->user = 0;                                    /* (no user preset slot is saved) */
+#ifdef FELUCCA_UPRESET
+        t->user = proj_user_of(p, k, e);                /* the User Bank sound's name (1.8.6) */
+#else
+        t->user = 0;
+#endif
         track_fit_params(t->p, s->p, e);
         t->preset = (uint8_t)(ENGINES[e]->npresets ? (s->preset >= PROJ_DEF_KEEP ? 0u : s->preset) % ENGINES[e]->npresets : 0u);
         memcpy(t->step, s->step, sizeof t->step);
@@ -1415,6 +1448,7 @@ static uint32_t autosave_sig(void)
         }
         h = as_mix(h, &t->eng_req, 1);
         h = as_mix(h, &t->preset, 1);
+        h = as_mix(h, &t->user, 1);
         h = as_mix(h, t->step, sizeof t->step);
         h = as_mix(h, fm6_patch[i], sizeof fm6_patch[i]);
     }

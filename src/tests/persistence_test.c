@@ -282,6 +282,28 @@ static int sizhu_autosave_test(void)
                  t->p[P_M4AMT] == 12 && t->p[P_LEVEL] == 75);
 }
 
+static int user_autosave_test(void)
+{
+    reset();
+    as_power_on();
+    autosave_boot(1);
+    song.sel = 0;
+    set_engine_of(TSEL, ENGI_SIZHU);
+    apply_preset_to(TSEL, 1);
+    int ok = !up_store(31, "STRINGS") && !up_load(31);
+    TSEL->p[P_E3] = 77;
+    uint32_t linked = autosave_sig();
+    TSEL->user = 0;
+    ok &= autosave_sig() != linked;
+    TSEL->user = 32;
+    as_run(12000);
+    ok &= as.writes == 1 && !as.err;
+    as_power_on();
+    mig_boot();
+    return check("SiZhu autosave restores a tweaked User Bank sound after power loss",
+                 ok && autosave_boot(1) && trk[0].user == 32 && trk[0].p[P_E3] == 77);
+}
+
 static int autosave_test(void)
 {
     int bad = 0, ok;
@@ -845,6 +867,7 @@ int main(void)
                   irq_races == 3u && song.playing && !transport_req && persist_pending && erases == before);
     bad += mig_test();
     bad += sizhu_autosave_test();
+    bad += user_autosave_test();
     bad += autosave_test();
     printf("%s\n", bad ? "PERSISTENCE TEST FAILED" : "persistence test passed");
     return bad != 0;
