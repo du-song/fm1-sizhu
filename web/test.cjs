@@ -366,9 +366,9 @@ async function sampleTests(p){
   await sampleTests(p);
   await p.goto(process.env.INSTALLER_URL||'http://127.0.0.1:8796');
   const latest=await p.evaluate(()=>firmware[0]);
-  const githubTag='sz'+latest.tag.slice(2).padStart(4,'0');
+  const versionNumber=latest.tag.slice(2).padStart(4,'0');
   assert.equal(latest.editor,'SiZhu '+latest.tag.toUpperCase());
-  assert.equal(latest.product,'FM-1_8964'+githubTag.slice(2));
+  assert.equal(latest.product,'FM-1_8964'+versionNumber);
   assert.ok(await p.evaluate(()=>window.isSecureContext && catalogData.urls.simWasm));
   // The page starts with its script, data and style. Audio, firmware and the simulator load when the visitor asks.
   assert.deepEqual(await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/'))
@@ -607,8 +607,17 @@ async function sampleTests(p){
     assert.ok(await p.evaluate(()=>!access&&!device));
     return path;
   };
-  const file='sizhu-'+githubTag+'.fwsc';
-  assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/'+githubTag+'/'+file);
+  // The download tag changed at SZ52. The package basename still uses szNNNN.
+  async function checkReleaseLink(tag){
+    const number=tag.slice(2).padStart(4,'0');
+    const file='sizhu-sz'+number+'.fwsc';
+    const legacy='sz'+number,canonical='sizhu-'+number;
+    const tags=Number(number)===52?[legacy,canonical]:[Number(number)>52?canonical:legacy];
+    const href=await p.getAttribute('#releaseLink','href');
+    assert.ok(tags.some(t=>href==='https://github.com/du-song/fm1-sizhu/releases/download/'+t+'/'+file),href);
+    return file;
+  }
+  const file=await checkReleaseLink(latest.tag);
   let releaseFile=await downloadFirmware();
   if(process.env.TEST_GITHUB_DOWNLOADS==='1'){
     await click('#firmware summary');
@@ -667,8 +676,7 @@ async function sampleTests(p){
     assert.ok(await p.isEnabled('#flash'));
     assert.equal(await p.innerText('#releaseStatus'),'');
     await downloadFirmware();
-    const tag='sz'+other.slice(2).padStart(4,'0');
-    assert.equal(await p.getAttribute('#releaseLink','href'),'https://github.com/du-song/fm1-sizhu/releases/download/'+tag+'/sizhu-'+tag+'.fwsc');
+    await checkReleaseLink(other);
     await p.selectOption('#versions',latest.tag);
     assert.ok(await p.isEnabled('#flash'));
   }else if(!main)await click('#clearFirmware');

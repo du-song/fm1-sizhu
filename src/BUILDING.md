@@ -32,18 +32,18 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 Run `make firmware` from the repository root or use the following command from `src/`.
 
 ```sh
-./build.sh --release sizhu-0052
+./build.sh --release sizhu-0053
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-The display and MIDI editor report `SiZhu SZ52`. The app and package use
-`FM-1_89640052`. Publish `sizhu-sz0052.fwsc` under the GitHub tag `sizhu-0052`.
+The display and MIDI editor report `SiZhu SZ53`. The app and package use
+`FM-1_89640053`. Publish `sizhu-sz0053.fwsc` under the GitHub tag `sizhu-0053`.
 By default, `make firmware` and the simulator use the source engine recorded in
 the [music manifest](../web/music/library/manifest.json). Set `SIZHU_RELEASE`
 to a four-digit tag when preparing a new version, for example
-`SIZHU_RELEASE=sizhu-0052 make firmware`. Regenerate the music library with
+`SIZHU_RELEASE=sizhu-0053 make firmware`. Regenerate the music library with
 the same setting when updating its engine. The website discovers firmware
 and checksums from GitHub Releases at build time.
 
@@ -51,15 +51,15 @@ Run `python3 tools/gen_sizhu.py` after changing the generator and include
 the updated `firmware/src/sizhu_waves.h` with the source changes.
 
 Run `python3 tests/sizhu_package.py` after compiling to check the package against
-the linked app and loader. The example writes `build/sizhu-sz0052.fwsc`.
-`build/release-sz0052/` contains the package, the app
-(`sizhu-sz0052-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
+the linked app and loader. The example writes `build/sizhu-sz0053.fwsc`.
+`build/release-sz0053/` contains the package, the app
+(`sizhu-sz0053-app.bin`), `SHA256SUMS`, the sample attribution, `LICENSE`, `LICENSING.md` and
 `LICENSES/` (the package contains Apache-2.0 SDK files, so the licence texts travel with it).
 
 ## RemoteFM1
 
-Run `make rfm1` from the repository root to build and test a host package. For SZ52 the output is
-`src/build/rfm1/sizhu-0052.rfm1`. Import it into RemoteFM1 with **Add firmware…**.
+Run `make rfm1` from the repository root to build and test a host package. For SZ53 the output is
+`src/build/rfm1/sizhu-0053.rfm1`. Import it into RemoteFM1 with **Add firmware…**.
 The host stores a separate 1 MiB flash image. Use the usual `.fwsc` file for hardware installation.
 
 This target needs the Python dependencies above, Git, a native C compiler and Zig 0.13.0.

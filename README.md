@@ -63,9 +63,9 @@ If you have a score in jianpu (numbered notation), staff notation or another for
 
 ## 在 RemoteFM1 中演奏 Play in RemoteFM1
 
-[下载丝竹 SZ52 的 .rfm1 文件](https://github.com/du-song/fm1-sizhu/releases/download/sizhu-0052/sizhu-0052.rfm1)，在 [RemoteFM1](https://github.com/Quixotic7/RemoteFM1) 中选择 **Add firmware…** 导入。可以直接用屏幕键盘演奏，无需刷写 FM-1。在 HOME 页转动 PRESETS 切换乐器，K1–K4 的英文标签随之更新。
+[下载丝竹 SZ53 的 .rfm1 文件](https://github.com/du-song/fm1-sizhu/releases/download/sizhu-0053/sizhu-0053.rfm1)，在 [RemoteFM1](https://github.com/Quixotic7/RemoteFM1) 中选择 **Add firmware…** 导入。可以直接用屏幕键盘演奏，无需刷写 FM-1。在 HOME 页转动 PRESETS 切换乐器，K1–K4 的英文标签随之更新。
 
-[Download SiZhu SZ52 for RemoteFM1](https://github.com/du-song/fm1-sizhu/releases/download/sizhu-0052/sizhu-0052.rfm1), then choose **Add firmware…** in [RemoteFM1](https://github.com/Quixotic7/RemoteFM1) to import it. You can play the on-screen keyboard without flashing an FM-1. On HOME, turn PRESETS to switch instruments and watch the English labels on K1–K4 change.
+[Download SiZhu SZ53 for RemoteFM1](https://github.com/du-song/fm1-sizhu/releases/download/sizhu-0053/sizhu-0053.rfm1), then choose **Add firmware…** in [RemoteFM1](https://github.com/Quixotic7/RemoteFM1) to import it. You can play the on-screen keyboard without flashing an FM-1. On HOME, turn PRESETS to switch instruments and watch the English labels on K1–K4 change.
 
 ## 备份与安装 Backup and installation
 
