@@ -6,8 +6,8 @@ from zipfile import ZipFile
 
 DIRECTORY = Path(__file__).resolve().parent / 'liushang'
 FILES = {
-    'l.html': 'dd7148392223f42e85367270af1458bc09e9c0d7298fc6a267aa5cda24a28ef0',
-    'Liushang-source.zip': '2a895937b2011234bbe38738929a0cb014078537df9358570f2a237d05faeb24',
+    'l.html': '943f93c8ae0bafd24c1d8591dd76fd58ff3c35ebed19690ee5d825e413f54f1e',
+    'Liushang-source.zip': '4cff395611ea72afded0fd8d46c2a44593018d973b384f664a2cc2d39c99634a',
 }
 
 
@@ -19,7 +19,8 @@ def listener_files():
             raise ValueError(f'Unexpected Liushang file: {name}')
         files[name] = data
     with ZipFile(DIRECTORY / 'Liushang-source.zip') as source:
-        for path in ('LICENSE', 'Makefile', 'sim/listen.in', 'sim/listen.js', 'sim/entry.c'):
+        for path in ('LICENSE', 'Makefile', 'sim/listen.in', 'sim/listen.js', 'sim/entry.c',
+                     'sim/language.js', 'sim/qr-v1.json', 'firmware/voices.json'):
             source.getinfo(path)
         if source.testzip():
             raise ValueError('Corrupt Liushang source archive')

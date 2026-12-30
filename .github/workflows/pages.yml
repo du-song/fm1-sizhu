@@ -120,15 +120,40 @@ jobs:
           "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" pages deploy web/build/pages \
             --project-name sizhu --branch main --commit-hash "$BUILD_SHA" --commit-dirty=true
 
-          # Use only the Pages API. Leave the old domain and all DNS records in place.
+          # Keep the original domain and verify the project before adding the new domain.
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/sizhu"
           pages() {
             curl --silent --show-error --fail --max-time 30 \
               -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"
           }
+          # Only on initial binding. Never replace records or recreate one removed later.
+          ensure_apex() {
+            local zones zone records target payload
+            target="$(jq -er '.result.subdomain | select(test("^[a-z0-9-]+[.]pages[.]dev$"))' <<< "$project")" || return 1
+            zones="$(pages "https://api.cloudflare.com/client/v4/zones?name=sizhu.org&status=active")" || return 1
+            zone="$(jq -er --arg account "$CLOUDFLARE_ACCOUNT_ID" '
+              select(.success and (.result | length)==1) | .result[0]
+              | select(.name=="sizhu.org" and .status=="active" and .account.id==$account)
+              | .id | select(test("^[a-f0-9]{32}$"))' <<< "$zones")" || return 1
+            local dns="https://api.cloudflare.com/client/v4/zones/$zone/dns_records"
+            records="$(pages "$dns?name=sizhu.org&per_page=100")" || return 1
+            jq -e '.success and .result_info.total_pages<=1 and
+              (.result_info.total_count==(.result|length)) and
+              all(.result[]; .name=="sizhu.org")' <<< "$records" >/dev/null || return 1
+            if jq -e 'any(.result[]; .type=="A" or .type=="AAAA" or .type=="CNAME" or .type=="NS" or .type=="HTTPS" or .type=="SVCB")' <<< "$records" >/dev/null; then
+              echo "Existing apex routing records preserved." >> "$GITHUB_STEP_SUMMARY"
+              return 0
+            fi
+            payload="$(jq -cn --arg content "$target" '{type:"CNAME",name:"sizhu.org",content:$content,proxied:true,ttl:1}')" || return 1
+            pages "$dns" --data "$payload" | jq -e '.success' >/dev/null || return 1
+            echo "Added sizhu.org CNAME for the verified Pages project." >> "$GITHUB_STEP_SUMMARY"
+          }
           project="$(pages "$api")"
           jq -e '.success and (.result.domains | index("sizhu.rollingcode.org") != null)' <<< "$project" >/dev/null
           if ! jq -e '.result.domains | index("sizhu.org") != null' <<< "$project" >/dev/null; then
             pages "$api/domains" --data '{"name":"sizhu.org"}' | jq -e '.success' >/dev/null
+            if ! ensure_apex; then
+              echo "::warning::Pages domain added. Could not confirm apex DNS with the current token. Verify the DNS record in Cloudflare."
+            fi
           fi
           pages "$api/domains/sizhu.org" | jq -er '"sizhu.org Pages status: " + .result.status' >> "$GITHUB_STEP_SUMMARY"

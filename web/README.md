@@ -259,7 +259,7 @@ Choose a version and click **Download** to save its `.fwsc` file without connect
 
 ## Cloudflare Pages
 
-Cloudflare Pages serves [Liushang](liushang/l.html) at `/l` on every hostname. Only the browser reads the rendition after `#`. The static player and [corresponding source](liushang/Liushang-source.zip) ship together, with no account or network requests required to play a take. To refresh the pair, extract the source in a clean directory, run `make test`, compare `.build/l.html` with the packaged player, and update both digests in [liushang.py](liushang.py).
+Cloudflare Pages serves [Liushang](liushang/l.html) at `/l` on every hostname. The player detects Chinese or English from browser preferences. A manual switch leaves playback and the link unchanged. Only the browser reads the rendition after `#`. The static player and [corresponding source](liushang/Liushang-source.zip) ship together, with no account or network requests required to play a take. To refresh the pair, extract the source in a clean directory, run `make test`, compare `.build/l.html` with the packaged player, and update both digests in [liushang.py](liushang.py).
 
 Pushing to `main` or publishing a stable release runs [the site build workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow verifies the JieLi toolchain and SDK downloads, compiles the development firmware and checks the package against the linked app and loader. It builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
@@ -267,7 +267,7 @@ To include the development option locally, use a clean checkout of `main` with t
 
 After the checks pass, a separate job deploys the same artifact to [Cloudflare Pages](https://fm1-sizhu.pages.dev/) for [sizhu.rollingcode.org](https://sizhu.rollingcode.org/). It skips publication if `main` has advanced. The ZIP stays available if deployment fails. To rebuild and publish manually, select **Run workflow** on `main`.
 
-Set the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN` in GitHub Actions. Give the token **Cloudflare Pages → Edit** access only for the hosting account. Only the deploy step receives these credentials. Missing credentials fail the deployment job.
+Set the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN` in GitHub Actions. Use **Cloudflare Pages → Edit** on the hosting account. On first binding of `sizhu.org`, the workflow can also add a proxied apex CNAME when the token already has zone read and DNS edit access for that zone. It checks the project, the zone owner and existing routing records first. With a Pages-only token, verify the apex DNS record separately. Later deployments leave DNS untouched. Only the deploy step receives these credentials. Missing credentials fail the deployment job.
 
 Each page names its address on `sizhu.rollingcode.org` as the canonical address. The `_headers` file adds `X-Robots-Tag: noindex` to responses from the `pages.dev` addresses, so only the project domain is listed.
 
