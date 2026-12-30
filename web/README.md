@@ -259,6 +259,8 @@ Choose a version and click **Download** to save its `.fwsc` file without connect
 
 ## Cloudflare Pages
 
+Cloudflare Pages serves [Liushang](liushang/l.html) at `/l` on every hostname. Only the browser reads the rendition after `#`. The static player and [corresponding source](liushang/Liushang-source.zip) ship together, with no account or network requests required to play a take. To refresh the pair, extract the source in a clean directory, run `make test`, compare `.build/l.html` with the packaged player, and update both digests in [liushang.py](liushang.py).
+
 Pushing to `main` or publishing a stable release runs [the site build workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow verifies the JieLi toolchain and SDK downloads, compiles the development firmware and checks the package against the linked app and loader. It builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
 To include the development option locally, use a clean checkout of `main` with the [firmware prerequisites](../src/BUILDING.md#prerequisites). Run `make firmware`, `make music` and `python3 web/build.py --main-commit "$(git rev-parse HEAD)"` in that checkout. The ordinary `make pages` build still requires only the web tools and bundles stable releases.

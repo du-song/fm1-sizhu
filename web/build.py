@@ -7,6 +7,7 @@ src = Path(__file__).resolve().parent
 root = src.parent
 from target import source, target, release_key
 from releases import firmware_packages
+from liushang import listener_files
 from sizhu_identity import release_for_tag
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--local-firmware', nargs='?', const=release_for_tag(target).github_tag,
@@ -14,7 +15,8 @@ parser.add_argument('--local-firmware', nargs='?', const=release_for_tag(target)
 parser.add_argument('--main-commit', metavar='SHA', help='Include the firmware built from this main commit')
 args=parser.parse_args()
 web = src/'vendor'
-site={}
+# Pages serves l.html at /l. Only the browser receives the take after #.
+site=listener_files()
 urls={}
 def b64(b):
     return base64.b64encode(b).decode()
@@ -146,6 +148,11 @@ site['_headers']=b"""/*
   X-Frame-Options: DENY
   Permissions-Policy: midi=(self)
   Link: </llms.txt>; rel="alternate"; type="text/markdown"; title="SiZhu instructions for AI assistants"
+/l
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+/Liushang-source.zip
+  Cache-Control: no-cache
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 https://:project.pages.dev/*

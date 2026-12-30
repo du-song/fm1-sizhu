@@ -13,7 +13,7 @@ permissions:
 # A push and a release can build different firmware lists for the same commit.
 concurrency:
   group: fm1-sizhu-production
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   build:
@@ -97,6 +97,12 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Verify the QR player and source are in the deployment
+        if: steps.current.outputs.publish == 'true'
+        run: |
+          test -s web/build/pages/l.html
+          test -s web/build/pages/Liushang-source.zip
+          grep -Fq './Liushang-source.zip' web/build/pages/l.html
       - name: Install Wrangler
         if: steps.current.outputs.publish == 'true'
         run: npm install --prefix "$RUNNER_TEMP/cloudflare" --no-audit --no-fund wrangler@4.173.1
