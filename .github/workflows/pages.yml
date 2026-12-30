@@ -113,3 +113,16 @@ jobs:
           fi
           "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" pages deploy web/build/pages \
             --project-name sizhu --branch main --commit-hash "$BUILD_SHA" --commit-dirty=true
+
+          # Use only the Pages API. Leave the old domain and all DNS records in place.
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/sizhu"
+          pages() {
+            curl --silent --show-error --fail --max-time 30 \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"
+          }
+          project="$(pages "$api")"
+          jq -e '.success and (.result.domains | index("sizhu.rollingcode.org") != null)' <<< "$project" >/dev/null
+          if ! jq -e '.result.domains | index("sizhu.org") != null' <<< "$project" >/dev/null; then
+            pages "$api/domains" --data '{"name":"sizhu.org"}' | jq -e '.success' >/dev/null
+          fi
+          pages "$api/domains/sizhu.org" | jq -er '"sizhu.org Pages status: " + .result.status' >> "$GITHUB_STEP_SUMMARY"
