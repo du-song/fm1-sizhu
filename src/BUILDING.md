@@ -5,6 +5,20 @@ For the website and simulator, see the [web build guide](../web/README.md#build-
 The Felucca engines and board support package are included as source.
 [UPSTREAM.lock](UPSTREAM.lock) lists the revisions. Building does not install firmware.
 
+## SiZhu engine
+
+[du-song/sizhu-engine](https://github.com/du-song/sizhu-engine) is the source of the synthesizer, registry and generators. Their files live at the same paths under `src/` for offline firmware, simulator and source archive builds. `make check-engine` checks the version recorded in `UPSTREAM.lock`. The project codec, menus, legacy SZ41 engine and release numbers stay in this repository.
+
+To compare or update the engine, run these commands from the repository root. Substitute a reviewed commit for `REVISION`. The import reads committed files and stops if the local engine has changed.
+
+```sh
+python3 src/tools/sizhu_engine.py --compare ../sizhu-engine
+python3 src/tools/sizhu_engine.py --import-revision ../sizhu-engine REVISION
+make firmware
+make simulator
+make test
+```
+
 ## Prerequisites
 
 - Python 3.12 with Pillow, fontTools and NumPy. Run `python3 -m pip install -r requirements.txt` in the activated environment. Pillow needs libraqm for the UI font. On macOS install the text libraries with `brew install libraqm fribidi` if necessary.

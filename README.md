@@ -6,7 +6,7 @@
 
 SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). It synthesizes 54 sounds in real time. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
 
-[项目网站 Website](https://sizhu.rollingcode.org/) · [编曲室 Studio](https://sizhu.rollingcode.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.rollingcode.org/instruments/) · [备份与安装 Backup & install](https://sizhu.rollingcode.org/firmware/)
+[声音引擎 Sound engine](https://github.com/du-song/sizhu-engine) · [项目网站 Website](https://sizhu.rollingcode.org/) · [编曲室 Studio](https://sizhu.rollingcode.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.rollingcode.org/instruments/) · [备份与安装 Backup & install](https://sizhu.rollingcode.org/firmware/)
 
 **[合成器原理说明](https://sizhu.rollingcode.org/zh-hans/sound/) · [How a synthesizer works (English)](https://sizhu.rollingcode.org/sound/)**
 

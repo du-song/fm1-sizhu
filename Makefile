@@ -2,6 +2,12 @@
 .PHONY: all firmware docs headers simulator music installer pages test browser verify-music test-simulator
 all: installer
 
+.PHONY: check-engine
+check-engine:
+	python3 src/tools/sizhu_engine.py
+
+firmware headers test: check-engine
+
 firmware:
 	sh src/build.sh --release "$$(python3 web/target.py --build)"
 
@@ -31,6 +37,7 @@ installer pages: music
 test: test-simulator
 	python3 web/test_releases.py
 	python3 src/tests/sizhu_identity_test.py
+	python3 src/tests/sizhu_engine_test.py
 	sh src/tests/sizhu.sh
 	sh src/tests/szp1_storage.sh
 	sh src/tests/usb_stick.sh
