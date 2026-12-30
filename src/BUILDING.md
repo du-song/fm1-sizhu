@@ -84,7 +84,7 @@ revision in [UPSTREAM.lock](UPSTREAM.lock). For an offline build, set `FM1VST` t
 The build runs the upstream format checker and wasm3 player. It checks audio, LCD updates,
 live HOME labels, Studio's MIDI identity requests and a saved track selection across boots.
 The virtual MIDI port is named `Felucca`, as on the hardware. Hosts with Web MIDI editor support
-can open [Studio](https://sizhu.rollingcode.org/studio/) through the [catalog metadata](../RemoteFM1Metadata.json).
+can open [Studio](https://sizhu.org/studio/) through the [catalog metadata](../RemoteFM1Metadata.json).
 Firmware updates and USB disk access are unavailable inside the module.
 
 The [RemoteFM1 workflow](../.github/workflows/rfm1.yml) builds and tests the image on

@@ -3,7 +3,7 @@
 // The build runs this file in Node (pages.cjs) to write the page files. The browser
 // runs it to draw the same parts again when the visitor changes the page or the language.
 // It reads catalogData and the language helpers. It does not read the document.
-const siteOrigin='https://sizhu.rollingcode.org';
+const siteOrigin='https://sizhu.org';
 // The Studio section keeps the name "projects" in the script. Its address is /studio/.
 const viewPaths={home:'/',firmware:'/firmware/',instruments:'/instruments/',projects:'/studio/',guide:'/guide/'};
 const {songs,firmware,models}=catalogData;

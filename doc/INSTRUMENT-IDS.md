@@ -116,4 +116,4 @@ K4 of these instruments selects between two real instruments. Values between 0 a
 | `strikeForce` | 击力 | strike force |
 | `rimStroke` | 鼓边 | rim stroke |
 
-[Instrument registry](../src/registry/instruments.csv) · [Technique controls](../src/registry/play.csv) · [Playing guide](USAGE.md#playing-techniques) · [Catalog with sound examples](https://sizhu.rollingcode.org/catalog/)
+[Instrument registry](../src/registry/instruments.csv) · [Technique controls](../src/registry/play.csv) · [Playing guide](USAGE.md#playing-techniques) · [Catalog with sound examples](https://sizhu.org/catalog/)

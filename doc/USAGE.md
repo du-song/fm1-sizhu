@@ -1,6 +1,6 @@
 # 丝竹 SiZhu for the M-VAVE FM-1
 
-[Install firmware](https://sizhu.rollingcode.org/firmware/) · [Studio](https://sizhu.rollingcode.org/studio/) · [Instrument catalog](https://sizhu.rollingcode.org/catalog/)
+[Install firmware](https://sizhu.org/firmware/) · [Studio](https://sizhu.org/studio/) · [Instrument catalog](https://sizhu.org/catalog/)
 
 ## Install and transfer projects
 
@@ -16,7 +16,7 @@
 ### Upload a sample from your computer
 
 1. Stop playback and set **USB DISK → PORT** to **COMPUTER**. Connect by USB in desktop Chrome or Edge and allow MIDI and SysEx access.
-2. Open [Studio](https://sizhu.rollingcode.org/studio/) or [Firmware](https://sizhu.rollingcode.org/firmware/). Under **Your FM-1 → User samples**, click the upload arrow beside **1**, **2** or **3**. These correspond to USR1, USR2 and USR3 on the FM-1.
+2. Open [Studio](https://sizhu.org/studio/) or [Firmware](https://sizhu.org/firmware/). Under **Your FM-1 → User samples**, click the upload arrow beside **1**, **2** or **3**. These correspond to USR1, USR2 and USR3 on the FM-1.
 3. Choose or drop a WAV or M4A recording. If the browser cannot decode the file, convert it to PCM WAV. Drag the waveform selection to move it, drag an edge to trim, or enter start and end times in seconds. **Preview** plays the converted clip locally.
 4. Enter a name of up to eight printable ASCII characters and set the original pitch. A note in the filename, such as `Flute C5.wav`, sets the initial root. The default is C4.
 5. Click **Upload** for an empty slot. For an occupied slot, click **Back up & review** and check the downloaded backup before confirming. The upload replaces every zone in that slot and affects all projects that use it. Keep USB and power connected until verification finishes. An interrupted upload can leave the slot empty.
@@ -26,7 +26,7 @@ Each upload stores one clip of up to seven seconds as mono 22.05 kHz IMA ADPCM. 
 
 ### Play a MIDI file
 
-[Studio](https://sizhu.rollingcode.org/studio/) changes a Standard MIDI File (`.mid`, format 0 or 1) into projects for the FM-1.
+[Studio](https://sizhu.org/studio/) changes a Standard MIDI File (`.mid`, format 0 or 1) into projects for the FM-1.
 
 1. In Studio, click **Import file** and select the `.mid` file.
 2. In the dialog, select a maximum of four tracks. Then set the start bar, the number of projects and the step. Each track gets the nearest SiZhu instrument, and you can change it.

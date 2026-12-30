@@ -5,8 +5,8 @@
     "tag": "Traditional Chinese instruments",
     "what": "Play guzheng, erhu, dizi and more across four tracks. Turn K1–K4 on HOME to shape each instrument’s playing techniques, from finger tremolo to bow pressure. The screen shows instrument names and techniques in Simplified Chinese.",
     "category": "Synth",
-    "site": "https://sizhu.rollingcode.org/",
-    "editor": "https://sizhu.rollingcode.org/studio/",
+    "site": "https://sizhu.org/",
+    "editor": "https://sizhu.org/studio/",
     "port": "Felucca",
     "image": "doc/media/fmhub.png"
   },

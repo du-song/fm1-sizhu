@@ -13,7 +13,7 @@ from target import repository, source
 sys.path.insert(0, str(source / 'tools'))
 import sizhu_registry as reg
 
-SITE = 'https://sizhu.rollingcode.org/'
+SITE = 'https://sizhu.org/'
 TABLE = 'doc/INSTRUMENT-IDS.md'
 # The site serves these files at the same paths as the repository.
 PAGES = ('doc/SCORE-FORMAT.md', TABLE, 'doc/PROJECT-JSON.en.md')
@@ -69,7 +69,7 @@ def instrument_page():
     for k in dict.fromkeys(used):
         lines.append(f'| `{ids[k]}` | {k} | {names[k]} |')
     lines += ['', '[Instrument registry](../src/registry/instruments.csv) · [Technique controls](../src/registry/play.csv) · '
-              '[Playing guide](USAGE.md#playing-techniques) · [Catalog with sound examples](https://sizhu.rollingcode.org/catalog/)']
+              '[Playing guide](USAGE.md#playing-techniques) · [Catalog with sound examples](https://sizhu.org/catalog/)']
     return '\n'.join(lines) + '\n'
 
 

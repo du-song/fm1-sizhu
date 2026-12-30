@@ -120,7 +120,7 @@ jobs:
           "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" pages deploy web/build/pages \
             --project-name sizhu --branch main --commit-hash "$BUILD_SHA" --commit-dirty=true
 
-          # Keep the original domain and verify the project before adding the new domain.
+          # Verify the Pages project before checking the canonical domain.
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/sizhu"
           pages() {
             curl --silent --show-error --fail --max-time 30 \
@@ -149,7 +149,7 @@ jobs:
             echo "Added sizhu.org CNAME for the verified Pages project." >> "$GITHUB_STEP_SUMMARY"
           }
           project="$(pages "$api")"
-          jq -e '.success and (.result.domains | index("sizhu.rollingcode.org") != null)' <<< "$project" >/dev/null
+          jq -e '.success and (.result.name == "sizhu") and (.result.domains | type == "array")' <<< "$project" >/dev/null
           if ! jq -e '.result.domains | index("sizhu.org") != null' <<< "$project" >/dev/null; then
             pages "$api/domains" --data '{"name":"sizhu.org"}' | jq -e '.success' >/dev/null
             if ! ensure_apex; then

@@ -1499,7 +1499,7 @@ async function sampleTests(p){
   {
     // Each address has its own file. Without script, the file gives the title, the heading and the
     // text that the page shows after the script starts. Studio and its editor are the exception.
-    const site=process.env.INSTALLER_URL||'http://127.0.0.1:8796',home='https://sizhu.rollingcode.org';
+    const site=process.env.INSTALLER_URL||'http://127.0.0.1:8796',home='https://sizhu.org';
     const read=()=>({title:document.title,lang:document.documentElement.lang,
       description:document.querySelector('meta[name=description]').content,
       shared:['og:title','og:description','og:url'].map(k=>document.querySelector('meta[property="'+k+'"]').content).join('|'),
@@ -1603,7 +1603,7 @@ async function sampleTests(p){
       for(const address of listed)if(!(await fetch(new URL(address).pathname)).ok)missing.push(address);
       return missing;
     },listed),[]);
-    assert.match(await p.evaluate(async()=>(await fetch('/robots.txt')).text()),/^Sitemap: https:\/\/sizhu\.rollingcode\.org\/sitemap\.xml$/m);
+    assert.match(await p.evaluate(async()=>(await fetch('/robots.txt')).text()),/^Sitemap: https:\/\/sizhu\.org\/sitemap\.xml$/m);
     const missing=await p.evaluate(async()=>(await fetch('/404.html')).text());
     assert.ok(missing.includes('name="robots" content="noindex"')&&missing.includes('href="/zh-hant/studio/"')&&/<h1>[^<]+<\/h1>/.test(missing));
     // An address that is not a page gives the 404 page, not the first page.

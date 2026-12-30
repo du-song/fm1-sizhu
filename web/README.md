@@ -1,17 +1,17 @@
 # SiZhu project website
 
-[SiZhu](https://sizhu.rollingcode.org/) is a site for the M-VAVE FM-1 in English, Simplified Chinese and Traditional Chinese. Switch between **EN**, **简** and **繁** in the header. Until you choose, the site uses the first of your browser languages that it supports. Taiwan, Hong Kong and Macau locales get Traditional Chinese with Taiwan wording. The browser stores your language choice and any sounds you explicitly save in its preset library. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
+[SiZhu](https://sizhu.org/) is a site for the M-VAVE FM-1 in English, Simplified Chinese and Traditional Chinese. Switch between **EN**, **简** and **繁** in the header. Until you choose, the site uses the first of your browser languages that it supports. Taiwan, Hong Kong and Macau locales get Traditional Chinese with Taiwan wording. The browser stores your language choice and any sounds you explicitly save in its preset library. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
 
 | Section | What you can do |
 |---|---|
-| [Overview](https://sizhu.rollingcode.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how the first knob works, or launch the simulator. |
-| [Firmware](https://sizhu.rollingcode.org/firmware/) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
-| [Instruments](https://sizhu.rollingcode.org/instruments/) | Browse the 54 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.rollingcode.org/instruments/#scenes). |
-| [Studio](https://sizhu.rollingcode.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
-| [Guide](https://sizhu.rollingcode.org/guide/) | Learn the keyboard layouts, performance controls and backup procedure. |
-| [How a synthesizer works](https://sizhu.rollingcode.org/sound/) · [合成器原理说明](https://sizhu.rollingcode.org/zh-hans/sound/) | This interactive tutorial follows a note from the keyboard to the speaker. Compare guzheng, erhu, dizi and piano. Mix partials, detune piano strings and adjust envelopes and filters. |
+| [Overview](https://sizhu.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how the first knob works, or launch the simulator. |
+| [Firmware](https://sizhu.org/firmware/) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
+| [Instruments](https://sizhu.org/instruments/) | Browse the 54 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.org/instruments/#scenes). |
+| [Studio](https://sizhu.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
+| [Guide](https://sizhu.org/guide/) | Learn the keyboard layouts, performance controls and backup procedure. |
+| [How a synthesizer works](https://sizhu.org/sound/) · [合成器原理说明](https://sizhu.org/zh-hans/sound/) | This interactive tutorial follows a note from the keyboard to the speaker. Compare guzheng, erhu, dizi and piano. Mix partials, detune piano strings and adjust envelopes and filters. |
 
-The [full catalog](https://sizhu.rollingcode.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
+The [full catalog](https://sizhu.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
 
 ## Addresses
 
@@ -113,7 +113,7 @@ A step holds four notes, and a new note stops the notes before it on the same tr
 
 Studio opens a [compact score](../doc/SCORE-FORMAT.md): one phrase for one to four instruments, with one token for each step. **Import file** reads it as a `.json` file. A link that ends in `#score=` and the score opens it as a sketch in the **Imported** group. [score.js](score.js) changes the score into a normal project. It starts from the project of a new device and loads the factory sound of each instrument, so the result is the same as a project that you make on the FM-1.
 
-The format is for LLM tools that read staff notation or jianpu. The site publishes [/llms.txt](https://sizhu.rollingcode.org/llms.txt) for them. A tool does not always ask for that file. Frequently it reads only the address that the person gives, so the text of each page must point to the file: a sentence in **About SiZhu** on the first page, a link in the footer of each page, the sentence about scores in Studio, a `<link rel="alternate">` in the head, a `Link` header and a comment in `robots.txt`. The build makes these files in [llm.py](llm.py):
+The format is for LLM tools that read staff notation or jianpu. The site publishes [/llms.txt](https://sizhu.org/llms.txt) for them. A tool does not always ask for that file. Frequently it reads only the address that the person gives, so the text of each page must point to the file: a sentence in **About SiZhu** on the first page, a link in the footer of each page, the sentence about scores in Studio, a `<link rel="alternate">` in the head, a `Link` header and a comment in `robots.txt`. The build makes these files in [llm.py](llm.py):
 
 | Site path | Source | Contents |
 |---|---|---|
@@ -265,11 +265,11 @@ Pushing to `main` or publishing a stable release runs [the site build workflow](
 
 To include the development option locally, use a clean checkout of `main` with the [firmware prerequisites](../src/BUILDING.md#prerequisites). Run `make firmware`, `make music` and `python3 web/build.py --main-commit "$(git rev-parse HEAD)"` in that checkout. The ordinary `make pages` build still requires only the web tools and bundles stable releases.
 
-After the checks pass, a separate job deploys the same artifact to [Cloudflare Pages](https://fm1-sizhu.pages.dev/) for [sizhu.rollingcode.org](https://sizhu.rollingcode.org/). It skips publication if `main` has advanced. The ZIP stays available if deployment fails. To rebuild and publish manually, select **Run workflow** on `main`.
+After the checks pass, a separate job deploys the same artifact to [Cloudflare Pages](https://fm1-sizhu.pages.dev/) for [sizhu.org](https://sizhu.org/). It skips publication if `main` has advanced. The ZIP stays available if deployment fails. To rebuild and publish manually, select **Run workflow** on `main`.
 
 Set the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN` in GitHub Actions. Use **Cloudflare Pages → Edit** on the hosting account. On first binding of `sizhu.org`, the workflow can also add a proxied apex CNAME when the token already has zone read and DNS edit access for that zone. It checks the project, the zone owner and existing routing records first. With a Pages-only token, verify the apex DNS record separately. Later deployments leave DNS untouched. Only the deploy step receives these credentials. Missing credentials fail the deployment job.
 
-Each page names its address on `sizhu.rollingcode.org` as the canonical address. The `_headers` file adds `X-Robots-Tag: noindex` to responses from the `pages.dev` addresses, so only the project domain is listed.
+Each page names its address on `sizhu.org` as the canonical address. The `_headers` file adds `X-Robots-Tag: noindex` to responses from the `pages.dev` addresses, so only the project domain is listed.
 
 ### Manual deployment
 

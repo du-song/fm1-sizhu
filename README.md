@@ -6,11 +6,11 @@
 
 SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). It synthesizes 54 sounds in real time. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
 
-[声音引擎 Sound engine](https://github.com/du-song/sizhu-engine) · [项目网站 Website](https://sizhu.rollingcode.org/) · [编曲室 Studio](https://sizhu.rollingcode.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.rollingcode.org/instruments/) · [备份与安装 Backup & install](https://sizhu.rollingcode.org/firmware/)
+[声音引擎 Sound engine](https://github.com/du-song/sizhu-engine) · [项目网站 Website](https://sizhu.org/) · [编曲室 Studio](https://sizhu.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.org/instruments/) · [备份与安装 Backup & install](https://sizhu.org/firmware/)
 
-**[合成器原理说明](https://sizhu.rollingcode.org/zh-hans/sound/) · [How a synthesizer works (English)](https://sizhu.rollingcode.org/sound/)**
+**[合成器原理说明](https://sizhu.org/zh-hans/sound/) · [How a synthesizer works (English)](https://sizhu.org/sound/)**
 
-**[在编曲室试听同一句旋律 · Hear one phrase three ways](https://sizhu.rollingcode.org/studio/#score=name=THREE&bpm=80&div=1/8&t=2:D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0&t=33:0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0&t=97:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0)**
+**[在编曲室试听同一句旋律 · Hear one phrase three ways](https://sizhu.org/studio/#score=name=THREE&bpm=80&div=1/8&t=2:D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0&t=33:0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0&t=97:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0)**
 
 点「试听」，依次听古筝、二胡和竹笛。选中二胡轨，在「技法与更多参数」里选「整轨默认值」，调高弓压再听一遍。无需连接 FM-1。
 
@@ -30,7 +30,7 @@ The FM-1 shows instrument names and techniques in Simplified Chinese. The drawin
 
 On a guqin slide, the [synthesis engine](src/firmware/src/eng_sizhu.c) uses the same finger movement to shape both the pitch and the scrape of the finger against the string. You can record knob movements or set a technique for a single step.
 
-[全部技法与演奏提示 All four controls for each instrument](doc/USAGE.md#playing-techniques) · [乐器索引 Full catalog](https://sizhu.rollingcode.org/catalog/)
+[全部技法与演奏提示 All four controls for each instrument](doc/USAGE.md#playing-techniques) · [乐器索引 Full catalog](https://sizhu.org/catalog/)
 
 ## 在 FM-1 上演奏与编曲 Playing and arranging on the FM-1
 
@@ -53,13 +53,13 @@ SiZhu uses its own synthesis algorithms for piano and several other sounds. Felu
 
 ## 浏览器编曲室 Studio in the browser
 
-在[编曲室](https://sizhu.rollingcode.org/zh-hans/studio/)打开[曲库选段](web/music/SiZhu-Projects.md)，或导入 [MIDI 文件](doc/USAGE.md#play-a-midi-file)、[文本乐谱](doc/SCORE-FORMAT.md)或[工程 JSON](doc/PROJECT-JSON.md)。循环试听，修改音符、技法和音色，再导出工程或写入 FM-1。也可以[剪辑并上传自己的采样](doc/USAGE.md#upload-a-sample-from-your-computer)。
+在[编曲室](https://sizhu.org/zh-hans/studio/)打开[曲库选段](web/music/SiZhu-Projects.md)，或导入 [MIDI 文件](doc/USAGE.md#play-a-midi-file)、[文本乐谱](doc/SCORE-FORMAT.md)或[工程 JSON](doc/PROJECT-JSON.md)。循环试听，修改音符、技法和音色，再导出工程或写入 FM-1。也可以[剪辑并上传自己的采样](doc/USAGE.md#upload-a-sample-from-your-computer)。
 
-如果手头已有简谱、五线谱或其他形式的乐谱，可以用大语言模型（LLM）助手阅读[转写说明](https://sizhu.rollingcode.org/llms.txt)，把乐谱转写成丝竹格式并生成链接。打开链接，乐谱就会自动载入编曲室，供你试听和编辑。
+如果手头已有简谱、五线谱或其他形式的乐谱，可以用大语言模型（LLM）助手阅读[转写说明](https://sizhu.org/llms.txt)，把乐谱转写成丝竹格式并生成链接。打开链接，乐谱就会自动载入编曲室，供你试听和编辑。
 
-In [Studio](https://sizhu.rollingcode.org/studio/), start with a [library sketch](web/music/SiZhu-Projects.md) or import a [MIDI file](doc/USAGE.md#play-a-midi-file), a [text score](doc/SCORE-FORMAT.md) or [project JSON](doc/PROJECT-JSON.en.md). Loop a phrase, edit notes and techniques, and save presets. Export the project or send it to the FM-1. You can also [trim and upload your own samples](doc/USAGE.md#upload-a-sample-from-your-computer).
+In [Studio](https://sizhu.org/studio/), start with a [library sketch](web/music/SiZhu-Projects.md) or import a [MIDI file](doc/USAGE.md#play-a-midi-file), a [text score](doc/SCORE-FORMAT.md) or [project JSON](doc/PROJECT-JSON.en.md). Loop a phrase, edit notes and techniques, and save presets. Export the project or send it to the FM-1. You can also [trim and upload your own samples](doc/USAGE.md#upload-a-sample-from-your-computer).
 
-If you have a score in jianpu (numbered notation), staff notation or another format, use an LLM assistant to read the [transcription guide](https://sizhu.rollingcode.org/llms.txt), convert the music to a SiZhu score and give you a link. Open the link to load the score in Studio, where you can play and edit it.
+If you have a score in jianpu (numbered notation), staff notation or another format, use an LLM assistant to read the [transcription guide](https://sizhu.org/llms.txt), convert the music to a SiZhu score and give you a link. Open the link to load the score in Studio, where you can play and edit it.
 
 ## 在 RemoteFM1 中演奏 Play in RemoteFM1
 
@@ -69,9 +69,9 @@ If you have a score in jianpu (numbered notation), staff notation or another for
 
 ## 备份与安装 Backup and installation
 
-**切换固件前，请先完整备份设备。** 实测从丝竹切换到原厂 V15 再切回时，当前工程被重置，D 槽被清空。单个工程文件不含用户采样。请在电脑版 Chrome 或 Edge 中打开[固件页](https://sizhu.rollingcode.org/zh-hans/firmware/)，先备份再安装。恢复原厂固件时，选择「恢复原厂固件」并提供 M-VAVE 官方的 `FM-1.fwsc` 文件。
+**切换固件前，请先完整备份设备。** 实测从丝竹切换到原厂 V15 再切回时，当前工程被重置，D 槽被清空。单个工程文件不含用户采样。请在电脑版 Chrome 或 Edge 中打开[固件页](https://sizhu.org/zh-hans/firmware/)，先备份再安装。恢复原厂固件时，选择「恢复原厂固件」并提供 M-VAVE 官方的 `FM-1.fwsc` 文件。
 
-**Make a full device backup before switching firmware.** In a hardware test, switching from SiZhu to stock V15 and back reset the current project and cleared slot D. Individual project exports omit user samples. Open the [Firmware page](https://sizhu.rollingcode.org/firmware/) in desktop Chrome or Edge to back up and install. To return to stock, choose **Restore stock firmware** and supply M-VAVE’s official `FM-1.fwsc` file.
+**Make a full device backup before switching firmware.** In a hardware test, switching from SiZhu to stock V15 and back reset the current project and cleared slot D. Individual project exports omit user samples. Open the [Firmware page](https://sizhu.org/firmware/) in desktop Chrome or Edge to back up and install. To return to stock, choose **Restore stock firmware** and supply M-VAVE’s official `FM-1.fwsc` file.
 
 丝竹使用[自有工程格式 SZP1](doc/SZP1.md)，无法直接载入原厂或其他固件的工程。恢复旧工程可能需要原来的固件。乐器编号跨版本保持不变，音色会随引擎更新略有变化。
 

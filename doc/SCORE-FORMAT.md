@@ -1,6 +1,6 @@
 # SiZhu score format v1
 
-[Studio](https://sizhu.rollingcode.org/studio/) · [Instrument IDs](INSTRUMENT-IDS.md) · [Full project JSON](PROJECT-JSON.en.md) · [Index for LLM tools](https://sizhu.rollingcode.org/llms.txt)
+[Studio](https://sizhu.org/studio/) · [Instrument IDs](INSTRUMENT-IDS.md) · [Full project JSON](PROJECT-JSON.en.md) · [Index for LLM tools](https://sizhu.org/llms.txt)
 
 A SiZhu score is a short text that holds one phrase of music for one to four tracks. Studio changes it into a full [SiZhu project](PROJECT-JSON.en.md) and plays it in the browser with the same sound engine as the FM-1. The format is for a person or an LLM tool that reads a score sheet, in staff notation or in jianpu (numbered notation), and writes the notes as text.
 
@@ -26,7 +26,7 @@ The root object has `"format": "sizhu-score"` and `"version": 1`. This is the op
 
 There are two procedures. The two give the same result.
 
-1. **File.** Save the JSON as a file with the extension `.json`. In [Studio](https://sizhu.rollingcode.org/studio/), click **Import file** and select it.
+1. **File.** Save the JSON as a file with the extension `.json`. In [Studio](https://sizhu.org/studio/), click **Import file** and select it.
 2. **Link.** Put the score in the address after `#score=`. Refer to [Link form](#link-form). The person opens the link.
 
 Studio adds the score to the **Imported** group as a sketch and selects it. Click **Play** to hear it. The browser makes the sound: a tool that writes the score cannot hear it. Studio does not start to play without a click, because browsers do not permit that.
@@ -231,7 +231,7 @@ A score cannot change a technique for one note only. To do that, open the score 
 A link has the address of the site, then `#score=`, then the fields with `&` between them. This link holds the score at the top of this page.
 
 ```
-https://sizhu.rollingcode.org/#score=name=MO_LI_HUA&title=Mo_Li_Hua&bpm=72&div=1/8&t=2:E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-,E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-&t=16:C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-,C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-
+https://sizhu.org/#score=name=MO_LI_HUA&title=Mo_Li_Hua&bpm=72&div=1/8&t=2:E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-,E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-&t=16:C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-,C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-
 ```
 
 | Field | Value |
@@ -254,7 +254,7 @@ Follow these rules, so that the link stays one unbroken text.
 The short form has no `velocity`, `level`, `pan`, `gate` or `techniques` for a track. A note can have its `v` value. For the other fields, put the complete JSON after `#score=` and percent-encode it, as `encodeURIComponent` does in JavaScript. This link holds `{"format":"sizhu-score","version":1,"bpm":90,"tracks":[{"instrument":97,"notes":"D5 E5 F#5 A5 B5 - A5 -","techniques":{"breathVibrato":60}}]}`.
 
 ```
-https://sizhu.rollingcode.org/#score=%7B%22format%22%3A%22sizhu-score%22%2C%22version%22%3A1%2C%22bpm%22%3A90%2C%22tracks%22%3A%5B%7B%22instrument%22%3A97%2C%22notes%22%3A%22D5%20E5%20F%235%20A5%20B5%20-%20A5%20-%22%2C%22techniques%22%3A%7B%22breathVibrato%22%3A60%7D%7D%5D%7D
+https://sizhu.org/#score=%7B%22format%22%3A%22sizhu-score%22%2C%22version%22%3A1%2C%22bpm%22%3A90%2C%22tracks%22%3A%5B%7B%22instrument%22%3A97%2C%22notes%22%3A%22D5%20E5%20F%235%20A5%20B5%20-%20A5%20-%22%2C%22techniques%22%3A%7B%22breathVibrato%22%3A60%7D%7D%5D%7D
 ```
 
 The part after `#` does not go to the server. The browser reads it.

@@ -134,7 +134,7 @@ const published=[];
 for(const [name,scores,links] of [['web/llms.txt',1,1],['doc/SCORE-FORMAT.md',3,2]]){
   const text=fs.readFileSync(root+name,'utf8');
   const blocks=[...text.matchAll(/```json\n([\s\S]*?)```/g)].map(m=>JSON.parse(m[1])).filter(Score.is);
-  const found=[...text.matchAll(/https:\/\/sizhu\.rollingcode\.org\/#score=([^\s)`"<>]+)/g)].map(m=>Score.fromLink(m[1]));
+  const found=[...text.matchAll(/https:\/\/sizhu\.org\/#score=([^\s)`"<>]+)/g)].map(m=>Score.fromLink(m[1]));
   assert.ok(blocks.length>=scores&&found.length>=links,name+' needs its examples');
   // The first link of a document is the same music as its first example.
   same(Score.encode(found[0]),Score.encode([].concat(blocks[0])[0]));
