@@ -58,7 +58,7 @@
 
 ## 复测
 
-声源由 [gen_sizhu.py](../src/tools/gen_sizhu.py) 生成，渲染见 [eng_sizhu.c](../src/firmware/src/eng_sizhu.c)。未将外部录音、代码或研究数据打入固件。[论文所附 Dryad 数据](https://doi.org/10.5061/dryad.cvdncjt14)需要登录，本次未使用。所有录音对照均可与固件构建分开完成。
+声源由 [gen_sizhu.py](../src/sizhu-engine/tools/gen_sizhu.py) 生成，渲染见 [eng_sizhu.c](../src/firmware/src/eng_sizhu.c)。未将外部录音、代码或研究数据打入固件。[论文所附 Dryad 数据](https://doi.org/10.5061/dryad.cvdncjt14)需要登录，本次未使用。所有录音对照均可与固件构建分开完成。
 
 在仓库根目录运行构建和测试后，进入 src 目录。下列命令重放测试。主机渲染器依次接受槽位、文件、MIDI 音高、K1、K4、K2、K3 和力度，末尾三个可选值依次改变 K2、K3 和 K4。
 

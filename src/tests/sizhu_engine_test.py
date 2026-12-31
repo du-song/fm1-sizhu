@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Offline engine imports must not overwrite edits or mix revisions."""
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -16,14 +17,18 @@ class EngineTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.host = Path(tmp.name)/'host'
         self.repo = Path(tmp.name)/'engine'
-        for directory in (self.host, self.repo):
-            for name in engine.FILES:
-                path = directory/name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(name.encode())
+        self.host.mkdir()
+        for name in engine.SOURCES:
+            path = self.repo/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(engine.ROOT/'sizhu-engine'/name, path)
         engine.git(self.repo, 'init', '--quiet')
         self.original = self.commit()
         data = engine.snapshot(self.repo, self.original)
+        for name, content in data.items():
+            dest = self.host/name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(content)
         self.lock = self.host/'UPSTREAM.lock'
         self.lock.write_text('other dependency\n' + engine.lock_line(self.original, data) + '\n')
 
@@ -33,14 +38,30 @@ class EngineTest(unittest.TestCase):
                    '-c', 'commit.gpgSign=false', 'commit', '--quiet', '-m', 'Fixture')
         return engine.revision(self.repo, 'HEAD')
 
+    def test_export_matches_firmware(self):
+        # Compare the offline import with the bundled exporter, including
+        # generated headers, license texts and the preferred source files.
+        with TemporaryDirectory() as tmp:
+            export = Path(tmp)/'export'
+            subprocess.run([sys.executable, engine.ROOT/'sizhu-engine/tools/export.py',
+                            '--felucca', export], check=True)
+            expected = {p.relative_to(export).as_posix() for p in export.rglob('*') if p.is_file()}
+            self.assertEqual(expected, {n for n in engine.FILES if not n.startswith('registry/')})
+            for name in expected:
+                self.assertEqual((export/name).read_bytes(), (engine.ROOT/name).read_bytes(), name)
+
     def test_update(self):
         engine.verify_checkout(self.host, self.repo)
-        name = engine.FILES[0]
+        name = 'src/synthesis.inc'
         (self.repo/name).write_bytes(b'updated')
         revised = self.commit()
         (self.repo/name).write_bytes(b'uncommitted')
         self.assertEqual(engine.update(self.host, self.repo, revised), revised)
-        self.assertEqual((self.host/name).read_bytes(), b'updated')
+        self.assertEqual((self.host/'sizhu-engine'/name).read_bytes(), b'updated')
+        code = (self.host/'firmware/src/eng_sizhu.c').read_bytes()
+        self.assertIn(b'updated', code)
+        self.assertNotIn(b'uncommitted', code)
+        self.assertNotIn(b'../../src/', code)
         self.assertTrue(self.lock.read_text().startswith('other dependency\n'))
         engine.verify_checkout(self.host, self.repo)
         self.assertEqual(engine.update(self.host, self.repo, self.original), self.original)
@@ -52,9 +73,15 @@ class EngineTest(unittest.TestCase):
             engine.update(self.host, self.repo, self.original)
         self.assertEqual(target.read_bytes(), b'edited')
 
+    def test_incompatible_adapter(self):
+        (self.repo/engine.ADAPTER/'eng_sizhu.c').write_bytes(b'no includes')
+        with self.assertRaisesRegex(ValueError, 'adapter include'):
+            engine.update(self.host, self.repo, self.commit())
+        self.assertEqual(engine.check(self.host), self.original)
+
     def test_missing_source(self):
-        (self.repo/engine.FILES[0]).write_bytes(b'updated')
-        (self.repo/engine.FILES[-1]).unlink()
+        (self.repo/engine.SOURCES[0]).write_bytes(b'updated')
+        (self.repo/engine.SOURCES[-1]).unlink()
         with self.assertRaises(subprocess.CalledProcessError):
             engine.update(self.host, self.repo, self.commit())
         self.assertEqual(engine.check(self.host), self.original)

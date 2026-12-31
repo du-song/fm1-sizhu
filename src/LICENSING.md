@@ -1,4 +1,10 @@
-# Felucca licensing
+# SiZhu and Felucca licensing
+
+The [SiZhu engine and Felucca adapter](sizhu-engine/) are [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt). This covers the current renderer, wave tables and instrument index in `firmware/src/`. The display labels and glyphs retain the [Noto Sans SC license](LICENSES/OFL-NotoSansSC.txt). The legacy SZ40/SZ41 renderer keeps its original license.
+
+Section 13 of GPLv3 and AGPLv3 permits combining the engine with Felucca. Each component retains its terms. The AGPL network source provision applies to the combination. Distribute the corresponding source, including the pinned engine sources, with the firmware and provide a source link in hosted applications.
+
+## Felucca
 
 Felucca is free software, licensed under the GNU General Public License, version 3 only
 (`GPL-3.0-only`, full text in `LICENSE`). That covers the code and its own assets. A few
@@ -19,7 +25,7 @@ Every file in this tree that carries an `SPDX-License-Identifier: GPL-3.0-only` 
 Four source files are ports and keep the licence of their originals:
 `firmware/src/phys_dsp.c` (DaisySP, MIT), `firmware/src/phys_symp.c` (Rings, MIT),
 `firmware/src/fm6_core.c` (msfa, Apache-2.0) and `firmware/src/adpcm_dsp.c` (snes_spc, LGPL-2.1-or-later; built only
-with `FELUCCA_ADPCM=1`, enabled in SiZhu). The firmware built with them is GPL-3.0-only as a whole.
+with `FELUCCA_ADPCM=1`, enabled in SiZhu). The Felucca portion remains GPL-3.0-only.
 
 Six engines and the code they share are under the MIT licence, not the GPL. They are
 Hügelton Instruments' own work and live in their own repository, Felucca-Engines
@@ -28,7 +34,7 @@ Hügelton Instruments' own work and live in their own repository, Felucca-Engine
 `eng_lofi.c`, `eng_trio.c`, `eng_wheel.c`, `eng_noise.c`, `eng_phase.c`), the engine interface
 (`felucca_engine.h`), the shared DSP helpers (`dsp.c`) and the generator of their tables
 (`SPDX-License-Identifier: MIT`, `firmware/engines/LICENSE`, also
-`LICENSES/MIT-Felucca-Engines.txt`). The firmware built with them is GPL-3.0-only as a whole.
+`LICENSES/MIT-Felucca-Engines.txt`). The Felucca portion remains GPL-3.0-only.
 Felucca's complete source includes that submodule: clone with `--recurse-submodules`, and
 give it along with the rest when you share the source. Each release also offers
 `felucca-X.Y.Z-source.tar.gz`, the whole source with the submodule's files in it (GitHub's
@@ -46,7 +52,7 @@ MPL-2.0 too: a port of charlesvestal's fm1-base (<https://github.com/charlesvest
 `chip/usb_host.c` with flutter's patch (<https://github.com/substatica/flutter-fm1>, `patches/bsp/0001-usb-host-msc.patch`,
 MPL-2.0, as the file). Its files are read with FatFs R0.16 by ChaN, `firmware/fatfs/` as fm1-base has it (FatFs
 licence, a 1-clause BSD licence: `firmware/fatfs/LICENSE.txt`, also `LICENSES/BSD-1-Clause-FatFs.txt`;
-`firmware/fatfs/ff_string.h` is fm1-base's, MPL-2.0). The firmware built with them is GPL-3.0-only as a whole; the MPL files stay MPL-2.0, and
+`firmware/fatfs/ff_string.h` is fm1-base's, MPL-2.0). The Felucca portion remains GPL-3.0-only; the MPL files stay MPL-2.0, and
 their source is part of Felucca's complete source as the engines' is.
 
 You may use, study, change and share Felucca under the GPL. If you distribute Felucca, or

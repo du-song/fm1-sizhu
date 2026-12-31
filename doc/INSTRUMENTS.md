@@ -56,7 +56,7 @@ python3 tools/sizhu_index.py ../web/music/library/001.szp1.fun
 
 新增乐器时分配未用编号，保留停用编号和 key。使用 family、subfamily 和 sort 排序，不由编号区间推断分类。bayin 按传统器类类比标注，存疑项为待考。dsp 仅作为选择合成方法的参考。古乐器考证和分类依据见[参考范围](#参考范围)。
 
-接入独立模型时同步更新引擎清单、PLAY 表、DSP、预设、默认分轨、图示和 LCD 字库。固件的本地数组仍按槽位运行。新增符号须用 [gen_sizhu_labels.py](../src/tools/gen_sizhu_labels.py) 重新生成字库。只调整分类和检索无需改动声音引擎。技法端点在工程中保存为父模型与参数值。
+接入独立模型时同步更新引擎清单、PLAY 表、DSP、预设、默认分轨、图示和 LCD 字库。固件的本地数组仍按槽位运行。新增符号须用 [gen_sizhu_labels.py](../src/sizhu-engine/adapters/felucca/gen_sizhu_labels.py) 重新生成字库。只调整分类和检索无需改动声音引擎。技法端点在工程中保存为父模型与参数值。
 
 ```sh
 python3 tools/sizhu_index.py --header firmware/src/sizhu_index.h

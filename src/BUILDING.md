@@ -7,7 +7,9 @@ The Felucca engines and board support package are included as source.
 
 ## SiZhu engine
 
-[du-song/sizhu-engine](https://github.com/du-song/sizhu-engine) is the source of the synthesizer, registry and generators. Their files live at the same paths under `src/` for offline firmware, simulator and source archive builds. `make check-engine` checks the version recorded in `UPSTREAM.lock`. The project codec, menus, legacy SZ41 engine and release numbers stay in this repository.
+[du-song/sizhu-engine](https://github.com/du-song/sizhu-engine) provides the 44.1 kHz renderer and Felucca adapter. The firmware and simulators compile the five files exported to `firmware/src/`. The corresponding source, generators and adapter profile live in [sizhu-engine/](sizhu-engine/). Run `make check-engine` to verify the import offline against [UPSTREAM.lock](UPSTREAM.lock).
+
+The importer combines the adapter profile and bank into `registry/engine.json` for the project codec and Studio. The host maintains its own instrument catalog, CTIS references, menus and legacy SZ40/SZ41 renderer.
 
 To compare or update the engine, run these commands from the repository root. Substitute a reviewed commit for `REVISION`. The import reads committed files and stops if the local engine has changed.
 
@@ -61,8 +63,7 @@ to a four-digit tag when preparing a new version, for example
 the same setting when updating its engine. The website discovers firmware
 and checksums from GitHub Releases at build time.
 
-Run `python3 tools/gen_sizhu.py` after changing the generator and include
-the updated `firmware/src/sizhu_waves.h` with the source changes.
+Make synthesis and wavetable changes in the engine repository and import the resulting commit. To compare the firmware files with the bundled adapter, run `python3 sizhu-engine/tools/check.py --felucca .` from `src/`.
 
 Run `python3 tests/sizhu_package.py` after compiling to check the package against
 the linked app and loader. The example writes `build/sizhu-sz0053.fwsc`.
