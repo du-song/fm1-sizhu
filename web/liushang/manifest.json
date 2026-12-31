@@ -1,11 +1,11 @@
 {
-  "commit": "ae9aa1f6345da5076cdc9c4ecb9c7d903f9750b6",
+  "commit": "18274057934f0c6ddf4c9f55be7d36a6e9b832b4",
   "files": {
-    "Liushang-source.zip": "32b3794fa4c09b51fd1572b1f62ac5f3df36e5e1a814c109a55379df3e108db5",
-    "Liushang-Install.html": "22adb4121a10c1c656d31dfbef5a6ea9228864acb40489cc8426ee278ff5ebbf",
-    "liushang-ls09.fwsc": "0c4a70402259dc512fccd6e3f6303836936b0b3a46b2de52538a160cf45b9fc9",
+    "Liushang-source.zip": "0b4fd292095a2f240b241616f5d73564df11b3f0e39eb884b82b4f107c191f26",
+    "Liushang-Install.html": "cdc4f3f55535144478f07276d8a4b9de8158b341856b064df865314d93c86659",
+    "liushang-ls09.fwsc": "c1c662c81149cf4f7294f5e135d47c182d282dfec4bb4b6251cfc715092fd891",
     "score.h": "093416cedb6dc71abc1f83d1739e8b90aa2136971cb05a9d0eee66e52b746506",
-    "panel.wasm": "0a18179b653e19f3370ab93bf58ca1f6b581d63d0ecd8a3a8ebf888620be8cca",
+    "panel.wasm": "be0c274a5020df661ded5debe96b4c410d37809d2fe2d738231e8904717541bc",
     "lame.min.js": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4"
   }
 }
