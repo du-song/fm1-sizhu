@@ -117,7 +117,11 @@ function sound(label,render){
  n.onaudioprocess=ev=>{if(proc===n)render(ev.outputBuffer.getChannelData(0),ev.outputBuffer.getChannelData(1))}
  n.connect(ac.destination)
 }
-let current=makeTake(0),song=null,elapsed=0
+const listener=/(?:\/l\/?|\/(?:l|Liushang)\.html)$/i.test(location.pathname)
+const sheet=/\/s(?:\/|\.html)?$/i.test(location.pathname)
+// Choose once on a fresh home load, never during in-page playback handoffs.
+const initialHome=(!listener&&!sheet&&!location.hash)||/^#(home|about|ai)$/.test(location.hash)
+let current=makeTake(initialHome?random()%titles.length:0),song=null,elapsed=0
 let progress=0,level=0,amp=0,request=0
 const ink=$('ripple'),pen=ink.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)')
 function drawInk(){
@@ -323,8 +327,6 @@ function openInRiver(){
 }
 
 function navigate(){
- const listener=/(?:\/l\/?|\/(?:l|Liushang)\.html)$/i.test(location.pathname)
- const sheet=/\/s(?:\/|\.html)?$/i.test(location.pathname)
  const hash=location.hash.slice(1)||(listener?'':sheet?'studio':'home')
  const page=/^(home|about|ai|listen|sim(-l|-demo)?|engine(-[0-3])?|studio|sound(-[a-zA-Z0-9]+)?|install(-l)?|guide(-l)?|source)$/.test(hash)
  const longScore=hash.startsWith('score=')
