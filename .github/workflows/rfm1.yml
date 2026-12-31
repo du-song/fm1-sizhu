@@ -2,7 +2,7 @@ name: Build and publish SiZhu for RemoteFM1
 
 on:
   push:
-    branches: [main]
+    branches: [main, smk37-elite]
   release:
     types: [published]
   workflow_dispatch:

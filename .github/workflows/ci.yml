@@ -2,7 +2,7 @@ name: Compile and test
 
 on:
   push:
-    branches: [main]
+    branches: [main, smk37-elite]
   release:
     types: [published]
   pull_request:
@@ -66,6 +66,11 @@ jobs:
           export JIELI_TOOLCHAIN="$RUNNER_TEMP/jieli" AC79_SDK="$RUNNER_TEMP/ac79"
           python src/tools/get_pages_dependencies.py
           make firmware
+      - name: Verify the write-disabled SMK-37 Elite application
+        if: matrix.suite == 'package' && github.ref == 'refs/heads/smk37-elite'
+        env:
+          JIELI_TOOLCHAIN: ${{ runner.temp }}/jieli
+        run: python3 src/tools/build.py --smk37-elite
       - name: Check the simulator, package and storage against the verified library
         if: matrix.suite == 'package'
         run: make -j3 --output-sync=target test-simulator test-package test-storage
