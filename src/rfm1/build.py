@@ -68,7 +68,7 @@ defines = {
     'FELUCCA_VERSION': release.version, 'FELUCCA_ID': release.product,
     'FM1CORE_ID': 'sizhu', 'FM1CORE_VERSION': version,
     'FM1CORE_COMMIT': output('git', 'rev-parse', '--short=40', 'HEAD'),
-    'FM1CORE_LICENSE': 'AGPL-3.0-only AND GPL-3.0-only', 'FM1CORE_FAMILY': 'felucca_web',
+    'FM1CORE_LICENSE': 'AGPL-3.0-only AND GPL-3.0-only AND MPL-2.0', 'FM1CORE_FAMILY': 'felucca_web',
 }
 includes = [vst / 'core-api', common, vst / 'core-glue/felucca_web', out, 'src', 'src/tests',
             'src/web/emu', 'src/build/gen', 'src/firmware/src', 'src/firmware/hal',

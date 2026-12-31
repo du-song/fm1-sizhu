@@ -9,5 +9,5 @@
   "cheat": "https://sizhu.org/catalog/",
   "image": "doc/media/fmhub.png",
   "color": "#59ECAC",
-  "sounds": "licensed: Felucca presets and FM6 patches, GPL-3.0-only. Felucca Engines presets, MIT. SiZhu instruments, soundscapes and the SAMPLE sets are synthesized in code. SiZhu code, AGPL-3.0-only."
+  "sounds": "licensed: Felucca presets and FM6 patches, GPL-3.0-only. Felucca Engines presets, MIT. SiZhu instruments, soundscapes and the SAMPLE sets are synthesized in code. SiZhu Engine and adapter, MPL-2.0. Original firmware code, AGPL-3.0-only."
 }

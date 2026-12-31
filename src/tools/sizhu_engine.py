@@ -17,20 +17,21 @@ INLINE = ('include/sizhu_state.h', 'src/synthesis.inc', 'src/presets.inc')
 DISPLAY = ('sizhu_labels.h', 'sizhu_glyphs.h', 'sizhu_index.h')
 OFL = 'LICENSES/OFL-NotoSansSC.txt'
 SOURCES = (
-    'LICENSE', OFL, 'Makefile', 'examples/minimal.c', 'tests/render.c',
+    'LICENSE', OFL, 'Makefile', 'examples/minimal.c', 'tests/render.c', 'tests/zh.c',
+    'include/sizhu_zh.h', 'display/README.md', 'display/sizhu_zh.c', 'display/zh_labels.inc',
     *INLINE, 'include/sizhu.h', 'src/sizhu.c', 'src/sizhu_waves.h',
     'src/tables.h', 'src/endpoints.inc',
     'registry/engine.json', 'registry/play.csv', 'registry/presets.csv',
     'registry/instruments.csv', 'registry/initial-ids.csv',
     'tools/check.py', 'tools/export.py', 'tools/family.py', 'tools/gen_sizhu.py',
-    'tools/gen_tables.py', 'tools/sizhu_registry.py', 'tools/sizhu_index.py',
+    'tools/gen_glyphs.py', 'tools/gen_tables.py', 'tools/sizhu_registry.py', 'tools/sizhu_index.py',
     *(ADAPTER + f for f in (*DISPLAY, 'eng_sizhu.c', 'fm1_profile.py',
                             'gen_sizhu_labels.py', 'overlay.py', 'profile.json')),
 )
 FILES = (
     'firmware/src/eng_sizhu.c', 'firmware/src/sizhu_waves.h',
     *('firmware/src/' + f for f in DISPLAY),
-    'LICENSES/AGPL-3.0-only.txt', OFL,
+    'LICENSES/MPL-2.0.txt', OFL,
     *('sizhu-engine/' + f for f in SOURCES),
     'registry/engine.json', 'registry/play.csv', 'registry/initial-ids.csv',
 )
@@ -92,7 +93,7 @@ def overlay(source):
     data['firmware/src/sizhu_waves.h'] = source['src/sizhu_waves.h']
     for name in DISPLAY:
         data['firmware/src/' + name] = source[ADAPTER + name]
-    data['LICENSES/AGPL-3.0-only.txt'] = source['LICENSE']
+    data['LICENSES/MPL-2.0.txt'] = source['LICENSE']
     data[OFL] = source[OFL]
 
     # The project codec and Studio still consume one merged JSON object.
