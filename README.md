@@ -2,15 +2,15 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是为 M-VAVE FM-1 打造的开源演奏与编曲固件，基于 [Felucca](https://github.com/hugelton/Felucca) 开发。丝竹提供 54 种实时合成的音色，与[流觞](https://github.com/du-song/fm1-liushang)共用[丝竹声音合成引擎](https://github.com/du-song/sizhu-engine)。
+丝竹是为 M-VAVE FM-1 打造的开源演奏与编曲固件，基于 [Felucca](https://github.com/hugelton/Felucca) 开发。丝竹提供 54 种实时合成的音色，与[流觞](https://github.com/du-song/liushang-fm1)共用[丝竹声音合成引擎](https://github.com/du-song/sizhu)。
 
 在丝竹里，你可以自己弹奏、编排四轨乐句，也可以在[网页上编曲](https://sizhu.org/s)。HOME 页的四个技法参数（K1–K4）随乐器而变。同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。想让乐器围绕一个主题即兴合奏，可以试试[流觞](https://sizhu.org/l)。
 
-SiZhu is open-source performance and sequencing firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). SiZhu offers 54 sounds synthesized in real time. It shares the [SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu-engine) with [LiuShang](https://github.com/du-song/fm1-liushang).
+SiZhu is open-source performance and sequencing firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). SiZhu offers 54 sounds synthesized in real time. It shares the [SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu) with [LiuShang](https://github.com/du-song/liushang-fm1).
 
 Play the keys, arrange a four-track phrase, or edit it in [Studio](https://sizhu.org/s). On HOME, the four knobs change with the instrument. K3 controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi. To hear an ensemble improvise on a theme, try [LiuShang](https://sizhu.org/l).
 
-[丝竹声音合成引擎 SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu-engine) · [项目网站 Website](https://sizhu.org/) · [编曲 Studio](https://sizhu.org/s) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.org/instruments/) · [备份与安装 Backup & install](https://sizhu.org/firmware/)
+[丝竹声音合成引擎 SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu) · [项目网站 Website](https://sizhu.org/) · [编曲 Studio](https://sizhu.org/s) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.org/instruments/) · [备份与安装 Backup & install](https://sizhu.org/firmware/)
 
 **[合成器原理说明](https://sizhu.org/zh-hans/sound/) · [How a synthesizer works (English)](https://sizhu.org/sound/)**
 
@@ -92,6 +92,10 @@ SiZhu uses [its own project format, SZP1](doc/SZP1.md). It cannot load stock FM-
 | 环境音<br>Soundscapes | 竹风、细雨、海岸、草原、大漠、山泉、庭院、月夜 | Bamboo, Rain, Shore, Steppe, Desert, Spring, Courtyard, Night |
 
 ## 源码与构建 Source and builds
+
+```sh
+git clone --recurse-submodules https://github.com/du-song/fm1-sizhu.git
+```
 
 [构建固件 Build the firmware](src/BUILDING.md) · [网站与模拟器 Website and simulator](web/README.md) · [乐器与技法编号 Instrument and technique IDs](doc/INSTRUMENT-IDS.md) · [上游版本 Upstream revisions](src/UPSTREAM.lock)
 

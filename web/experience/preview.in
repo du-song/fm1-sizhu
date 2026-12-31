@@ -101,7 +101,7 @@
 </section>
 <section class="view" id="engine" hidden><div class="kicker">SIZHU AUDIO ENGINE</div><h1>丝竹声音合成引擎</h1>
 <p class="lead">两个固件都基于这套为中国传统乐器设计的开源引擎。每种音色都有自己的演奏技法。<br>同一个长音，古筝靠摇指反复拨弦，二胡靠持续运弓，竹笛靠绵长的气息。</p>
-<div class="row"><a class="btn" href="#sound">声音是怎样合成的 <i data-i="right"></i></a><a class="more" href="https://github.com/du-song/sizhu-engine">引擎源码与 C API <i data-i="external"></i></a></div>
+<div class="row"><a class="btn" href="#sound">声音是怎样合成的 <i data-i="right"></i></a><a class="more" href="https://github.com/du-song/sizhu">引擎源码与 C API <i data-i="external"></i></a></div>
 <div class="sectionTitle"><h2>54 种音色</h2><span>选择乐器，进入模拟器试奏</span></div>
 <div class="families"></div><div id="voices"></div></section>
 <section class="view" id="sim" hidden>

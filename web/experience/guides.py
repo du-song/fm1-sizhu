@@ -34,7 +34,7 @@ def quick(ls):
  return f'<div class="cheat {tag}"><div class="sheetHead"><h2>{name} <em>{latin}</em></h2><p>{lead}</p><span>FM-1　·　一页速查</span></div><div class="refGrid">{"".join(parts)}</div><div class="keyBand">{footer}</div></div>'
 def render(content,ls):
  raw=subprocess.run(['pandoc','-f','gfm','-t','html5','--wrap=none','--no-highlight'],input=content,text=True,capture_output=True,check=True).stdout
- origin='https://github.com/du-song/fm1-liushang/blob/main/docs/' if ls else 'https://github.com/du-song/fm1-sizhu/blob/main/doc/'
+ origin='https://github.com/du-song/liushang-fm1/blob/main/docs/' if ls else 'https://github.com/du-song/fm1-sizhu/blob/main/doc/'
  def href(match):
   to=match[1]
   if to in ('#sim-l','#sim','#sim-demo','#listen','#studio','#install','#guide','#install-l','#engine'):return match[0]
@@ -44,7 +44,7 @@ def render(content,ls):
   if to in ('../dist/Liushang-FM1.html',):return 'href="#sim-l"'
   if to=='arrangement.md':return 'href="#guide-l" data-read="liu-6"'
   if to.startswith('#'):return 'href="#guide" data-section="'+to[1:]+'"'
-  if to.startswith('../dist/'):return 'href="https://github.com/du-song/fm1-liushang/raw/refs/heads/main/dist/'+to.split('/')[-1]+'"'
+  if to.startswith('../dist/'):return 'href="https://github.com/du-song/liushang-fm1/raw/refs/heads/main/dist/'+to.split('/')[-1]+'"'
   link=urljoin(origin,to)
   assert link.startswith('https://'),link
   return 'href="'+link+'"'

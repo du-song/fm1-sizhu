@@ -1,0 +1,3 @@
+[submodule "sizhu-engine"]
+	path = src/sizhu-engine
+	url = https://github.com/du-song/sizhu.git

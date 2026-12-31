@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Verify the vendored engine offline or import a specific sizhu-engine commit."""
+"""Verify the engine submodule and refresh its generated FM-1 files offline."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = 'https://github.com/du-song/sizhu-engine.git'
+REPO = 'https://github.com/du-song/sizhu.git'
 PREFIX = f'SiZhu-Engine {REPO} '
 # Match the engine's --felucca export. Read the pinned blobs as data, including
 # the adapter template, so checking a revision never runs foreign code.
@@ -52,20 +52,35 @@ def lock_line(commit, contents):
     return PREFIX + commit + ' sha256 ' + digest.hexdigest()
 
 
-def check(root=ROOT):
+def pin_line(root):
     lines = (root/'UPSTREAM.lock').read_text().splitlines()
     pins = [line for line in lines if line.startswith('SiZhu-Engine ')]
-    if len(pins) != 1 or not re.fullmatch(re.escape(PREFIX) + r'[0-9a-f]{40} sha256 [0-9a-f]{64}', pins[0]):
+    if len(pins) != 1 or not re.fullmatch(re.escape(PREFIX) + r'[0-9a-f]{64} sha256 [0-9a-f]{64}', pins[0]):
         raise ValueError('Expected one SiZhu-Engine pin in UPSTREAM.lock')
-    commit = pins[0].split()[2]
+    return pins[0]
+
+
+def check(root=ROOT):
+    pin = pin_line(root)
+    commit = pin.split()[2]
+    repo = root/'sizhu-engine'
+    if not (repo/'include/sizhu.h').is_file():
+        raise ValueError('Run git submodule update --init --recursive from the repository root')
+    # Offline distributions contain plain files without Git metadata.
+    if (repo/'.git').exists() and revision(repo, 'HEAD') != commit:
+        raise ValueError('Engine checkout differs from UPSTREAM.lock. Update the submodule or run --sync.')
     local = {name: (root/name).read_bytes() for name in FILES}
-    if lock_line(commit, local) != pins[0]:
+    if lock_line(commit, local) != pin:
         raise ValueError('SiZhu engine differs from UPSTREAM.lock. Review engine edits before importing a revision.')
     return commit
 
 
 def snapshot(repo, commit):
     source = {name: git(repo, 'cat-file', 'blob', f'{commit}:{name}') for name in SOURCES}
+    return overlay(source)
+
+
+def overlay(source):
     data = {'sizhu-engine/' + name: content for name, content in source.items()}
     code = source[ADAPTER + 'eng_sizhu.c']
     for name in INLINE:
@@ -100,18 +115,26 @@ def verify_checkout(root, repo):
         raise ValueError('Engine source mismatch: ' + ', '.join(changed))
 
 
-def update(root, repo, ref):
-    check(root)
-    commit = revision(repo, ref)
+def sync(root=ROOT):
+    """Refresh only host files. Never write inside the engine checkout."""
+    repo = root/'sizhu-engine'
+    if not (repo/'.git').exists():
+        raise ValueError('Initialize the sizhu-engine submodule before syncing')
+    old = pin_line(root)
+    previous = snapshot(repo, old.split()[2])
+    if lock_line(old.split()[2], previous) != old:
+        raise ValueError('Previous engine snapshot differs from UPSTREAM.lock')
+    commit = revision(repo, 'HEAD')
     data = snapshot(repo, commit)
+    for name in FILES:
+        expected = data if name.startswith('sizhu-engine/') else previous
+        if (root/name).read_bytes() != expected[name]:
+            raise ValueError(f'{name} differs from the committed version. Review local edits before syncing.')
+    for name in FILES:
+        if not name.startswith('sizhu-engine/') and data[name] != previous[name]:
+            (root/name).write_bytes(data[name])
     lock = root/'UPSTREAM.lock'
-    lines = lock.read_text().splitlines()
-    for name, content in data.items():
-        dest = root/name
-        if dest.read_bytes() != content:
-            dest.write_bytes(content)
-    pin = lock_line(commit, data)
-    lock.write_text(''.join((pin if line.startswith(PREFIX) else line) + '\n' for line in lines))
+    lock.write_text(lock.read_text().replace(old, lock_line(commit, data)))
     return check(root)
 
 
@@ -119,13 +142,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument('--compare', type=Path, metavar='CHECKOUT')
-    actions.add_argument('--import-revision', nargs=2, metavar=('CHECKOUT', 'REVISION'))
+    actions.add_argument('--sync', action='store_true', help='Refresh the host files from the checked-out submodule')
     args = parser.parse_args()
     try:
         if args.compare:
             verify_checkout(ROOT, args.compare)
-        if args.import_revision:
-            update(ROOT, *args.import_revision)
+        if args.sync:
+            sync()
         print(f'SiZhu engine {check()[:12]} verified ({len(FILES)} files)')
     except subprocess.CalledProcessError as exc:
         parser.error(exc.stderr.decode(errors='replace').strip() or str(exc))

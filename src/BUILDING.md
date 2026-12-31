@@ -7,17 +7,21 @@ The Felucca engines and board support package are included as source.
 
 ## SiZhu engine
 
-[du-song/sizhu-engine](https://github.com/du-song/sizhu-engine) provides the 44.1 kHz renderer and Felucca adapter. The firmware and simulators compile the five files exported to `firmware/src/`. The corresponding source, generators and adapter profile live in [sizhu-engine/](sizhu-engine/). Run `make check-engine` to verify the import offline against [UPSTREAM.lock](UPSTREAM.lock).
+Clone with Git 2.30 or newer and `git clone --recurse-submodules https://github.com/du-song/fm1-sizhu.git`. For an existing SHA-256 clone, run `git submodule update --init --recursive` at the repository root after pulling.
+
+The [engine submodule](sizhu-engine/) supplies the 44.1 kHz renderer and Felucca adapter. The firmware and simulators compile the five exported files in `firmware/src/`. Run `make check-engine` to verify the submodule revision and files against [UPSTREAM.lock](UPSTREAM.lock) offline.
 
 The importer combines the adapter profile and bank into `registry/engine.json` for the project codec and Studio. The host maintains its own instrument catalog, CTIS references, menus and legacy SZ40/SZ41 renderer.
 
-To compare or update the engine, run these commands from the repository root. Substitute a reviewed commit for `REVISION`. The import reads committed files and stops if the local engine has changed.
+To update the engine, start with a clean checkout and substitute a reviewed engine commit for `REVISION`. Run these commands at the repository root. Commit the submodule pointer, lock and generated files together.
 
 ```sh
-python3 src/tools/sizhu_engine.py --compare ../sizhu-engine
-python3 src/tools/sizhu_engine.py --import-revision ../sizhu-engine REVISION
+git -C src/sizhu-engine fetch origin
+git -C src/sizhu-engine checkout --detach REVISION
+python3 src/tools/sizhu_engine.py --sync
+make check-engine
+make music
 make firmware
-make simulator
 make test
 ```
 
@@ -63,7 +67,7 @@ to a four-digit tag when preparing a new version, for example
 the same setting when updating its engine. The website discovers firmware
 and checksums from GitHub Releases at build time.
 
-Make synthesis and wavetable changes in the engine repository and import the resulting commit. To compare the firmware files with the bundled adapter, run `python3 sizhu-engine/tools/check.py --felucca .` from `src/`.
+Make synthesis and wavetable changes in the engine repository and sync the resulting commit. To compare the firmware files with the bundled adapter, run `python3 sizhu-engine/tools/check.py --felucca .` from `src/`.
 
 Run `python3 tests/sizhu_package.py` after compiling to check the package against
 the linked app and loader. The example writes `build/sizhu-sz0053.fwsc`.

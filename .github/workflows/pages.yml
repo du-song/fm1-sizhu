@@ -30,6 +30,7 @@ jobs:
           # A release event points at the firmware tag. Build the current website.
           ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
           persist-credentials: false
+          submodules: true
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -103,7 +104,7 @@ jobs:
         run: |
           test -s web/build/pages/l.html
           test -s web/build/pages/Liushang-source.zip
-          grep -Fq 'https://github.com/du-song/fm1-liushang/tree/' web/build/pages/l.html
+          grep -Fq 'https://github.com/du-song/liushang-fm1/tree/' web/build/pages/l.html
           for page in index s l; do
             grep -Fq 'property="og:image"' "web/build/pages/$page.html"
           done
