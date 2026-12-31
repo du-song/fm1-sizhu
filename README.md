@@ -2,11 +2,11 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是为 M-VAVE FM-1 打造的开源演奏与编曲固件，基于 [Felucca](https://github.com/hugelton/Felucca) 开发。丝竹提供 54 种实时合成的音色，与[流觞](https://github.com/du-song/liushang-fm1)共用[丝竹声音合成引擎](https://github.com/du-song/sizhu)。
+丝竹是为 M-VAVE FM-1 打造的开源演奏与编曲固件，基于 [Felucca](https://github.com/hugelton/Felucca) 开发。丝竹提供 54 种实时合成的音色，与[流觞](https://github.com/du-song/liushang)共用[丝竹声音合成引擎](https://github.com/du-song/sizhu)。
 
 在丝竹里，你可以自己弹奏、编排四轨乐句，也可以在[网页上编曲](https://sizhu.org/s)。HOME 页的四个技法参数（K1–K4）随乐器而变。同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。想让乐器围绕一个主题即兴合奏，可以试试[流觞](https://sizhu.org/l)。
 
-SiZhu is open-source performance and sequencing firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). SiZhu offers 54 sounds synthesized in real time. It shares the [SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu) with [LiuShang](https://github.com/du-song/liushang-fm1).
+SiZhu is open-source performance and sequencing firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). SiZhu offers 54 sounds synthesized in real time. It shares the [SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu) with [LiuShang](https://github.com/du-song/liushang).
 
 Play the keys, arrange a four-track phrase, or edit it in [Studio](https://sizhu.org/s). On HOME, the four knobs change with the instrument. K3 controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi. To hear an ensemble improvise on a theme, try [LiuShang](https://sizhu.org/l).
 
