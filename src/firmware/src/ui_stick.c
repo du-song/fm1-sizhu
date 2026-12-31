@@ -94,9 +94,9 @@ static uint32_t su_kind(uint32_t k, uint32_t *entry)
     return SUR_NEXT;
 }
 
-static const char *stick_word(void)             /* the stick's state in a word (DETAILS) */
+static const char *stick_word(int state)        /* the stick's state in a word (DETAILS) */
 {
-    switch (stick_state()) {
+    switch (state) {
     case STK_LOOKING: return "LOOKING";
     case STK_READY: return "READY";
     case STK_NOFS: return "NO FAT";
@@ -143,7 +143,7 @@ static void su_diag_line(uint32_t i, char *b, uint32_t cap)   /* DETAILS: line i
         su_cat(b, cap, "SECTORS ");
         su_cat_int(b, cap, stick_sectors());
         su_cat(b, cap, "  ");
-        su_cat(b, cap, stick_word());
+        su_cat(b, cap, stick_word(stick_state()));
         return;
     case 2:
         su_cat(b, cap, "CMDS ");

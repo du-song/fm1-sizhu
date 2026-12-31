@@ -10221,6 +10221,14 @@ static void spress(uint32_t label)
     fm1_in.buttons &= ~(1u << panel.btn[label]);
     sframe();
 }
+/* Check the line formatted for DETAILS after each port or drive transition. */
+static int stick_status_is(uint32_t sectors, const char *word)
+{
+    char line[48], expected[48];
+    su_diag_line(1, line, sizeof line);
+    snprintf(expected, sizeof expected, "SECTORS %u  %s", (unsigned)sectors, word);
+    return str_eq(line, expected);
+}
 static int test_stick_page(void)
 {
     const char *path = getenv("STICK_IMAGE"), *dir = "build/stick_screens";
@@ -10239,10 +10247,11 @@ static int test_stick_page(void)
     spress(B_SAVE);
     ok &= stick_here() && cur_page()->fam == FAM_SAVE && su.cur == 0 && oct_leds() == OCT_BREATH;
     bad += check("stick: SAVE's page after PROJECT (MENU > AUDIO has seven rows), USB PORT picked", ok);
-    bad += check("stick: OFF at power-on, the port the computer's", str_eq(stick_word(), "OFF") && !stick_port_on());
+    bad += check("stick: OFF at power-on, the port the computer's",
+                 !stick_port_on() && stick_state() == STK_OFF && stick_status_is(0, "OFF"));
     screen_save(dir, "2-computer");
     spress(B_OCTUP);
-    ok = stick_port_on() && host_on == 1u && stick_state() == STK_LOOKING && str_eq(stick_word(), "LOOKING");
+    ok = stick_port_on() && host_on == 1u && stick_state() == STK_LOOKING && stick_status_is(0, "LOOKING");
     bad += check("stick: OCT+ on USB PORT: DISK, the host asked for, LOOKING", ok);
     host_msg = UH_MSG_ON;
     sframe();
@@ -10250,7 +10259,8 @@ static int test_stick_page(void)
     drive_ready = 1;
     host_msg = UH_MSG_DRIVE;
     sframe();
-    ok = stick_state() == STK_READY && stick_listed() && stick_count() == 10u && su.cur == 5u && su_rows() == 15u &&
+    ok = stick_state() == STK_READY && stick_status_is(img_sectors, "READY") &&
+         stick_listed() && stick_count() == 10u && su.cur == 5u && su_rows() == 15u &&
          su_kind(1, &e) == SUR_REPEAT && su_kind(2, &e) == SUR_DETAILS && su_kind(3, &e) == SUR_TRACKS &&
          su_kind(4, &e) == SUR_DRUMS && su_kind(5, &e) == SUR_DIR;
     bad += check("stick: a stick: mounted, its top listed (after TRACKS and DRUMS), the first entry picked", ok);
@@ -10321,7 +10331,8 @@ static int test_stick_page(void)
     drive_ready = 0;
     host_msg = UH_MSG_LOST;
     sframe();
-    ok = stick_state() == STK_LOOKING && su.news == STKN_GONE && su_rows() == 3u && su.cur == 0;
+    ok = stick_state() == STK_LOOKING && stick_status_is(0, "LOOKING") &&
+         su.news == STKN_GONE && su_rows() == 3u && su.cur == 0;
     bad += check("stick: pulled out: LOOKING, said on the page, the list gone", ok);
     screen_save(dir, "8-removed");
     {
@@ -10329,7 +10340,8 @@ static int test_stick_page(void)
         img = calloc(img_sectors, 512u);
         drive_ready = 1;
         sframe();
-        ok = stick_state() == STK_NOFS && su.news == STKN_NOFS && su_rows() == 3u;
+        ok = stick_state() == STK_NOFS && stick_status_is(img_sectors, "NO FAT") &&
+             su.news == STKN_NOFS && su_rows() == 3u;
         screen_save(dir, "9-no-fat");
         drive_ready = 0;
         sframe();
@@ -10339,7 +10351,7 @@ static int test_stick_page(void)
     bad += check("stick: no FAT file system: said, no list", ok);
     su.cur = 0;
     spress(B_OCTUP);
-    ok = !stick_port_on() && host_on == 0 && stick_state() == STK_OFF;
+    ok = !stick_port_on() && host_on == 0 && stick_state() == STK_OFF && stick_status_is(0, "OFF");
     spress(B_OCTDN);
     ok &= stick_here() && song.octave == 0;
     spress(B_SAVE);
