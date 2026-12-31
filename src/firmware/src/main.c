@@ -108,6 +108,10 @@ static void boot_leds(void)
         fm1_led_anim_start(settings_leds == LEDS_DIM || settings_leds == LEDS_DIM_LO);
 }
 
+#if BOARD_SMK37
+#include "smk_controls.h"
+#endif
+
 static void fm1_main(void)
 {
     uint32_t ms;
@@ -162,11 +166,13 @@ static void fm1_main(void)
     fm1_guard_lock_top();
     fm1_irq_enable_all();
     fm1_delay_ms(30);
+#if !BOARD_SMK37
     if ((fm1_in.buttons & 3u) == 3u) {
         panel_setup();                        /* OCT- + OCT+ held at power-on */
         settings_save();
         boot_motion = 0;                      /* (its screen, not the splash: no power-on sound) */
     }
+#endif
     autosave_boot(boot_clean);                /* (1.2) the last session's music, under the splash */
     boot_tone_start();                        /* SiZhu: the power-on sound (boot_tone.c) */
     for (ms = fm1_ms; boot_splash_up(ms);) {  /* the splash, 400 ms on the clock (SiZhu: the letters' drawing does not
@@ -279,6 +285,10 @@ static void fm1_main(void)
         felucca_dbg.stage = 1;
         boot_tone_tick();                     /* SiZhu: the power-on sound's track back (boot_tone.c) */
         ui_input();
+#if BOARD_SMK37
+        smk_faders();
+        smk_wheels();
+#endif
         settings_poll();                              /* queued settings save: only while stopped */
         autosave_poll();                              /* (1.2) the music, stopped and idle: project.c */
         felucca_dbg.stage = 2;

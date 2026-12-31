@@ -37,3 +37,12 @@ thanks the work below; each keeps its own licence (see [LICENSE](LICENSE), [LICE
   [bonszaimusic](https://www.youtube.com/@bonszaimusic) / [fgunited](https://github.com/fgunited)
   (external MIDI-clock sequencer and ARP phase drift fix, #269; TRS MIDI clock timestamping under CC load, #258;
   STEP REC during playback, #256)
+
+## SMK-37 Elite engineering target
+
+The scan, LCD transport, RGB pad output, panel assignments and wheel handling in
+`firmware/hal/smk37/` and `firmware/src/smk_*.h` adapt the GPL-3.0-only
+[SMK-37 port](https://github.com/genkigenki/Felucca/tree/b67312cd25bd01b097ed69388b83e86bd8449365)
+by M. Geisler (genkigenki/makkuro), based on Leo Kuroshita's Felucca.
+The Elite adaptation uses the current BSP, separates outer-key ownership,
+retains overlapping pad holds and uses default curves without reading factory trim.

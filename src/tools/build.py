@@ -393,7 +393,16 @@ def main():
     ap.add_argument("--headers-only", action="store_true", help="Generate simulator headers without the hardware SDK")
     ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sizhu-0052 (FM-1_89640052)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
+    ap.add_argument("--smk37-elite", action="store_true", help="Check the Elite application without an installer")
     a = ap.parse_args()
+    if os.getenv("BOARD", "fm1") != "fm1" or os.getenv("MODEL"):
+        ap.error("Use make smk37-elite for the Elite lab build. BOARD/MODEL are unsupported.")
+    if a.smk37_elite:
+        if a.release or a.headers_only or a.sdk:
+            ap.error("The Elite target is application-only")
+        import smk37
+        smk37.build_elite(sys.modules[__name__], "SiZhu")
+        return 0
     name = "felucca.fwsc"
     if a.release:
         version = a.release.lower()

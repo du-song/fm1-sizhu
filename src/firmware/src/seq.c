@@ -777,6 +777,10 @@ static __attribute__((noinline)) void perf_key_remap(void)
 static void key_on(uint32_t k, track_t *t)
 {
     uint32_t n = chord_build(t, kb_note[k], kb_chord[k]), i, mc = trk_midi_ch(trk_index(t)), vel = kb_vel;
+#if BOARD_SMK37
+    if (fm1_in.key_vel[SMK_KEY_F3 + k])
+        vel = fm1_in.key_vel[SMK_KEY_F3 + k];
+#endif
     kb_chn[k] = 0;
     in_key = (uint8_t)(k + 1u);                     /* (the arp keeps the key: arp_add) */
     for (i = 0; i < n; i++) {
@@ -835,10 +839,17 @@ static __attribute__((noinline)) uint32_t sz_route(uint32_t k)
     }
 }
 
+#if BOARD_SMK37
+#include "smk_keys.h"
+#endif
+
 static void keyboard_block(void)
 {
     uint32_t cur = fm1_in.notes, ch, k;
     uint32_t lay, fx, mute;
+#if BOARD_SMK37
+    smk_keys();
+#endif
     ch = cur ^ kb_prev;                          /* keys also sound while entering steps */
     if (perf_remap)
         perf_key_remap();
@@ -1413,6 +1424,10 @@ static int32_t click_beat_now(void)
 }
 
 /* everything that happens between two rendered blocks */
+#if BOARD_SMK37
+#include "smk_wheels.h"
+#endif
+
 static void events_block(uint32_t n)
 {
     uint32_t i, pr, seq_n = n, lost;
@@ -1497,6 +1512,10 @@ static void events_block(uint32_t n)
         t->armp = t->p[P_AMODE];
         t->aholdp = t->p[P_AHOLD];
     }
+#if BOARD_SMK37
+    if (!kb_boot_hold)
+        smk_wheels_block();
+#endif
     keyboard_block();
     if (kt_seq != kt_done)
         kt_block();

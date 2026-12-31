@@ -5,6 +5,7 @@
 /* ----------------------------------------------------------- LEDs --- */
 /* The LED picture is built off-line and copied one byte per column: clearing
  * and relighting would let the 10 kHz scan catch the dark gap and flicker. */
+#if !BOARD_SMK37
 static uint8_t led_pos[41];                        /* (col << 3) | row bit, 0xFF = none */
 
 static void led_pos_init(void)
@@ -35,6 +36,7 @@ static void led_clear(uint8_t *nl, uint32_t id)
         nl[q >> 3] &= (uint8_t)~(1u << (q & 7u));
 }
 
+#endif
 static const uint8_t FAM_BTN[FAM_COUNT] = {B_HOME, B_ENV, B_LFO, B_FX, B_SCL, B_EDIT, B_GLO, B_SAVE,
                                            B_ARP, B_SEQ, B_HOME};   /* MIXER: HOME's (1.2); REC is transport */
 
@@ -423,6 +425,14 @@ static uint32_t key_leds(uint32_t *br)                 /* (*br: a layer's keys t
  * glow first: an LED going from lit to dim never has a dark frame */
 static void ui_leds(void)
 {
+#if BOARD_SMK37
+    uint32_t breath, keys = key_leds(&breath);
+    smk_pad_grid = grid_on() || name_on() || (ui.layer && ui.layer != LAYER_SCL);
+    for (uint32_t i = 0; i < NB; ++i)
+        fm1_led_key(panel.btn[i], i == B_PLAY ? song.playing : i == B_REC ? song.rec :
+                    i == FAM_BTN[cur_fam()] || (fm1_in.buttons & (1u << panel.btn[i])));
+    smk_lamps(keys | breath | fm1_in.notes);
+#else
     uint8_t nl[FM1_NCOL] = {0}, nd[FM1_NCOL] = {0}, own[FM1_NCOL] = {0}, og[FM1_NCOL] = {0}, nb[FM1_NCOL] = {0};
     uint8_t nm[FM1_NCOL] = {0}, sg[FM1_NCOL] = {0}, sm[FM1_NCOL] = {0}, iv[FM1_NCOL] = {0};
     uint32_t k, c, g, br, beat, sc, sr = 0;
@@ -494,6 +504,7 @@ static void ui_leds(void)
     }
     for (c = 0; c < FM1_NCOL; c++)
         fm1_led[c] = nl[c];
+#endif
 }
 
 /* ---------------------------------------------------------- input --- */
@@ -1795,10 +1806,18 @@ static void ui_input(void)
     if (home == BT_TAP)                                 /* HOME acts on release: a hold opens the menu */
         home_tap();
     cursor_fix();                                       /* LEN may have changed (knob, editor, load) */
+#if BOARD_SMK37
+    for (id = 0; id < FM1_NBTN; id++) {
+#else
     for (id = 0; id < 14u; id++) {
+#endif
         if (!((pressed >> id) & 1u))
             continue;
         b = panel_btn_of(id);
+#if BOARD_SMK37
+        if (b == NB)
+            continue;
+#endif
         switch (b) {
         case B_PLAY:
             if (layer_play())                           /* (GLO held: RESTART) */
