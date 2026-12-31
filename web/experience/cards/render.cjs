@@ -8,7 +8,7 @@ const favicon=data('../../media/favicon.svg','image/svg+xml')
 const items=[
  ['home','丝竹','SiZhu','中国传统乐器 · 声音合成引擎','Chinese instruments & sound synthesis','1985.366','#f6f2e7'],
  ['score','丝竹乐谱','','','SiZhu Score Editor','2023.161','#e8f1e9'],
- ['listen','流觞即兴','','','Liu Shang Improvised Ensemble','1968.213','#f7ecd8']
+ ['listen','流觞即兴','','','Generated with LiuShang','1968.213','#f7ecd8']
 ]
 function decoration(key){
  let svg=''
@@ -33,6 +33,7 @@ if(require.main===module)(async()=>{
  try{
  const page=await browser.newPage({viewport:{width:1200,height:630},offline:true})
  for (const [key,title,name,zh,en,picture,paper] of items){
+ if(process.argv[2]&&key!==process.argv[2])continue
  const heading=key==='home'?
    `<h1>${title}<span>${name}</span></h1><h2>${zh}</h2><p>${en}</p>`:
    `<h1>${title}</h1><p>${en}</p>`
@@ -45,7 +46,9 @@ if(require.main===module)(async()=>{
  main{position:absolute;left:84px;top:54px}h1{font:160px/1.1 Brush;letter-spacing:-.035em;margin:40px 0 18px -8px}h1 span{font:italic 68px Georgia;margin-left:29px;letter-spacing:-.025em}
  .score h1,.listen h1{font-size:137px;letter-spacing:-.015em;line-height:1.15;margin:71px 0 21px -8px}
  .score p,.listen p{font:italic 46px/1.2 Georgia;color:#103f35;letter-spacing:-.015em;margin:0 0 65px}
- .listen p{font-size:43px}
+ .listen main{left:90px;top:75px}
+ .listen h1{font-size:130px;margin-top:60px}
+ .listen p{font-size:43px;margin-bottom:54px}
  .score .picture,.listen .picture{mask-image:linear-gradient(90deg,transparent 6%,#0003 34%,#000 68%)}
  aside{display:flex;align-items:center;gap:16px;font:500 32px Tight;letter-spacing:.025em}
  aside img{height:58px;width:58px}

@@ -24,7 +24,7 @@ export default {
    'og:url':'https://sizhu.org'+url.pathname+'?t='+id,
    'og:title':title,'twitter:title':title,
    'og:image':theme.image,'og:image:secure_url':theme.image,'twitter:image':theme.image,
-   'og:image:alt':title,'twitter:image:alt':title
+   'og:image:alt':title+' · Generated with LiuShang','twitter:image:alt':title+' · Generated with LiuShang'
   }
   return new HTMLRewriter()
    .on('title',{element(el){el.setInnerContent(title)}})

@@ -27,7 +27,7 @@ def head(route,lang,css,card):
     title,info=(et,en) if lang=='en' else (tw,td) if lang=='zh-Hant' else (cn,desc)
     alternate=''.join(f'<link rel="alternate" hreflang="{l}" href="{origin}{p}{suffix}">' for l,p in paths.items())
     pic=origin+card
-    alt={'home':'丝竹 · SiZhu · 中国传统乐器与声音合成','score':'丝竹乐谱 · SiZhu Score Editor','listen':'流觞即兴 · Liu Shang Improvised Ensemble'}[key]
+    alt={'home':'丝竹 · SiZhu · 中国传统乐器与声音合成','score':'丝竹乐谱 · SiZhu Score Editor','listen':'流觞即兴 · Generated with LiuShang'}[key]
     title,info=escape(title),escape(info)
     return f"""<title>{title}</title>
 <meta name="description" content="{info}">

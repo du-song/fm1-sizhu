@@ -28,22 +28,22 @@ const root=path.resolve(__dirname,'../../build/pages')
     @font-face{font-family:Brush;src:url(${brush})}
     @font-face{font-family:Tight;src:url(${latin});font-weight:100 900}
     body{margin:0;background:linear-gradient(115deg,#fbf8ee,#e3ebe1);color:#0d4135}
-    main{position:absolute;top:58px;left:71px}
+    main{position:absolute;top:75px;left:90px}
     aside{display:flex;align-items:center;gap:16px;font:500 32px Tight;letter-spacing:.025em}
     aside img{width:58px;height:58px}
-    h1{font:126px/1.12 Brush;letter-spacing:-.025em;margin:67px 0 12px -7px}
-    p{font:italic 52px/1.16 Georgia;margin:0 0 33px}
-    footer{font:500 24px Tight;letter-spacing:.015em;margin-top:24px}
-    footer b{font:35px Brush;margin-right:16px}
-    .art{position:absolute;right:45px;top:45px;width:540px;height:540px;image-rendering:pixelated;box-shadow:0 10px 30px #19382d26}
+    h1{font:120px/1.12 Brush;letter-spacing:-.025em;margin:52px 0 12px -7px}
+    p{font:italic 52px/1.16 Georgia;margin:0 0 25px}
+    footer{font:500 24px Tight;letter-spacing:.015em;margin-top:15px}
+    footer b{font:35px Brush;margin-right:20px}
+    .art{position:absolute;right:75px;top:75px;width:480px;height:480px;image-rendering:pixelated;box-shadow:0 10px 30px #19382d26}
    </style><img class="art" src="${scene}"><main><aside><img src="${favicon}">sizhu.org</aside>
    <h1>${title}</h1><p>${en}</p>${decoration('listen')}
-   <footer><b>流觞即兴</b>Liu Shang Improvised Ensemble</footer></main>`)
+   <footer><b>流觞即兴</b>Generated with LiuShang</footer></main>`)
    const edge=await page.evaluate(async()=>{
     await Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode())])
     return document.querySelector('main').getBoundingClientRect().right
    })
-   if(edge>600||!en)throw Error('Check layout '+id+' '+edge)
+   if(edge>580||!en)throw Error('Check layout '+id+' '+edge)
    await page.screenshot({type:'jpeg',quality:93,path:path.join(__dirname,'theme-'+id+'.jpg')})
    console.log(id,title,en)
   }
