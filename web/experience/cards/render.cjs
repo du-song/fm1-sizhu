@@ -32,6 +32,8 @@ function decoration(key){
  try{
  const page=await browser.newPage({viewport:{width:1200,height:630},offline:true})
  for (const [key,title,name,zh,en,picture,paper,route] of items){
+ // The first character has taller ink and denser strokes than 曲.
+ const heading=key==='score'?'<b class="bian">编</b>曲':title
  const art=data('../../media/scrolls/'+picture+'.webp')
  await page.setContent(`<meta charset="utf-8"><style>
  @font-face{font-family:Brush;src:url(${brush})}
@@ -39,10 +41,11 @@ function decoration(key){
  body{background:${paper};color:#0d4135;margin:0;font-family:"Songti SC","Noto Serif CJK SC",serif}
  .picture{position:absolute;inset:0 0 0 325px;background:url(${art}) center / cover;mask-image:linear-gradient(90deg,transparent,#000 62%);mix-blend-mode:multiply;opacity:.94}
  main{position:absolute;left:84px;top:54px}h1{font:160px/1.1 Brush;letter-spacing:-.035em;margin:40px 0 18px -8px}h1 span{font:italic 49px Georgia;margin-left:26px;letter-spacing:0}
+ .bian{font:inherit;display:inline-block;transform-origin:left center;transform:translateY(8px) scale(.88);margin-right:-14px}
  aside{display:flex;align-items:center;gap:16px;font:500 32px Tight;letter-spacing:.025em}
  aside img{height:58px;width:58px}
  h2{font-size:39px;margin:0 0 12px;letter-spacing:.045em;font-weight:600}p{font:500 31px Tight;color:#48655b;margin:0 0 47px}
- </style><div class="picture"></div><main><aside><img alt="" src="${favicon}">sizhu.org${route}</aside><h1>${title}<span>${name}</span></h1><h2>${zh}</h2><p>${en}</p>${decoration(key)}</main>`)
+ </style><div class="picture"></div><main><aside><img alt="" src="${favicon}">sizhu.org${route}</aside><h1>${heading}<span>${name}</span></h1><h2>${zh}</h2><p>${en}</p>${decoration(key)}</main>`)
  await page.evaluate(async()=>{
    await document.fonts.ready
    if(!document.fonts.check("160px Brush")||!document.fonts.check("500 32px Tight"))throw Error('Brand fonts unavailable')
