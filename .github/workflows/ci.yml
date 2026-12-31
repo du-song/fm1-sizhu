@@ -16,8 +16,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: FM-1 firmware, simulator and host tests
+  checks:
+    name: FM-1 ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [package, host, usb]
     if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -32,25 +36,41 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --only-binary=:all: -r src/requirements.txt
+      - name: Generate headers for host tests
+        if: matrix.suite != 'package'
+        run: make headers
+      - name: Run audio and UI tests
+        if: matrix.suite == 'host'
+        run: make test-host
+      - name: Run FAT32, exFAT and MIDI tests
+        if: matrix.suite == 'usb'
+        run: make test-usb
       - name: Install build dependencies
+        if: matrix.suite == 'package'
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
-          python -m pip install --only-binary=:all: -r src/requirements.txt ziglang==0.13.0
+          python -m pip install --only-binary=:all: ziglang==0.13.0
           python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent)' >> "$GITHUB_PATH"
       - name: Build the WebAssembly simulator and verify the project library
-        run: make music
+        if: matrix.suite == 'package'
+        run: make -j3 music
       - name: Compile and package the FM-1 firmware
+        if: matrix.suite == 'package'
         run: |
           export JIELI_TOOLCHAIN="$RUNNER_TEMP/jieli" AC79_SDK="$RUNNER_TEMP/ac79"
           python src/tools/get_pages_dependencies.py
           make firmware
-      - name: Run simulator, firmware, storage and USB tests
-        run: make test
+      - name: Check the simulator, package and storage against the verified library
+        if: matrix.suite == 'package'
+        run: make -j3 --output-sync=target test-simulator test-package test-storage
       - name: Stage verified firmware and simulator
-        if: github.event_name != 'pull_request'
+        if: matrix.suite == 'package' && github.event_name != 'pull_request'
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -65,7 +85,7 @@ jobs:
           cp web/build/sound/lesson.wasm web-inputs/
           cp "$(dirname "$image")/SHA256SUMS" web-inputs/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: github.event_name != 'pull_request'
+        if: matrix.suite == 'package' && github.event_name != 'pull_request'
         with:
           name: tested-firmware
           path: |
@@ -75,6 +95,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           overwrite: true
+
+  # Keep the existing required check and prevent any publication until
+  # every matrix job for this revision succeeds.
+  test:
+    name: FM-1 firmware, simulator and host tests
+    needs: checks
+    if: ${{ !cancelled() && (github.event_name != 'release' || !github.event.release.prerelease) }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require all suites
+        run: test "${{ needs.checks.result }}" = success
 
   release:
     needs: test

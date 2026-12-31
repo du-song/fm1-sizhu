@@ -19,22 +19,39 @@ docs:
 headers:
 	sh src/build.sh --headers-only --release "$$(python3 web/target.py --build)"
 
-simulator: headers
+.PHONY: studio-wasm lesson-wasm music-packer
+studio-wasm: headers
 	sh web/sim/build.sh
+
+lesson-wasm: headers
 	python3 web/sound/compile.py
 
-music: simulator
+music-packer: headers
 	sh web/music/compile.sh
+
+simulator: studio-wasm lesson-wasm
+
+music: simulator music-packer
 	python3 web/music/render.py --verify
 
 # Run the checks after a build. Keep time-intensive browser tests separate.
-test: test-simulator
+.PHONY: test-package test-host test-storage test-usb
+test: test-simulator test-package test-host test-storage test-usb
+
+test-package: check-engine
 	python3 src/tests/sizhu_identity_test.py
 	python3 src/tests/sizhu_engine_test.py
-	sh src/tests/sizhu.sh
-	sh src/tests/szp1_storage.sh
-	sh src/tests/usb_stick.sh
+	sh src/tests/sizhu.sh package
 	cd src && python3 tests/target_budget_test.py
+
+test-host: check-engine
+	sh src/tests/sizhu.sh host
+
+test-storage: check-engine
+	sh src/tests/szp1_storage.sh
+
+test-usb: check-engine
+	sh src/tests/usb_stick.sh
 
 test-simulator:
 	node web/sim/test.cjs
