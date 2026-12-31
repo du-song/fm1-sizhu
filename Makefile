@@ -54,6 +54,7 @@ test-usb: check-engine
 	sh src/tests/usb_stick.sh
 
 test-simulator:
+	node web/sim/core-test.cjs
 	node web/sim/test.cjs
 	node web/sim/studio.cjs
 	node web/sim/compare.cjs

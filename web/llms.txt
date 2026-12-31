@@ -94,4 +94,4 @@ Most Chinese score sheets use jianpu (numbered notation). `1=D` at the top gives
 
 - [Studio](https://sizhu.org/studio/): edit, play and save sketches, and send them to an FM-1
 - [Instrument catalog](https://sizhu.org/catalog/): each instrument with its techniques and sound examples
-- [Source code](https://github.com/du-song/fm1-sizhu): firmware, simulator and website
+- [SiZhu engine](https://github.com/du-song/sizhu) · [LiuShang](https://github.com/du-song/liushang) · [SiZhu FM-1](https://github.com/du-song/fm1-sizhu): firmware and simulator

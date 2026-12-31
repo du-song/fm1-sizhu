@@ -271,7 +271,7 @@ make firmware
 sh src/tests/sizhu.sh
 ```
 
-Look for the `.fwsc` package in the release directory under `src/build/`. The tests write one WAV file per INST (`00.wav` to `51.wav`) to `src/build/audio/`. Building and testing leave the connected device unchanged. See the [website guide](../web/README.md) to build the installer.
+Look for the `.fwsc` package in the release directory under `src/build/`. The tests write one WAV file per INST (`00.wav` to `51.wav`) to `src/build/audio/`. Building and testing leave the connected device unchanged. See the [simulator guide](../web/README.md) to test the firmware in a browser.
 
 ## Hardware checks
 

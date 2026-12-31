@@ -1,7 +1,7 @@
 # Building SiZhu for the M-VAVE FM-1
 
 Run `make` commands from the repository root and other commands from `src/`.
-For the website and simulator, see the [web build guide](../web/README.md#build-the-site).
+For the website and simulator, see the [simulator guide](../web/README.md#build-the-simulator).
 The Felucca engines and board support package are included as source.
 [UPSTREAM.lock](UPSTREAM.lock) lists the revisions. Building does not install firmware.
 
@@ -104,7 +104,7 @@ Catalog inclusion is managed separately by [RemoteFM1FW](https://github.com/Quix
 
 ## Tests and documentation
 
-For the full test suite, install Node.js and the [web build dependencies](../web/README.md#build-the-site).
+For the full test suite, install Node.js and the [simulator dependencies](../web/README.md#build-the-simulator).
 The host tests use a C compiler with AddressSanitizer and UndefinedBehaviorSanitizer.
 From the repository root, build the simulator and music library first, then build
 the firmware so the target firmware is the last linked image.
@@ -117,7 +117,7 @@ make test
 
 `make test` checks simulator playback and technique changes across all published projects,
 then runs firmware identity, audio, UI, packaging, SZP1 storage and instruction
-budget tests. Run the [browser tests](../web/README.md#browser-tests) separately.
+budget tests. To check just the [simulator interface](../web/README.md#simulator-interface) and library, run `make test-simulator`.
 
 `make docs` regenerates the [playing guide](../doc/USAGE.md) control table from
 the [instrument registry](registry/) and the [project index](../web/music/SiZhu-Projects.md)
