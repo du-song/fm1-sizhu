@@ -3,7 +3,7 @@
 <h2 id="aboutTitle">丝竹和流觞固件</h2>
 <p><strong>丝竹</strong>是为 FM-1 开发的开源演奏固件，基于 <a href="https://github.com/hugelton/Felucca">Felucca</a>。把琴键分成两区，左手弹阮，右手拉二胡。也可以用四轨音序器录下古筝的旋律，铺一层和弦，再添几声鼓点。</p>
 <p><strong>流觞</strong>让 FM-1 成为即兴合奏的乐伴。从十四个主题里选一首，让几件乐器先奏起来。你弹一句，停一拍，听它怎样应答。遇到喜欢的一版，可以收藏，也可以把二维码分享给朋友。</p>
-<p>丝竹和流觞共用<a href="#engine">丝竹声音合成引擎</a>。</p>
+<p>两个固件都基于<a href="#engine">丝竹声音合成引擎</a>。</p>
 </div>
 <aside id="ai" aria-labelledby="aiTitle">
 <h3 id="aiTitle">用 AI 转写乐谱</h3>

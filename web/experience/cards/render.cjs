@@ -27,7 +27,8 @@ function decoration(key){
  }
  return '<svg width="440" height="90">'+svg+'</svg>'
 }
-;(async()=>{
+module.exports={brush,latin,favicon,decoration}
+if(require.main===module)(async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-sync','--disable-background-networking','--mute-audio']})
  try{
  const page=await browser.newPage({viewport:{width:1200,height:630},offline:true})

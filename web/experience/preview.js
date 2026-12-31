@@ -24,7 +24,7 @@ function snapshotTake(e,token){
  const ptr=e.share_url(),mem=new Uint8Array(e.memory.buffer)
  if(!ptr)throw Error('无法生成二维码。')
  const url=new TextDecoder().decode(mem.subarray(ptr,mem.indexOf(0,ptr)))
- if(!url.startsWith('https://sizhu.org/l#'))throw Error('请检查分享地址。')
+ if(!url.startsWith('https://sizhu.org/l?t='+String(state[2]).padStart(2,'0')+'#'))throw Error('请检查分享地址。')
  const hash=url.split('#')[1],{take}=decodeToken(hash)
  if(!take||token&&hash!==token)throw Error('演绎链接无法还原。')
  e.input(1,8,1);e.input(1,8,0)
@@ -180,7 +180,7 @@ function ensureSong(){
  if(song)return song
  elapsed=0;level=0;updateTime(0)
  let pass=0
- const instance=synth(LS,0,({state:s})=>{
+ const instance=synth(LS,0,({state:s,lcd})=>{
   if(song!==instance)return
   const next=instance.device.status(46)
   if(pass!==next){pass=next;elapsed=0}
@@ -188,6 +188,7 @@ function ensureSong(){
    listening.remember(current.hash);current=snapshotTake(instance.device);paintTake()
   }
   updateTime((s[3]+s[8]/Math.max(1,s[19]))/riverUI.cuts.at(-1)*100)
+  if(compact&&!compact.score)miniScene(lcd,s)
   listening.observe(s)
  },0x4c530100|(listening.mode()<<6)|jadeSim.language(),null,current.take)
  song=instance
@@ -254,7 +255,7 @@ all('[data-qr]').forEach(b=>b.onclick=()=>sharePanel())
 $('takeForm').onsubmit=ev=>{
  ev.preventDefault()
  try{
-  const text=$('take').value.trim(),m=text.match(/^(?:https:\/\/sizhu\.org\/l#|#)?([A-Za-z0-9_-]{32})$/)
+  const text=$('take').value.trim(),m=text.match(/^(?:https:\/\/sizhu\.org\/l(?:\?t=(?:0\d|1[0-3]))?#|#)?([A-Za-z0-9_-]{32})$/)
   if(!m)throw Error('请粘贴完整的流觞扫码链接或演绎码。')
   const next=makeTake(0,m[1])
   $('share').close()
@@ -324,14 +325,18 @@ function openInRiver(){
 function navigate(){
  const listener=/(?:\/l\/?|\/(?:l|Liushang)\.html)$/i.test(location.pathname)
  const sheet=/\/s(?:\/|\.html)?$/i.test(location.pathname)
- const hash=location.hash.slice(1)||(listener?'listen':sheet?'studio':'home')
+ const hash=location.hash.slice(1)||(listener?'':sheet?'studio':'home')
  const page=/^(home|about|ai|listen|sim(-l|-demo)?|engine(-[0-3])?|studio|sound(-[a-zA-Z0-9]+)?|install(-l)?|guide(-l)?|source)$/.test(hash)
  const longScore=hash.startsWith('score=')
  const shortScore=sheet&&!page&&!longScore&&!/^[A-Za-z0-9_-]{32}$/.test(hash)
  const score=longScore?hash.slice(6):shortScore?hash:null
  const direct=!page&&score===null&&(listener||/^[A-Za-z0-9_-]{32}$/.test(hash))
  let take,problem
- if(direct)try{take=makeTake(0,hash)}catch(e){problem=e.message}
+ if(direct)try{
+  // The fragment is authoritative. A missing fragment opens the theme on its own.
+  const theme=new URLSearchParams(location.search).get('t')
+  take=hash?makeTake(0,hash):makeTake(/^\d{2}$/.test(theme)&&+theme<titles.length?+theme:0)
+ }catch(e){problem=e.message}
  const landing=shortScore?'studio':listener&&take?'listen':''
  const route=landing?'mini':direct?'listen':score!==null?'studio':hash==='ai'||hash==='about'?'home':page?hash:'home'
  const name=route.split('-')[0],ls=route.endsWith('-l')

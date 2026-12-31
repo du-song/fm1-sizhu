@@ -29,3 +29,44 @@ body:has(#mini:not([hidden]))>header,body:has(#mini:not([hidden]))>footer{displa
  #miniClock{font-size:12px}#miniRibbon{height:62px}.miniLinks{padding:13px 0 15px}
  #miniMeta{font-size:13px}.miniLinks .more{font-size:15px}
 }
+
+.miniLogo svg{display:block;width:56px;height:40px}
+#mini:not(.riverMini) .riverOnly{display:none}
+body:has(.riverMini:not([hidden])){background:radial-gradient(ellipse at top left,#ede9d9,transparent 54%),radial-gradient(ellipse at bottom right,#dee9de,transparent 58%),#faf9f3}
+#mini.riverMini{padding:12px 0;--space:clamp(10px,2svh,21px)}
+.riverMini .miniPaper{width:min(100%,max(302px,45svh),440px);background:none;box-shadow:none;border:0;border-radius:0;overflow:visible}
+.riverMini #miniCover,.riverMini .miniInner{background:none;padding:0}
+.riverMini #miniCover:before{display:none}
+.riverMini .miniBy{margin:0 0 var(--space);padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.riverMini .miniBy span{font-size:16px;letter-spacing:.08em}
+#miniScene{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;box-shadow:0 13px 23px -13px #0a332f77,0 2px 5px #12352d20}
+.miniCaption{min-width:0}
+.riverMini .miniCaption{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:calc(var(--space) + 4px) 0 5px}
+.riverMini #miniTitle{font:400 clamp(32px,4.7svh,45px)/1.13 brush,var(--serif);letter-spacing:.02em}
+.riverMini #miniMeta{color:#a63d21;font-size:13px;letter-spacing:.06em;margin:0;white-space:nowrap}
+#miniBand{color:#4c685e;font:15px/1.55 var(--serif);margin:0}
+#miniStage{grid-area:1/1;justify-self:start;font-size:14px;color:#536f63;letter-spacing:.06em}
+.riverMini #miniControls{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;padding:9px 0 var(--space)}
+.riverMini #miniFlow{grid-row:1;grid-column:1/-1;padding:0 51px}
+.riverMini #miniRibbon{height:clamp(43px,7svh,66px)}
+.riverMini #miniClock{grid-row:1;grid-column:3;text-align:right;font-size:13px}
+.riverMini #miniControls button{display:flex;align-items:center;justify-content:center;gap:8px;grid-row:2;min-height:44px;font-size:15px}
+#miniReplay{grid-column:1;justify-self:start}
+#miniShare{grid-column:3;justify-self:end}
+.riverMini #miniPlay{grid-column:2;height:49px;width:auto;padding:0 27px;border-radius:30px;letter-spacing:.06em}
+.riverMini #miniPlay .ico{width:20px;height:20px}
+.riverMini .miniLinks{padding:10px 0 0}
+html:lang(en) .riverMini .miniCaption{flex-wrap:wrap;gap:5px}
+html:lang(en) .riverMini #miniTitle{font-size:30px}
+html:lang(en) #miniStage{letter-spacing:0;font-size:13px}
+html:lang(en) .riverMini #miniControls button{letter-spacing:0;font-size:14px;gap:5px}
+@media(max-width:374px){.riverMini .miniBy{gap:9px}.riverMini .miniBy span{font-size:14px;padding-left:9px}.riverMini #miniPlay{padding:0 18px}.riverMini .miniCaption{flex-wrap:wrap;gap:4px}}
+
+
+@media(max-height:700px){
+ #mini.riverMini{--space:11px;padding:9px 0}
+ .riverMini .miniBy{padding-bottom:8px}
+ .riverMini #miniControls{gap:4px;padding:4px 0 11px}
+ .riverMini .miniLinks{padding-top:5px}
+ #miniScene{display:block;max-width:max(205px,calc(100svh - 324px));margin:auto}
+}

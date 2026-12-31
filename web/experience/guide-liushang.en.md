@@ -83,11 +83,11 @@ Wait for confirmation before powering off. If the device reports a session-only 
 
 Press **ARP** for the QR code. From SAVE, select an occupied slot and press ARP to share it. An empty slot shares the current take. Press ARP to return or HOME for the artwork. The code stays fixed even when playback advances.
 
-Scan and tap Play to begin at the introduction. Open in Listen to change instruments and play along. Anyone with the link can see the performance settings. Live notes, position, other favorites and the listener’s playback mode stay local. Browser favorites are separate from the eight hardware slots.
+Scan and tap Play to begin at the introduction. Open the full player to change instruments and play along. Anyone with the link can see the performance settings. Live notes, position, other favorites and the listener’s playback mode stay local. Browser favorites are separate from the eight hardware slots.
 
 ## Arrange, play along and export on the web
 
-Open [Listen](#listen) and select a theme by title. New take keeps the instruments, tempo and techniques. Previous take brings back an earlier version. Change theme picks another theme at random.
+Open [Generate](#listen) and select a theme by title. New take keeps the instruments, tempo and techniques. Previous take brings back an earlier version. Change theme picks another theme at random.
 
 - **Playback mode** — Roam within theme improvises a new take each time. Next theme moves through the list and wraps around. Repeat take replays this performance. Opening a link or favorite keeps your browser preference.
 - **Progress** — Each mark represents one phrase. Select a section to jump when paused or queue a change for the next phrase during playback. Select it again to cancel.

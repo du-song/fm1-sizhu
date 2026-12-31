@@ -80,7 +80,7 @@ function startLocales(){
  function apply(first){
   document.documentElement.lang=siteLocale
   const entry=/\/s(?:\.html)?$/.test(location.pathname)?1:/\/(?:l|Liushang)(?:\.html)?$/.test(location.pathname)?2:0
-  document.title=({en:['SiZhu & LiuShang · Chinese instruments','SiZhu · Listen to a score & compose','LiuShang · Listen & play along'],'zh-Hant':['絲竹與流觴 · SiZhu & LiuShang','絲竹 · 樂譜試聽與編曲','流觴 · 即興合奏'],'zh-Hans':['丝竹与流觞 · SiZhu & LiuShang','丝竹 · 乐谱试听与编曲','流觞 · 即兴合奏']})[siteLocale][entry]
+  document.title=({en:['SiZhu & LiuShang · Chinese instruments','SiZhu · Listen to a score & compose','LiuShang · Improvised Ensemble'],'zh-Hant':['絲竹與流觴 · SiZhu & LiuShang','絲竹 · 樂譜試聽與編曲','流觴 · 即興合奏'],'zh-Hans':['丝竹与流觞 · SiZhu & LiuShang','丝竹 · 乐谱试听与编曲','流觞 · 即兴合奏']})[siteLocale][entry]
   all('.locale select').forEach(el=>el.value=siteLocale)
   all('a[data-installer],#launchTool:not([download])').forEach(el=>el.href=installerURL())
   for(const a of all('a[data-wiki]')){

@@ -19,18 +19,22 @@
 <symbol id="sendTake" viewBox="0 0 24 24"><path d="M12 15V2m-4.5 4.5L12 2l4.5 4.5M7 10H4v11h16V10h-3"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
 </defs></svg>
-<header><div class="wrap top"><a href="#home" class="logo" aria-label="丝竹首页">@@logo@@</a><nav aria-label="站点导航"><a href="#sim">模拟器</a><a href="#install">安装</a><a href="#guide">使用手册</a><a href="#studio">编曲</a><a href="#listen">聆听</a></nav>@@locale@@</div></header>
+<header><div class="wrap top"><a href="#home" class="logo" aria-label="丝竹首页">@@logo@@</a><nav aria-label="站点导航"><a href="#sim">模拟器</a><a href="#install">安装</a><a href="#guide">使用手册</a><a href="#studio">编曲</a><a href="#listen">即兴</a></nav>@@locale@@</div></header>
 <main class="wrap">
 <section id="mini" class="view" hidden aria-label="分享播放">
  <article class="miniPaper">
   <div id="miniCover">
-   <div class="miniBy"><a href="#home" aria-label="丝竹首页">丝竹</a><span id="miniKind"></span>@@locale@@</div>
-   <h1 id="miniTitle"></h1>
-   <p id="miniMeta"></p>
+   <div class="miniBy"><a href="#home" class="miniLogo" aria-label="丝竹首页">@@logo@@</a><span id="miniKind"></span>@@locale@@</div>
+   <canvas id="miniScene" class="riverOnly" width="240" height="240" aria-hidden="true"></canvas>
+   <div class="miniCaption"><h1 id="miniTitle"></h1><p id="miniMeta"></p></div>
+   <p class="riverOnly" id="miniBand"></p>
   </div>
   <div class="miniInner">
    <div id="miniControls">
+    <button id="miniReplay" class="riverOnly"><i data-i="redo"></i>重听</button>
+    <button id="miniShare" class="riverOnly"><i data-i="sendTake"></i>分享</button>
     <button class="disc" id="miniPlay" aria-label="播放"><i data-i="play"></i></button>
+    <span class="riverOnly" id="miniStage"></span>
     <div class="miniFlow" id="miniFlow" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
      <canvas id="miniRibbon" width="1320" height="256" aria-hidden="true"></canvas>
     </div>
@@ -96,7 +100,7 @@
 <div class="colophon bottomLine"><a href="#engine">由 <b>丝竹声音合成引擎</b> 实时合成</a></div>
 </section>
 <section class="view" id="engine" hidden><div class="kicker">SIZHU AUDIO ENGINE</div><h1>丝竹声音合成引擎</h1>
-<p class="lead">丝竹和流觞共用这套为中国传统乐器设计的开源引擎。每种音色都有自己的演奏技法。<br>同一个长音，古筝靠摇指反复拨弦，二胡靠持续运弓，竹笛靠绵长的气息。</p>
+<p class="lead">两个固件都基于这套为中国传统乐器设计的开源引擎。每种音色都有自己的演奏技法。<br>同一个长音，古筝靠摇指反复拨弦，二胡靠持续运弓，竹笛靠绵长的气息。</p>
 <div class="row"><a class="btn" href="#sound">声音是怎样合成的 <i data-i="right"></i></a><a class="more" href="https://github.com/du-song/sizhu-engine">引擎源码与 C API <i data-i="external"></i></a></div>
 <div class="sectionTitle"><h2>54 种音色</h2><span>选择乐器，进入模拟器试奏</span></div>
 <div class="families"></div><div id="voices"></div></section>
@@ -133,7 +137,7 @@
 <div id="jadeButtons" class="buttonWell"></div>
 <div id="jadeKeys"><div id="demoZones" hidden></div></div>
 </div>
-<div class="jadeFeedback"><span id="jadeState"></span><span id="jadeHelp" role="status"></span><a id="jadeShare" class="more" hidden>在聆听中打开 <i data-i="right"></i></a></div>
+<div class="jadeFeedback"><span id="jadeState"></span><span id="jadeHelp" role="status"></span><a id="jadeShare" class="more" hidden>打开完整播放器 <i data-i="right"></i></a></div>
 <details class="jadeShortcuts"><summary>键盘与操作提示</summary>
 <div id="shortSZ"><p id="demoHelp" hidden>空格播放或暂停示范。按琴键或转动技法旋钮可接手试奏。点「继续示范」回到刚才的位置，退出示范时恢复原工程。</p><p>用 A S D F G H J K L 和分号弹奏。转 PRESETS 换音色，转 ALGORITHM 切换声部。回到 HOME 页后，用 K1 到 K4 调整当前乐器的技法。</p><p>轻按 REC 后弹奏，再按一次结束录音。<span id="freeHelp">空格控制音序器，</span>空白工程需要先录入音符才能播放。模拟器中的工程仅在本页保留，刷新后会重置。</p></div>
 <div id="shortLS" hidden><p>按空格播放或暂停，用左右方向键换曲，按 R 重新演绎。按住 B 拂弦，用 A S D F 弹两三个音，停一拍听回应。按 Q 显示二维码。</p><p>按住 Shift 单听主奏。按 Z 调音量，再按一次换乐器。按 M 回到编曲。按 V 打开收藏，左右键选位，短按 V 存入，长按读取。按 Esc 返回全画，长按切换中英文。</p></div>
@@ -183,13 +187,13 @@
 </main>
 <footer><div class="wrap"><a href="#home"><span>丝竹 &nbsp; SiZhu</span></a><div class="row"><a href="#engine">音色列表</a><a href="#sound">合成原理</a><a href="/llms.txt" target="_blank" rel="noopener">AI 助手说明</a><a href="#source">源码与致谢</a></div></div></footer>
 <dialog id="share"><div class="row spread"><h2>扫码播放</h2><button aria-label="关闭" data-close><i data-i="close"></i></button></div>
-<div id="sharetop"><canvas id="code" width="240" height="240"></canvas><div><h3 id="sharetitle"></h3><p>用手机相机扫码，在另一台设备上从头听这一版。</p><a class="more" id="openQR">在聆听中打开 <i data-i="right"></i></a></div></div>
+<div id="sharetop"><canvas id="code" width="240" height="240"></canvas><div><h3 id="sharetitle"></h3><p>用手机相机扫码，在另一台设备上从头听这一版。</p><a class="more" id="openQR">打开完整播放器 <i data-i="right"></i></a></div></div>
 <div class="copyField" id="shareCopyRow">
 <input id="shareURL" aria-label="本版分享链接" readonly>
 <button class="more" id="shareCopy">复制</button>
 <button class="more" id="shareNative" hidden><i data-i="sendTake"></i>分享</button>
 </div>
 <p id="shareHint" role="status" hidden></p>
-<form id="takeForm"><label for="take">粘贴 FM-1 或朋友分享的链接</label><input id="take" autocomplete="off" placeholder="粘贴 https://sizhu.org/l#…"><p id="problem" role="alert"></p><button class="btn">载入并播放</button></form></dialog>
+<form id="takeForm"><label for="take">粘贴 FM-1 或朋友分享的链接</label><input id="take" autocomplete="off" placeholder="粘贴 https://sizhu.org/l?t=…"><p id="problem" role="alert"></p><button class="btn">载入并播放</button></form></dialog>
 <dialog id="chooseDialog"><div class="row spread"><h2>流觞选曲</h2><button aria-label="关闭" data-close><i data-i="close"></i></button></div><div id="selection"></div></dialog>
 <script src="@@script@@"></script></body></html>

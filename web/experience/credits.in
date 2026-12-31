@@ -2,7 +2,7 @@
 <div class="kicker">SOURCE &amp; CREDITS</div><h1>源码与致谢</h1>
 <div class="creditGrid">
 <section><h2>项目与源码</h2>
-<p>丝竹和流觞共用<a href="https://github.com/du-song/sizhu-engine">丝竹声音合成引擎</a>。网页的演奏、编曲和模拟器都在本机合成声音。</p>
+<p>两个固件都基于<a href="https://github.com/du-song/sizhu-engine">丝竹声音合成引擎</a>。网页的演奏、编曲和模拟器都在本机合成声音。</p>
 <div class="creditLinks"><a href="https://github.com/du-song/fm1-sizhu/tree/@@szrevision@@">丝竹固件与网页</a><a href="https://github.com/du-song/fm1-liushang/tree/@@lsrevision@@">流觞固件与模拟器</a></div>
 </section>
 <section><h2>乐谱与研究</h2>

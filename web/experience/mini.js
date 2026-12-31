@@ -5,11 +5,12 @@ function openMini(destination,payload){
  const cover=$('miniCover'),button=$('miniPlay'),status=$('miniStatus')
  const canvas=$('miniRibbon'),ctx=canvas.getContext('2d')
  const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+ $('mini').classList.toggle('riverMini',!score)
  cover.classList.toggle('scoreCover',score)
  $('miniTitle').translate=!score
  $('miniKind').textContent=score?'乐谱试听':'流觞即兴'
  $('miniMore').href='#'+destination
- $('miniTarget').textContent=score?'进入编曲':'进入聆听'
+ $('miniTarget').textContent=score?'进入编曲':'打开完整播放器'
  $('miniControls').hidden=status.hidden=true
  button.onclick=null
  function caption(name,meta){
@@ -29,6 +30,14 @@ function openMini(destination,payload){
    status.hidden=false
    return
   }
+ }
+ if(!score){
+  ensureSong().frame()
+  $('miniReplay').onclick=()=>guard(()=>{
+   if(state!==compact)return
+   loadTake(current,false,true,false);playTake();paint()
+  })
+  $('miniShare').onclick=()=>sharePanel()
  }
  $('miniControls').hidden=false
  function paint(){
@@ -54,6 +63,8 @@ function openMini(destination,payload){
    active=channel==='ls'
    if(state.take!==current.hash){
     state.take=current.hash
+    const s=current.state
+    $('miniBand').textContent=s.slice(29,29+s[7]).map((id,i)=>riverUI.instruments[id]+(s[14]>>i&1?'（静音）':'')).join(' · ')
     caption(titles[current.id],riverUI.styles[current.pal]+' · '+current.bpm+' BPM')
    }
    state.seed=current.seed;state.seconds=elapsed;state.ratio=progress;levelNow=level
@@ -67,6 +78,7 @@ function openMini(destination,payload){
   const action=active?'暂停':state.ratio>=1?'重播':state.seconds?'继续播放':'播放'
   if(action!==state.action){
    state.action=action;button.innerHTML=icon(active?'pause':state.ratio>=1?'redo':'play')
+   if(!score)button.append(active?'暂停':state.seconds?'继续':'播放')
    button.setAttribute('aria-label',action);button.setAttribute('aria-pressed',String(active))
   }
   if(active&&!state.pending){
@@ -81,4 +93,14 @@ function openMini(destination,payload){
   paint()
  })
  paint()
+}
+
+// Keep the current section beside the waveform. The full player has the timeline.
+function miniScene(lcd,s){
+ frameTo($('miniScene'),lcd)
+ const i=riverUI.stages.findLastIndex((_,i)=>s[3]>=riverUI.cuts[i])
+ if(compact.stage!==i){
+  compact.stage=i
+  $('miniStage').textContent=riverUI.stages[i]
+ }
 }

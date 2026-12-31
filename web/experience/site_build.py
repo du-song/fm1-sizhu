@@ -15,7 +15,7 @@ origin='https://sizhu.org'
 routes={
  '':('home','丝竹与流觞 · SiZhu & LiuShang','中国传统乐器的 54 种音色。在线试奏、编曲、聆听即兴合奏，探索两款 FM-1 固件。','Play 54 instrument sounds, arrange music and explore two FM-1 instruments for Chinese music.','絲竹與流觴 · SiZhu & LiuShang','中國傳統樂器的 54 種音色。線上試奏、編曲、聆聽即興合奏，探索兩款 FM-1 韌體。','SiZhu & LiuShang · Chinese instruments'),
  's':('score','丝竹 · 乐谱试听与编曲','打开分享的乐谱，试听丝竹音色，进入四轨编曲。','Hear a shared score and open it in the four-track SiZhu editor.','絲竹 · 樂譜試聽與編曲','開啟分享的樂譜，試聽絲竹音色，進入四軌編曲。','SiZhu · Listen to a score & compose'),
- 'l':('listen','流觞 · 即兴合奏','聆听这一版流觞即兴合奏，跟弹、调整织体与配器，分享给朋友。','Listen to a LiuShang performance, play along and change the ensemble.','流觴 · 即興合奏','聆聽這一版流觴即興合奏，跟彈、調整織體與配器，分享給朋友。','LiuShang · Listen & play along')
+ 'l':('listen','流觞 · 即兴合奏','聆听这一版流觞即兴合奏，跟弹、调整织体与配器，分享给朋友。','Listen to a LiuShang performance, play along and change the ensemble.','流觴 · 即興合奏','聆聽這一版流觴即興合奏，跟彈、調整織體與配器，分享給朋友。','LiuShang · Improvised Ensemble')
 }
 def read(path):return (root/path).read_text()
 def head(route,lang,css,card):
@@ -61,7 +61,7 @@ def convert_hant(material):
     traditional=subprocess.run(['opencc','-c','s2twp.json'],input='\n'.join(runs)+'\n',text=True,capture_output=True,check=True).stdout.splitlines()
     mapping=dict(zip(runs,traditional,strict=True))
     mapping.update(hant.load())
-    mapping.update({'丝竹':'絲竹','流觞':'流觴','固件':'韌體','安装':'安裝','安装固件':'安裝韌體','模拟器':'模擬器','聆听':'聆聽','编曲':'編曲','扫码播放':'掃碼播放','切换主题':'切換主題','重新演绎':'重新演繹','项目':'專案','音色列表':'音色列表','编曲室':'編曲','试听':'試聽','保存':'儲存','用':'用'})
+    mapping.update({'丝竹':'絲竹','流觞':'流觴','固件':'韌體','安装':'安裝','安装固件':'安裝韌體','模拟器':'模擬器','即兴':'即興','编曲':'編曲','扫码播放':'掃碼播放','切换主题':'切換主題','重新演绎':'重新演繹','项目':'專案','音色列表':'音色列表','编曲室':'編曲','试听':'試聽','保存':'儲存','用':'用'})
     return {k:v for k,v in mapping.items() if k!=v}
 
 def translations(screen,models):
@@ -143,7 +143,7 @@ def render(site,asset,urls,catalog,main,data):
     setup='const siteEnglish='+inline(translations_en)+', siteTraditional='+inline(language_data)+', englishBooks='+inline(english)+';\n'
     js=';\n'.join([setup,(web/'browser-language.js').read_text(),read('locales.js'),core,extra,scripts])
     assert not re.search(r'@@[a-zA-Z0-9]+@@',js+css)
-    assert all(phrase in translations_en for phrase in ('模拟器','安装','使用手册','编曲','聆听','扫码播放','重新演绎','切换主题'))
+    assert all(phrase in translations_en for phrase in ('模拟器','安装','使用手册','编曲','即兴','扫码播放','重新演绎','切换主题'))
     asset('experience',js.encode(),'js')
     for file,key in [('2023.161','bamboo'),('1968.213','boat')]:
         css=css.replace('data:image/webp;base64,'+items[key],'/media/scrolls/'+file+'.webp')
@@ -161,10 +161,25 @@ def render(site,asset,urls,catalog,main,data):
             html=template.replace('@@head@@',meta).replace('@@script@@',urls['experience']).replace('@@lang@@',lang or 'zh-Hans')
             assert '@@' not in html and '第二版预览' not in html and '本地预览' not in html
             site[prefix+(route or 'index')+'.html']=html.encode()
+    # Render social metadata at the edge, never a distinct asset per seed.
+    themes={}
+    names=re.findall(r'"([^"]+)"',screen.split('ls_titles[]={')[1].split('};')[0])
+    assert len(names)==14
+    for i,cn in enumerate(names):
+        code=f'{i:02}'
+        name='theme-'+code
+        raw=(root/'cards'/f'{name}.jpg').read_bytes()
+        with Image.open(BytesIO(raw)) as image:
+            assert image.format=='JPEG' and image.size==(1200,630)
+        asset(name,raw,'jpg')
+        themes[code]=dict(cn=cn,en=translations_en[cn],tw=language_data.get(cn,cn),image=origin+urls[name])
+    assert len({t['image'].split('-')[-1] for t in themes.values()})==len(themes)
+    site['_worker.js']=read('theme-worker.js').replace('/*@@themes@@*/{}',inline(themes)).encode()
+    site['_routes.json']=inline(dict(version=1,include=['/l','/en/l','/zh-hans/l','/zh-hant/l'],exclude=[])).encode()
     for removed in ('下载本版流觞','克利夫兰艺术博物馆','部分曲目和编曲'):
         assert removed not in items['credits']
     assert '<h2>其他</h2><p>项目研发过程中使用了 AI 工具。</p>' in items['credits']
     assert len({hashlib.sha256(site['media/share-'+n[0]+'.jpg']).hexdigest() for n in routes.values()})==3
     for path,raw in authoring.score_documents():site[path]=raw
     assert b'https://sizhu.org/s#' in site['llms.txt']
-    print('Unified site: 3 entry points, 3 languages, 3 social cards,',len(editor['songs']),'projects')
+    print('Unified site: 3 entry points, 3 languages, 3 entry cards, 14 theme cards,',len(editor['songs']),'projects')
