@@ -14,7 +14,7 @@ firmware:
 docs:
 	python3 src/tools/sizhu_catalog.py
 	python3 web/music/index.py
-	python3 web/llm.py
+	python3 web/instruments.py
 
 headers:
 	sh src/build.sh --headers-only --release "$$(python3 web/target.py --build)"

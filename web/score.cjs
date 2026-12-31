@@ -1,18 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Check the compact score codec with the page's own scripts, each example in the
-// documents for LLM tools, and the result in the same virtual hardware as Studio.
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {execFileSync}=require('node:child_process');
+// Verify the firmware score format and play its documented examples.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {Project,Score,catalogData}=require('./score-fixture.cjs');
 const root=__dirname+'/../';
-const run=(cmd,args)=>JSON.parse(execFileSync(cmd,args,{maxBuffer:1<<26}));
-const catalogData={...run(process.env.PYTHON||'python3',[__dirname+'/llm.py','--data']),hant:{},
-  panel:run(process.execPath,[__dirname+'/sim/controls.cjs'])};
-const page={console,TextEncoder,atob,btoa,Intl,catalogData,models:catalogData.models,navigator:{languages:['en']},location:{pathname:'/'},
-  document:{querySelectorAll:()=>[]}};
-vm.createContext(page);
-vm.runInContext(['browser-language','language','device','controls','project','score'].map(f=>fs.readFileSync(__dirname+'/'+f+'.js','utf8')).join('\n')+
-  '\n;globalThis.api={Project,Score,projectFormat};',page);
-const {Project,Score}=page.api;
 // Values from the page's context have their own Array and Object. Compare plain copies.
 const plain=value=>JSON.parse(JSON.stringify(value));
 const read=bytes=>plain(Project.readProject(bytes)),link=text=>plain(Score.fromLink(text));
@@ -129,13 +119,14 @@ const refuses=(file,pattern)=>assert.throws(()=>Score.encode(file),pattern);
     [{engine:'ANALOG',parameters:{engine1:99}},/engine1/],[{engine:4,instrument:2},/either engine/]])
     refuses(score([{...track,notes:'C4'}]),pattern);
 }
-// The examples in the documents are the ones that an LLM copies.
+// Every documented example must import into the firmware.
 const published=[];
-for(const [name,scores,links] of [['web/llms.txt',1,1],['doc/SCORE-FORMAT.md',3,2]]){
+{
+  const name='doc/SCORE-FORMAT.md';
   const text=fs.readFileSync(root+name,'utf8');
   const blocks=[...text.matchAll(/```json\n([\s\S]*?)```/g)].map(m=>JSON.parse(m[1])).filter(Score.is);
-  const found=[...text.matchAll(/https:\/\/sizhu\.org\/#score=([^\s)`"<>]+)/g)].map(m=>Score.fromLink(m[1]));
-  assert.ok(blocks.length>=scores&&found.length>=links,name+' needs its examples');
+  const found=[...text.matchAll(/^https:\/\/sizhu\.org\/s(?:\?[^\s#]*)?#([^\s)`"<>]+)/gm)].map(m=>Score.fromLink(m[1]));
+  assert.ok(blocks.length>=3&&found.length>=2,name+' needs its examples');
   // The first link of a document is the same music as its first example.
   same(Score.encode(found[0]),Score.encode([].concat(blocks[0])[0]));
   for(const file of [...blocks,...found]){

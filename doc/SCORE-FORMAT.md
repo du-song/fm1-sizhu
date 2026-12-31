@@ -27,7 +27,7 @@ The root object has `"format": "sizhu-score"` and `"version": 1`. This is the op
 There are two procedures. The two give the same result.
 
 1. **File.** Save the JSON as a file with the extension `.json`. In [Studio](https://sizhu.org/studio/), click **Import file** and select it.
-2. **Link.** Put the score in the address after `#score=`. Refer to [Link form](#link-form). The person opens the link.
+2. **Link.** Use the public title and instrument IDs followed by the score fragment. Refer to [Link form](#link-form). The link opens a compact player. Select 进入编曲 to open the same draft in Studio.
 
 Studio adds the score to the **Imported** group as a sketch and selects it. Click **Play** to hear it. The browser makes the sound: a tool that writes the score cannot hear it. Studio does not start to play without a click, because browsers do not permit that.
 
@@ -228,10 +228,10 @@ A score cannot change a technique for one note only. To do that, open the score 
 
 ## Link form
 
-A link has the address of the site, then `#score=`, then the fields with `&` between them. This link holds the score at the top of this page.
+Use `https://sizhu.org/s?t=TITLE&i=IDS#SCORE` as described in [llms.txt](https://sizhu.org/llms.txt). Before the fragment, `t` is the percent-encoded title and `i` lists the numeric instrument IDs. After `#`, join compact score fields with `&` and use one `t` per track. This example uses the score above.
 
 ```
-https://sizhu.org/#score=name=MO_LI_HUA&title=Mo_Li_Hua&bpm=72&div=1/8&t=2:E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-,E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-&t=16:C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-,C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-
+https://sizhu.org/s?t=Mo%20Li%20Hua&i=2,16#name=MO_LI_HUA&bpm=72&div=1/8&t=2:E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-,E4,-,E4,G4,A4,C5,C5,A4,G4,-,G4,A4,G4,-,-,-&t=16:C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-,C3,-,G3,-,C3,-,G3,-,C3,-,G3,-,C3,-,-,-
 ```
 
 | Field | Value |
@@ -240,7 +240,6 @@ https://sizhu.org/#score=name=MO_LI_HUA&title=Mo_Li_Hua&bpm=72&div=1/8&t=2:E4,-,
 | `t=2:E4,-,G4` | One track: the instrument ID, a colon, then the notes. Use one `t=` for each track, one to four times |
 | `div=1/8` | The `division`. The default is `1/16` |
 | `name=MO_LI_HUA` | The project name. Write `_` for a space |
-| `title=Mo_Li_Hua` | The title in Studio. Write `_` for a space |
 
 Follow these rules, so that the link stays one unbroken text.
 
@@ -248,13 +247,13 @@ Follow these rules, so that the link stays one unbroken text.
 - Write a sharp as `s`: `Fs4`, not `F#4`. A `#` ends the address.
 - Write a rest as `0`, not `.`.
 - Leave out the bar lines.
-- Use only letters, digits and `_` in `name` and `title`. Other characters must be percent-encoded.
-- Give the link as one Markdown link: a short text such as `[Open in Studio]`, then the full address in parentheses. A chat program can cut a bare address at a comma.
+- Use only letters, digits and `_` in the device `name` field. Other characters must be percent-encoded.
+- Give the link as one Markdown link: a short text such as `[Listen to the score]`, then the full address in parentheses. A chat program can cut a bare address at a comma.
 
-The short form has no `velocity`, `level`, `pan`, `gate` or `techniques` for a track. A note can have its `v` value. For the other fields, put the complete JSON after `#score=` and percent-encode it, as `encodeURIComponent` does in JavaScript. This link holds `{"format":"sizhu-score","version":1,"bpm":90,"tracks":[{"instrument":97,"notes":"D5 E5 F#5 A5 B5 - A5 -","techniques":{"breathVibrato":60}}]}`.
+The short form has no `velocity`, `level`, `pan`, `gate` or `techniques` for a track. A note can have its `v` value. For the other fields, put the complete JSON after `#` in the same URL and percent-encode it, as `encodeURIComponent` does in JavaScript. This link holds `{"format":"sizhu-score","version":1,"bpm":90,"tracks":[{"instrument":97,"notes":"D5 E5 F#5 A5 B5 - A5 -","techniques":{"breathVibrato":60}}]}`.
 
 ```
-https://sizhu.org/#score=%7B%22format%22%3A%22sizhu-score%22%2C%22version%22%3A1%2C%22bpm%22%3A90%2C%22tracks%22%3A%5B%7B%22instrument%22%3A97%2C%22notes%22%3A%22D5%20E5%20F%235%20A5%20B5%20-%20A5%20-%22%2C%22techniques%22%3A%7B%22breathVibrato%22%3A60%7D%7D%5D%7D
+https://sizhu.org/s#%7B%22format%22%3A%22sizhu-score%22%2C%22version%22%3A1%2C%22bpm%22%3A90%2C%22tracks%22%3A%5B%7B%22instrument%22%3A97%2C%22notes%22%3A%22D5%20E5%20F%235%20A5%20B5%20-%20A5%20-%22%2C%22techniques%22%3A%7B%22breathVibrato%22%3A60%7D%7D%5D%7D
 ```
 
 The part after `#` does not go to the server. The browser reads it.

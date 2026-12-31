@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const {execFileSync}=require('node:child_process');
 const panel=JSON.parse(execFileSync(process.execPath,[__dirname+'/controls.cjs']));
 const engine=require('../../src/registry/engine.json');
-const {models}=JSON.parse(execFileSync('python3',[__dirname+'/../llm.py','--data']));
+const {models}=JSON.parse(execFileSync('python3',[__dirname+'/../instruments.py','--data']));
 const page={models,catalogData:{panel,engine},atob,TextEncoder,local:en=>en};
 vm.runInNewContext(['device','controls','project'].map(name=>fs.readFileSync(__dirname+'/../'+name+'.js','utf8')).join('\n')+
   '\nthis.api={Project,projectHash,trackControls};',page);
