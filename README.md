@@ -2,15 +2,19 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色。HOME 页的四个技法参数（K1–K4）随乐器而变。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。
+丝竹是为 M-VAVE FM-1 打造的开源演奏与编曲固件，基于 [Felucca](https://github.com/hugelton/Felucca) 开发。丝竹提供 54 种实时合成的音色，与[流觞](https://github.com/du-song/fm1-liushang)共用[丝竹声音合成引擎](https://github.com/du-song/sizhu-engine)。
 
-SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). It synthesizes 54 instrument sounds in real time. The four technique controls on HOME (K1–K4) change with the instrument. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
+在丝竹里，你可以自己弹奏、编排四轨乐句，也可以在[网页上编曲](https://sizhu.org/s)。HOME 页的四个技法参数（K1–K4）随乐器而变。同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。想让乐器围绕一个主题即兴合奏，可以试试[流觞](https://sizhu.org/l)。
 
-[声音引擎 Sound engine](https://github.com/du-song/sizhu-engine) · [项目网站 Website](https://sizhu.org/) · [编曲室 Studio](https://sizhu.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.org/instruments/) · [备份与安装 Backup & install](https://sizhu.org/firmware/)
+SiZhu is open-source performance and sequencing firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). SiZhu offers 54 sounds synthesized in real time. It shares the [SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu-engine) with [LiuShang](https://github.com/du-song/fm1-liushang).
+
+Play the keys, arrange a four-track phrase, or edit it in [Studio](https://sizhu.org/s). On HOME, the four knobs change with the instrument. K3 controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi. To hear an ensemble improvise on a theme, try [LiuShang](https://sizhu.org/l).
+
+[丝竹声音合成引擎 SiZhu Sound Synthesis Engine](https://github.com/du-song/sizhu-engine) · [项目网站 Website](https://sizhu.org/) · [编曲 Studio](https://sizhu.org/s) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.org/instruments/) · [备份与安装 Backup & install](https://sizhu.org/firmware/)
 
 **[合成器原理说明](https://sizhu.org/zh-hans/sound/) · [How a synthesizer works (English)](https://sizhu.org/sound/)**
 
-**[在编曲室试听同一句旋律 · Hear one phrase three ways](https://sizhu.org/studio/#score=name=THREE&bpm=80&div=1/8&t=2:D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0&t=33:0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0&t=97:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0)**
+**[在编曲室试听同一句旋律 · Hear one phrase three ways](https://sizhu.org/s#score=name=THREE&bpm=80&div=1/8&t=2:D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0&t=33:0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0,0,0,0,0,0,0,0,0&t=97:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,D5,-,E5,A4,B4,-,-,0)**
 
 点「试听」，依次听古筝、二胡和竹笛。选中二胡轨，在「技法与更多参数」里选「整轨默认值」，调高弓压再听一遍。无需连接 FM-1。
 
@@ -51,13 +55,13 @@ SiZhu retains [Felucca](https://github.com/hugelton/Felucca)’s FM synthesis (F
 
 SiZhu uses its own synthesis algorithms for piano and several other sounds. Felucca’s arpeggiator and modulation matrix are also available. Play from a TRS MIDI controller or set the USB port to COMPUTER for USB MIDI and stereo audio recording on a computer.
 
-## 浏览器编曲室 Studio in the browser
+## 浏览器编曲 Studio in the browser
 
-在[编曲室](https://sizhu.org/zh-hans/studio/)打开[曲库选段](web/music/SiZhu-Projects.md)，或导入 [MIDI 文件](doc/USAGE.md#play-a-midi-file)、[文本乐谱](doc/SCORE-FORMAT.md)或[工程 JSON](doc/PROJECT-JSON.md)。循环试听，修改音符、技法和音色，再导出工程或写入 FM-1。也可以[剪辑并上传自己的采样](doc/USAGE.md#upload-a-sample-from-your-computer)。
+在[编曲室](https://sizhu.org/s)打开[曲库选段](web/music/SiZhu-Projects.md)，或导入 [MIDI 文件](doc/USAGE.md#play-a-midi-file)、[文本乐谱](doc/SCORE-FORMAT.md)或[工程 JSON](doc/PROJECT-JSON.md)。循环试听，修改音符、技法和音色，再导出工程或写入 FM-1。也可以[剪辑并上传自己的采样](doc/USAGE.md#upload-a-sample-from-your-computer)。
 
 如果手头已有简谱、五线谱或其他形式的乐谱，可以用大语言模型（LLM）助手阅读[转写说明](https://sizhu.org/llms.txt)，把乐谱转写成丝竹格式并生成链接。打开链接，乐谱就会自动载入编曲室，供你试听和编辑。
 
-In [Studio](https://sizhu.org/studio/), start with a [library sketch](web/music/SiZhu-Projects.md) or import a [MIDI file](doc/USAGE.md#play-a-midi-file), a [text score](doc/SCORE-FORMAT.md) or [project JSON](doc/PROJECT-JSON.en.md). Loop a phrase, edit notes and techniques, and save presets. Export the project or send it to the FM-1. You can also [trim and upload your own samples](doc/USAGE.md#upload-a-sample-from-your-computer).
+In [Studio](https://sizhu.org/s), start with a [library sketch](web/music/SiZhu-Projects.md) or import a [MIDI file](doc/USAGE.md#play-a-midi-file), a [text score](doc/SCORE-FORMAT.md) or [project JSON](doc/PROJECT-JSON.en.md). Loop a phrase, edit notes and techniques, and save presets. Export the project or send it to the FM-1. You can also [trim and upload your own samples](doc/USAGE.md#upload-a-sample-from-your-computer).
 
 If you have a score in jianpu (numbered notation), staff notation or another format, use an LLM assistant to read the [transcription guide](https://sizhu.org/llms.txt), convert the music to a SiZhu score and give you a link. Open the link to load the score in Studio, where you can play and edit it.
 

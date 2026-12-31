@@ -149,7 +149,6 @@ site['_headers']=b"""/*
   Permissions-Policy: midi=(self)
   Link: </llms.txt>; rel="alternate"; type="text/markdown"; title="SiZhu instructions for AI assistants"
 /l
-  Cache-Control: no-cache
   X-Robots-Tag: noindex
 /Liushang-source.zip
   Cache-Control: no-cache
@@ -174,6 +173,15 @@ site['attribution.txt']=(source/'LICENSES/ATTRIBUTION-samples-to-SZ48.txt').read
 for path in (source/'LICENSES').glob('*.txt'):
     site['LICENSES/'+path.name]=path.read_bytes()
 pages.check(site,page_data,other_pages)
+# Keep device, recovery and existing deep links. The main app takes the three
+# home routes and provides distinct metadata for shared scores and performances.
+from experience import site_build
+subprocess.run(['sh',src/'experience/jade-build.sh'],check=True)
+site_build.build(site,asset,urls,catalog,args.main_commit)
+for entry in (f'/{prefix}{route}' for prefix in ('', 'zh-hans/', 'zh-hant/', 'en/') for route in ('', 's', 'l')):
+    site['_headers']+=(entry+'\n  Cache-Control: no-cache\n').encode()
+for entry in ('s','en/s','en/l','zh-hans/s','zh-hans/l','zh-hant/s','zh-hant/l'):
+    site['_headers']+=('/'+entry+'\n  X-Robots-Tag: noindex\n').encode()
 if max(map(len,site.values()))>25*1024**2 or len(site)>1000:
     raise ValueError('Cloudflare Pages dashboard upload limits exceeded')
 dest.parent.mkdir(parents=True,exist_ok=True)
@@ -188,7 +196,7 @@ for old in dest.parent.rglob('*'):
             if cached.is_file() and old.read_bytes()==cached.read_bytes():
                 old.unlink()
                 continue
-        if old.parent==dest.parent/'assets' and re.fullmatch(r'(audio\d+|simWasm|fw-(?:sz\d+|main)|app|data|site|demo|frame|frameJS|sound|soundCSS|soundEngine|soundTC)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
+        if old.parent==dest.parent/'assets' and re.fullmatch(r'(experience|concert|audio\d+|simWasm|fw-(?:sz\d+|main)|app|data|site|demo|frame|frameJS|sound|soundCSS|soundEngine|soundTC)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
             old.unlink()
             continue
         raise ValueError(f'Unexpected file in generated site: {old}. Move it before deploying.')

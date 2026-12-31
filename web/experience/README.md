@@ -1,0 +1,12 @@
+# SiZhu and LiuShang on sizhu.org
+
+Run `make pages` in the SiZhu checkout with the dependencies in [web/README.md](../README.md). The normal build also needs Pandoc and OpenCC with the `s2twp.json` dictionary. The Pages workflow installs them.
+
+- `site_build.py` renders the home page, the score player at `/s`, and the LiuShang player at `/l`. The pages share a versioned stylesheet and script. Each address has a separate canonical URL, Open Graph description, image and large Twitter card. Fragments stay in the browser.
+- Use `/en/`, `/zh-hans/` or `/zh-hant/` before the route to request a specific language. Otherwise the remembered language or browser preference applies. The picker switches in place, including during playback. Update `english.json`, both guides and the existing terminology tables as appropriate.
+- The three JPEGs in `cards/` are static. To regenerate them run `node web/experience/cards/render.cjs` with Chrome, Playwright, Songti SC and Georgia available. Artwork comes from the same openly licensed works as the editor. The mark and display lettering use the existing favicon and OFL typefaces. The builder checks image dimensions, format and uniqueness.
+- The simulator and editor use the current SiZhu checkout. The site compiles the Jade panel adapter against the same firmware as the music library. The connected installer and original device tools remain available at `/firmware/` and `/studio/`.
+- Use a tested [LiuShang](https://github.com/du-song/fm1-liushang) checkout with `make test` and `make dist` complete. Run `python3 web/experience/import_liushang.py /path/to/fm1-liushang` to verify and refresh the pinned player, source, score tables, installer and hashes in `web/liushang/`. Rebuild the site. To make the standalone player in that checkout run `python3 web/experience/offline.py /path/to/fm1-liushang`. Distribute the source with the player.
+- Keep the existing GitHub Actions workflow as the sole production publisher. It runs the website and firmware checks before uploading to Cloudflare Pages and skips a deployment if main has advanced.
+
+For a smoke test open all three routes with and without fragments. Verify audio continues from a compact player to the full page. Switch language during playback and editing, check navigation from each simulator to its matching manual and installer, and verify the site shows a warning for the development firmware. These checks require no connected device.

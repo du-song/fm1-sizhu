@@ -1,0 +1,28 @@
+<section class="view" id="source" hidden>
+<div class="kicker">SOURCE &amp; CREDITS</div><h1>源码与致谢</h1>
+<div class="creditGrid">
+<section><h2>项目与源码</h2>
+<p>丝竹和流觞共用<a href="https://github.com/du-song/sizhu-engine">丝竹声音合成引擎</a>。网页的演奏、编曲和模拟器都在本机合成声音。</p>
+<div class="creditLinks"><a href="https://github.com/du-song/fm1-sizhu/tree/@@szrevision@@">丝竹固件与网页</a><a href="https://github.com/du-song/fm1-liushang/tree/@@lsrevision@@">流觞固件与模拟器</a></div>
+</section>
+<section><h2>乐谱与研究</h2>
+<p><a href="#studio">编曲</a>里的示例用于演示音色和技法，每份原稿旁都附有乐谱出处。当代曲目和编曲的版权归各自权利人所有，代码许可不包含这些作品的商用授权。</p>
+<p>乐器研究参考 <a href="https://github.com/ccmusic-database">CCMusic</a>。部分胡琴转写参考了 <a href="https://zenodo.org/records/11387046">CCOM-HuQin</a> 数据集的录音与起音标注。</p>
+<div class="creditLinks"><a href="https://github.com/du-song/fm1-sizhu/blob/main/doc/REFERENCES.md">完整参考文献</a><a href="https://github.com/du-song/fm1-sizhu/blob/main/web/music/SiZhu-Projects.md">示例曲目与出处</a></div>
+</section>
+<section class="artCredits"><h2>画作与图像</h2>
+
+<div class="artList">@@artcredits@@</div></section>
+<section><h2>开源许可</h2>
+<p>丝竹独立开发的代码、丝竹声音合成引擎和流觞原创部分采用 <a href="https://sizhu.org/agpl.txt">AGPLv3</a>。<a href="https://github.com/hugelton/Felucca">Felucca</a> 及其衍生代码保留 <a href="https://sizhu.org/license.txt">GPLv3</a> 许可。</p>
+<p>Felucca © 2026 Leo Kuroshita, Hügelton Instruments</p>
+<p>各文件另有许可声明的，以该声明为准。</p>
+<div class="creditLinks"><a href="https://sizhu.org/licensing.txt">许可说明</a><a href="https://sizhu.org/attribution.txt">署名</a><a href="https://github.com/du-song/fm1-liushang/blob/main/vendor/README.md">流觞第三方声明</a></div>
+</section>
+<section><h2>字体与组件</h2>
+<p>题字使用 Ma Shan Zheng，西文字体包括 Inter Tight，流觞屏幕使用 <a href="https://github.com/notofonts/noto-cjk">Noto CJK</a>。这些字体均采用 SIL Open Font License。</p>
+<p>流觞的 MP3 导出使用 <a href="https://www.npmjs.com/package/lamejs/v/1.2.1">lamejs 1.2.1</a>（LGPLv3）。</p>
+<div class="creditLinks"><a href="https://github.com/du-song/fm1-sizhu/tree/main/src/LICENSES">字体与第三方许可</a><a href="https://github.com/du-song/fm1-sizhu/blob/main/src/CREDITS.md">固件致谢</a></div>
+</section>
+<section><h2>其他</h2><p>项目研发过程中使用了 AI 工具。</p></section>
+</div></section>

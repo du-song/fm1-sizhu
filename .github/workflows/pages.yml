@@ -38,9 +38,9 @@ jobs:
           node-version: '24'
       - name: Install web build tools
         run: |
-          if ! command -v ffmpeg >/dev/null; then
+          if ! command -v ffmpeg >/dev/null || ! command -v pandoc >/dev/null || ! command -v opencc >/dev/null; then
             sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
+            sudo apt-get install -y --no-install-recommends ffmpeg pandoc opencc
           fi
           python -m pip install --only-binary=:all: -r src/requirements.txt ziglang==0.13.0
       - name: Build and verify the development firmware from the website checkout
@@ -57,6 +57,7 @@ jobs:
           export ZIG="$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')"
           make music
           SIZHU_RELEASES_TOKEN="${{ github.token }}" python web/build.py --main-commit "$MAIN_COMMIT"
+          node --check web/build/pages/assets/experience-*.js
       - name: Verify playback and technique changes
         run: make test-simulator
       - name: Save the tested site as a downloadable ZIP
@@ -102,11 +103,17 @@ jobs:
         run: |
           test -s web/build/pages/l.html
           test -s web/build/pages/Liushang-source.zip
-          grep -Fq './Liushang-source.zip' web/build/pages/l.html
+          grep -Fq 'https://github.com/du-song/fm1-liushang/tree/' web/build/pages/l.html
+          for page in index s l; do
+            grep -Fq 'property="og:image"' "web/build/pages/$page.html"
+          done
+          for image in home score listen; do
+            test -s "web/build/pages/media/share-$image.jpg"
+          done
       - name: Install Wrangler
         if: steps.current.outputs.publish == 'true'
         run: npm install --prefix "$RUNNER_TEMP/cloudflare" --no-audit --no-fund wrangler@4.173.1
-      - name: Deploy to fm1-sizhu.pages.dev
+      - name: Deploy sizhu.org to the existing Pages project
         if: steps.current.outputs.publish == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

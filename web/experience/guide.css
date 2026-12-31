@@ -1,0 +1,43 @@
+#printRef{gap:7px;white-space:nowrap}#printRef .ico{display:block;width:19px;height:19px}
+#guide{margin-top:26px}
+#guide .simLinks{margin-left:auto}
+.cheat{--tint:#e3ede4;--accent:#215f4d;border:1px solid #cbdacc;border-radius:14px;background:#fffef9;margin:22px 0 32px;overflow:hidden}
+.cheat.liu{--tint:#f2e8d8;--accent:#80532d;border-color:#ded2c0}
+.sheetHead,.keyBand,.keyBand div,.refGrid dl>div,.refGrid h3 button{display:flex;align-items:center}
+.sheetHead{background:var(--tint);padding:17px 26px;gap:24px}
+.sheetHead h2{font:35px/1.3 brush,var(--serif);white-space:nowrap}
+.sheetHead em{font:italic 18px Georgia,serif;color:var(--mid);margin-left:4px}
+.sheetHead p{font-size:14px;color:#28463e}.sheetHead span{margin-left:auto;white-space:nowrap;font-size:13px;color:var(--accent);letter-spacing:.09em}
+.refGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 34px;padding:0 26px}
+.refGrid section{padding:18px 0 16px;min-width:0}
+.refGrid section:nth-child(n+4){border-top:1px solid var(--rule)}
+.refGrid h3{font-size:19px;margin-bottom:10px;color:var(--accent)}.refGrid h3 button{width:100%;justify-content:space-between;text-align:left;font-weight:650}.refGrid h3 span{font:16px var(--sans);opacity:.6}
+.refGrid dl{margin:0;display:grid;gap:6px}.refGrid dl>div{gap:9px;min-height:25px;justify-content:space-between;align-items:baseline}
+.refGrid dt,.keyBand b{white-space:nowrap;font:600 12px/1.65 ui-monospace,Menlo,monospace;color:var(--accent)}
+.refGrid dt{background:var(--tint);border-radius:4px;padding:1px 6px}.refGrid dd{font-size:14px;text-align:right;margin:0;line-height:1.45}
+.keyBand{flex-wrap:wrap;justify-content:space-between;gap:10px 22px;padding:14px 26px;background:var(--tint);font-size:13px}.keyBand div{gap:9px}.keyBand b{font-size:13px}
+.longRead>.row{margin-bottom:16px}.longRead h2{font-size:24px}
+.longRead input{padding:7px 12px;background:#fffef9;border:1px solid var(--rule);border-radius:8px;width:230px;min-width:0;font-size:14px;color:var(--ink)}
+.article{border-top:1px solid var(--rule);padding:0 3px}.article:last-child{border-bottom:1px solid var(--rule)}.article summary{padding:15px 0;color:var(--pine);font-size:16px}
+.article summary:hover{color:var(--pine2)}.article[open] summary{color:var(--pine2)}
+.articleText{max-width:915px;color:#2a4d44;line-height:1.95;padding:0 0 20px 19px;overflow-wrap:anywhere}
+.articleText strong{color:var(--pine)}.articleText p,.articleText li{color:inherit;margin:0 0 12px}.articleText ul,.articleText ol{padding-left:1.55em}.articleText li::marker{font-weight:600;color:var(--pine2)}
+.articleText :is(h2,h3,h4){font-size:20px;margin:26px 0 12px}.articleText img{display:block;max-width:100%;height:auto;border-radius:7px;margin:18px 0}.articleText a{color:var(--pine2);text-decoration:underline;text-underline-offset:3px}
+.articleText pre{white-space:pre-wrap;font-size:13px;padding:16px;background:#e7ede5;border-radius:8px}.articleText .tableBox{overflow-x:auto;margin:12px 0 20px;background:#fffef9;border:1px solid var(--rule);border-radius:10px}
+.articleText table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;line-height:1.65}.articleText th{background:#e4eee4;color:var(--pine);white-space:nowrap}
+.articleText th,.articleText td{padding:9px 13px;min-width:73px;border-bottom:1px solid #e1e9e0}.articleText tr:last-child td{border-bottom:0}
+@media(max-width:1050px){.refGrid{column-gap:21px;padding:0 19px}.refGrid dd{font-size:13px}.refGrid dt{font-size:11.5px}.sheetHead,.keyBand{padding-left:19px;padding-right:19px}}
+@media(max-width:905px){.refGrid{grid-template-columns:1fr 1fr;gap:0 30px}.refGrid section:nth-child(n+3){border-top:1px solid var(--rule)}.sheetHead{gap:14px}.sheetHead span{font-size:12px}.refGrid dd{font-size:14px}.refGrid dt{font-size:12px}.keyBand{justify-content:flex-start}}
+@media(max-width:720px){#guide .simHead{display:flex}#guide .simHead h1{display:none}#guide .simLinks{justify-content:flex-end}.sheetHead{display:grid;grid-template-columns:1fr auto;gap:3px}.sheetHead p{grid-row:2;grid-column:1/-1;font-size:13px}.sheetHead h2{font-size:30px}.refGrid{gap:0 22px}.refGrid dd{font-size:13px}.refGrid dt{font-size:11px}.articleText{padding:0 0 18px}.articleText th,.articleText td{padding:8px;min-width:68px}}
+@media(max-width:600px){#guide{margin-top:17px}#guide .simHead{display:flex;gap:8px}.refGrid{grid-template-columns:1fr}.refGrid section:nth-child(n+2){border-top:1px solid var(--rule)}.refGrid section{padding:14px 0}.refGrid dl{gap:3px}.refGrid h3{font-size:18px;margin-bottom:6px}.refGrid dt{font-size:12px}.refGrid dd{font-size:14px}.cheat{margin:16px 0 25px}.keyBand{display:grid;gap:6px}.longRead>.row,.longRead>.row>.row{width:100%;justify-content:space-between;gap:12px}.longRead>.row>.row{flex-wrap:nowrap}.longRead input{flex:1;width:0}.article summary{font-size:15px}.articleText table{font-size:13px}.articleText th,.articleText td{min-width:57px;padding:7px}.articleText{font-size:14px}.sheetHead span{letter-spacing:0}.sheetHead em{font-size:16px}}
+@media print{
+ @page{size:A4 portrait;margin:13mm}
+ body:has(#guide:not([hidden])) :is(header,footer,#guide .simHead,.longRead,#notice,dialog){display:none!important}
+ body:has(#guide:not([hidden])),body:has(#guide:not([hidden])) .wrap,#guide{width:100%;max-width:none;margin:0;padding:0;background:white}
+ .cheat{margin:0!important;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheetHead{display:flex;padding:5mm;gap:4mm}.sheetHead h2{font-size:21pt}.sheetHead em{font-size:12pt}.sheetHead p{font-size:9pt}.sheetHead span{font-size:9pt}
+ .refGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 7mm;padding:0 5mm}.refGrid section{padding:6mm 0}.refGrid section:nth-child(n+3){border-top:1px solid #cbd6ca}
+ .refGrid section:nth-child(2){border:0}.refGrid h3{font-size:14pt;margin-bottom:3mm}.refGrid h3 button{font-size:14pt}.refGrid h3 span{display:none}
+ .refGrid dl{gap:2mm}.refGrid dl>div{min-height:6mm;gap:2mm}.refGrid dd{font-size:9.5pt}.refGrid dt{font-size:8.5pt}
+ .keyBand{display:flex;gap:3mm 6mm;padding:5mm;font-size:9pt}.keyBand b{font-size:9pt}
+}

@@ -1,0 +1,10 @@
+:host{display:block;min-width:0}
+#journey{--paper:#f7f7f0;--ink:#103f35;--jade:#156554;--panel:#eaf0e6;--line:#d7ded4}
+#journey .wrap{width:100%;max-width:1050px}
+#journey .mast{padding-top:8px}
+#journey .chapter{scroll-margin-top:86px}
+#journey .hero .intro h1{font-family:"Songti SC","Noto Serif CJK SC",serif}
+#journey [hidden]{display:none!important}
+#journey .bar{box-shadow:0 5px 12px #103f3505}
+#journey a[target="_blank"]{overflow-wrap:anywhere}
+@media(max-width:735px){#journey .chapter{scroll-margin-top:120px}}

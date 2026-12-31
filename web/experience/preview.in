@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="@@lang@@"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+@@head@@</head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.9q0-1.5 1.4-.8l14 8q1.5.9 0 1.8l-14 8q-1.4.8-1.4-.8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path fill="currentColor" stroke="none" d="M10 7.8 16.4 12 10 16.2Z"/></symbol>
+<symbol id="copyText" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="leaveDemo" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM6.5 6v1m11-1v1m-11 10v1M14 14h3v3h-3v4m7-7v3m-4 4h4v-1"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2q3 0 5 3m4 6q2 3 5 3h2M3 18h2c6 0 7-12 14-12h2m-3-3 3 3-3 3m0 6 3 3-3 3"/></symbol>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17 11h1"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M20 9A8.6 8.6 0 1 0 20 15M20 3v6h-6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15"/></symbol>
+<symbol id="keys" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 5v14M15 5v14m-6-14v8m6-8v8"/><path stroke-width="3" d="M9 5v8m6-8v8"/></symbol>
+<symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></symbol>
+<symbol id="sendTake" viewBox="0 0 24 24"><path d="M12 15V2m-4.5 4.5L12 2l4.5 4.5M7 10H4v11h16V10h-3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+</defs></svg>
+<header><div class="wrap top"><a href="#home" class="logo" aria-label="丝竹首页">@@logo@@</a><nav aria-label="站点导航"><a href="#sim">模拟器</a><a href="#install">安装</a><a href="#guide">使用手册</a><a href="#studio">编曲</a><a href="#listen">聆听</a></nav>@@locale@@</div></header>
+<main class="wrap">
+<section id="mini" class="view" hidden aria-label="分享播放">
+ <article class="miniPaper">
+  <div id="miniCover">
+   <div class="miniBy"><a href="#home" aria-label="丝竹首页">丝竹</a><span id="miniKind"></span>@@locale@@</div>
+   <h1 id="miniTitle"></h1>
+   <p id="miniMeta"></p>
+  </div>
+  <div class="miniInner">
+   <div id="miniControls">
+    <button class="disc" id="miniPlay" aria-label="播放"><i data-i="play"></i></button>
+    <div class="miniFlow" id="miniFlow" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+     <canvas id="miniRibbon" width="1320" height="256" aria-hidden="true"></canvas>
+    </div>
+    <time id="miniClock">0:00</time>
+   </div>
+   <p id="miniStatus" role="status" hidden></p>
+   <div class="miniLinks"><a href="#home">返回首页</a><a class="more" id="miniMore"><span id="miniTarget"></span><i data-i="right"></i></a></div>
+  </div>
+ </article>
+</section>
+<section id="home" class="view">
+<div class="recital">
+<div id="homeplayer"></div>
+<div class="colophon"><a href="#engine">由 <b>丝竹声音合成引擎</b> 实时合成</a><a href="#listen" class="more">全部 14 个主题 <i data-i="right"></i></a></div>
+</div>
+<div class="pair" id="choices"></div>
+<div class="sectionTitle"><h2>丝竹声音合成引擎</h2><a href="#engine" class="more">探索 54 种音色 <i data-i="right"></i></a></div>
+<div class="enginecopy">
+<p>这套开源引擎专为中国传统乐器设计，能实时合成 54 种音色。除了古筝、二胡和竹笛，还能听到独弦琴、热瓦普和呼麦。</p>
+<p>引擎用波形、噪声和共振模拟乐器发声，让音色随力度和技法变化。古琴滑音时，指尖移动的快慢既影响音高的过渡，也影响擦弦声的强弱。</p>
+<p>引擎采用定点运算和预先生成的波形表，减轻处理器的负担。同一套引擎既能在嵌入式设备上运行，也能在浏览器里实时合成声音。</p>
+</div>
+<div class="families"></div>
+@@about@@
+</section>
+<section id="listen" class="view" hidden>
+<div class="recital"><div id="listenplayer"></div>
+<div class="movement">
+<div class="movementHead"><span><b>曲式进度</b><span id="phrase"></span></span><span id="stageHint" aria-live="polite">点段名跳转</span></div>
+<div id="chapters" role="group" aria-label="曲式进度和选段" aria-describedby="stageHint"></div>
+</div>
+</div>
+<div class="folioBar row spread">
+<div class="row"><button id="browseThemes" class="more" aria-expanded="false" aria-controls="pieces">全部 14 个主题 <i data-i="down"></i></button>
+<button class="more" id="previous" disabled>上一版</button><button id="original" class="more" hidden>回到扫码版</button></div>
+<div class="row"><button class="more" id="favorite">收藏</button><button class="more" id="takeToPanel"><i data-i="keys"></i>在模拟器中打开</button><button class="more" id="downloadTake"><i data-i="get"></i>导出音频</button></div>
+</div>
+<div id="pieces" hidden></div>
+<div class="listenPanels">
+<section class="ensembleCard">
+<div class="row spread"><h2>织体与配器</h2>
+<div class="partPicks"><select aria-label="织体" id="weave"></select><select aria-label="声部数" id="partCount"><option value="1">独奏</option><option value="2">二重</option><option value="3">三重</option><option value="4">四重</option></select></div></div>
+<div id="parts"></div>
+</section>
+<section class="alongCard">
+<div class="row spread"><h2>跟弹</h2><label class="answerToggle"><input type="checkbox" id="answer">即兴应答</label></div>
+<div class="alongInfo row spread"><span id="keyVoice"></span><span id="replyInfo"></span></div>
+<div id="followKeys" aria-label="跟弹琴键" role="group"></div>
+</section>
+</div>
+<details class="expressBox" id="expression"><summary>演奏设置 <small id="expressSummary"></small></summary>
+<div class="expressionBody">
+<div><div id="sliders"></div><p id="expressHelp">守意控制旋律接近母题的程度。疏密、变化和技法调节伴奏、旋律与装饰音。</p></div>
+<div class="settingGrid">
+<label>速度 <span><input id="tempo" type="number" min="40" max="160" inputmode="numeric" aria-label="速度"> BPM</span></label>
+<label>播放方式<select id="way" aria-describedby="wayHint">@@modes@@</select></label>
+<label>环境声<select id="ambience"></select></label>
+<label>总音量<input id="masterGain" type="range" min="0" max="100" value="66"></label>
+<p id="wayHint" role="status"></p>
+</div></div><div class="row spread"><span class="seedLabel" id="versionNo"></span><button class="more" id="resetTake">恢复推荐</button></div>
+</details>
+<details class="expressBox" id="bookmarks"><summary>我的收藏 <small id="shelfCount"></small></summary><div id="takeList"></div><p>收藏只保存这一版演绎。播放方式由当前浏览器记住，打开收藏或分享链接时沿用你的选择。</p></details>
+<div class="colophon bottomLine"><a href="#engine">由 <b>丝竹声音合成引擎</b> 实时合成</a></div>
+</section>
+<section class="view" id="engine" hidden><div class="kicker">SIZHU AUDIO ENGINE</div><h1>丝竹声音合成引擎</h1>
+<p class="lead">丝竹和流觞共用这套为中国传统乐器设计的开源引擎。每种音色都有自己的演奏技法。<br>同一个长音，古筝靠摇指反复拨弦，二胡靠持续运弓，竹笛靠绵长的气息。</p>
+<div class="row"><a class="btn" href="#sound">声音是怎样合成的 <i data-i="right"></i></a><a class="more" href="https://github.com/du-song/sizhu-engine">引擎源码与 C API <i data-i="external"></i></a></div>
+<div class="sectionTitle"><h2>54 种音色</h2><span>选择乐器，进入模拟器试奏</span></div>
+<div class="families"></div><div id="voices"></div></section>
+<section class="view" id="sim" hidden>
+<div class="simHead">
+<h1>模拟器</h1>
+<div class="modeTabs" aria-label="选择固件"><a href="#sim" data-match="sim">丝竹</a><a href="#sim-l" data-match="sim-l">流觞</a></div>
+<div class="instrumentPick">
+<label id="szPick">乐器<select id="voice"></select></label>
+<label id="lsPick" hidden>曲目<select id="jadeTune"></select></label>
+<label id="demoPick" hidden>示范<select id="demoScene" aria-label="选择演奏示范"></select></label>
+</div>
+<div class="simLinks">
+<button id="showDemo" class="more" aria-controls="demoBar" aria-expanded="false" title="在当前面板播放七段演奏示范，退出后回到原工程"><i data-i="watch"></i>演奏示范</button>
+<button id="restartJade" class="more" title="恢复当前模拟器的默认设置，保留流觞收藏"><i data-i="redo"></i>重新开机</button>
+<button id="exitDemo" class="more" hidden title="返回原来的丝竹工程"><i data-i="leaveDemo"></i>退出示范</button>
+</div>
+</div>
+<div class="playingTips" id="jadeTips"><span id="jadeIntro"></span><span>上下拖动旋钮或用滚轮调节</span></div>
+<section id="demoBar" aria-label="演奏示范" hidden>
+ <div class="demoControls">
+  <button id="demoPlay" aria-label="播放示范"><i data-i="play"></i></button>
+  <button id="demoReplay" aria-label="从头播放" title="从头播放"><i data-i="redo"></i></button>
+  <input type="range" id="demoSeek" min="0" max="30" step="0.01" value="0" aria-label="示范进度">
+  <span id="demoClock"></span>
+ </div>
+ <p id="demoCue" aria-live="polite" aria-atomic="true"><strong id="demoAction"></strong><span id="demoNote"></span></p>
+</section>
+<div id="jade" class="jade" role="group" aria-label="FM-1 模拟器">
+<div id="jadeLeft"></div>
+<div class="jadeGlass"><canvas id="jadeScreen" width="240" height="240" aria-label="固件屏幕"></canvas><button id="enlarge" aria-label="放大屏幕" title="放大屏幕"><svg viewBox="0 0 24 24" class="ico"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
+<div id="jadeRight"></div>
+<div id="jadeOct" class="buttonWell"></div>
+<div id="jadeButtons" class="buttonWell"></div>
+<div id="jadeKeys"><div id="demoZones" hidden></div></div>
+</div>
+<div class="jadeFeedback"><span id="jadeState"></span><span id="jadeHelp" role="status"></span><a id="jadeShare" class="more" hidden>在聆听中打开 <i data-i="right"></i></a></div>
+<details class="jadeShortcuts"><summary>键盘与操作提示</summary>
+<div id="shortSZ"><p id="demoHelp" hidden>空格播放或暂停示范。按琴键或转动技法旋钮可接手试奏。点「继续示范」回到刚才的位置，退出示范时恢复原工程。</p><p>用 A S D F G H J K L 和分号弹奏。转 PRESETS 换音色，转 ALGORITHM 切换声部。回到 HOME 页后，用 K1 到 K4 调整当前乐器的技法。</p><p>轻按 REC 后弹奏，再按一次结束录音。<span id="freeHelp">空格控制音序器，</span>空白工程需要先录入音符才能播放。模拟器中的工程仅在本页保留，刷新后会重置。</p></div>
+<div id="shortLS" hidden><p>按空格播放或暂停，用左右方向键换曲，按 R 重新演绎。按住 B 拂弦，用 A S D F 弹两三个音，停一拍听回应。按 Q 显示二维码。</p><p>按住 Shift 单听主奏。按 Z 调音量，再按一次换乐器。按 M 回到编曲。按 V 打开收藏，左右键选位，短按 V 存入，长按读取。按 Esc 返回全画，长按切换中英文。</p></div>
+<p>上下拖动旋钮，或选中后按方向键微调。点击屏幕可放大查看，再点一次收起。点「重新开机」恢复当前模拟器的默认设置，流觞收藏保存在当前浏览器。模拟器不连接实机。</p></details>
+<dialog id="jadeZoom" aria-label="放大的固件屏幕"><button id="zoomBack" aria-label="收起屏幕"><canvas width="240" height="240" id="bigJade"></canvas></button><p>点屏幕返回</p></dialog>
+</section>
+<section id="studio" class="view" aria-label="编曲" hidden>
+<div id="editorRoot"></div>
+</section>
+<section class="view" id="sound" aria-label="合成原理" hidden><div id="lessonRoot"></div></section>
+<section class="view" id="install" hidden>
+<div class="simHead"><h1>安装固件</h1>
+<div class="modeTabs" aria-label="选择要安装的固件"><a href="#install" data-match="install">丝竹</a><a href="#install-l" data-match="install-l">流觞</a></div>
+</div>
+<div class="setUp">
+<article class="paper">
+<h2 id="installTitle">安装丝竹固件</h2>
+<p>更新前请先完整备份 FM-1。切换固件可能清空工程、设置和用户采样。</p>
+<label for="versions">固件版本</label>
+<div class="firmwareVersion"><select id="versions"></select><a id="downloadFirmware" class="more"><i data-i="get"></i>下载固件</a></div>
+<p class="red" id="devWarning" hidden>流觞是开发版，尚未实机验证。重新安装前，请另存重要演绎的二维码。</p>
+<details><summary>固件包信息</summary><dl><dt>文件</dt><dd id="packageName"></dd><dt>SHA-256</dt><dd id="checksum"></dd></dl><a id="releaseLink" class="more">查看版本说明 <i data-i="external"></i></a></details>
+<div class="warning">安装期间请保持 USB 和电源连接，直到 FM-1 重新连接。中断更新可能需要用硬件工具恢复。</div>
+<div class="row releaseButtons"><a class="btn" id="launchTool"></a><button class="more" id="chooseFirmware">校验本地文件</button><input type="file" id="firmwareFile" accept=".fwsc" hidden></div>
+<p role="status" id="fileMessage" hidden></p>
+<p id="toolHow"></p>
+<details><summary>恢复原厂固件</summary><p>先备份设备。原厂固件无法读取丝竹工程。请从 <a class="textlink" target="_blank" rel="noopener" href="https://www.m-vave.com/download">M-VAVE 下载页</a> 取得官方 FM-1 固件，在<a class="textlink" data-installer href="/zh-hans/firmware/">丝竹安装工具</a>中查看支持的版本和恢复步骤。</p></details>
+</article>
+<aside>
+<div class="myUnit"><div class="unitTop"><h2>我的 FM-1</h2><span>未连接</span></div>
+<div class="unitBody"><h3>连接与备份</h3>
+<ol><li>用 USB 数据线连接 FM-1，停止播放。</li><li>在电脑上用 Chrome 或 Edge 打开安装工具，连接设备并允许 MIDI 访问。</li><li>下载完整备份，确认文件已保存，再核对设备和目标版本。</li></ol>
+<details><summary>需要保存哪些内容？</summary><p>单个工程不含用户采样。请保留完整的工程、设置和用户采样。原厂固件无法自动备份，需要另行保存。</p></details></div></div>
+<p class="sub">在这里选择版本并核对文件。设备连接、备份和写入都在安装工具中完成。</p>
+</aside></div></section>
+<section class="view" id="guide" hidden>
+<div class="simHead"><h1>使用手册</h1><div class="modeTabs" aria-label="选择手册"><a href="#guide" data-match="guide">丝竹</a><a href="#guide-l" data-match="guide-l">流觞</a></div>
+<div class="simLinks"><button class="more" id="printRef"><i data-i="printer"></i>打印速查</button></div></div>
+@@manuals@@
+</section>
+@@credits@@
+<div id="player" class="player"><button class="disc" id="start" aria-label="播放流觞"><i data-i="play"></i></button>
+<div class="track"><h1 class="album"><button id="choose" aria-label="选择流觞曲目"><strong id="trackname">曲水流觞</strong><i data-i="down"></i></button></h1><small id="meta">流觞 · 即兴合奏</small></div>
+<div class="wavebox"><canvas id="ripple" aria-hidden="true" width="1440" height="256"></canvas><div id="wave" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100"></div><time id="elapsed">0:00</time></div>
+<div class="actions"><button id="replay"><i data-i="redo"></i>重新演绎</button><button id="mix"><i data-i="shuffle"></i>切换主题</button><button data-qr><i data-i="qr"></i>扫码播放</button></div></div>
+<div id="notice" role="status"></div>
+</main>
+<footer><div class="wrap"><a href="#home"><span>丝竹 &nbsp; SiZhu</span></a><div class="row"><a href="#engine">音色列表</a><a href="#sound">合成原理</a><a href="/llms.txt" target="_blank" rel="noopener">AI 助手说明</a><a href="#source">源码与致谢</a></div></div></footer>
+<dialog id="share"><div class="row spread"><h2>扫码播放</h2><button aria-label="关闭" data-close><i data-i="close"></i></button></div>
+<div id="sharetop"><canvas id="code" width="240" height="240"></canvas><div><h3 id="sharetitle"></h3><p>用手机相机扫码，在另一台设备上从头听这一版。</p><a class="more" id="openQR">在聆听中打开 <i data-i="right"></i></a></div></div>
+<div class="copyField" id="shareCopyRow">
+<input id="shareURL" aria-label="本版分享链接" readonly>
+<button class="more" id="shareCopy">复制</button>
+<button class="more" id="shareNative" hidden><i data-i="sendTake"></i>分享</button>
+</div>
+<p id="shareHint" role="status" hidden></p>
+<form id="takeForm"><label for="take">粘贴 FM-1 或朋友分享的链接</label><input id="take" autocomplete="off" placeholder="粘贴 https://sizhu.org/l#…"><p id="problem" role="alert"></p><button class="btn">载入并播放</button></form></dialog>
+<dialog id="chooseDialog"><div class="row spread"><h2>流觞选曲</h2><button aria-label="关闭" data-close><i data-i="close"></i></button></div><div id="selection"></div></dialog>
+<script src="@@script@@"></script></body></html>

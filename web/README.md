@@ -4,7 +4,7 @@
 
 | Section | What you can do |
 |---|---|
-| [Overview](https://sizhu.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how K1 works, or launch the simulator. |
+| [Overview](https://sizhu.org/) | Listen to an ensemble, try either firmware, browse 54 sounds and learn how the engine works. |
 | [Firmware](https://sizhu.org/firmware/) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
 | [Instruments](https://sizhu.org/instruments/) | Browse all 54 instrument sounds, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.org/instruments/#scenes). |
 | [Studio](https://sizhu.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
@@ -15,11 +15,13 @@ The [full catalog](https://sizhu.org/catalog/) also includes historical instrume
 
 ## Addresses
 
-The site is one application with one file for each address.
+The [shared website](experience/README.md) provides the current home, Compose and Listen pages. Existing addresses for the connected editor, installer, catalog and guides remain available.
 
 | Address | Page |
 |---|---|
-| `/` | Introduction |
+| `/` | SiZhu and LiuShang, player, instruments, interactive tutorials and credits |
+| `/s` | Four-track editor. A score in the URL fragment opens the compact player. |
+| `/l` | LiuShang performance. A take in the URL fragment opens the compact player. |
 | `/firmware/` | Install firmware, back up, device slots |
 | `/instruments/` | The instrument list. `#strings`, `#bowed`, `#winds`, `#percussion` and `#scenes` select a family. |
 | `/instruments/<name>/` | One instrument, for example `/instruments/erhu/`. The name comes from the English name in the [registry](../src/registry/instruments.csv). |
@@ -225,7 +227,7 @@ The installer shows these controls when a recognized firmware reports the INFO t
 
 ## Build the site
 
-Run commands from the repository root. Install Python 3.12, Pillow with libraqm support, Zig 0.13.0, Node.js, a C compiler (`cc`) and FFmpeg with libmp3lame. The site uses published firmware, so you can build it without the JieLi toolchain or SDK.
+Run commands from the repository root. Install Pandoc, OpenCC with s2twp.json, Python 3.12, Pillow with libraqm support, Zig 0.13.0, Node.js, a C compiler (`cc`) and FFmpeg with libmp3lame. The site uses published firmware, so you can build it without the JieLi toolchain or SDK.
 
 ```sh
 python3 -m pip install -r src/requirements.txt
@@ -259,7 +261,7 @@ Choose a version and click **Download** to save its `.fwsc` file without connect
 
 ## Cloudflare Pages
 
-Cloudflare Pages serves [Liushang](liushang/l.html) at `/l` on every hostname. The player detects Chinese or English from browser preferences. A manual switch leaves playback and the link unchanged. Only the browser reads the rendition after `#`. The static player and [corresponding source](liushang/Liushang-source.zip) ship together, with no account or network requests required to play a take. To refresh the pair, extract the source in a clean directory, run `make test`, compare `.build/l.html` with the packaged player, and update both digests in [liushang.py](liushang.py).
+The [website builder](experience/README.md) generates separate HTML and social metadata for the home page, [shared scores](https://sizhu.org/s) and [LiuShang performances](https://sizhu.org/l). Playback settings stay in the browser. Fragments carry only the score or performance. English, Simplified Chinese and Traditional Chinese share the same audio engines.
 
 Pushing to `main` or publishing a stable release runs [the site build workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow verifies the JieLi toolchain and SDK downloads, compiles the development firmware and checks the package against the linked app and loader. It builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
 
