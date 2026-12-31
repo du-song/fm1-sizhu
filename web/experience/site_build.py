@@ -131,7 +131,7 @@ def render(site,asset,urls,catalog,main,data):
            'szrevision':main or 'main','lsrevision':liushang.manifest['commit'],
            'modes':''.join('<option value="'+str(i)+'"'+(' selected' if i==1 else '')+'>'+escape(meta['modes'][i])+'</option>' for i in (1,2,0)),
            'logo':(web.parent/'src/assets/sizhu.svg').read_text(),'manuals':'<div id="books">'+articles+'</div>',
-           'encoder':panel.b64(liushang.DIRECTORY/'lame.min.js'),'brush':panel.b64(root/'brush.woff'),
+           'encoder':panel.b64(liushang.DIRECTORY/'lame.min.js'),'brush':panel.b64(root/'brush.woff'),'titleTC':panel.b64(root/'title-tc.woff'),
            'bamboo':panel.b64(web/'media/scrolls/2023.161.webp'),'boat':panel.b64(web/'media/scrolls/1968.213.webp')}
     for key in ['strings','bowed','winds','percussion']:items[key]=panel.b64(web/('media/'+key+'.svg'))
     for key,value in items.items():
@@ -165,6 +165,13 @@ def render(site,asset,urls,catalog,main,data):
     themes={}
     names=re.findall(r'"([^"]+)"',screen.split('ls_titles[]={')[1].split('};')[0])
     assert len(names)==14
+    # Reject mixed-font display headings when new firmware introduces a theme.
+    from fontTools.ttLib import TTFont
+    for font,labels in [('brush.woff',names+['丝竹','流觞']),
+                        ('title-tc.woff',[language_data.get(n,n) for n in names]+['絲竹','流觴'])]:
+        with TTFont(root/font) as face:
+            missing=set(''.join(labels))-set(map(chr,face.getBestCmap()))
+            assert not missing,(font,sorted(missing))
     for i,cn in enumerate(names):
         code=f'{i:02}'
         name='theme-'+code

@@ -5,7 +5,7 @@
 .cheat.liu{--tint:#f2e8d8;--accent:#80532d;border-color:#ded2c0}
 .sheetHead,.keyBand,.keyBand div,.refGrid dl>div,.refGrid h3 button{display:flex;align-items:center}
 .sheetHead{background:var(--tint);padding:17px 26px;gap:24px}
-.sheetHead h2{font:35px/1.3 brush,var(--serif);white-space:nowrap}
+.sheetHead h2{font:35px/1.3 var(--lettering);white-space:nowrap}
 .sheetHead em{font:italic 18px Georgia,serif;color:var(--mid);margin-left:4px}
 .sheetHead p{font-size:14px;color:#28463e}.sheetHead span{margin-left:auto;white-space:nowrap;font-size:13px;color:var(--accent);letter-spacing:.09em}
 .refGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 34px;padding:0 26px}

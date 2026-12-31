@@ -6,9 +6,9 @@ body:has(#mini:not([hidden]))>header,body:has(#mini:not([hidden]))>footer{displa
 #miniCover.scoreCover{background:#e2ede2}
 #miniCover.scoreCover:before{background-image:var(--bamboo-art);background-position:60% 43%;opacity:.64}
 .miniBy{display:flex;align-items:center;gap:13px;margin-bottom:52px}
-.miniBy a{font:28px/1 brush,var(--serif);letter-spacing:.03em}
+.miniBy a{font:28px/1 var(--lettering);letter-spacing:.03em}
 .miniBy span{border-left:1px solid #789589;padding-left:13px;font:600 14px/1.25 var(--serif);letter-spacing:.11em}
-#miniTitle{margin:0;line-height:1.2;font:500 clamp(33px,8vw,47px)/1.22 brush,var(--serif);letter-spacing:.04em;overflow-wrap:anywhere;text-wrap:balance}
+#miniTitle{margin:0;line-height:1.2;font:500 clamp(33px,8vw,47px)/1.22 var(--lettering);letter-spacing:.04em;overflow-wrap:anywhere;text-wrap:balance}
 #miniTitle.long{font:600 clamp(23px,5vw,31px)/1.4 var(--serif)}
 #miniMeta{margin-top:13px;font-size:15px;color:#34554b;letter-spacing:.045em;overflow-wrap:anywhere}
 .miniInner{padding:0 34px}
@@ -42,7 +42,7 @@ body:has(.riverMini:not([hidden])){background:radial-gradient(ellipse at top lef
 #miniScene{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;box-shadow:0 13px 23px -13px #0a332f77,0 2px 5px #12352d20}
 .miniCaption{min-width:0}
 .riverMini .miniCaption{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:calc(var(--space) + 4px) 0 5px}
-.riverMini #miniTitle{font:400 clamp(32px,4.7svh,45px)/1.13 brush,var(--serif);letter-spacing:.02em}
+.riverMini #miniTitle{font:400 clamp(32px,4.7svh,45px)/1.13 var(--lettering);letter-spacing:.02em}
 .riverMini #miniMeta{color:#a63d21;font-size:13px;letter-spacing:.06em;margin:0;white-space:nowrap}
 #miniBand{color:#4c685e;font:15px/1.55 var(--serif);margin:0}
 #miniStage{grid-area:1/1;justify-self:start;font-size:14px;color:#536f63;letter-spacing:.06em}
@@ -70,3 +70,6 @@ html:lang(en) .riverMini #miniControls button{letter-spacing:0;font-size:14px;ga
  .riverMini .miniLinks{padding-top:5px}
  #miniScene{display:block;max-width:max(205px,calc(100svh - 324px));margin:auto}
 }
+
+/* A shared score can have any title. Never mix a fixed character set into it. */
+html:lang(zh-Hant) .scoreCover #miniTitle{font-family:var(--serif)}

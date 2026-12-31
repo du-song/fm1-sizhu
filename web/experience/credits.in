@@ -20,7 +20,7 @@
 <div class="creditLinks"><a href="https://sizhu.org/licensing.txt">许可说明</a><a href="https://sizhu.org/attribution.txt">署名</a><a href="https://github.com/du-song/fm1-liushang/blob/main/vendor/README.md">流觞第三方声明</a></div>
 </section>
 <section><h2>字体与组件</h2>
-<p>题字使用 Ma Shan Zheng，西文字体包括 Inter Tight，流觞屏幕使用 <a href="https://github.com/notofonts/noto-cjk">Noto CJK</a>。这些字体均采用 SIL Open Font License。</p>
+<p>题字使用 Ma Shan Zheng 和 <a href="https://github.com/lxgw/LxgwWenKaiTC">LXGW WenKai TC</a>，西文字体包括 Inter Tight，流觞屏幕使用 <a href="https://github.com/notofonts/noto-cjk">Noto CJK</a>。这些字体均采用 SIL Open Font License。</p>
 <p>流觞的 MP3 导出使用 <a href="https://www.npmjs.com/package/lamejs/v/1.2.1">lamejs 1.2.1</a>（LGPLv3）。</p>
 <div class="creditLinks"><a href="https://github.com/du-song/fm1-sizhu/tree/main/src/LICENSES">字体与第三方许可</a><a href="https://github.com/du-song/fm1-sizhu/blob/main/src/CREDITS.md">固件致谢</a></div>
 </section>
