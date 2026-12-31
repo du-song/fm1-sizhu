@@ -190,6 +190,10 @@ for old in dest.parent.rglob('*'):
     if old.is_symlink():
         raise ValueError(f'Unexpected symlink: {old}')
     if old.is_file() and old.relative_to(dest.parent).as_posix() not in site:
+        if (old==dest.parent/'fm1-liushang/Liushang-Install.html' and
+                old.read_bytes()==site['fm1-liushang/Liushang-Install.bin']):
+            old.unlink()
+            continue
         if old.parent==dest.parent/'music' and re.fullmatch(r'[0-9]{3}\.(mp3|szp1\.fun)',old.name):
             # Retire generated copies only. Keep any unrecognized local edits safe.
             cached=library/old.name

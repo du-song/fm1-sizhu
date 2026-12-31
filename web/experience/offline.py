@@ -26,6 +26,7 @@ def player(entry):
     html = html.replace('()=>languagePaths[siteLocale]', "()=>'https://sizhu.org'+languagePaths[siteLocale]")
     html = html.replace('"/assets/fw-', '"https://sizhu.org/assets/fw-')
     html = html.replace('"/fm1-liushang/', '"./')
+    html = html.replace('"./Liushang-Install.bin"', '"./Liushang-Install.html"')
     # This snapshot is part of the LiuShang commit, which cannot name itself.
     html = re.sub(r'github.com/du-song/fm1-liushang/tree/[0-9a-f]{40,64}', 'github.com/du-song/fm1-liushang/tree/main', html)
     return html.encode()

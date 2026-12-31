@@ -98,7 +98,22 @@ def render(site,asset,urls,catalog,main,data):
         firmware.append(dict(item,url=path,notes='https://github.com/du-song/fm1-sizhu/releases/tag/'+release))
     filename='liushang-ls09.fwsc'
     package=site['fm1-liushang/'+filename]
-    packs=dict(sz=firmware,ls=[dict(tag='ls09',url='/fm1-liushang/'+filename,sha=hashlib.sha256(package).hexdigest(),size=len(package),filename=filename,notes='#guide-l')],tool='/fm1-liushang/Liushang-Install.html')
+    # This self-contained installer must reach disk byte for byte. HTML pages
+    # can acquire an analytics script in transit, so serve a named attachment.
+    installer='fm1-liushang/Liushang-Install'
+    site[installer+'.bin']=site.pop(installer+'.html')
+    assert hashlib.sha256(site[installer+'.bin']).hexdigest()==liushang.manifest['files']['Liushang-Install.html']
+    site['_headers']+=f"""
+/{installer}.bin
+  Content-Disposition: attachment; filename="Liushang-Install.html"
+  Content-Type: application/octet-stream
+  Cache-Control: no-cache, no-transform
+""".encode()
+    site['_redirects']=site.get('_redirects',b'')+f"""
+/{installer}.html /{installer}.bin 302
+/{installer} /{installer}.bin 302
+""".encode()
+    packs=dict(sz=firmware,ls=[dict(tag='ls09',url='/fm1-liushang/'+filename,sha=hashlib.sha256(package).hexdigest(),size=len(package),filename=filename,notes='#guide-l')],tool='/fm1-liushang/Liushang-Install.bin')
     assert firmware
     controls={k:catalog[k] for k in ('models','engine','panel','hant')}
     core=panel.sources(controls,packs)
