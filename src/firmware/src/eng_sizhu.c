@@ -2581,6 +2581,9 @@ static void sz_core_render(sizhu_state *s, const int16_t *p, const sz_note *v,
         /* Only phase[0] oscillates on Jinghu. Use idle unison slots
          * for the initial and previous gains and blocks remaining.
          * A light re-bow can follow a loud note or vice versa. */
+        /* The host can retire this voice after a zero target. Ramp from
+         * the actual re-bow gain and discard the remaining transition. */
+        if (!m->amp1) s->phase[3]=1;
         int left=--s->phase[3];
         attack=*m;
         attack.amp0=(int)s->phase[2];
