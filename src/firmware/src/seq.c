@@ -54,6 +54,7 @@ static uint32_t mp_block(uint32_t n);        /* SiZhu: a MIDI file from the USB 
                                               * units it moves the sequencer it leads (LEAD_ON, fx.c) */
 static void mp_seq_start(void);              /* .. it stops when the sequencer starts from elsewhere */
 static void mp_lead_cut(void);               /* .. or when the sequencer it leads stops from elsewhere */
+static int mp_note_held(uint32_t k, uint32_t note);
 static uint8_t seq_skip;                     /* .. the tracks it plays while it leads: no steps, MOTION or recording */
 #endif
 static volatile uint8_t step_record_mask; /* transient per-track STEP REC; never live-write at the playhead */
@@ -705,8 +706,12 @@ static void input_off(track_t *t, uint32_t note)
                 cin_up[i] |= (uint8_t)(1u << k);
     }
     rec_release(t, note);
-    arp_remove(t, note);                            /* both: the note may have started in the */
-    trk_note_off(t, note);                          /* other mode (ARP switched while held) */
+    arp_remove(t, note);                            /* ARP may have switched while the note was held */
+#if SIZHU_STICK
+    if (mp_note_held(trk_index(t), note))           /* FILE still holds the voice by key or pedal */
+        return;
+#endif
+    trk_note_off(t, note);
 }
 
 /* the effect of key k in the FX layer (PF_N none): the white keys F3 .. G5 the map's (perf_map: the settings,

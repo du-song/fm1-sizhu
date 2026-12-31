@@ -155,6 +155,12 @@ static int chain_busy(void);                    /* (ui.c) */
 
 /* ---- the ISR: the queue's events, when due */
 
+static int mp_note_held(uint32_t k, uint32_t note)
+{
+    uint32_t w = note >> 5, bit = 1u << (note & 31u);
+    return ((mp_held[k][w] | mp_sus[k][w]) & bit) != 0;
+}
+
 static void mp_note_off(uint32_t k, uint32_t note)   /* a note the player lets go (a key or MIDI IN may hold it) */
 {
     track_t *t = &trk[k];

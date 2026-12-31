@@ -10520,6 +10520,20 @@ static int test_stick_player(void)
     ok = mp_busy() && transport_busy() && mp_is_inst(0, 97) && trk[0].p[P_E7] == 0 && mp_same(1) && mp_same(2) &&
          mp_same(3) && mp_chan[0] == 0 && mp_chan[1] == MP_NONE && !memcmp(b, "> 0:00  a tempo.mid", 19);
     screen_save("build/stick_screens", "10-playing");
+    mp_run(250, 1);                              /* FILE holds 72 from 100 to 600 ms */
+    kb_note[0] = 72;
+    kb_trk[0] = 0;
+    key_on(0, &trk[0]);
+    key_off(0, &trk[0]);
+    bad += check("player: panel release preserves a FILE note", gated(&trk[0], 72));
+    midi_note_event(0, 72, 100);
+    midi_note_event(0, 72, 0);
+    bad += check("player: MIDI release preserves a FILE note", gated(&trk[0], 72));
+    midi_note_event(0, 72, 100);
+    mp_run(400, 1);                              /* FILE releases first this time */
+    bad += check("player: FILE release preserves a MIDI note", gated(&trk[0], 72));
+    midi_note_event(0, 72, 0);
+    bad += check("player: last owner releases the shared note", !gated(&trk[0], 72));
     ok &= mp_until_stop(2000) && mpl_is(A, NELEM(A)) && str_eq(su.result, "END OF THE FILE") && mp_all_same() &&
           autosave_sig() == sig && !transport_busy() && mp_silent();
     bad += check("player: a tempo change, running status; its sound (qudi/bangdi), and the sounds back at the end", ok);
@@ -10530,6 +10544,9 @@ static int test_stick_player(void)
          trk[0].p[P_E7] == ENGINES[ENGI_SIZHU]->presets[szp_local(95)].e[7];
     mp_run(1500, 1);
     ok &= mp_sus[0][1] == 1u << (60 - 32) && !mp_held[0][1] && midi_bend_target[0] == 256;   /* (the pedal holds it) */
+    midi_note_event(0, 60, 100);
+    midi_note_event(0, 60, 0);
+    bad += check("player: MIDI release respects the FILE pedal", gated(&trk[0], 60));
     ok &= mp_until_stop(3000) && mpl_is(B, NELEM(B)) && midi_bend_target[0] == 0 && mp_all_same() && mp_silent();
     bad += check("player: format 1; the pedal holds a note; a bend, RPN 0's range; GM drums on the kit's pads", ok);
 
