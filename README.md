@@ -2,9 +2,9 @@
 
 # 丝竹 SiZhu for FM-1
 
-丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色。HOME 页的四个旋钮随乐器切换演奏技法。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。
+丝竹是基于 [Felucca](https://github.com/hugelton/Felucca) 开发的 M-VAVE FM-1 开源固件，能实时合成 54 种音色。HOME 页的四个技法参数（K1–K4）随乐器而变。比如同一个 K3，在古筝上控制刮奏，在二胡上控制弓压，在竹笛上控制花舌。
 
-SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). It synthesizes 54 sounds in real time. The four HOME knobs control playing techniques. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
+SiZhu is open-source firmware for the M-VAVE FM-1, built on [Felucca](https://github.com/hugelton/Felucca). It synthesizes 54 instrument sounds in real time. The four technique controls on HOME (K1–K4) change with the instrument. K3, for example, controls a sweep across the strings on guzheng, bow pressure on erhu and flutter tonguing on dizi.
 
 [声音引擎 Sound engine](https://github.com/du-song/sizhu-engine) · [项目网站 Website](https://sizhu.org/) · [编曲室 Studio](https://sizhu.org/studio/) · [演奏手册 Playing guide](doc/USAGE.md) · [乐器与试听 Instruments](https://sizhu.org/instruments/) · [备份与安装 Backup & install](https://sizhu.org/firmware/)
 
@@ -26,9 +26,9 @@ Press **Play** to hear guzheng, erhu and dizi in turn. Select the erhu track, op
 
 The FM-1 shows instrument names and techniques in Simplified Chinese. The drawing follows the notes you play. On guzheng, hold a key and turn K1 to about 70% to hear repeated plucks (摇指). On erhu, K1 controls bow tremolo (颤弓) and K4 controls slides (滑音). The bow can change direction while the left hand continues its slide.
 
-这些细节由[声音引擎](src/firmware/src/eng_sizhu.c)实时计算。比如古琴滑音时，音高变化和手指擦弦声共用同一条时间曲线。可以录下旋钮动作，也可以只给某一步设定技法。
+这些细节由[声音引擎](src/firmware/src/eng_sizhu.c)实时计算。比如古琴滑音时，音高变化和手指擦弦声共用同一条时间曲线。可以录下技法参数的变化，也可以只给某一步设定技法。
 
-On a guqin slide, the [synthesis engine](src/firmware/src/eng_sizhu.c) uses the same finger movement to shape both the pitch and the scrape of the finger against the string. You can record knob movements or set a technique for a single step.
+On a guqin slide, the [synthesis engine](src/firmware/src/eng_sizhu.c) uses the same finger movement to shape both the pitch and the scrape of the finger against the string. You can record changes to the technique controls or set a technique for a single step.
 
 [全部技法与演奏提示 All four controls for each instrument](doc/USAGE.md#playing-techniques) · [乐器索引 Full catalog](https://sizhu.org/catalog/)
 
@@ -44,7 +44,7 @@ SiZhu retains [Felucca](https://github.com/hugelton/Felucca)’s FM synthesis (F
 | [SEQ / SONG](doc/USAGE.md#arrange-saved-patterns-in-song) | 每轨最多 64 步。SONG 可编排 16 段，每段的四轨可分别从 A–D 调用音序，沿用当前音色。 | Sequence up to 64 steps per track. Chain up to 16 sections in SONG. Each track can take its pattern from a different slot (A–D) and keep its current sound. |
 | [USB DISK · MIDI](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1) | 从 U 盘播放 MIDI 文件时，使用内部时钟可以让任意一轨在下一拍切换到自己的音序，其他轨继续播放。使用 U 盘需另接电源，详见[连接说明](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1)。 | Play a MIDI file from a USB drive. With the internal clock, switch any track between FILE and your own pattern on the next beat. To use USB drives on the FM-1, see the [power and connection requirements](doc/USAGE.md#play-from-a-usb-disk-on-the-fm-1). |
 | [USB DISK · WAV](doc/USAGE.md#play-a-wav-or-turn-it-into-an-instrument) | 从 U 盘播放整段 WAV，或截取最多 7 秒，存入三个用户采样槽之一。用 SAMPLE 变调演奏、SLICE 切片或 GRAIN 做颗粒合成。 | Stream a WAV from disk or trim up to seven seconds into one of three user slots. Play the clip at different pitches with SAMPLE, trigger slices with SLICE or use it for granular synthesis with GRAIN. |
-| [SPACE](doc/USAGE.md#set-the-space) | 用四个旋钮调节混响量、空间大小、回声和泛音混响。在 AMBIENCE 里可另选一种立体声环境音，共八种。 | Set reverb, room size, echo and shimmer with four knobs. In AMBIENCE, add one of eight synthesized stereo soundscapes. |
+| [SPACE](doc/USAGE.md#set-the-space) | 调节混响量、空间大小、回声和泛音混响。在 AMBIENCE 里可另选一种立体声环境音，共八种。 | Set reverb, room size, echo and shimmer. In AMBIENCE, add one of eight synthesized stereo soundscapes. |
 | [TUNING](doc/USAGE.md#shape-a-sound) | 每个工程可设置主音、微调音高，选择十二平均律、五度相生律或纯律。 | Set the tonic and fine tuning per project. Choose equal temperament, Pythagorean tuning or just intonation. |
 
 丝竹重新实现了钢琴等音色的合成算法，也保留了 Felucca 的琶音器和调制矩阵。可接入 TRS MIDI，或将 USB 端口切到 COMPUTER，用电脑收发 MIDI、录制立体声输出。

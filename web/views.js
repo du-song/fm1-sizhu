@@ -62,29 +62,29 @@ function viewText(view,model){
     return {
       kicker:local(f.en,f.zh)+' · INST '+String(model.slot).padStart(2,'0')+' · ID '+model.id,
       heading:local(model.en+' '+model.zh,model.zh+' '+model.en),
-      subtitle:local('The four PLAY knobs control '+knobs.slice(0,3).join(', ')+' and '+knobs[3]+'.','四个 PLAY 旋钮控制'+knobs.join('、')+'。','四個 PLAY 旋鈕控制'+knobs.join('、')+'。'),
+      subtitle:local('K1–K4 control '+knobs.slice(0,3).join(', ')+' and '+knobs[3]+'.','K1–K4 分别控制'+knobs.join('、')+'。','K1–K4 分別控制'+knobs.join('、')+'。'),
       title:local(model.en+' '+model.zh+' for the M-VAVE FM-1 · SiZhu',model.zh+' '+model.en+' · FM-1 中国乐器 · 丝竹',zh+' '+model.en+' · FM-1 中國樂器 · 絲竹'),
-      description:local('Play the '+model.en.toLowerCase()+' ('+model.zh+') on the M-VAVE FM-1 with SiZhu. Its four knobs control '+knobs.slice(0,3).join(', ')+' and '+knobs[3]+'.',
-        '用丝竹固件在 M-VAVE FM-1 上演奏'+model.zh+'（'+model.en+'）。四个旋钮控制'+knobs.join('、')+'。',
-        '用絲竹韌體在 M-VAVE FM-1 上演奏'+zh+'（'+model.en+'）。四個旋鈕控制'+knobs.join('、')+'。')+listen
+      description:local('Play the '+model.en.toLowerCase()+' ('+model.zh+') on the M-VAVE FM-1 with SiZhu. K1–K4 control '+knobs.slice(0,3).join(', ')+' and '+knobs[3]+'.',
+        '用丝竹固件在 M-VAVE FM-1 上演奏'+model.zh+'（'+model.en+'）。K1–K4 分别控制'+knobs.join('、')+'。',
+        '用絲竹韌體在 M-VAVE FM-1 上演奏'+zh+'（'+model.en+'）。K1–K4 分別控制'+knobs.join('、')+'。')+listen
     };
   }
   return {
     // The brush-style wordmark keeps 丝竹 in every language, like the logo.
     home:{kicker:local('Open-source firmware','开源固件','開源韌體')+' · M-VAVE FM-1',heading:local('SiZhu','丝竹','丝竹'),
-      subtitle:local('Try '+n+' Chinese instruments and their playing techniques on the FM-1 or in your browser. The same knob controls repeated plucks on the guzheng and rapid bow strokes on the erhu.',
-        '在 FM-1 或浏览器里演奏 '+n+' 种中国乐器及其技法。同一个旋钮，弹古筝时控制摇指，拉二胡时控制颤弓。',
-        '在 FM-1 或瀏覽器裡演奏 '+n+' 種中國樂器及其技法。同一個旋鈕，彈古箏時控制搖指，拉二胡時控制顫弓。'),
+      subtitle:local('Try '+n+' instrument sounds on the FM-1 or in your browser. K1 controls repeated plucks on the guzheng and rapid bow strokes on the erhu.',
+        '在 FM-1 或浏览器里试奏 '+n+' 种音色。K1 在古筝上控制摇指，在二胡上控制颤弓。',
+        '在 FM-1 或瀏覽器裡試奏 '+n+' 種音色。K1 在古箏上控制搖指，在二胡上控制顫弓。'),
       title:local('SiZhu · Chinese instruments for the FM-1','丝竹 · FM-1 中国乐器固件','絲竹 · FM-1 中國樂器韌體'),
-      description:local('SiZhu is open-source firmware for the M-VAVE FM-1. Play '+n+' Chinese instruments, add one of '+k+' soundscapes or try the same sound engine in your browser.',
-        '丝竹是 M-VAVE FM-1 的开源固件。支持 '+n+' 种中国乐器和 '+k+' 种环境音。无需连接设备，也能在浏览器里试奏和编曲。',
-        '絲竹是 M-VAVE FM-1 的開源韌體。支援 '+n+' 種中國樂器和 '+k+' 種環境音。無需連接裝置，也能在瀏覽器裡試奏和編曲。')},
-    instruments:{kicker:local(n+' instruments · '+k+' soundscapes',n+' 种乐器 · '+k+' 种环境音',n+' 種樂器 · '+k+' 種環境音'),heading:local('Instruments','乐器','樂器'),
-      subtitle:local('Explore each instrument’s four PLAY controls and listen to its sound.','查看每件乐器的四个 PLAY 旋钮技法，试听对应选段。','查看每件樂器的四個 PLAY 旋鈕技法，試聽對應選段。'),
-      title:local(n+' Chinese instruments for the FM-1 · SiZhu',n+' 种中国乐器 · 丝竹',n+' 種中國樂器 · 絲竹'),
-      description:local('Guzheng, erhu, dizi, pipa and '+(n-4)+' more Chinese instruments for the M-VAVE FM-1. See the four playing techniques of each instrument and listen to its sound.',
-        '古筝、二胡、竹笛、琵琶等 '+n+' 种中国乐器，可在 M-VAVE FM-1 上演奏。查看每件乐器的四种演奏技法并试听。',
-        '古箏、二胡、竹笛、琵琶等 '+n+' 種中國樂器，可在 M-VAVE FM-1 上演奏。查看每件樂器的四種演奏技法並試聽。')},
+      description:local('SiZhu is open-source firmware for the M-VAVE FM-1. Play '+n+' instrument sounds, add one of '+k+' soundscapes or try the same sound engine in your browser.',
+        '丝竹是 M-VAVE FM-1 的开源固件。支持 '+n+' 种音色和 '+k+' 种环境音。无需连接设备，也能在浏览器里试奏和编曲。',
+        '絲竹是 M-VAVE FM-1 的開源韌體。支援 '+n+' 種音色和 '+k+' 種環境音。無需連接裝置，也能在瀏覽器裡試奏和編曲。')},
+    instruments:{kicker:local(n+' instrument sounds · '+k+' soundscapes',n+' 种音色 · '+k+' 种环境音',n+' 種音色 · '+k+' 種環境音'),heading:local('Instruments','乐器','樂器'),
+      subtitle:local('Listen to each instrument and see which playing techniques K1–K4 control.','试听各乐器的选段，了解 K1–K4 分别控制哪些演奏技法。','試聽各樂器的選段，瞭解 K1–K4 分別控制哪些演奏技法。'),
+      title:local(n+' instrument sounds for the FM-1 · SiZhu',n+' 种音色 · 丝竹',n+' 種音色 · 絲竹'),
+      description:local('Explore '+n+' instrument sounds for the M-VAVE FM-1, including guzheng, erhu, dizi and pipa. Listen to examples and learn the four playing techniques for each instrument.',
+        '古筝、二胡、竹笛、琵琶等 '+n+' 种音色，可在 M-VAVE FM-1 上演奏。查看每件乐器的四种演奏技法并试听。',
+        '古箏、二胡、竹笛、琵琶等 '+n+' 種音色，可在 M-VAVE FM-1 上演奏。查看每件樂器的四種演奏技法並試聽。')},
     projects:{kicker:local('SiZhu · '+s+' sketches','丝竹 · '+s+' 份草稿','絲竹 · '+s+' 份草稿'),heading:local('Studio','编曲室','編曲室'),
       subtitle:local('Start a blank project, edit a sketch or import your own. Mix instruments, synths, drums and samples across four tracks.','新建、导入或改编乐曲。在四条音轨上搭配民族乐器、合成器、鼓组和采样。','新增、匯入或改編樂曲。在四條音軌上搭配民族樂器、合成器、鼓組和取樣。'),
       title:local('Studio for Chinese instruments · SiZhu','编曲室 · 在线编配中国乐曲 · 丝竹','編曲室 · 線上編配中國樂曲 · 絲竹'),
@@ -100,9 +100,9 @@ function viewText(view,model){
     guide:{kicker:'M-VAVE FM-1',heading:local('Playing guide','演奏指南'),
       subtitle:local('From your first notes to split keyboards and expressive playing.','从在线试奏到键盘分区与演奏技法。','從線上試奏到鍵盤分區與演奏技法。'),
       title:local('Playing guide for the FM-1 · SiZhu','FM-1 演奏指南 · 丝竹','FM-1 演奏指南 · 絲竹'),
-      description:local('Learn to play Chinese instruments on the M-VAVE FM-1: try the simulator, split the keyboard between parts and use the four knobs for playing techniques.',
-        '学习在 M-VAVE FM-1 上演奏中国乐器：在线试奏、键盘分区，以及用四个旋钮控制演奏技法。',
-        '學習在 M-VAVE FM-1 上演奏中國樂器：線上試奏、鍵盤分區，以及用四個旋鈕控制演奏技法。')}
+      description:local('Learn to play Chinese instruments on the M-VAVE FM-1: try the simulator, split the keyboard between parts and use K1–K4 to control playing techniques.',
+        '学习在 M-VAVE FM-1 上演奏中国乐器：在线试奏、键盘分区，以及用 K1–K4 控制演奏技法。',
+        '學習在 M-VAVE FM-1 上演奏中國樂器：線上試奏、鍵盤分區，以及用 K1–K4 控制演奏技法。')}
   }[view];
 }
 // Which parts of the page show for a section. The page file and the script use the same answer.
@@ -122,7 +122,7 @@ function familiesHTML(){
     const count=models.filter(m=>familyOf(m)===f).length;
     return '<article class="family '+f.key+'"><a href="'+pagePath('instruments')+'#'+f.key+'">'+
       '<img src="/media/'+f.key+'.svg" alt=""><h3>'+esc(local(f.en,f.zh))+' <span>↗</span></h3>'+
-      '<p>'+count+local(' instruments',' 种乐器',' 種樂器')+'</p></a>'+
+      '<p>'+count+local(' instrument sounds',' 种音色',' 種音色')+'</p></a>'+
       listen+'</article>';
   }).join('');
 }
@@ -153,7 +153,7 @@ function instrumentHTML(m){
   return '<a class="back" href="'+pagePath('instruments')+'#'+f.key+'">← '+esc(local('All '+f.en.toLowerCase(),'全部'+f.zh+'乐器','全部'+term(f.zh)+'樂器'))+'</a>'+
     '<div class="modelTitle">'+auditionButton(sampleOf(m),local('Preview ','试听','試聽')+name)+
     '<div><b>'+esc(name)+'</b> '+esc(local(m.zh,m.en))+(alt?'<small>'+local(...alt)+'</small>':'')+'</div></div>'+
-    '<h2>'+local('PLAY knobs','PLAY 旋钮','PLAY 旋鈕')+'</h2>'+knobsHTML(m)+
+    '<h2>'+local('Playing techniques','演奏技法','演奏技法')+'</h2>'+knobsHTML(m)+
     (language==='en'&&m.cue?'<h2>Listening cue</h2><p>'+esc(m.cue)+'</p>':'')+
     (lead.length?'<h2>'+local('Sketches for '+m.en.toLowerCase(),m.zh+'草稿')+'</h2><ul class="sketches">'+lead.map(sketch).join('')+'</ul>'+
       '<a href="'+pagePath('projects')+'#instrument='+m.id+'">'+local('Open in Studio','在编曲室中打开','在編曲室中開啟')+' →</a>':'')+

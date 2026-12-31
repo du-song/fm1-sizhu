@@ -4,9 +4,9 @@
 
 | Section | What you can do |
 |---|---|
-| [Overview](https://sizhu.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how the first knob works, or launch the simulator. |
+| [Overview](https://sizhu.org/) | Hear four instrument families, switch between guzheng, erhu and qudi on the illustrated FM-1 to see how K1 works, or launch the simulator. |
 | [Firmware](https://sizhu.org/firmware/) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
-| [Instruments](https://sizhu.org/instruments/) | Browse the 54 playable models, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.org/instruments/#scenes). |
+| [Instruments](https://sizhu.org/instruments/) | Browse all 54 instrument sounds, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.org/instruments/#scenes). |
 | [Studio](https://sizhu.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
 | [Guide](https://sizhu.org/guide/) | Learn the keyboard layouts, performance controls and backup procedure. |
 | [How a synthesizer works](https://sizhu.org/sound/) · [合成器原理说明](https://sizhu.org/zh-hans/sound/) | This interactive tutorial follows a note from the keyboard to the speaker. Compare guzheng, erhu, dizi and piano. Mix partials, detune piano strings and adjust envelopes and filters. |
@@ -59,7 +59,7 @@ Expand **Sound, FX & more** for detailed editing. Dots mark steps with programme
 
 **Step** can copy, paste or clear a step with its events. Cross-engine paste skips incompatible events. Tap pads on the DRUM grid to cycle through hit, accent and off. The same tab edits chord membership, nudge, ratchets, chance, loop conditions, accents, slides and drum lanes. **Track** groups timing, pitch, mix, envelopes, effects and modulation. **Project** includes the device name, temperament, tonic, MIDI routing and song sections. MIDI routing and chains take effect on the FM-1. Changes to length or division restart preview. Shortening a track keeps the hidden steps.
 
-**Presets** offers factory and browser banks for all engines. **Factory** restores a sound from the selected engine. SiZhu has 54 factory sounds, including Kouxian and Khoomei. **Browser** saves named sounds on this site, with favorites, overwrite and delete. On SiZhu tracks, **FM-1** reads 32 user slots on a compatible device. You can apply, save, favorite or erase SiZhu sounds. Other engines are read-only. Saving to the FM-1 includes a simplified 16-step phrase and stops playback. Erasing also stops playback. The editor checks the slot again before writing and reads it back afterward.
+**Presets** offers factory and browser banks for all engines. **Factory** restores the default settings for a sound. Each of SiZhu’s 54 instrument sounds has a factory preset. **Browser** saves your settings as named presets on this site. You can favorite, overwrite or delete them. On SiZhu tracks, **FM-1** reads 32 user slots on a compatible device. You can apply, save, favorite or erase SiZhu presets.Other engines are read-only. Saving to the FM-1 includes a simplified 16-step phrase and stops playback. Erasing also stops playback. The editor checks the slot again before writing and reads it back afterward.
 
 Applying a sound keeps your notes, timing, arpeggiator, scale, slicer, chord settings, level, pan, mute and recorded events. Parameter locks can still override the new defaults. Factory values, retained parameters, event choices and displayed units come from the same firmware build as the simulator. The number next to a slider is the stored value. The adjacent label shows its panel value, including tempo divisions and effect-specific units.
 
@@ -87,7 +87,7 @@ In **Samples**, attach a WAV or M4A file or read a sample from a connected FM-1.
 
 Preview uses the internal clock and preserves the saved clock source. End live sync to change engines, load Felucca presets, edit embedded FM6 patches, attach audio or change temperament.
 
-Studio checks the instrument names and order reported by the connected FM-1. Live sync offers only sounds on that device. For example, SZ51 supports the first 52 SiZhu sounds. You can preview Kouxian and Khoomei in the browser, but sending them to the FM-1 requires firmware with those sounds. Studio checks track defaults and step changes before writing a project.
+Studio checks the instrument names and order reported by the connected FM-1. Live sync offers only sounds on that device. For example, SZ51 supports the first 52 SiZhu instrument sounds. You can preview Kouxian and Khoomei in the browser, but sending them to the FM-1 requires firmware with those sounds. Studio checks track defaults and step changes before writing a project.
 
 ## MIDI import
 
@@ -97,7 +97,7 @@ To play a MIDI file directly from a USB drive on the FM-1, see [USB DISK playbac
 
 A project holds 64 steps, so one file becomes a maximum of four projects in sequence, one for each FM-1 slot. A project holds complete bars when the bar fits the step grid. The importer uses the first tempo and the first time signature. It halves or doubles a tempo that is out of the range 40 to 240 BPM. **Auto** selects the longest step (1/4, 1/8, 8T, 1/16, 16T or 1/32) that fits 90% of the note starts.
 
-Each track gets one of the 54 SiZhu models and its factory sound. No track goes to a different engine. The [importer](midi.js) applies these rules in sequence.
+The [importer](midi.js) selects one of SiZhu’s 54 instrument sounds for each track and loads its factory preset. It applies these rules in sequence.
 
 1. A Chinese instrument name in the track name selects that model. The name can be in Chinese, English or pinyin, for example `二胡`, `Erhu` or `Qu Di`. Names in UTF-8, GBK and Big5 are read. 曲笛, 梆笛, 中阮 and 大阮 also set K4.
 2. The General MIDI program selects a model or a family. Close relatives map directly: koto to guzheng, shamisen and banjo to sanxian, shanai to suona, dulcimer and piano to yangqin, harp to konghou, pan flute to paixiao, shakuhachi to dongxiao, ocarina to xun. A track without a program uses a Western name in its track name, for example `Violin` or `Bass`.
@@ -119,7 +119,7 @@ The format is for LLM tools that read staff notation or jianpu. The site publish
 |---|---|---|
 | `/llms.txt` | [llms.txt](llms.txt), with the instrument list from the registry | The short index. It is sufficient for a simple score |
 | `/doc/SCORE-FORMAT.md` | [SCORE-FORMAT.md](../doc/SCORE-FORMAT.md) | The full score format |
-| `/doc/INSTRUMENT-IDS.md` | [INSTRUMENT-IDS.md](../doc/INSTRUMENT-IDS.md) | The 54 instruments and their technique IDs. `make docs` generates it |
+| `/doc/INSTRUMENT-IDS.md` | [INSTRUMENT-IDS.md](../doc/INSTRUMENT-IDS.md) | Instrument and technique IDs for all 54 instrument sounds. `make docs` generates it |
 | `/doc/PROJECT-JSON.en.md` | [PROJECT-JSON.en.md](../doc/PROJECT-JSON.en.md) | The full project JSON |
 | `/llms-full.txt` | All of the above | One file for a tool that reads only one address |
 

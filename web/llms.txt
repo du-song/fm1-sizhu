@@ -1,6 +1,6 @@
 # SiZhu 丝竹
 
-> SiZhu is open-source firmware that gives the M-VAVE FM-1 synthesizer 54 playable sounds including Chinese instruments and Khoomei throat singing. Its website, https://sizhu.org/, has a Studio page that plays short scores in the browser with the same sound engine. An LLM can read a score sheet, write it as a SiZhu score, and give the person a link that opens the music in Studio.
+> SiZhu is open-source firmware that gives the M-VAVE FM-1 synthesizer 54 instrument sounds, including guzheng, erhu and Khoomei throat singing. Its website, https://sizhu.org/, has a Studio page that plays short scores in the browser with the same sound engine. An LLM can read a score sheet, write it as a SiZhu score, and give the person a link that opens the music in Studio.
 
 Read this section before you write a score for a person.
 
@@ -86,7 +86,7 @@ Most Chinese score sheets use jianpu (numbered notation). `1=D` at the top gives
 ## Documents
 
 - [Score format](https://sizhu.org/doc/SCORE-FORMAT.md): all fields, rhythm tables, long scores, percussion, techniques, the link form, and how to read staff notation and jianpu
-- [Instrument IDs](https://sizhu.org/doc/INSTRUMENT-IDS.md): the 54 instruments and the technique IDs of each one
+- [Instrument IDs](https://sizhu.org/doc/INSTRUMENT-IDS.md): instrument and technique IDs for all 54 instrument sounds
 - [Project JSON](https://sizhu.org/doc/PROJECT-JSON.en.md): the full project file that Studio saves, for step events and automation
 - [All documents in one file](https://sizhu.org/llms-full.txt): this file and the three documents
 

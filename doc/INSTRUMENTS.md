@@ -1,13 +1,15 @@
 # 丝竹乐器表与工程检查
 
-[查乐器、技法和 INST](https://sizhu.org/catalog/) · [乐器与技法 ID 表（英文）](INSTRUMENT-IDS.md) · [54 个音色的 K1–K4](USAGE.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
+[查乐器、技法和 INST](https://sizhu.org/catalog/) · [乐器与技法 ID 表（英文）](INSTRUMENT-IDS.md) · [54 种音色的 K1–K4](USAGE.md#playing-techniques) · [SZP1 字节布局](SZP1.md) · [工程清单](../web/music/library/manifest.json)
 
-丝竹采用直接保存 16 位永久编号的 SZP1。主表收录 250 项，其中 54 个独立发声模型、4 个 K4 端点。目录还收录保留编号、候选乐器和古乐器。录入主表不会自动生成音色。
+丝竹有 54 种音色，可用 INST 直接选择。每种音色都有出厂预设，保存该乐器的初始参数。SZP1 工程用 16 位永久编号标识乐器。
+
+主表共收录 250 项。除上述 54 种音色外，梆笛、曲笛、中阮和大阮各有独立编号，分别对应竹笛和阮的 K4 两端，不另占 INST 槽位。主表还收录保留编号、候选乐器和古乐器。
 
 | 乐器 | 永久 ID | 本机 INST | 工程保存的含义 |
 |---|---:|---:|---|
 | 古琴 | 1 | 04 | 直接保存 1 |
-| 古筝 | 2 | 00 | 直接保存 2，摇指和泛音由各自旋钮控制 |
+| 古筝 | 2 | 00 | 直接保存 2，K1 控制摇指，K4 控制泛音 |
 | 二胡 | 33 | 01 | 直接保存 33 |
 | 竹笛 | 97 | 02 | 梆笛和曲笛共用 97，K4 分别为 0 和 127 |
 | 阮 | 16 | 06 | 中阮和大阮共用 16，K4 分别为 0 和 127 |
@@ -45,6 +47,7 @@ python3 tools/sizhu_index.py ../web/music/library/001.szp1.fun
 | [initial-ids.csv](../src/registry/initial-ids.csv) | 首批 248 项的草案号与永久编号对照。只用于核对，不从草案号选音色 |
 | [engine.json](../src/registry/engine.json) | 本机 slots 的顺序、K4 端点、LCD 简称、引擎号和控制版本 |
 | [play.csv](../src/registry/play.csv) | 按永久编号关联英文名、简体中文技法和试听提示。测试逐项比对固件实际 PLAY 标签 |
+| [presets.csv](../src/sizhu-engine/registry/presets.csv) | 各音色的出厂参数，包括 K1–K4 的初始值 |
 | [ctis.csv](../src/registry/ctis.csv) | 219 个 CTIS 标签对照。一个条目可对应多个标签 |
 | [sizhu_registry.py](../src/tools/sizhu_registry.py) | 校验身份、工厂音色与 LCD 顺序，生成固件映射 |
 | [szp1.py](../src/tools/szp1.py) | 校验 SZP1 工程、自动化与参数锁，压缩与还原 FM6 |

@@ -6,7 +6,7 @@
 <meta property="og:description" content="Explore Chinese instruments, playing techniques and FM-1 controls in the SiZhu catalog.">
 <meta property="og:url" content="https://sizhu.org/catalog/">
 <link rel="canonical" href="https://sizhu.org/catalog/">
-<meta name="description" content="丝竹乐器索引：中国乐器、演奏技法与 FM-1 旋钮对照。SiZhu instrument catalog: Chinese instruments, playing techniques and FM-1 controls.">
+<meta name="description" content="丝竹乐器索引：中国乐器、演奏技法与 K1–K4 对照。SiZhu instrument catalog: Chinese instruments, playing techniques and FM-1 controls.">
 @@head@@
 <link rel="stylesheet" href="@@frame@@">
 <title>丝竹 · 乐器索引</title>
@@ -40,7 +40,7 @@ output{min-width:88px;text-align:right}#empty{padding:24px;text-align:center}
 <input id="q" type="search" placeholder="查名称、技法、ID 或 CTIS" aria-label="查找乐器">
 <label>INST <input id="slot" type="number" min="0" max="<!--max-slot-->" placeholder="如 19"></label>
 <select id="scope" aria-label="筛选范围">
-<option value="" data-en="All entries" data-hant="所有條目">所有条目</option><option value="direct" data-en="Playable models" data-hant="目前獨立模型">当前独立模型</option>
+<option value="" data-en="All entries" data-hant="所有條目">所有条目</option><option value="direct" data-en="Instrument sounds" data-hant="可直接選用的音色">可直接选用的音色</option>
 <option value="endpoint" data-en="K4 variants" data-hant="K4 變體">K4 变体</option>
 <option value="ancient" data-en="Historical instruments" data-hant="古樂器增補">古乐器增补</option><option value="absent" data-en="Unmapped" data-hant="未對應">未映射</option></select>
 <output id="count" aria-live="polite"></output>
@@ -58,9 +58,9 @@ output{min-width:88px;text-align:right}#empty{padding:24px;text-align:center}
 </table>
 <div id="empty" hidden data-en="No matches. Clear INST or change the filters." data-hant="沒有符合的條目。可清除 INST 或更換篩選範圍。">没有匹配的条目。可清除 INST 或更换筛选范围。</div>
 </section>
-<div class="catalog-notes"><p data-en="INST starts at 0 and can differ from the preset number. Techniques follow the K1–K4 controls on the device. K4 ranges from 0 to 127." data-hant="INST 從 0 開始，和預設音色編號可能不同。樂器下方按 K1–K4 順序列出技法。K4 的範圍為 0–127。">INST 从 0 开始，和预设序号可能不同。乐器下方按 K1–K4 顺序列出技法。K4 的范围为 0–127。</p>
-<p data-en="SZP1 stores a permanent 16-bit instrument ID. INST shows the local knob position. A dash indicates no mapping." data-hant="永久 ID 用來識別樂器或模型。SZP1 直接儲存 16 位元永久 ID。INST 僅表示本機旋鈕位置。表中「—」表示該欄沒有單獨的對應。">永久 ID 标识乐器或模型。SZP1 直接保存 16 位永久 ID。INST 仅表示本地旋钮位置。表中“—”表示该列没有单独的映射。</p>
-<p data-en="The Eight Sounds column uses traditional material categories. 待考 means unconfirmed. Check INST for model availability." data-hant="八音依傳統器類類比，存疑項目標為「待考」。合成參考用於選擇發聲模型，實際支援情況請見本版 INST。">八音按传统器类类比，存疑项标为“待考”。合成参考用于选择发声模型，实际支持情况见本版 INST。</p>
+<div class="catalog-notes"><p data-en="INST starts at 0 and can differ from the preset number. Techniques follow the K1–K4 controls on the device. K4 ranges from 0 to 127." data-hant="INST 從 0 開始，和預設序號可能不同。樂器下方按 K1–K4 順序列出技法。K4 的範圍為 0–127。">INST 从 0 开始，和预设序号可能不同。乐器下方按 K1–K4 顺序列出技法。K4 的范围为 0–127。</p>
+<p data-en="SZP1 stores a permanent 16-bit instrument ID. INST shows the instrument’s slot on this device. A dash indicates no mapping." data-hant="永久 ID 用來識別樂器或模型。SZP1 直接儲存 16 位元永久 ID。INST 僅表示本機的音色槽位。表中「—」表示該欄沒有單獨的對應。">永久 ID 标识乐器或模型。SZP1 直接保存 16 位永久 ID。INST 仅表示本机的音色槽位。表中“—”表示该列没有单独的映射。</p>
+<p data-en="The Eight Sounds column uses traditional material categories. 待考 means unconfirmed. Check INST to see which sounds are available." data-hant="八音依傳統器類類比，存疑項目標為「待考」。合成參考用於選擇發聲模型，實際支援情況請見本版 INST。">八音按传统器类类比，存疑项标为“待考”。合成参考用于选择发声模型，实际支持情况见本版 INST。</p>
 </div>
 @@footer@@
 </main>

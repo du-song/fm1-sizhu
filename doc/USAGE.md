@@ -11,7 +11,7 @@
 
 **Unknown project format or CHECK SZ ID:** With SZ45 or later, choose the slot yourself and click **Back up & review**. Check that the complete backup downloaded before confirming **Overwrite** for that slot. The original project may require its original firmware to restore. Cancel to keep it. If the checksum fails, refresh the slots before retrying.
 
-[SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. The INST knob and live MIDI use local positions. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
+[SZP1](SZP1.md) stores a permanent 16-bit [instrument ID](INSTRUMENTS.md) in each project. INST and live MIDI use local instrument slots. Instrument names and playing techniques appear in Simplified Chinese on the FM-1.
 
 ### Upload a sample from your computer
 
@@ -50,7 +50,7 @@ The player uses channel 10 for the percussion kit and assigns the three busiest 
 
 - **PATTERN** plays the track’s own steps with its own sound. During playback, it starts at step 1 on the next quarter-note beat. The other tracks keep their place.
 - **FILE** picks up the MIDI part on the next beat. New notes use the file’s current pitch bend and sustain pedal settings. Each track keeps its assigned channel for the whole file. If the file has fewer parts than tracks, an unassigned FILE track is silent.
-- **NEXT BEAT** shows the pending assignments. Turn the knob back before the beat to cancel. With an external clock (CLK set to USB or TRS), all tracks stay on FILE. If you started the file with an external clock, restart it after selecting the internal clock to enable live switching.
+- **NEXT BEAT** shows the pending assignments. Restore the previous assignment before the beat to cancel. With an external clock (CLK set to USB or TRS), all tracks stay on FILE. If you started the file with an external clock, restart it after selecting the internal clock to enable live switching.
 
 Set DRUM to OFF before playback to skip channel 10 and let other channels use all the FILE tracks. At power-on all four tracks use FILE, DRUM is ON and REPEAT is OFF.
 
@@ -87,7 +87,7 @@ Keep the FM-1 powered on. On each SiZhu track, check all four **MOD** slots (K1 
 
 ## Power-on
 
-On the splash screen, a guzheng plays *Huilan* (回澜). Each note lights one letter of SIZHU. A4 and B4 lead up to D5, with a light touch on E5 before D5 rings into HOME. The MASTER knob sets the level. MENU > ANIM OFF turns the sound off together with the LED sweep. After a crash, the sound does not play. A key, a knob, a button, MIDI IN or PLAY stops it at once. It does not change your project.
+On the splash screen, a guzheng plays *Huilan* (回澜). Each note lights one letter of SIZHU. A4 and B4 lead up to D5, with a light touch on E5 before D5 rings into HOME. MASTER sets the level. MENU > ANIM OFF turns the sound off together with the LED sweep. After a crash, the sound does not play. Pressing a key or button, turning a control or receiving MIDI input stops it at once. It does not change your project.
 
 ## Play from HOME
 
@@ -160,9 +160,9 @@ In the four-part layout, the last five keys (D♯5–G5) play 大锣, 钹, 堂�
 
 ## Set the space
 
-Tap FX for the SPACE page. It is the first page of FX: after power-on, one tap opens it. Its four knobs set one space for all four parts. Tap HOME to go back: K1–K4 are the playing techniques again, and the space stays as you set it.
+Tap FX for the SPACE page. It is the first page of FX: after power-on, one tap opens it. K1–K4 set the space for all four parts. Tap HOME to go back: K1–K4 are the playing techniques again, and the space stays as you set it.
 
-| Knob | Range | Function |
+| Control | Range | Function |
 |---|---|---|
 | K1 SPACE | OFF to 100 % | The quantity of reverb. It sets the reverb send (REV) of all four parts to the same value. |
 | K2 SIZE | ROOM, HALL, TEMPLE | One sweep from a small room to a long, dark hall. The tail becomes longer at each step, from 0.6 s to more than 6 s. |
@@ -172,22 +172,22 @@ Tap FX for the SPACE page. It is the first page of FX: after power-on, one tap o
 The picture on the page shows the result. The bar at the left is the note. The hatched tail is the reverb. The solid bars are the echoes. The dots are the shimmer.
 
 - **One value for all parts.** SPACE and ECHO show the highest send of the four parts. One turn replaces a balance that you set on the FX page.
-- **Shared with the effect pages.** SIZE sets TYPE, SIZE and DAMP of the REVERB page. ECHO sets FDBK of the DLY page, and TIME, COLR and MIX stay. An edit on those pages moves the knobs of SPACE. A SPRING reverb stays until you turn SIZE.
+- **Shared with the effect pages.** SIZE sets TYPE, SIZE and DAMP of the REVERB page. ECHO sets FDBK of the DLY page, and TIME, COLR and MIX stay. Edits on those pages update the SPACE controls. A SPRING reverb stays until you turn SIZE.
 - **ROOM to HALL.** At the change from ROOM to HALL (25 %), the tail is longer but the reverb is approximately 4 dB quieter.
 - **Instrument changes.** An instrument from the PRESETS list or from EDIT + K2 keeps the reverb and delay sends of its part. A MIDI Program Change and the editor load the factory sends (REV 15, DLY 0).
 - **Storage.** A project saves SPACE, SIZE and ECHO. SHIMMER is not saved. It is off at power-on and stays as you set it until power-off, also when you load a project.
 - **SHIMMER and the FX hold layer.** SHIMMER uses the OCT UP effect of the layer. While SHIMMER is on, the direct sound is as much as 5 dB quieter, and a part with SLICER in STUT mode plays without its repeats. A held REPEAT, REVERSE, TAPE, FREEZE, OCT UP or OCT DN replaces SHIMMER until you release it. The MENU does not stop SHIMMER.
-- **Automation.** While AUTOMATION records, the selected part records the moves of SPACE and ECHO. The other parts take the value without a record. At stop, the send of the selected part goes back to its value from before the recording, and the other parts keep the new value. The feedback that ECHO sets is not recorded. A held step on the SEQ page does not lock the knobs of SPACE.
+- **Automation.** While AUTOMATION records, the selected part records the moves of SPACE and ECHO. The other parts take the value without a record. At stop, the send of the selected part goes back to its value from before the recording, and the other parts keep the new value. The feedback that ECHO sets is not recorded. A held step on the SEQ page does not lock the SPACE controls.
 - **More FX pages.** Tap FX again for FX, SLICER, INSERT, INSERT 2, DLY, REVERB and CHORUS, then SPACE again. If you go to a different button and come back, FX opens the FX page that you used last.
 
 A large space makes tremolo and other fast techniques less clear. For a clear tremolo, turn SPACE or SHIMMER down.
 
 ## Shape a sound
 
-1. Turn ALGORITHM to choose T1–T4. Hold EDIT and tap E5 (14th white key) for SIZHU. Its cell on the screen reads SZ. F5 and G5 are INIT and CLEAN dialogs. While holding EDIT, turn knob 2 to browse the engine’s sounds. The PRESETS browser also lists the SiZhu sounds, with the tag SZ. For a SiZhu factory sound, the bottom line of the screen shows the instrument name without the engine name. Use LIST ALL if a category or favourites filter hides it. SiZhu factory favourites have no dedicated storage. Save edited sounds as user presets or projects.
-2. Tap EDIT to reach BODY and PLAY. BODY knobs select INST, POS, TONE, RING. POS, TONE and RING are on the BODY page only, not on HOME. POS shifts the noise band and harmonic balance or the relative strike weights. TONE sets harmonic brightness. RING lengthens resonances or raises the sustained portion of a wind or bow. ENV release separately controls damping at key-up.
+1. Turn ALGORITHM to choose T1–T4. Hold EDIT and tap E5 (14th white key) for SIZHU. Its cell on the screen reads SZ. F5 and G5 are INIT and CLEAN dialogs. While holding EDIT, turn K2 to browse the 54 instrument sounds. The PRESETS browser lists their factory presets under the SZ tag. For a SiZhu factory preset, the bottom line of the screen shows the instrument name without the engine name. Use LIST ALL if a category or favourites filter hides it. SiZhu factory favourites have no dedicated storage. Save edited sounds as user presets or projects.
+2. Tap EDIT to reach BODY and PLAY. On BODY, K1–K4 control INST, POS, TONE and RING. POS, TONE and RING are on the BODY page only, not on HOME. POS shifts the noise band and harmonic balance or the relative strike weights. TONE sets harmonic brightness. RING lengthens resonances or raises the sustained portion of a wind or bow. ENV release separately controls damping at key-up.
 3. See the technique table below for the instrument-specific PLAY controls.
-4. GLO + knobs 1–4 set part levels. The first four black keys with GLO toggle mutes. Use the existing FX, sequencer, motion and modulation pages. Default MIDI IN CH1–4 addresses T1–T4 independently of splits. CC74 moves TONE, CC64 sustains, and pitch bend, CC1 and pressure use Felucca’s expression and modulation paths. Use the matrix to assign expression. MIN KIT has fixed base pitches. The existing DRUM engine retains its own grid and GM kit. ADPCM is enabled and can be costly at high polyphony. DIGITAL remains available via upstream FM6 conversion.
+4. GLO + K1–K4 set part levels. The first four black keys with GLO toggle mutes. Use the existing FX, sequencer, motion and modulation pages. Default MIDI IN CH1–4 addresses T1–T4 independently of splits. CC74 moves TONE, CC64 sustains, and pitch bend, CC1 and pressure use Felucca’s expression and modulation paths. Use the matrix to assign expression. MIN KIT has fixed base pitches. The existing DRUM engine retains its own grid and GM kit. ADPCM is enabled and can be costly at high polyphony. DIGITAL remains available via upstream FM6 conversion.
 
 For background sound, select a scene in MENU → AUDIO → AMBIENCE. Set AMBIENT LVL to low, medium or high.
 
@@ -201,7 +201,7 @@ K1–K4 on HOME are the four PLAY controls. From HOME, tap EDIT twice for the PL
 * On 竹笛, K4 笛型 blends 梆笛 at 0% through to 曲笛 at 100%. On 阮, K4 琴型 blends 中阮 at 0% through to 大阮 at 100%.
 * For 巴乌, keep K2 low and raise K4 to hear a trill. Set K3 before a fresh press to hear the slide.
 * For 口弦 (jaw harp), pluck D2 with K1 around 70% and K4 near zero. While it rings, sweep K2 for the lower resonance and K3 for a higher whistle. Raise K4 to damp the reed between strokes.
-* Changing INST directly keeps the knob positions, the voice mode and the pressure settings. Choose a factory preset again to recall its starting values.
+* Changing INST directly selects another instrument while keeping the current control values, voice mode and pressure settings. Load the instrument’s factory preset to restore its starting values.
 
 <!-- PLAY TABLE -->
 | ID | INST | Instrument | K1 | K2 | K3 | K4 | Listening cue |
