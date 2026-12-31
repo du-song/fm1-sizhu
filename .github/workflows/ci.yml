@@ -60,6 +60,10 @@ jobs:
           image="$(cd web && python -c 'from target import image, target; print(image(target))')"
           cp "$image" publish/
           cp web/sim/fm1.wasm simulator.wasm
+          mkdir -p web-inputs/library
+          cp web/music/library/*.mp3 web/music/library/*.szp1.fun web-inputs/library/
+          cp web/build/sound/lesson.wasm web-inputs/
+          cp "$(dirname "$image")/SHA256SUMS" web-inputs/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.event_name != 'pull_request'
         with:
@@ -67,6 +71,7 @@ jobs:
           path: |
             publish/
             simulator.wasm
+            web-inputs/
           if-no-files-found: error
           retention-days: 7
           overwrite: true
@@ -103,14 +108,52 @@ jobs:
             fi
           done
 
+  web_assets:
+    needs: test
+    if: github.repository == 'du-song/fm1-sizhu' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: publish-web-assets
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: tested-firmware
+          path: ${{ runner.temp }}/web-assets
+      - name: Publish verified site inputs without changing main
+        run: |
+          payload="$RUNNER_TEMP/web-assets"
+          test -s "$payload/simulator.wasm"
+          cd "$payload"
+          printf '%s\n' "$GITHUB_SHA" > SOURCE
+          find . -type f ! -name CHECKSUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > CHECKSUMS
+          cd "$GITHUB_WORKSPACE"
+          # Keep generated files on their own branch. Reuse identical blobs across builds.
+          ref=refs/heads/web-assets
+          parent=()
+          if [[ -n "$(git ls-remote origin "$ref")" ]]; then
+            git fetch --depth=1 origin "$ref"
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/web-index"
+          git read-tree --empty
+          git --work-tree="$payload" add --force --all
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$(git write-tree)" "${parent[@]}" -m "Site inputs for $GITHUB_SHA")
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git push origin "$commit:$ref"
+
   notify:
-    needs: [test, release]
+    needs: [test, release, web_assets]
     if: >-
       always() && !cancelled() && github.repository == 'du-song/fm1-sizhu' &&
       needs.test.result == 'success' &&
       ((github.event_name == 'release' && needs.release.result == 'success') ||
        ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-        github.ref == 'refs/heads/main'))
+        github.ref == 'refs/heads/main' && needs.web_assets.result == 'success'))
     runs-on: ubuntu-24.04
     permissions: {}
     steps:

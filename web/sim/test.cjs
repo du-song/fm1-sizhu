@@ -2,6 +2,9 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const folder=__dirname+'/../music/library/';
 const wasm=new WebAssembly.Module(fs.readFileSync(__dirname+'/fm1.wasm'));
+for(const name of ['track','home','page','play','rec','octave','load']){
+  assert(WebAssembly.Module.exports(wasm).some(e=>e.kind==='function'&&e.name==='panel_'+name),name)
+}
 const manifest=require(folder+'manifest.json');
 // The approved erhu score starts with a 900 ms rest, five short notes
 // and a sustained A3. Measure the actual pitches between bow changes.
