@@ -6,9 +6,9 @@ const brush=data('../../../src/assets/fonts/MaShanZheng-Regular.ttf','font/ttf')
 const latin=data('../../../src/assets/fonts/InterTight[wght].ttf','font/ttf')
 const favicon=data('../../media/favicon.svg','image/svg+xml')
 const items=[
- ['home','丝竹','SiZhu','中国传统乐器 · 声音合成引擎','Chinese instruments & sound synthesis','1985.366','#f6f2e7',''],
- ['score','编曲','SiZhu','丝竹乐谱','Four-track score editor','2023.161','#e8f1e9','/s'],
- ['listen','流觞','LiuShang','即兴合奏','Improvised ensemble','1968.213','#f7ecd8','/l']
+ ['home','丝竹','SiZhu','中国传统乐器 · 声音合成引擎','Chinese instruments & sound synthesis','1985.366','#f6f2e7'],
+ ['score','编曲','SiZhu','丝竹乐谱','Four-track score editor','2023.161','#e8f1e9'],
+ ['listen','流觞','LiuShang','即兴合奏','Improvised ensemble','1968.213','#f7ecd8']
 ]
 function decoration(key){
  let svg=''
@@ -31,7 +31,7 @@ function decoration(key){
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-sync','--disable-background-networking','--mute-audio']})
  try{
  const page=await browser.newPage({viewport:{width:1200,height:630},offline:true})
- for (const [key,title,name,zh,en,picture,paper,route] of items){
+ for (const [key,title,name,zh,en,picture,paper] of items){
  // The first character has taller ink and denser strokes than 曲.
  const heading=key==='score'?'<b class="bian">编</b>曲':title
  const art=data('../../media/scrolls/'+picture+'.webp')
@@ -45,7 +45,7 @@ function decoration(key){
  aside{display:flex;align-items:center;gap:16px;font:500 32px Tight;letter-spacing:.025em}
  aside img{height:58px;width:58px}
  h2{font-size:39px;margin:0 0 12px;letter-spacing:.045em;font-weight:600}p{font:500 31px Tight;color:#48655b;margin:0 0 47px}
- </style><div class="picture"></div><main><aside><img alt="" src="${favicon}">sizhu.org${route}</aside><h1>${heading}<span>${name}</span></h1><h2>${zh}</h2><p>${en}</p>${decoration(key)}</main>`)
+ </style><div class="picture"></div><main><aside><img alt="" src="${favicon}">sizhu.org</aside><h1>${heading}<span>${name}</span></h1><h2>${zh}</h2><p>${en}</p>${decoration(key)}</main>`)
  await page.evaluate(async()=>{
    await document.fonts.ready
    if(!document.fonts.check("160px Brush")||!document.fonts.check("500 32px Tight"))throw Error('Brand fonts unavailable')
