@@ -53,7 +53,7 @@ python3 tools/sizhu_index.py ../web/music/library/001.szp1.fun
 | [szp1.py](../src/tools/szp1.py) | 校验 SZP1 工程、自动化与参数锁，压缩与还原 FM6 |
 | [sizhu_index.py](../src/tools/sizhu_index.py) | 单工程检查和生成头文件的命令行入口 |
 | [sizhu_catalog.py](../src/tools/sizhu_catalog.py) | 生成演奏手册表格 |
-| [乐器索引](../web/catalog/render.py) · [网页模板](../web/catalog/index.html.in) | 构建网站时从当前乐器表生成 /catalog/ |
+| [乐器索引](https://sizhu.org/catalog/) | 构建网站时从当前乐器表生成 /catalog/ |
 | [sizhu_project.h](../src/firmware/src/sizhu_project.h) | 固件的本地槽位与永久 ID 转换、版本检查和位打包 |
 | [project.c](../src/firmware/src/project.c) · [editor_backup.c](../src/firmware/src/editor_backup.c) | 工程保存、载入、原始字节保留和覆盖保护 |
 

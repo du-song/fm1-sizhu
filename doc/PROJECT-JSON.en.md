@@ -186,4 +186,4 @@ Each entry in `samples` holds `slot` (1–3, unique), `name` (up to eight printa
 3. For each track, read the instrument events in step sequence, and then the technique events of the same step.
 4. The choice sequences and ranges of version 1 are in [controls.js](../web/controls.js). If new firmware changes the knob sequence, a range or a technique, move the values by their IDs. Tell the user about a version, instrument or technique that the reader does not know. A separate reader can read old files. It is not necessary to keep the old binary layout.
 
-[Web codec](../web/project.js) · [Browser test](../web/test.cjs) · [SZP1 byte layout, in Chinese](SZP1.md)
+[Web codec](../web/project.js) · [Simulator test](../web/sim/studio.cjs) · [SZP1 byte layout, in Chinese](SZP1.md)

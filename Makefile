@@ -1,6 +1,6 @@
 # Build locally. No target connects to a device or publishes files.
-.PHONY: all firmware docs headers simulator music installer pages test browser verify-music test-simulator
-all: installer
+.PHONY: all firmware docs headers simulator music test verify-music test-simulator
+all: simulator
 
 .PHONY: check-engine
 check-engine:
@@ -27,15 +27,8 @@ music: simulator
 	sh web/music/compile.sh
 	python3 web/music/render.py --verify
 
-installer: simulator docs
-
-# Use the same simulator for previews and live playback.
-installer pages: music
-	python3 web/build.py
-
 # Run the checks after a build. Keep time-intensive browser tests separate.
 test: test-simulator
-	python3 web/test_releases.py
 	python3 src/tests/sizhu_identity_test.py
 	python3 src/tests/sizhu_engine_test.py
 	sh src/tests/sizhu.sh
@@ -48,9 +41,6 @@ test-simulator:
 	node web/sim/studio.cjs
 	node web/sim/compare.cjs
 	node web/score.cjs
-
-browser:
-	node web/test.cjs
 
 verify-music: music
 

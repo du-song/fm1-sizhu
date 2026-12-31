@@ -64,4 +64,4 @@ SAMPLE 和 GRAIN 的 `engine1` 可选钢琴 0、长笛 2、萨克斯 3、USR1 �
 3. 逐轨按步号解析换乐器事件，再解析同一步的技法。事件可指定 `instrumentId`，或指定 `techniqueId` 和 `value`，或指定 `parameter` 和 `value`。自动化持续到下一次修改或本轮结束。锁仅在当步通过概率和条件时生效，下一步回到此前自动化值或轨道默认值。关闭轨道事件保留全部编程数据。
 4. v1 的枚举顺序、参数范围以 [controls.js](../web/controls.js) 为准。若新固件重排旋钮、改变值域或合并技法，按原 ID 显式迁移。无法识别的版本、乐器或技法应提示用户。旧文件可由独立读取器处理，无需恢复旧二进制结构。
 
-[网页编解码器](../web/project.js) · [浏览器测试](../web/test.cjs)
+[网页编解码器](../web/project.js) · [模拟器测试](../web/sim/studio.cjs)

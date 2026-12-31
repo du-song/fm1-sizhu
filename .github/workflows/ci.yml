@@ -3,6 +3,8 @@ name: Compile and test
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   pull_request:
   workflow_dispatch:
 
@@ -10,12 +12,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
     name: FM-1 firmware, simulator and host tests
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -46,3 +49,74 @@ jobs:
           make firmware
       - name: Run simulator, firmware, storage and USB tests
         run: make test
+      - name: Stage verified firmware and simulator
+        if: github.event_name != 'pull_request'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir publish
+          tag="$(python web/target.py --build)"
+          if [[ -n "$TAG" && "$TAG" != "$tag" ]]; then echo "::error::Release does not match $tag"; exit 1; fi
+          image="$(cd web && python -c 'from target import image, target; print(image(target))')"
+          cp "$image" publish/
+          cp web/sim/fm1.wasm simulator.wasm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name != 'pull_request'
+        with:
+          name: tested-firmware
+          path: |
+            publish/
+            simulator.wasm
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  release:
+    needs: test
+    if: github.event_name == 'release' && github.repository == 'du-song/fm1-sizhu'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: tested-firmware
+      - name: Add only missing release files and reject mismatched replacements
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          [[ "$TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID")"
+          jq -e --arg tag "$TAG" '.tag_name==$tag and (.draft or .prerelease | not)' <<< "$release" >/dev/null
+          cd publish
+          for file in *; do
+            [[ "$file" =~ ^(sizhu-sz[0-9]{4}|liushang-ls[0-9]{2,4})\.fwsc$ || "$file" == Liushang-Install.html ]]
+            existing="$(jq -r --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")"
+            if [[ -z "$existing" ]]; then
+              gh release upload "$TAG" "$file" --repo "$GITHUB_REPOSITORY"
+            elif [[ "$existing" != "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]; then
+              echo "::error::Existing $file differs from this build"
+              exit 1
+            fi
+          done
+
+  notify:
+    needs: [test, release]
+    if: >-
+      always() && !cancelled() && github.repository == 'du-song/fm1-sizhu' &&
+      needs.test.result == 'success' &&
+      ((github.event_name == 'release' && needs.release.result == 'success') ||
+       ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+        github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Request a fresh build in sizhu-web
+        env:
+          GH_TOKEN: ${{ secrets.SIZHU_WEB_DISPATCH_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN"
+          gh api --method POST repos/du-song/sizhu-web/actions/workflows/pages.yml/dispatches -f ref=main

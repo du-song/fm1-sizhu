@@ -97,7 +97,7 @@ SiZhu uses [its own project format, SZP1](doc/SZP1.md). It cannot load stock FM-
 git clone --recurse-submodules https://github.com/du-song/fm1-sizhu.git
 ```
 
-[构建固件 Build the firmware](src/BUILDING.md) · [网站与模拟器 Website and simulator](web/README.md) · [乐器与技法编号 Instrument and technique IDs](doc/INSTRUMENT-IDS.md) · [上游版本 Upstream revisions](src/UPSTREAM.lock)
+[构建固件 Build the firmware](src/BUILDING.md) · [模拟器与网站集成 Simulator and website integration](web/README.md) · [乐器与技法编号 Instrument and technique IDs](doc/INSTRUMENT-IDS.md) · [上游版本 Upstream revisions](src/UPSTREAM.lock)
 
 ## 许可与披露 Licensing and disclosures
 

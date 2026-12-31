@@ -1,95 +1,8 @@
-# SiZhu project website
+# SiZhu simulator and website integration
 
-[SiZhu](https://sizhu.org/) is a site for the M-VAVE FM-1 in English, Simplified Chinese and Traditional Chinese. Switch between **EN**, **简** and **繁** in the header. Until you choose, the site uses the first of your browser languages that it supports. Taiwan, Hong Kong and Macau locales get Traditional Chinese with Taiwan wording. The browser stores your language choice and any sounds you explicitly save in its preset library. Moving between sections keeps the current MIDI connection, imported projects and search filters in memory. Audio previews, WebAssembly and firmware load on demand.
+The website and Cloudflare Pages workflow live in [du-song/sizhu-web](https://github.com/du-song/sizhu-web). The firmware owns the simulation interface, synthesis probes, instrument registry adapters, score codec and test projects. The [SiZhu engine](https://github.com/du-song/sizhu) revision is pinned at src/sizhu-engine.
 
-| Section | What you can do |
-|---|---|
-| [Overview](https://sizhu.org/) | Listen to an ensemble, try either firmware, browse 54 sounds and learn how the engine works. |
-| [Firmware](https://sizhu.org/firmware/) | Connect, back up and install firmware over Web MIDI in desktop Chrome or Edge. |
-| [Instruments](https://sizhu.org/instruments/) | Browse all 54 instrument sounds, look up K1–K4 controls, listen to examples and see the [eight soundscapes](https://sizhu.org/instruments/#scenes). |
-| [Studio](https://sizhu.org/studio/) | Edit a sketch, listen once or on repeat, and save your version. Each source sketch links to a reference score. |
-| [Guide](https://sizhu.org/guide/) | Learn the keyboard layouts, performance controls and backup procedure. |
-| [How a synthesizer works](https://sizhu.org/sound/) · [合成器原理说明](https://sizhu.org/zh-hans/sound/) | This interactive tutorial follows a note from the keyboard to the speaker. Compare guzheng, erhu, dizi and piano. Mix partials, detune piano strings and adjust envelopes and filters. |
-
-The [full catalog](https://sizhu.org/catalog/) also includes historical instruments, K4 variants and unmapped IDs. Open it from **Instruments**. The site build generates `web/build/pages/catalog/index.html` from the [template](catalog/index.html.in) and [registry](../src/registry/).
-
-## Addresses
-
-The [shared website](experience/README.md) provides the current home, Compose and Listen pages. Existing addresses for the connected editor, installer, catalog and guides remain available.
-
-| Address | Page |
-|---|---|
-| `/` | SiZhu and LiuShang, player, instruments, interactive tutorials and credits |
-| `/s` | Four-track editor. A score in the URL fragment opens the compact player. |
-| `/l` | LiuShang performance. A take in the URL fragment opens the compact player. |
-| `/firmware/` | Install firmware, back up, device slots |
-| `/instruments/` | The instrument list. `#strings`, `#bowed`, `#winds`, `#percussion` and `#scenes` select a family. |
-| `/instruments/<name>/` | One instrument, for example `/instruments/erhu/`. The name comes from the English name in the [registry](../src/registry/instruments.csv). |
-| `/studio/` | Studio. `#instrument=<ID>` shows the sketches for one instrument. `#score=…` opens a [score](../doc/SCORE-FORMAT.md). |
-| `/guide/` | Playing guide |
-| `/sound/` | Interactive sound guide, also available at `/zh-hans/sound/` and `/zh-hant/sound/` |
-
-Each address also exists below `/zh-hans/` and `/zh-hant/`. The address gives the language. The first visit to an address without a language part changes to the saved language of the visitor, or to the browser language. Links from the earlier one-page site, such as `/#projects` and `/#instruments/strings`, go to the new addresses. A score link in the form `/#score=…` continues to open in Studio.
-
-[`views.js`](views.js) holds the text and the markup of the page parts. The browser uses it, and the build runs it in Node through [`pages.cjs`](pages.cjs). [`pages.py`](pages.py) puts the result into the template [`page.html`](page.html), one file for each address and language: the title and description, the heading, the visible text, the links between the language versions, and `schema.org` data. Sections that a page does not show are in `<template>` elements, so the file of a page contains only the text of that page. When the script starts, it finds the text that it would write itself. A link to another page changes the address without a new load, so a connected FM-1, the drafts and the imports stay.
-
-The build also writes `sitemap.xml`, `robots.txt` and `404.html`. It stops when a page file does not have exactly one `<h1>`, when two pages of one language have the same title or description, when a link in a page has no file, when the text of a page has no link to `/llms.txt`, or when the sitemap and the pages do not agree. To add a section, add it to `viewPaths` and `viewText` in `views.js`.
-
-The [catalog](catalog/index.html.in) and [sound guide](sound/) share the site's navigation, credits and footer through [readers.py](readers.py). The catalog keeps its search when changing languages. The sound guide uses a separate page per language and preserves chapter links. Its WebAssembly engine loads only on those pages. `make simulator` builds the module from the firmware with [compile.py](sound/compile.py). The guide's Traditional Chinese vocabulary lives in [traditional.tsv](sound/traditional.tsv).
-
-## Traditional Chinese
-
-Traditional Chinese text uses Taiwan characters and wording, for example 韌體, 專案, 取樣, 儲存 and 「」 quotation marks. Page text carries its own Traditional version: `local(en, zh, hant)` in scripts and `data-zh-hant` in HTML. Names from site data stay Simplified in the source. [hant.tsv](hant.tsv) maps each run of Han characters in instrument names, techniques, controls, catalog labels and project titles to its reviewed Traditional form. The build stops when a name has no entry. The FM-1 display and the simulator screen show Simplified Chinese, as does the brush-style 丝竹 wordmark.
-
-## User samples
-
-On **Studio** and **Firmware**, connect a supported SiZhu device and use the upload arrows under **Your FM-1 → User samples**. See [Upload a sample from your computer](../doc/USAGE.md#upload-a-sample-from-your-computer) for trimming, preview and slot replacement.
-
-[`samples.js`](samples.js) decodes audio locally, encodes one full-keyboard zone and uses the same USB MIDI connection as the project tools. It checks the slot against the backup manifest before starting, writes the header last and compares the stored header and audio with the upload. The browser tests use simulated MIDI ports and a reference clip encoded with [`sampleio.py`](../src/tools/sampleio.py).
-
-## Edit and listen
-
-The [project list](music/SiZhu-Projects.md) contains the starting sketches listed in [published.json](music/published.json). Search by title, instrument, permanent ID, playing technique or FM-1 display name. Try `ID 33`, `bow pressure` or `摇指`.
-
-Click **New** for a blank four-track draft, choose a sketch or import a project, score or [MIDI file](#midi-import). Select a cell to change its pitch or velocity, add a note, or choose a rest or tie. For a chord, choose the voice first. Change the selected track’s instrument, mute it or adjust the project tempo. Switching instruments keeps the existing automation, so a gesture may sound different on the new instrument.
-
-Choose **Engine** for each track. SiZhu uses the instrument registry. The other 14 engines offer 79 factory sounds, including ANALOG, FM6, DRUM, SAMPLE, GRAIN, SLICE and ADPCM. Changing engines keeps the notes, timing, mixer and shared parameter events. It removes events specific to the previous engine, including instrument switches. **Undo** restores them. **Redo** reapplies the change. Loading a preset within one engine keeps all events.
-
-Expand **Sound, FX & more** for detailed editing. Dots mark steps with programmed events. On **Techniques**, adjust the four instrument-specific controls and three body controls. Choose **Track defaults** for the starting sound. On a step, changing a slider creates a lock. **From here** carries a value through subsequent steps until the next change or loop. **Inherit** removes that event. Instrument changes update the technique names for that step. All tracks share 128 events.
-
-**Sound** shows the active engine’s controls. **FM6** edits the embedded patch and six operators. **FX** groups the track insert, distortion and sends. Choose **Track defaults** to set the shared chorus, delay and reverb or **Step** to automate track effects.
-
-**Step** can copy, paste or clear a step with its events. Cross-engine paste skips incompatible events. Tap pads on the DRUM grid to cycle through hit, accent and off. The same tab edits chord membership, nudge, ratchets, chance, loop conditions, accents, slides and drum lanes. **Track** groups timing, pitch, mix, envelopes, effects and modulation. **Project** includes the device name, temperament, tonic, MIDI routing and song sections. MIDI routing and chains take effect on the FM-1. Changes to length or division restart preview. Shortening a track keeps the hidden steps.
-
-**Presets** offers factory and browser banks for all engines. **Factory** restores the default settings for a sound. Each of SiZhu’s 54 instrument sounds has a factory preset. **Browser** saves your settings as named presets on this site. You can favorite, overwrite or delete them. On SiZhu tracks, **FM-1** reads 32 user slots on a compatible device. You can apply, save, favorite or erase SiZhu presets.Other engines are read-only. Saving to the FM-1 includes a simplified 16-step phrase and stops playback. Erasing also stops playback. The editor checks the slot again before writing and reads it back afterward.
-
-Applying a sound keeps your notes, timing, arpeggiator, scale, slicer, chord settings, level, pan, mute and recorded events. Parameter locks can still override the new defaults. Factory values, retained parameters, event choices and displayed units come from the same firmware build as the simulator. The number next to a slider is the stored value. The adjacent label shows its panel value, including tempo divisions and effect-specific units.
-
-**Play** runs the virtual FM-1 once. Turn **Loop** on or off during playback without restarting. Edits take effect as the sequencer reaches each step. **This page only** limits playback to the visible steps when the four tracks have matching lengths and divisions. It works with or without **Loop**. An opening tie can be silent when the preceding note falls outside the page. **Hear original** switches to the source. Changes to the engine, sample bank or pattern timing restart playback.
-
-Click the waveform icon next to **Download** to open the visualizer. You can switch scenes or close the panel while the music plays. The paintings follow the pitch and strength of individual notes, including simultaneous notes on different tracks. The Studio mix shapes the movement between attacks. No microphone is needed. The preview and the downloaded video both carry the 丝竹 SIZHU wordmark.
-
-| Scene | What to watch |
-|---|---|
-| Moonrise | A lamp-lit skiff trails a broken wake across the river. Bass lifts the moon above Mi Youren’s hills and high notes lift the birds. |
-| Wu Gorge | Low notes send a swell from bow to stern. Strong attacks throw spray where the boat meets the rapids. |
-| Ink Shoal | Two painted fish and a smaller red companion quicken with each pluck. Watch a turn travel from head to tail. |
-| Snow Bamboo | The melody steers the snowfall, and stronger accents send gusts across the grove. Pale stems sway behind the darker branches as they shake snow from their leaves. |
-| Plum Blossom | A breeze follows the melody through Wang Shishen’s plum tree. Accents bend the flowering twigs and lift loose petals, which turn and drift as the wind changes. |
-| Seven Strings | Pitch chooses which silk strings vibrate on the guqin. The thirteen inlays mark the harmonics. |
-| Cursive | The music sets the pace of the brush along paths traced from Zhu Yunming’s scroll. Accents deepen the fresh ink. The paper eases right as each column ends, and silence holds the brush still. |
-| Waveform | The gold line shows 25 milliseconds of the mix with automatic vertical scaling. Delayed samples fan out behind it in fine threads that spread on each attack. The RMS reading gives the level in dBFS. |
-| Spectrum | The red line shows the live spectrum from 55 Hz to 16 kHz. Earlier measurements form ridges against a scrolling spectrogram. The peak label gives the strongest frequency and its nearest note, which can be an overtone. |
-
-Use **Download** next to **Play** to export one pass of the draft, even if **Loop** is on. **This page only** limits the export to the selected page. MIDI (.mid) carries sequenced notes, velocities and tempo. Stereo audio (M4A/AAC) includes instruments, attached samples and effects. For a 720p video with sound (MP4), choose a visualizer. Keep the tab visible while audio or video records in real time. Browsers without the corresponding encoder can use WebM when supported. All three formats are generated locally.
-
-Each source has a separate draft in memory until you reload or close the page. **Save JSON** downloads the whole draft, including steps outside the loop. Reimport it to continue editing. **Install on FM-1** sends the draft through the usual slot selection and backup process. In the list below the editor, preview, download, simulator and installation actions use the original files.
-
-In **Samples**, attach a WAV or M4A file or read a sample from a connected FM-1. Choose **Use on T1** (or the corresponding track) to assign the slot to SAMPLE, GRAIN or SLICE. The three USR slots are shared within a draft. An empty slot plays a sine tone. **Save JSON** includes all attached audio. Installing the project writes its slot references only. Use **Upload to FM-1** separately for each clip. Replacing a device sample affects every project that uses it.
-
-Preview uses the internal clock and preserves the saved clock source. End live sync to change engines, load Felucca presets, edit embedded FM6 patches, attach audio or change temperament.
-
-Studio checks the instrument names and order reported by the connected FM-1. Live sync offers only sounds on that device. For example, SZ51 supports the first 52 SiZhu instrument sounds. You can preview Kouxian and Khoomei in the browser, but sending them to the FM-1 requires firmware with those sounds. Studio checks track defaults and step changes before writing a project.
+Run `make music` and `make test-simulator` from the repository root to test the firmware and project library. After main or a stable release passes CI, Actions requests a new site build. Only that notification uses the repository secret `SIZHU_WEB_DISPATCH_TOKEN`, scoped to Actions write on sizhu-web. The separate website job rebuilds both simulators and refreshes the installer catalogue. The website owns its production credentials.
 
 ## MIDI import
 
@@ -99,7 +12,7 @@ To play a MIDI file directly from a USB drive on the FM-1, see [USB DISK playbac
 
 A project holds 64 steps, so one file becomes a maximum of four projects in sequence, one for each FM-1 slot. A project holds complete bars when the bar fits the step grid. The importer uses the first tempo and the first time signature. It halves or doubles a tempo that is out of the range 40 to 240 BPM. **Auto** selects the longest step (1/4, 1/8, 8T, 1/16, 16T or 1/32) that fits 90% of the note starts.
 
-The [importer](midi.js) selects one of SiZhu’s 54 instrument sounds for each track and loads its factory preset. It applies these rules in sequence.
+The [MIDI importer](https://sizhu.org/studio/) selects one of SiZhu’s 54 instrument sounds for each track and loads its factory preset. It applies these rules in sequence.
 
 1. A Chinese instrument name in the track name selects that model. The name can be in Chinese, English or pinyin, for example `二胡`, `Erhu` or `Qu Di`. Names in UTF-8, GBK and Big5 are read. 曲笛, 梆笛, 中阮 and 大阮 also set K4.
 2. The General MIDI program selects a model or a family. Close relatives map directly: koto to guzheng, shamisen and banjo to sanxian, shanai to suona, dulcimer and piano to yangqin, harp to konghou, pan flute to paixiao, shakuhachi to dongxiao, ocarina to xun. A track without a program uses a Western name in its track name, for example `Violin` or `Bass`.
@@ -225,101 +138,6 @@ The installer shows these controls when a recognized firmware reports the INFO t
 - **Back up device** downloads a complete archive. Restore in the [Felucca editor](https://hugelton.github.io/Felucca/webapp/editor/) with compatible firmware.
 - **Restore stock firmware** on the Firmware page puts the M-VAVE firmware back. Download the official `FM-1.fwsc` file from the [M-VAVE download page](https://www.m-vave.com/download) (PC Firmware) and select it with **Choose official file**. The site does not supply this file. It accepts only the unmodified V15 and V16 files, which it identifies by size and SHA-256. Only V15 was tested with SiZhu on a device. If the FM-1 runs SiZhu, the installer saves a complete backup first. Stock firmware cannot open SiZhu projects, and the site cannot back up a device that runs it. If the procedure stops, reconnect, select the same official file and click **Restore stock firmware** again. Do not use **Review recovery** for this, because that button continues with the SiZhu package.
 
-## Build the site
-
-Run commands from the repository root. Install Pandoc, OpenCC with s2twp.json, Python 3.12, Pillow with libraqm support, Zig 0.13.0, Node.js, a C compiler (`cc`) and FFmpeg with libmp3lame. The site uses published firmware, so you can build it without the JieLi toolchain or SDK.
-
-```sh
-python3 -m pip install -r src/requirements.txt
-make simulator pages
-```
-
-Set `ZIG` to the Zig executable if it is not on your path. The build runs Node.js to write the text of each page. The build writes the project site, instrument catalog, simulator, projects and previews to `web/build/pages/` and packages them as `web/build/fm1-sizhu-pages.zip`.
-
-| Command | Purpose |
-|---|---|
-| `make simulator` | Compile the 44.1 kHz WebAssembly simulator to `web/sim/fm1.wasm`. |
-| `make pages` | Build the simulator, render the music library, verify the firmware downloads and package the site. |
-| `make music` or `make verify-music` | Build the simulator, render the [published projects](music/published.json) and MP3 previews and check project hashes against the [manifest](music/library/manifest.json). |
-| `make docs` | Refresh the [project index](music/SiZhu-Projects.md) and the [playing guide](../doc/USAGE.md) control table. |
-| `make test-simulator` | Use Node.js to check playback, instrument IDs and technique changes for every generated project. |
-| `make browser` | Test a running site with Playwright, Chromium and simulated MIDI ports. See [browser tests](#browser-tests). |
-
-Git tracks the scores and manifest. The generated `.szp1.fun` and `.mp3` files in `web/music/library/` are published under `/music/`. The build synthesizes previews locally without downloading source recordings. Working recordings, analysis caches, historical builds and device data are excluded from the repository.
-
-## GitHub Releases
-
-The [site builder](releases.py) queries the [GitHub Releases API](https://api.github.com/repos/du-song/fm1-sizhu/releases) and bundles stable SiZhu firmware in descending version order. The installer requires the protected slot replacement command introduced in SZ45. It skips earlier firmware, drafts, prereleases and unrelated assets. For a new release, upload the matching package (for example, `sizhu-sz0053.fwsc` for `sizhu-0053`) before publishing. Older `szNNNN` tags remain supported. When both tags exist for a version, their firmware checksums must match and the installer shows a single entry.
-
-The highest numbered stable release with a matching package is selected by default. The build checks each package against GitHub’s SHA-256 digest, the expected size and the FM-1 product ID for that tag. It fails if verification fails or no releases qualify. The browser checks the selected package again before installation.
-
-On the published site, choose **Latest main build** under **Firmware version** to try the experimental firmware compiled from the same commit as the site. The FM-1 displays the source engine version, which can match a stable release. Use the commit shown in the installer and the SHA-256 under **Package details** to identify the build. Save the download before installing so you have the exact package if you need to resume an interrupted update.
-
-The simulator and previews use the engine recorded in the [music manifest](music/library/manifest.json). Publishing firmware updates the installer without relabeling those assets. To regenerate the library for a new engine, set `SIZHU_RELEASE` to its four-digit GitHub tag before following the rendering steps below. To test [locally built firmware](../src/BUILDING.md#build), run `make simulator music` followed by `python3 web/build.py --local-firmware`. This bundles only the local target and skips GitHub discovery. To test a different firmware build while retaining the simulator and music library, pass its tag after `--local-firmware`.
-
-Choose a version and click **Download** to save its `.fwsc` file without connecting a device. **Install** uses the site’s verified copy by default. For a separate download from GitHub Releases, open **Package details**. **Choose local file** verifies the file’s size, SHA-256 and FM-1 model against the selected version. Switching versions or choosing **Use website firmware** clears the file selection.
-
-## Cloudflare Pages
-
-The [website builder](experience/README.md) generates separate HTML and social metadata for the home page, [shared scores](https://sizhu.org/s) and [LiuShang performances](https://sizhu.org/l). Playback settings stay in the browser. Fragments carry only the score or performance. English, Simplified Chinese and Traditional Chinese share the same audio engines.
-
-Pushing to `main` or publishing a stable release runs [the site build workflow](../.github/workflows/pages.yml). Release builds check out the current website on `main`. The workflow verifies the JieLi toolchain and SDK downloads, compiles the development firmware and checks the package against the linked app and loader. It builds the simulator, renders the published projects and previews, verifies the project hashes and firmware downloads, and checks playback and technique changes. Each successful build saves `web/build/pages/` as a ZIP for 14 days. Open the [workflow run](https://github.com/du-song/fm1-sizhu/actions/workflows/pages.yml) and select **Artifacts → fm1-sizhu-pages** to download it.
-
-To include the development option locally, use a clean checkout of `main` with the [firmware prerequisites](../src/BUILDING.md#prerequisites). Run `make firmware`, `make music` and `python3 web/build.py --main-commit "$(git rev-parse HEAD)"` in that checkout. The ordinary `make pages` build still requires only the web tools and bundles stable releases.
-
-After the checks pass, a separate job deploys the same artifact to [Cloudflare Pages](https://fm1-sizhu.pages.dev/) for [sizhu.org](https://sizhu.org/). It skips publication if `main` has advanced. The ZIP stays available if deployment fails. To rebuild and publish manually, select **Run workflow** on `main`.
-
-Set the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository secret `CLOUDFLARE_API_TOKEN` in GitHub Actions. Use **Cloudflare Pages → Edit** on the hosting account. On first binding of `sizhu.org`, the workflow can also add a proxied apex CNAME when the token already has zone read and DNS edit access for that zone. It checks the project, the zone owner and existing routing records first. With a Pages-only token, verify the apex DNS record separately. Later deployments leave DNS untouched. Only the deploy step receives these credentials. Missing credentials fail the deployment job.
-
-Each page names its address on `sizhu.org` as the canonical address. The `_headers` file adds `X-Robots-Tag: noindex` to responses from the `pages.dev` addresses, so only the project domain is listed.
-
-### Manual deployment
-
-[Build the site](#build-the-site) before deploying. The site loads MP3s, WebAssembly and firmware on demand from its own origin. Device communication and backups stay in the browser.
-
-For a dashboard deployment, open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), create a Pages project with Direct Upload and upload the ZIP. For an existing project, choose **Create a new deployment**. Upload only the generated site.
-
-For manual upload to a Direct Upload project, run these commands from the repository root with a prepared simulator. Substitute your project name and production branch as needed. Skip login when already authenticated.
-
-```sh
-npx wrangler@4 login --scopes account:read user:read pages:write
-make pages
-npx wrangler@4 pages deploy web/build/pages --project-name sizhu --branch main
-```
-
-The generated files and Wrangler state are ignored by Git. See the [Direct Upload guide](https://developers.cloudflare.com/pages/get-started/direct-upload/).
-
-## Browser tests
-
-Install Playwright and Chromium. Set `CHROME_BIN` to use a specific Chromium executable. The default test uses the highest numbered package from the generated site. Use `TEST_GITHUB_DOWNLOADS=1 make browser` to download the published package instead. The test of the return to stock firmware always checks that incorrect files are refused. Set `SIZHU_STOCK_FWSC` to the path of the official `FM-1.fwsc` file to run the complete simulated procedure. Do not add that file to the repository.
-
-After [building the site](#build-the-site), run these commands in separate terminals from the repository root.
-
-```sh
-npx wrangler@4 pages dev web/build/pages --ip 127.0.0.1 --port 8796
-```
-
-```sh
-INSTALLER_URL=http://127.0.0.1:8796 make browser
-```
-
-To check production, set `INSTALLER_URL` to the deployed HTTPS URL. Simulated MIDI ports exercise transfers, cancellation, failed writes, backups and firmware updates. Hardware timing and flash behavior require a physical device.
-
-## Format and verification
-
-The [SZP1 specification](../doc/SZP1.md) defines the direct-ID layout. Each library entry points to `NNN.szp1.fun` and its SHA-256 digest in `szp1Sha`. The [registry](../src/registry/instruments.csv) resolves names to permanent 16-bit IDs. Each track saves the playing and browse IDs. Dizi uses ID 97 and ruan uses ID 16. Their K4 endpoints select the instrument variant. The simulator imports the reviewed project files directly. The score compiler verifies a byte-for-byte import and repack of *Bengawan Solo*.
-
-After editing the scores, run the following commands from the repository root to update the manifest and project index. Review both changes before committing.
-
-```sh
-make simulator
-sh web/music/compile.sh
-python3 web/music/render.py
-python3 web/music/index.py
-```
-
-With the library and simulator already built, `python3 web/build.py` repackages the site. Run `make test-simulator` to check each project and compare the audio with and without its programmed K1–K4 gestures.
-
 ## Licensing and credits
 
 Six Studio scenes use [open access](https://www.clevelandart.org/open-access) images from the Cleveland Museum of Art (CC0). The site loads the local copies when you select a scene. The canvas separates and animates the ink, paper and color. Original works and detail numbers follow.
@@ -334,6 +152,6 @@ Six Studio scenes use [open access](https://www.clevelandart.org/open-access) im
 | Cursive | Zhu Yunming, [Retreat on an Autumn Day, in Cursive Script](https://www.clevelandart.org/art/2025.192), 1523 | Gift of the Gracious Pine Studio Collection, 2025.192, details 9–11 |
 
 
-Independent SiZhu code, including the [site builder](build.py) and [music arrangement tools](music/render.py), defaults to [AGPLv3](../LICENSE). Felucca by Leo Kuroshita, Hügelton Instruments, and its derivatives remain under [GPLv3](../src/LICENSE). Keep the license specified in each file’s SPDX header. See the [vendored libraries](vendor/), [emulator sources](../src/web/emu/) and [upstream licensing notes](../src/LICENSING.md).
+Independent SiZhu code, including the [site builder](https://github.com/du-song/sizhu-web) and [music arrangement tools](music/render.py), defaults to [AGPLv3](../LICENSE). Felucca by Leo Kuroshita, Hügelton Instruments, and its derivatives remain under [GPLv3](../src/LICENSE). Keep the license specified in each file’s SPDX header. See the [vendored libraries](https://github.com/du-song/sizhu-web/tree/main/web/vendor), [emulator sources](../src/web/emu/) and [upstream licensing notes](../src/LICENSING.md).
 
 Three archived transcriptions use [CCOM-HuQin](https://zenodo.org/records/11387046) recordings. The Horse Racing opening uses the dataset’s onset annotations.
