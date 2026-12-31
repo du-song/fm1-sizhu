@@ -76,7 +76,7 @@ function watchTranslations(tree){
 }
 function startLocales(){
  const books=$('books'),originalBooks=books.innerHTML,originalPrompt=$('aiPrompt').value
- const prompt='Transcribe the attached numbered or staff notation into a playable SiZhu score. Follow the format and instrument IDs at https://sizhu.org/llms.txt and preserve the key, meter, tempo and parts. Please ask me about anything unclear. Use up to four tracks and 64 steps per track. Split longer scores at phrase boundaries, check the duration of each part, then give me a clickable link starting with https://sizhu.org/s# for each section in order.'
+ const prompt='Transcribe this score following https://sizhu.org/llms.txt and give me clickable playback links. Ask me first if anything is unclear.'
  function apply(first){
   document.documentElement.lang=siteLocale
   const entry=/\/s(?:\.html)?$/.test(location.pathname)?1:/\/(?:l|Liushang)(?:\.html)?$/.test(location.pathname)?2:0

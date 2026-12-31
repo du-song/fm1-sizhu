@@ -181,12 +181,24 @@ def render(site,asset,urls,catalog,main,data):
         asset(name,raw,'jpg')
         themes[code]=dict(cn=cn,en=translations_en[cn],tw=language_data.get(cn,cn),image=origin+urls[name])
     assert len({t['image'].split('-')[-1] for t in themes.values()})==len(themes)
-    site['_worker.js']=read('theme-worker.js').replace('/*@@themes@@*/{}',inline(themes)).encode()
-    site['_routes.json']=inline(dict(version=1,include=['/l','/en/l','/zh-hans/l','/zh-hant/l'],exclude=[])).encode()
+    import score_fonts
+    labels=json.loads(read('cards/score-labels.json'))
+    assert set(labels)=={'dot'}|{str(model['id']) for model in catalog['models']}
+    asset('scoreplate',(root/'cards/score-template.bin').read_bytes(),'bin')
+    font,coverage=score_fonts.bake(asset,urls)
+    site['media/OFL-LXGWWenKaiTC.txt']=(root/'OFL-LXGWWenKaiTC.txt').read_bytes()
+    cards=dict(labels=labels,plate=urls['scoreplate'],font=font,coverage=coverage)
+    code=read('score-card.js')
+    cards['version']=hashlib.sha256((code+inline(cards)).encode()).hexdigest()[:12]
+    worker=code.replace('/*@@cards@@*/{}',inline(cards))+'\n'+read('theme-worker.js').replace('/*@@themes@@*/{}',inline(themes))
+    site['_worker.js']=worker.encode()
+    paths=[f'/{prefix}{k}' for prefix in ('','en/','zh-hans/','zh-hant/') for k in ('l','s')]
+    site['_routes.json']=inline(dict(version=1,include=paths+['/og/s/*'],exclude=[])).encode()
     for removed in ('下载本版流觞','克利夫兰艺术博物馆','部分曲目和编曲'):
         assert removed not in items['credits']
     assert '<h2>其他</h2><p>项目研发过程中使用了 AI 工具。</p>' in items['credits']
     assert len({hashlib.sha256(site['media/share-'+n[0]+'.jpg']).hexdigest() for n in routes.values()})==3
     for path,raw in authoring.score_documents():site[path]=raw
+    assert b'https://sizhu.org/s?t=TITLE&i=IDS#SCORE' in site['llms.txt']
     assert b'https://sizhu.org/s#' in site['llms.txt']
     print('Unified site: 3 entry points, 3 languages, 3 entry cards, 14 theme cards,',len(editor['songs']),'projects')

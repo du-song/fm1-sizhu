@@ -92,7 +92,13 @@ return {
   },
   preview(text){
     offset=0
-    const song=openScore(text,true),score=[].concat(Score.fromLink(text))[0]
+    const file=Score.fromLink(text),score=[].concat(file)[0]
+    const title=new URLSearchParams(location.search).get('t')?.normalize('NFC').trim()
+    if(score&&typeof score==='object'&&!score.title&&title&&Array.from(title).length<=48&&!/[\u0000-\u001f\u007f]/.test(title)){
+      score.title=title
+    }
+    // The public instrument list is descriptive. Only the score drives playback.
+    const song=openScore(file,true)
     const voices=score.tracks.map((t,i)=>models.find(m=>m.id===song.trackIds[i])?.zh||t.engine||'合成器')
     const name=score.title||score.name||'无题'
     return {title:String(name),meta:[...new Set(voices)].join(' · ')+' · '+song.bpm+' BPM'}

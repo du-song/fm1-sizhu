@@ -51,6 +51,7 @@ def studio(scores):
     imports=cut(code,'function downloadSong(s)','async function installSong(')
     opening=cut(imports,'function openScore(text){',"$('import').onclick")
     shared=patches(opening,'function openScore(text){','function openScore(text,shared=false){')
+    shared=patches(shared,'Score.entries(Score.fromLink(text),','Score.entries(shared?text:Score.fromLink(text),')
     shared=patches(shared,'studio.select(first,true);','studio.select(first,!shared);if(shared){notice();return first;}')
     shared=patches(shared,'}catch(e){notice(errorText(e),true);','}catch(e){if(shared)throw e;notice(errorText(e),true);')
     parts.append(imports.replace(opening,shared).replace('尚未写入设备。','不会写入设备。').replace('已将链接中的乐谱打开为草稿。点击“试听”即可播放，不会写入设备。','已打开乐谱。点「试听」听一遍。'))
@@ -185,6 +186,7 @@ def score_documents():
     """Generate the normal SiZhu reference files with the public score URL."""
     sys.path.insert(0,str(web))
     import llm
+    rules=(base/'score-link.md').read_text().strip()
     for name,data_bytes in llm.site_files().items():
         txt=data_bytes.decode()
         txt=txt.replace('https://sizhu.org/#score=', 'https://sizhu.org/s#')
@@ -194,5 +196,18 @@ def score_documents():
         txt=txt.replace('to click **Play** in Studio. Studio does not start to play without a click.', 'to press **Play**. Playback starts with a tap. Select 进入编曲 to keep listening in Studio.')
         txt=txt.replace('The person opens the link.', 'The link opens a compact player. Select 进入编曲 to open the same draft in Studio.')
         txt=txt.replace('[Open in Studio]','[Listen to the score]').replace('[Open Mo Li Hua in Studio]','[Listen to Mo Li Hua]')
+        txt=txt.replace('Put the fields after `https://sizhu.org/s#` with `&` between them. This link holds the score above.',rules)
+        txt=txt.replace('A link has `https://sizhu.org/s#` followed by the fields with `&` between them. This link holds the score at the top of this page.',
+                        'Use `https://sizhu.org/s?t=TITLE&i=IDS#SCORE` as described in [llms.txt](https://sizhu.org/llms.txt). Before the fragment, `t` is the percent-encoded title and `i` lists the numeric instrument IDs. After `#`, join compact score fields with `&` and use one `t` per track. This example uses the score above.')
+        txt=txt.replace('https://sizhu.org/s#name=MO_LI_HUA&title=Mo_Li_Hua&',
+                        'https://sizhu.org/s?t=Mo%20Li%20Hua&i=2,16#name=MO_LI_HUA&')
+        txt=txt.replace('`name=` and `title=` use `_` for a space, and only letters, digits and `_`.',
+                        'Separate fields with `&`. Optional `name=` is the ASCII device name. Use `_` for a space in that field.')
+        txt=txt.replace('| `title=Mo_Li_Hua` | The title in Studio. Write `_` for a space |\n','')
+        txt=txt.replace('in `name` and `title`.', 'in the device `name` field.')
+        txt=txt.replace('put the complete JSON after `https://sizhu.org/s#`','put the complete JSON after `#` in the same URL')
+        txt=txt.replace('Put the score in the address after `https://sizhu.org/s#`.', 'Use the public title and instrument IDs followed by the score fragment.')
+        if name in ('llms.txt','llms-full.txt'):
+            assert rules in txt and '?t=Mo%20Li%20Hua&i=2,16#' in txt
         assert '#score=' not in txt and '@@instruments@@' not in txt
         yield name,txt.encode()

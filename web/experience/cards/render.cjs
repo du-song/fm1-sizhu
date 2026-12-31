@@ -27,7 +27,12 @@ function decoration(key){
  }
  return '<svg width="440" height="90">'+svg+'</svg>'
 }
-module.exports={brush,latin,favicon,decoration}
+// Keep the same scroll and paper behind both the generic card and shared scores.
+function scoreBackground(){
+ const [,,,,,picture,paper]=items.find(([key])=>key==='score')
+ return {paper,art:data('../../media/scrolls/'+picture+'.webp')}
+}
+module.exports={brush,latin,favicon,decoration,scoreBackground}
 if(require.main===module)(async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-sync','--disable-background-networking','--mute-audio']})
  try{

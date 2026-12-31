@@ -27,7 +27,7 @@
   "让 FM-1 成为即兴合奏的乐伴。从十四个主题里选一首，让几件乐器先奏起来。你弹一句，停一拍，听它怎样应答。遇到喜欢的一版，可以收藏，也可以把二维码分享给朋友。": "turns the FM-1 into an improvising ensemble. Pick one of fourteen themes and let the instruments begin. Play a phrase, pause for a beat and listen for the reply. Save a performance you like or share its QR code.",
   "两个固件都基于": "Both firmware editions are based on the",
   "用 AI 转写乐谱": "Transcribe a score with AI",
-  "把简谱或五线谱和提示词一起发给 AI 助手。打开它生成的链接，就能在「编曲」里试听和修改。": "Send your numbered or staff notation to an AI assistant with the prompt. Follow the link it creates to listen and edit in Compose.",
+  "把乐谱和提示词一起发给 AI 助手。点开返回的链接就能试听，再点「进入编曲」修改。": "Send your sheet music and the prompt to an AI assistant. Open the link to listen, then choose Open in Compose to edit.",
   "复制提示词": "Copy prompt",
   "已复制提示词": "Prompt copied",
   "请手动复制下方提示词": "Select and copy the prompt below",

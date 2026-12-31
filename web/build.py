@@ -200,7 +200,7 @@ for old in dest.parent.rglob('*'):
             if cached.is_file() and old.read_bytes()==cached.read_bytes():
                 old.unlink()
                 continue
-        if old.parent==dest.parent/'assets' and re.fullmatch(r'(experience|concert|theme-[0-9]{2}|audio\d+|simWasm|fw-(?:sz\d+|main)|app|data|site|demo|frame|frameJS|sound|soundCSS|soundEngine|soundTC)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json|jpg)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
+        if old.parent==dest.parent/'assets' and re.fullmatch(r'(experience|concert|scoreplate|wenkai\d+|theme-[0-9]{2}|audio\d+|simWasm|fw-(?:sz\d+|main)|app|data|site|demo|frame|frameJS|sound|soundCSS|soundEngine|soundTC)-[0-9a-f]{16}\.(mp3|wasm|fwsc|js|css|json|jpg|bin)',old.name) and digest(old.read_bytes())[:16]==old.stem.split('-')[-1]:
             old.unlink()
             continue
         raise ValueError(f'Unexpected file in generated site: {old}. Move it before deploying.')
