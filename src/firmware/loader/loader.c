@@ -22,6 +22,7 @@
 #include "fm1_flash.h"
 #include "../bsp/chip/libc.c"
 #include "../bsp/chip/usb.c"
+#include "update_screen.c"
 
 static uint32_t ldr_ms(void)   /* monotonic ms; survives the TIMER4 wrap (178.9 s) */
 {
@@ -42,6 +43,7 @@ static void ldr_poll(void)                          /* USB at ~2 kHz, watchdog *
     if (now - last >= 500u * FM1_TICKS_PER_US) {
         last = now;
         usb_poll();
+        sz_screen_poll(sx_made != sx_taken || usb.ota_req);
     }
 }
 
@@ -72,7 +74,11 @@ static void ldr_record_clear(void)
 {
     fm1_updata_parm_clear();                        /* CRC 0: the SPL ignores it on a warm reset */
 }
-static void ldr_progress(uint32_t done, uint32_t total) { (void)done; (void)total; ldr_poll(); }
+static void ldr_progress(uint32_t done, uint32_t total)
+{
+    sz_screen_progress(done, total);
+    ldr_poll();
+}
 #include "ldr_core.c"
 
 extern uint32_t _bss_start[], _bss_end[];
@@ -81,6 +87,7 @@ void ldr_main(void)
 {
     fm1_wdt_arm(0x0D);                              /* ~8 s, fed by ldr_poll */
     fm1_time_init();
+    sz_screen_init();
     usb_start();
     for (;;) {
         ldr_poll();
@@ -93,7 +100,9 @@ void ldr_main(void)
         ota_service();                              /* handshake */
         if (usb.ota_req) {
             usb.ota_req = 0;
+            sz_screen_progress(0, 1);
             if (ldr_session() == 0) {
+                sz_screen_done();
                 fm1_delay_ms(200);                  /* the "success" reply leaves */
                 usb_detach();
                 fm1_delay_ms(30);

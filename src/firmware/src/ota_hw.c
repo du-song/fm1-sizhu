@@ -26,6 +26,9 @@ static void ota_show(uint32_t step, int32_t code)
     static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM", "RESTART"};
     char b[24];
     lcd_fill(0, 0, 240, 240, T_BG);
+    cv_begin(144, 72, T_BG);
+    sz_draw_mark(sz_wordmark, sizeof sz_wordmark, 0, 0, 144, T_TEXT);
+    cv_blit(48, 10);
     draw_text_box(0, 92, 240, &AF_M, "UPDATE", T_TEXT, 1);
     if (step < 9u) {
         draw_text_box(0, 124, 240, &AF_S, STEP[step < 6u ? step : 0], T_THEME, 1);

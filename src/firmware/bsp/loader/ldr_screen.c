@@ -15,8 +15,12 @@
 #endif
 
 #define SCR_BG 0xFFBDu                              /* #faf4e8 cream */
+#ifndef SCR_FG
 #define SCR_FG 0x49C5u                              /* #48392f brown */
+#endif
+#ifndef SCR_BAR
 #define SCR_BAR 0xBA43u                             /* #b84a1e coral */
+#endif
 #define SCR_TRACK 0xEEF9u                           /* #e8dcc8, the empty bar */
 #define SCR_BIG_Y 60u
 #define SCR_SMALL_Y 94u
