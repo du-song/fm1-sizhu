@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du */
 #define UI_TEST_NO_MAIN 1
 #define SZ_TEST_BOOT
 #include "ui_test.c"

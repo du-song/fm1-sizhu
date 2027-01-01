@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * USB DISK (SiZhu): the USB port's mode and the stick's MIDI and WAV files (usb_stick.c). A page
  * of SAVE's, after PROJECT (params.c PAGES, GR_STICK): the page's header and footer as any page's (ui_draw.c), its
  * band between them drawn here (stick_page_body); ui_input.c gives it SELECT, K1..4 and OCT+ / OCT- (stick_here).

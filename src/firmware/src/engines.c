@@ -36,6 +36,7 @@ static uint8_t eng_mem_owner[NPART];       /* engine index + 1 whose state is in
 /* Keep the published SZ40/SZ41 models in sync with their web previews. */
 #if defined(SIZHU_SZ40) || defined(SIZHU_SZ41)
 #include "sz41/eng_sizhu.c"
+static inline unsigned sz_model(unsigned slot) { return slot % NELEM(sz_bodies); }
 #else
 #include "eng_sizhu.c"
 #endif

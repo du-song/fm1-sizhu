@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Music on SAMPLE's PIANO with and without the unison strings of gen_sets.py, to decide by ear.
 Standard library and the C compiler only. Run ./build.sh --headers-only first.
 

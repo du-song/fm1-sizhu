@@ -9,4 +9,4 @@ JieLi jieli-linux-toolchains-20260730.1 pi32v2/bin/clang sha256 c45189ee624de043
 firmware/bsp/chip/usb_host.c https://github.com/substatica/flutter-fm1.git 74d1f102d922a716f2e1be88763abd14a3b8dffe patches/bsp/0001-usb-host-msc.patch (USB stick; "ux" renamed "udx")
 firmware/fatfs https://github.com/charlesvestal/fm1-base.git 4ac1a169be2d95da77b4b82c9fddfcf78f64ac68 lib/fatfs (FatFs R0.16 patch 2; SiZhu ffconf.h, DirBuf and LfnBuf in the pool)
 FM1VST https://github.com/Quixotic7/FM1VST.git b76c291adecb616d6e66bad3b4e080fc0e947db2
-SiZhu-Engine https://github.com/du-song/sizhu.git fd8ca499b16c97cf064ff1fe4a717a9f8778f78c026a854f92ef74a364c86a6f sha256 accfbda9f60c427bcbaa0797debe212e39b5d02082b33ccf4dc7ce1baeaaafb8
+SiZhu-Engine https://github.com/du-song/sizhu.git 62bd7509e10d337bc362a571b692fe5cf92b904dda39329a65faa9561b032b70 sha256 f805e8179c1c67f82074a669227fb68fff9e6d3ab2eed8ab3f4eac6945df7aaa

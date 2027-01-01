@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * Import one full-keyboard zone in exactly the same format as tools/sampleio.py.
  * The transport is stopped. Stage the whole clip before erasing anything, with the
  * audio ISR silenced so the delay line can serve as scratch and no old sample plays. */

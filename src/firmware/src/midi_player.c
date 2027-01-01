@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * SiZhu: a Standard MIDI File from the USB stick (usb_stick.c), played live on the four tracks.
  *
  * What plays. Four channels of the file, one on each track: channel 10 (if it has notes) on the SiZhu percussion

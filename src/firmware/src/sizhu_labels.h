@@ -50,45 +50,70 @@ static const char *const sz_zh[] = {
     "\x86\x8f", /* 古琴 */
     "\x90\x91", /* 琵琶 */
     "\x92", /* 阮 */
+#ifndef SIZHU_BANK_CORE
     "\x93\x8f", /* 柳琴 */
     "\x94\x95", /* 三弦 */
     "\x96\x8f", /* 月琴 */
+#endif
     "\x97\x98", /* 箜篌 */
     "\x99\x8f", /* 扬琴 */
     "\x9a\x9b", /* 编钟 */
+#ifndef SIZHU_BANK_CORE
     "\x9a\x9c", /* 编磬 */
     "\x9d\x89", /* 高胡 */
+#endif
     "\x9e\x89", /* 中胡 */
+#ifndef SIZHU_BANK_CORE
     "\x9f\x89", /* 板胡 */
     "\xa0\x89", /* 京胡 */
+#endif
     "\xa1\xa2", /* 洞箫 */
+#ifndef SIZHU_BANK_CORE
     "\xa3\x8b", /* 侗笛 */
+#endif
     "\xa4", /* 埙 */
+#ifndef SIZHU_BANK_CORE
     "\xa5\xa2", /* 排箫 */
+#endif
     "\xa6", /* 笙 */
     "\xa7\xa8", /* 唢呐 */
+#ifndef SIZHU_BANK_CORE
     "\xaa\xab", /* 管子 */
     "\xac\xad\xae", /* 葫芦丝 */
     "\xaf\xb1", /* 巴乌 */
+#endif
     "\xb2\xb3", /* 大鼓 */
+#ifndef SIZHU_BANK_CORE
     "\x9f\xb3", /* 板鼓 */
+#endif
     "\xb4\xb5", /* 木鱼 */
+#ifndef SIZHU_BANK_CORE
     "\xb2\xb6", /* 大锣 */
     "\xb8", /* 钹 */
     "\xb9\x95\x8f", /* 独弦琴 */
+#endif
     "\xba\xbb\xbc", /* 低热瓦 */
+#ifndef SIZHU_BANK_CORE
     "\xbd\xbe\xbf", /* 小筚篥 */
+#endif
     "\xba\xc0\xa6", /* 低音笙 */
+#ifndef SIZHU_BANK_CORE
     "\xc1\xc2", /* 碰铃 */
     "\xc3\xc5\xab", /* 南梆子 */
     "\xa5\xb3", /* 排鼓 */
+#endif
     "\xc6\xc7\x8f", /* 马头琴 */
+#ifndef SIZHU_BANK_CORE
     "\xc8\x89", /* 坠胡 */
+#endif
     "\xad\xa6", /* 芦笙 */
     "\xc9\xb3", /* 堂鼓 */
+#ifndef SIZHU_BANK_CORE
     "\xbd\xb6", /* 小锣 */
     "\xca\xb3", /* 手鼓 */
+#endif
 #if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+#ifndef SIZHU_BANK_CORE
     "\x81\xb6", /* 云锣 */
     "\xb2\x89", /* 大胡 */
     "\xbb\xbc\x82", /* 热瓦普 */
@@ -96,10 +121,93 @@ static const char *const sz_zh[] = {
     "\x88\x95", /* 二弦 */
     "\xbd\xb8", /* 小钹 */
     "\x9e\xc0\xa6", /* 中音笙 */
+#endif
     "\xa9\x95", /* 口弦 */
     "\xe4\xf6", /* 呼麦 */
 #endif
 };
+#if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)
+static const char *const sz_names[] = {
+    "ZHENG",
+    "ERHU",
+    "ZHUDI",
+    "KIT",
+    "QIN",
+    "PIPA",
+    "RUAN",
+#ifndef SIZHU_BANK_CORE
+    "LIUQ",
+    "SANX",
+    "YUEQ",
+#endif
+    "KONGH",
+    "YANGQ",
+    "BZHNG",
+#ifndef SIZHU_BANK_CORE
+    "BQING",
+    "GAOHU",
+#endif
+    "ZHU",
+#ifndef SIZHU_BANK_CORE
+    "BANHU",
+    "JINGH",
+#endif
+    "XIAO",
+#ifndef SIZHU_BANK_CORE
+    "DONGDI",
+#endif
+    "XUN",
+#ifndef SIZHU_BANK_CORE
+    "PAIX",
+#endif
+    "SHENG",
+    "SUONA",
+#ifndef SIZHU_BANK_CORE
+    "GUAN",
+    "HULU",
+    "BAWU",
+#endif
+    "DAGU",
+#ifndef SIZHU_BANK_CORE
+    "BANGU",
+#endif
+    "MUYU",
+#ifndef SIZHU_BANK_CORE
+    "LUO",
+    "BO",
+    "DUXIAN",
+#endif
+    "BRAWAP",
+#ifndef SIZHU_BANK_CORE
+    "BILI",
+#endif
+    "BSHENG",
+#ifndef SIZHU_BANK_CORE
+    "PENGLING",
+    "BANGZI",
+    "PAIGU",
+#endif
+    "MATOU",
+#ifndef SIZHU_BANK_CORE
+    "ZHUI",
+#endif
+    "LUSH",
+    "TANG",
+#ifndef SIZHU_BANK_CORE
+    "XLUO",
+    "SHOUGU",
+    "YUNLUO",
+    "DAHU",
+    "RAWAP",
+    "YEHU",
+    "ERXIAN",
+    "XBO",
+    "ASHENG",
+#endif
+    "KOUX",
+    "KHOO",
+};
+#endif
 /* Full names, for the rows that have the room. */
 static const struct { uint8_t slot; const char *name; } sz_wide[] = {
     {3, "\x8c\x8d\x8e\x84"}, /* 打击乐组 */

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Release IDs and the USB-MIDI handshake, without a device or SDK."""
 from pathlib import Path
 import sys

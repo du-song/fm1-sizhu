@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2027 Song Du */
 /* The loader runs entirely from RAM. Share the BSP's stripe and the small
  * status logo from HOME. Leave USB running if the panel stops responding. */
 #define SCR_BAR 0x0965u                            /* SiZhu ink #092e26 in RGB565 */

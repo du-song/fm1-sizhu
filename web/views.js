@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Song Du
 // The addresses of the site, and the text and markup that each page file holds.
 // The build runs this file in Node (pages.cjs) to write the page files. The browser
 // runs it to draw the same parts again when the visitor changes the page or the language.

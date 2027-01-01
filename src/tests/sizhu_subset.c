@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * Project codec fixture using a two-model registry in reverse order.
  * DSP is never run. The harness puts the generated headers in a temp dir. */
 #define main hostsim_main

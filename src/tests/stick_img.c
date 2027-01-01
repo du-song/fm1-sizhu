@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * Stick images for tests/usb_stick_test.c: FatFs (firmware/fatfs) with writing and f_mkfs turned on, here only.
  *   stick_img fat32|exfat OUT.img
  * Built by tests/usb_stick.sh with -DFF_FS_READONLY=0 -DFF_USE_MKFS=1 -DFF_FS_MINIMIZE=0 -DFF_USE_CHMOD=1. */

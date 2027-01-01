@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * USB DISK > EDIT on a WAV. The waveform spans the selected clip. SELECT slides
  * the window in seconds. K1 and K2 trim in hundredths, K3 and K4 set slot and engine. */
 static const uint8_t WAV_ENGINES[] = {ENGI_SAMPLE,

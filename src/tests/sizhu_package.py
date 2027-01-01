@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Offline, no MIDI backend. Compare decoded package to both link products."""
 from pathlib import Path
 from struct import unpack_from

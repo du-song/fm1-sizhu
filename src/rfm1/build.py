@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Build and exercise the SiZhu RemoteFM1 module with FM1VST's Felucca adapter."""
 import os
 from pathlib import Path

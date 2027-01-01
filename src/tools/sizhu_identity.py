@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """FM-1 identity shared by the SiZhu firmware and installer builds."""
 import re
 from typing import NamedTuple

@@ -1,5 +1,9 @@
 # SiZhu and Felucca licensing
 
+## SiZhu
+
+Copyright (C) 2026–2027 Song Du
+
 The [SiZhu engine and Felucca adapter](sizhu-engine/) are [MPL-2.0](LICENSES/MPL-2.0.txt). This covers the current renderer, wave tables and instrument index in `firmware/src/`. The display labels and glyphs retain the [Noto Sans SC license](LICENSES/OFL-NotoSansSC.txt). The legacy SZ40/SZ41 renderer keeps its original license.
 
 The original SiZhu firmware code defaults to [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt). Section 13 of GPLv3 and AGPLv3 permits combining that code with Felucca. The MPL-2.0 engine and adapter are included under section 3.3 of the MPL. Each component retains its terms. The AGPL network source provision applies to the combination. Distribute the corresponding source, including the pinned engine sources, with the firmware and provide a source link in hosted applications.

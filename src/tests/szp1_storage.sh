@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 set -eu
 cd "$(dirname "$0")/.."
 failed=0

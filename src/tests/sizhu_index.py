@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Run from the source root after build. Verify SZP1 and the direct-ID library against the host firmware codec."""
 import pathlib
 import re

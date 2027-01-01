@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * SiZhu. Five registers of synthetic harmonic spectra, interpolated between
  * soft and bright excitation. Separate inharmonic modes for struck bodies.
  * Phase Q32, signal Q15, exponential envelopes updated at FS / CTL.

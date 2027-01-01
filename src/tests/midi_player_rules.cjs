@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Song Du
 // The MIDI file player's instrument choice (firmware/src/midi_player.c mp_pick) against Studio's own (web/midi.js
 // measure, match and build's K4). tests/ui_test.c (the USB STICK build) writes the cases: each a part's notes, its
 // program (-1 none) and its order among the guesses, and the model and K4 (-1 none) the firmware chose.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Song Du
 """A/B files for the PIANO unison strings of gen_sets.py, to decide by ear. Standard library only.
 
   piano_ab.py OUTDIR [--unison X] [--wide Y]

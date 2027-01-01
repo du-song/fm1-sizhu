@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * firmware/src/usb_stick.c on the computer: the BSP's host and stick calls are stand-ins here, over an image that
  * tests/stick_img.c made (FAT32 or exFAT).
  *   usb_stick_test IMAGE... */

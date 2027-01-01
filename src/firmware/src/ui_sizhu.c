@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * SiZhu performance view. All work stays on the UI thread. No history buffer:
  * voices carry the note, articulation clock, and decay across page changes. */
 #include "sizhu_art.h"
-_Static_assert(NELEM(sz_plates_offset)==NELEM(sz_bank),"one drawing per instrument");
+_Static_assert(NELEM(sz_plates_offset)==NELEM(sz_bodies),"one drawing per model");
 
 static int sz_small;
 static int sz_x(int x) { return (x>>sz_small)+60*sz_small; }
@@ -117,7 +118,7 @@ static void graph_sizhu(const track_t *t)
     }
     const volatile sz_voice *voices=ENG_MEM(t-trk);
     const int16_t *p=t->p+P_E0;
-    unsigned id=(unsigned)p[0]%NELEM(sz_bank);
+    unsigned id=sz_model((unsigned)p[0]);
     int kind=sz_bodies[id].kind, hit=kind>=SZ_HIT;
     int latest=-1;
 #if !defined(SIZHU_SZ40) && !defined(SIZHU_SZ41)

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Song Du
 // Standard MIDI File import for Studio. A part is one channel of one track.
 // Every target is a playable SiZhu model. No part goes to another engine.
 const Midi=(()=>{

@@ -11,6 +11,8 @@ Clone with Git 2.30 or newer and `git clone --recurse-submodules https://github.
 
 The [engine submodule](sizhu-engine/) supplies the 44.1 kHz renderer and Felucca adapter. The firmware and simulators compile the five exported files in `firmware/src/`. Run `make check-engine` to verify the submodule revision and files against [UPSTREAM.lock](UPSTREAM.lock) offline.
 
+The SiZhu firmware uses the default Full bank (54 instruments). LiuShang selects Core in its own build. Both use the same exported engine files.
+
 The importer combines the adapter profile and bank into `registry/engine.json` for the project codec and Studio. The host maintains its own instrument catalog, CTIS references, menus and legacy SZ40/SZ41 renderer.
 
 To update the engine, start with a clean checkout and substitute a reviewed engine commit for `REVISION`. Run these commands at the repository root. Commit the submodule pointer, lock and generated files together.

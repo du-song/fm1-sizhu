@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Verify the engine submodule and refresh its generated FM-1 files offline."""
 import argparse
 import hashlib

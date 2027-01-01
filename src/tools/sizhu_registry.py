@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Permanent instrument identities and build-local mappings. Python 3, no external dependencies."""
 import csv
 import json
@@ -83,6 +84,10 @@ def check_models():
 
 
 def make_header():
+    # Bank-aware adapters ship both slot maps in the verified source snapshot.
+    # Preserve the legacy generator for earlier pins and custom slot orders.
+    if "core" in engine and slots == engine["slots"]:
+        return (ROOT / "sizhu-engine/adapters/felucca/sizhu_index.h").read_text()
     # Only the in-firmware lookup table is compact. SZP1 IDs remain 16-bit.
     id_type = "uint8_t" if max(slots) <= 255 else "uint16_t"
     return ("/* SPDX-License-Identifier: MPL-2.0\n"

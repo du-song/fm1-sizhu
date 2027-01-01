@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Song Du
 // Play one pass through a reviewed project on the site's virtual FM-1.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Song Du
 
 #define FM1CORE_FW_P sizhu
 #define FM1CORE_FW_WEB_C "web_fm1.h"

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * USB DISK WAV reader. Only the main loop touches FatFs. Like MIDI, the audio interrupt consumes
  * a published queue and waits at an underrun. The disk's MIDI and WAV readers never run together.
  * The edit view holds the same file open for the envelope, auditions and import. */

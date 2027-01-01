@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * SZP1 direct instrument IDs. Offsets and bit order: doc/SZP1.md.
  * Only this boundary translates between the registry and local DSP slots. */
 #include "sizhu_index.h"

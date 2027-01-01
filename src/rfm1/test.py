@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Exercise the packaged module in FM1VST's wasm3 runner without a MIDI device."""
 import json
 from pathlib import Path

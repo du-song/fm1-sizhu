@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du */
 /* SiZhu's power-on sound: 回澜, five guzheng notes under the splash. Each pluck
  * lights one letter of SIZHU (ui_logo.c splash_letter) while the LED sweep crosses the keys; the last D5 rings into HOME.
  * Only where the LED sweep runs (boot_motion: a clean boot, MENU > ANIM ON); no setting of its own. The level is the

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * A USB stick's files: felucca-bsp's USB host with flutter's mass storage (FELUCCA_USB_HOST_MSC: usb_drive_read) under
  * FatFs R0.16, read-only (firmware/fatfs). Included by felucca.c after the BSP's usb.c. Main loop only.
  *

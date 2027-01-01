@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * The BSP's host and stick calls that firmware/src/usb_stick.c makes, as stand-ins over a stick image in memory
  * (tests/stick_img.c makes them): for tests/usb_stick_test.c and tests/ui_test.c's SIZHU_STICK_TEST build. Include it
  * before usb_stick.c; the includer has fm1_ms and fm1_wdt_feed. */

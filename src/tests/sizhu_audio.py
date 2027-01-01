@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Run from project root, after compiling tests/sizhu.c."""
 import json, subprocess, wave, tempfile
 from pathlib import Path

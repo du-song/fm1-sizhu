@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Typeset the logo directly from the two OFL fonts. Run from the project root."""
 from pathlib import Path
 from hashlib import sha256

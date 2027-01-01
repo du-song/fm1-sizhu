@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du
  * HOME / AUTO. Use the same palette and coordinates as the instrument
  * plates. The DSP sends only a snapshot: no cross-thread voices or RNG. */
 _Static_assert(NELEM(sz_scene_zh)+1==AMB_COUNT && NELEM(AMB_SCENES)==AMB_COUNT, "scene labels");

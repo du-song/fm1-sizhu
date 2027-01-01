@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du */
 /* One stereo environment per performance. Session controls only. The
  * audio thread owns the filters, random state and gain ramps. */
 enum { AMB_OFF, AMB_BAMBOO, AMB_RAIN, AMB_SHORE, AMB_STEPPE, AMB_DESERT, AMB_SPRING, AMB_COURTYARD, AMB_NIGHT, AMB_COUNT };

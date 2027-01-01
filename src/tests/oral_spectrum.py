@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Harmonic measurements for a short, pitched fragment. Input is 44.1 kHz PCM."""
 import argparse
 import wave

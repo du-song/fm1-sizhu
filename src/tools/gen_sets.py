@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Synthesize the built-in SAMPLE sets: PIANO, FLUTE and SAX. No audio input.
 
 gen_samples.py imports zones(). It encodes each zone as IMA ADPCM for the SAMPLE,

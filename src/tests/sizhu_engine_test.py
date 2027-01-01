@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Offline engine imports must not overwrite edits or mix revisions."""
 import shutil
 import subprocess

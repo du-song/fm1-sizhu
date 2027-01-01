@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Validate the SiZhu registry, generate the firmware header or check one SZP1 project."""
 import argparse
 from pathlib import Path

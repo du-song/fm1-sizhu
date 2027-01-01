@@ -1464,7 +1464,7 @@ static int sz_pipe(uint32_t id)
  * (a held key moves its reading by a small part of the scale, and not in step with the force) */
 static int sz_at_route(track_t *t)
 {
-    uint32_t id = (uint32_t)t->p[P_E0] % NELEM(sz_bodies);
+    uint32_t id = sz_model((uint32_t)t->p[P_E0]);
     if (t->eng_req % NENGINES != ENGI_SIZHU || sz_bodies[id].kind >= SZ_HIT || id == 11)
         return 0;
     t->p[P_ATDST] = MD_E1 + 5;
@@ -1479,7 +1479,7 @@ static int sz_at_route(track_t *t)
  * own values) does not call this: its chords stay chords. A part of another engine: nothing */
 static void sz_play_defaults(track_t *t)
 {
-    uint32_t id = (uint32_t)t->p[P_E0] % NELEM(sz_bodies), kind = sz_bodies[id].kind;
+    uint32_t id = sz_model((uint32_t)t->p[P_E0]), kind = sz_bodies[id].kind;
     int pipe = sz_pipe(id);
     if (t->eng_req % NENGINES != ENGI_SIZHU)
         return;

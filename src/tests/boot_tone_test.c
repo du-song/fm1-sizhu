@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du */
 /* SiZhu's power-on sound (firmware/src/boot_tone.c) through the web emulator's boot, which follows main.c: the notes,
  * the letters, HOME, the lent track given back unchanged, every early end, the gates. Each case runs in its own
  * process (a fresh device). */

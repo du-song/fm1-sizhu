@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Song Du */
 #include "sizhu_logo.h"
 
 /* Six bits of length and two bits of ink. Runs wrap at the mark's edge. */

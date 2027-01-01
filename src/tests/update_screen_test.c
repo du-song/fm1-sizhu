@@ -1,4 +1,5 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2027 Song Du */
 /* Reuse the BSP's LCD model and read the actual SPI pixels back. */
 #define LDR_SCREEN_TEST 1
 #define main bsp_screen_test

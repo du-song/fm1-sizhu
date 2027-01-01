@@ -100,6 +100,8 @@ For an ensemble that improvises on a theme, see [LiuShang](https://github.com/du
 
 ## License and credits
 
+Copyright (C) 2026–2027 Song Du
+
 The [SiZhu Engine and adapter](src/sizhu-engine/) use [MPL-2.0](src/LICENSES/MPL-2.0.txt). Original firmware code defaults to [AGPLv3](LICENSE). Felucca and code derived from it remain under [GPLv3](src/LICENSE). File-specific licenses take precedence. See the [upstream licensing notes](src/LICENSING.md), [third-party licenses](src/LICENSES/), [credits](src/CREDITS.md), and [sample sources for SZ48 and earlier](src/LICENSES/ATTRIBUTION-samples-to-SZ48.txt).
 
 SiZhu synthesizes the audio previews of [library excerpts](web/music/SiZhu-Projects.md) to demonstrate instrument sounds and playing techniques. Copyright in protected compositions and arrangements remains with the respective rights holders. The code licenses do not grant permission to use those works commercially.
@@ -185,6 +187,8 @@ The engine draws on [CCMusic](https://github.com/ccmusic-database)’s database 
 [构建固件](src/BUILDING.md) · [模拟器与网站](web/README.md) · [乐器与技法编号](doc/INSTRUMENT-IDS.md) · [上游版本](src/UPSTREAM.lock)
 
 ### 许可与致谢
+
+Copyright (C) 2026–2027 Song Du
 
 [丝竹声音引擎和适配器](src/sizhu-engine/)采用 [MPL-2.0](src/LICENSES/MPL-2.0.txt)。丝竹固件原创代码默认采用 [AGPLv3](LICENSE)。Felucca 及其衍生代码沿用 [GPLv3](src/LICENSE)。各文件另有许可声明的，以该声明为准。详见[上游许可说明](src/LICENSING.md)、[第三方许可](src/LICENSES/)、[署名](src/CREDITS.md)和[SZ48 及更早版本的采样来源](src/LICENSES/ATTRIBUTION-samples-to-SZ48.txt)。
 

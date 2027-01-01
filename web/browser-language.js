@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Song Du
 // The main page and the catalog share this file. A saved choice wins. Until the
 // visitor picks a language, use the first browser language that the site supports.
 const languageKey='sizhu.installer.language';

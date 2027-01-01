@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 """Line plates for the FM-1. Coordinates in pixels relative to the centre row.
 Each plate is a list of shared paths. A move sets bit 7 of y. Opcodes above
 the panel width change ink or draw an ellipse or a solid rectangle.

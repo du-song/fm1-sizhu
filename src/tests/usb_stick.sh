@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 # The USB stick's files (firmware/src/usb_stick.c, FatFs) on a FAT32 and an exFAT image (tests/stick_img.c).
 # STICK_TEST_SANITIZE= (empty) builds without the sanitizers.
 set -eu

@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Song Du
 set -eu
 cd "$(dirname "$0")/.."
 test -f build/gen/felucca_tables.h || { echo 'Run ./build.sh first'; exit 1; }
