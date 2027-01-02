@@ -9,8 +9,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..', '..');
-const index = fs.readFileSync(path.join(__dirname, '..', 'firmware', 'src', 'sizhu_index.h'), 'utf8');
-const ids = index.match(/sz_ids\[\]\s*=\s*\{([^}]*)\}/)[1].replace(/#[^\n]*/g, '').split(',').map(Number);
+// Studio and the FM-1 use the full bank. The generated header also contains Core.
+const ids = require('../registry/engine.json').slots;
 // The registry's names are left out: no part has a name here (the firmware reads none).
 const models = ids.map(id => ({id, zh: '', en: '', key: 'inst-' + id}));
 const source = fs.readFileSync(path.join(root, 'web', 'midi.js'), 'utf8');
