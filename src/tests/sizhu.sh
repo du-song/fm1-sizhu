@@ -15,6 +15,8 @@ index_tests() {
 }
 
 host_tests() {
+    compile -O1 -fsanitize=address,undefined -fno-sanitize-recover=all tests/smk37_play.c -o build/smk37_play
+    ASAN_OPTIONS=detect_leaks=0 build/smk37_play
     compile -O2 tests/sizhu.c -o build/sz
     build/sz
     python3 tests/sizhu_audio.py

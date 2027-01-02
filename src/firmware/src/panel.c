@@ -23,6 +23,15 @@ typedef struct {
 } panel_t;
 panel_t panel __attribute__((section(".noinit")));
 
+#if BOARD_SMK37
+/* Physical IDs from the SMK matrix. K1 is reserved for master. */
+static const panel_t PANEL_DEFAULT = {
+    PANEL_MAGIC,
+    {14, 8, 9, 7, 13, 10, 12, 11, 6, 15, 16, 17, 4, 5},
+    {1, 2, 3, 4, 5, 6, 7},
+    {1, 1, 1, 1, 1, 1, 1},
+};
+#else
 static const panel_t PANEL_DEFAULT = {
     PANEL_MAGIC,
     {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 1},   /* PLAY = 12, REC = 13 (measured on hardware) */
@@ -30,8 +39,13 @@ static const panel_t PANEL_DEFAULT = {
     {1, 1, 1, 1, 1, 1, 1},
 };
 
+#endif
+
 static void panel_init(void)                     /* also after a flash load: ids are used as array indexes and shifts */
 {
+#if BOARD_SMK37
+    panel = PANEL_DEFAULT;  /* never reuse FM-1 calibration from .noinit */
+#else
     uint32_t i, buttons = 0, encoders = 0, ok = panel.magic == PANEL_MAGIC;
     for (i = 0; ok && i < NB; i++) {
         ok = panel.btn[i] < NB && !(buttons & (1u << panel.btn[i]));
@@ -44,6 +58,7 @@ static void panel_init(void)                     /* also after a flash load: ids
     }
     if (!ok)
         panel = PANEL_DEFAULT;
+#endif
 }
 
 static uint32_t panel_btn_of(uint32_t matrix_id)        /* label of a matrix button, NB if none */

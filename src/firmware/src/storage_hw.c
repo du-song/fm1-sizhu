@@ -25,6 +25,7 @@ static void audio_silence(void)                 /* IRQs off: the DMA would loop 
     for (i = 0; i < sizeof abuf / sizeof abuf[0]; i++)
         abuf[i] = 0;
 }
+#if FELUCCA_FLASH
 /* the store: fm1_flash.h FL_STORE_OK, and the FM6 voice bank (fm6_vbank.c FVB_HOME, 1.4.1): one sector at 0xE7000, the first
  * of felucca-bsp's FL_XDATA1 (a firmware's own data), which Felucca uses for nothing else */
 #define ST_VBANK_LO 0x000E7000u
@@ -49,3 +50,4 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
         return -8;
     return fl_write(off, src, n);
 }
+#endif

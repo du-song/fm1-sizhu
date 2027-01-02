@@ -44,7 +44,7 @@ test-package: check-engine
 	sh src/tests/sizhu.sh package
 	cd src && python3 tests/target_budget_test.py
 
-test-host: check-engine
+test-host: check-engine test-smk37
 	sh src/tests/sizhu.sh host
 
 test-storage: check-engine
@@ -65,3 +65,21 @@ verify-music: music
 .PHONY: rfm1
 rfm1: headers
 	python3 src/rfm1/build.py
+
+.PHONY: smk37-elite
+smk37-elite: headers
+	python3 src/tools/build.py --smk37-elite
+
+.PHONY: test-smk37
+test-smk37:
+	mkdir -p src/build
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Wno-unused-function \
+		-Isrc/firmware/hal/smk37 -Isrc/firmware/bsp/chip -Isrc/firmware/src \
+		src/tests/smk37_test.c -o src/build/test-smk37
+	src/build/test-smk37
+	src/build/test-smk37 closed
+	@set -e; for loader in 0 1; do \
+		$(CC) -std=c11 -Wall -Werror -DFELUCCA_LOADER=$$loader \
+		-Isrc/firmware/hal/smk37 -Isrc/firmware/bsp/chip src/tests/smk37_flash.c -o src/build/test-smk37-flash; \
+		src/build/test-smk37-flash; \
+	done

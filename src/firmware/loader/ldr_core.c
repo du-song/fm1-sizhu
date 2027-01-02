@@ -31,11 +31,19 @@
  *   ldr_progress(done, total)
  * plus the ota.c hooks (frames, time, idle). */
 #define LDR_APP_LO 0x4000u
+#if BOARD_SMK37
+#define LDR_APP_HI FL_APP_END
+#define LDR_REC_LO FL_APP_END
+#define LDR_REC_HI SMK_VM_END
+#define LDR_DATA_LO 0u
+#define LDR_DATA_HI 0u
+#else
 #define LDR_APP_HI 0x93000u
 #define LDR_REC_LO 0x93000u                     /* update records live above the app ... */
 #define LDR_REC_HI 0xFC000u                     /* ... and below Felucca's globals (Felucca's records: 0xE4F00, */
 #define LDR_DATA_LO 0x97000u                    /* the stock firmware's: 0xE8F00), never in Felucca's store, whose */
 #define LDR_DATA_HI 0xE0000u                    /* bytes (user samples) the host writes */
+#endif
 #define LDR_NSEC ((LDR_APP_HI - LDR_APP_LO) >> 12)
 /* Count the full image check and the app write on one scale, one step per sector. */
 #define LDR_TOTAL (LDR_APP_HI + (LDR_APP_HI - LDR_APP_LO))

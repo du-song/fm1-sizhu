@@ -27,7 +27,9 @@
 #undef memset
 #undef memcpy
 #undef memcmp
+#if !BOARD_SMK37
 static struct { volatile uint32_t notes, buttons; } fm1_in;
+#endif
 #include "../firmware/src/core.h"
 #include "../firmware/src/engines.c"
 #include "../firmware/src/params.c"

@@ -309,6 +309,9 @@ static void loan_end(void)
 static int scr_input(uint32_t pressed, uint32_t notes)
 {
     uint32_t held = fm1_in.buttons | fm1_in.notes, k;
+#if BOARD_SMK37
+    held |= smk_outer | smk_hits;
+#endif
     int32_t moved = 0;
     if (pressed | notes | held | panel_moved) {
         scrn.idle = fm1_ms;
@@ -1483,6 +1486,12 @@ static void sz_play_defaults(track_t *t)
     int pipe = sz_pipe(id);
     if (t->eng_req % NENGINES != ENGI_SIZHU)
         return;
+#if BOARD_SMK37
+    /* Only the pads send pressure. Start playable SiZhu presets at unity
+     * sensitivity, leaving authored project and MIDI loads untouched. */
+    if (sz_at_route(t))
+        t->p[P_ATSNS] = 5;
+#endif
     if (kind == SZ_BOW) {
         t->p[P_VOICE] = V_LEGATO;
         t->p[P_GLMODE] = 1;

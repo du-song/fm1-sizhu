@@ -12,17 +12,32 @@
 #define FELUCCA_OTA 1
 #define FELUCCA_OTA_DRYRUN 0
 #define FELUCCA_USB_PID 0x0002
+#if BOARD_SMK37
+#include "smk_update.h"
+#define FELUCCA_ID SMK_LOADER_ID
+#else
 #define FELUCCA_ID "ota-FM-1_900"
+#endif
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
 #include "fm1_time.h"
 #include "fm1_sys.h"
 /* the loader may write the app area and erase update records; never the head, nor Felucca's store
  * [0x97000, 0xE0000) (user data, never a record: ldr_core.c) */
+#if !BOARD_SMK37
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, 0x4000u, 0x97000u) || FL_IN(off, n, 0xE0000u, 0xFC000u))
+#endif
 #include "fm1_flash.h"
 #include "../bsp/chip/libc.c"
 #include "../bsp/chip/usb.c"
+#if BOARD_SMK37
+/* The FM-1 display uses different pins. Show transfer progress on the host. */
+#define sz_screen_init() ((void)0)
+#define sz_screen_poll(active) ((void)0)
+#define sz_screen_progress(done,total) ((void)0)
+#define sz_screen_done() ((void)0)
+#else
 #include "update_screen.c"
+#endif
 
 static uint32_t ldr_ms(void)   /* monotonic ms; survives the TIMER4 wrap (178.9 s) */
 {
@@ -101,6 +116,11 @@ void ldr_main(void)
         if (usb.ota_req) {
             usb.ota_req = 0;
             sz_screen_progress(0, 1);
+#if BOARD_SMK37
+            uint32_t jedec = fl_jedec_ram();
+            if (!SMK_FLASH_ID(jedec))
+                continue;
+#endif
             if (ldr_session() == 0) {
                 sz_screen_done();
                 fm1_delay_ms(200);                  /* the "success" reply leaves */

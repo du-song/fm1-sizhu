@@ -65,7 +65,11 @@ static int midi_note_held(const track_t *t, uint32_t note)
 static int midi_local_held(const track_t *t, uint32_t note)
 {
     uint32_t k, i;
-    for (k = 0; k < 27u; k++)
+#if BOARD_SMK37
+    if (smk_sustained[trk_index(t)][note >> 5] & (1u << (note & 31u)))
+        return 1;
+#endif
+    for (k = 0; k < KB_COUNT; k++)
         if (kb_chn[k] && kb_trk[k] == trk_index(t))
             for (i = 0; i < kb_chn[k]; i++)
                 if (kb_chord[k][i] == note)
@@ -175,6 +179,11 @@ static void __attribute__((noinline)) midi_forget_track(uint32_t track)
         midi_ch[ch].targets &= (uint8_t)~(1u << track);
         midi_ch[ch].owned[track] = 0;
     }
+#if BOARD_SMK37
+    if (track == 3)
+        smk_drum_reset();
+    memset(smk_sustained[track], 0, sizeof smk_sustained[track]);
+#endif
     midi_owners[track] = 0;
     mchord_forget(track);
     midi_bend_q8[track] = midi_bend_target[track] = 0;
@@ -198,6 +207,14 @@ static void midi_silence_track(uint32_t track)
 static int midi_track_held(uint32_t track)
 {
     uint32_t k;
+#if BOARD_SMK37
+    for (k = 0; k < 4u; ++k)
+        if (smk_sustained[track][k])
+            return 1;
+    for (k = 27u; k < KB_COUNT; ++k)
+        if (kb_chn[k] && kb_trk[k] == track)
+            return 1;
+#endif
     if (midi_owners[track])
         return 1;
     for (k = 0; k < 27u; k++)

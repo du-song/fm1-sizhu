@@ -50,6 +50,7 @@ static uint32_t host_slots[3u * 0x14000u / 4u];          /* USR1..3 (zero: empty
 #undef main
 
 /* ------------------------------------------------------------ HAL stubs --- */
+#if !BOARD_SMK37
 #define FM1_NCOL 11u
 static const int8_t FM1_KEYMAP[6][FM1_NCOL];
 static uint8_t fm1_led[FM1_NCOL], fm1_led_dim[FM1_NCOL], fm1_led_breath[FM1_NCOL], fm1_led_mid[FM1_NCOL];
@@ -76,6 +77,7 @@ static int32_t fm1_enc_take(uint32_t e)
     host_enc_late[e % 7u] = 0;
     return s;
 }
+#endif
 static void (*host_wdt_hook)(void);                /* (a test's: time passing in a blocking loop, as panel_setup's) */
 static void fm1_wdt_feed(void) { if (host_wdt_hook) host_wdt_hook(); }
 #ifndef HOST_IRQ_STUBS                                   /* (tests/drumfuzz_test.c: its own, an emulated ISR) */
@@ -301,6 +303,7 @@ static void ui_power_on(void)
     kb_asleep = 0;
     panel_moved = 0;
 }
+#if !BOARD_SMK37
 /* card slot drawn with MOTION's mark (ui_draw.c card_mot: its icon, or a long label in the theme colour) */
 static int card_motion(uint32_t slot) { return (card_mot >> slot) & 1u; }
 
@@ -11409,3 +11412,4 @@ int main(void)
     return bad ? 1 : 0;
 }
 #endif
+#endif /* !BOARD_SMK37 */

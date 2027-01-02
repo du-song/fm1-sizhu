@@ -36,14 +36,27 @@ static const uint16_t SCALE_MASK[] = {
 static uint32_t kb_prev;
 static volatile uint8_t kb_boot_hold;    /* #137: set from power-on to the end of the splash (main.c): the keys sound nothing,
                                           * and one held across its end stays silent until it is let go and pressed again */
-static uint8_t kb_note[27], kb_trk[27];  /* per key: the note it started and on which track */
+#if BOARD_SMK37
+/* Slots 0..26 still address the FM-1 layout. 27..36 own the outer
+ * notes and chords, but never index the 27-key layer/engine tables. */
+enum { SMK_PAD_BASE = 37, KB_COUNT = SMK_PAD_BASE + SMK_NPAD, ARP_KEY_BITS = 6 };
+typedef uint16_t arp_key_t;
+static uint32_t smk_physical(uint32_t k)
+{
+    return k < 27u ? k + SMK_KEY_F3 : k < 32u ? k - 27u : k;
+}
+#else
+enum { KB_COUNT = 27, ARP_KEY_BITS = 5 };
+typedef uint8_t arp_key_t;
+#endif
+static uint8_t kb_note[KB_COUNT], kb_trk[KB_COUNT];  /* per key: the note it started and on which track */
 static uint8_t in_key;                   /* the key (+ 1) whose notes go into input_on now (key_on), 0: none (MIDI IN) */
 static uint8_t kb_vel = 100;             /* 1.5.6 (#84): the keys' velocity (MENU > SELECT VEL, ui_input.c sel_play) */
 /* #191: where each track's held[i] came from, so the arp maps it again as it plays (arp_list: TRN, ROOT, SCALE, QNT as
- * they are now). held_key: the key + 1 (bits 0..4) and the octave buttons then + 3 (bits 5..7); 0: not a key's own
+ * they are now). held_key: the key + 1 (low ARP_KEY_BITS) and the octave buttons then + 3 above it; 0: not a key's own
  * mapping (MIDI IN, the DRUM grid, an engine's own key map), held[i] plays as it is. held_dt: held[i] above the key's
  * note (a CHRD chord's other notes). Out of track_t: its size stays as the audio ISR's trk[] indexing wants it */
-static uint8_t held_key[NTRK][16];
+static arp_key_t held_key[NTRK][16];
 static int8_t held_dt[NTRK][16];
 static volatile uint8_t kb_asleep;       /* MENU > SCREEN OFF (ui.c): the screen dark or waking, a key pressed now only
                                           * wakes it (silent, no layer, its release nothing) */
@@ -195,9 +208,9 @@ static void arp_add(track_t *t, uint32_t note)
         /* #191: a key the track's scale keyboard maps (not the DRUM grid, not an engine's own map) is kept as that
          * key, so TRN, ROOT, SCALE and QNT reach the notes the arp holds (arp_list); the octave stays the one it was
          * pressed in. Anything else (MIDI IN) plays as it came, as before */
-        uint8_t *hk = held_key[trk_index(t)];
-        hk[t->nheld] = in_key && song.grid != 1u && kb_engine(t, k) < 0
-                           ? (uint8_t)(in_key | (uint32_t)(song.octave + 3) << 5) : 0u;
+        arp_key_t *hk = held_key[trk_index(t)];
+        hk[t->nheld] = in_key && song.grid != 1u && (k >= 27u || kb_engine(t, k) < 0)
+                           ? (arp_key_t)(in_key | (uint32_t)(song.octave + 3) << ARP_KEY_BITS) : 0u;
         held_dt[trk_index(t)][t->nheld] = (int8_t)(hk[t->nheld] ? (int32_t)note - kb_note[k] : 0);
         t->held[t->nheld++] = (uint8_t)note;
     }
@@ -210,7 +223,7 @@ static void arp_add(track_t *t, uint32_t note)
 static void arp_remove(track_t *t, uint32_t note)
 {
     uint32_t i, k = 0;
-    uint8_t *hk = held_key[trk_index(t)];
+    arp_key_t *hk = held_key[trk_index(t)];
     int8_t *dt = held_dt[trk_index(t)];
     if (t->arp_phys)
         t->arp_phys--;
@@ -408,12 +421,16 @@ static int click_wanted(void)                  /* CLICK REC: while a track is ar
 static uint32_t arp_list(const track_t *t, uint32_t *list, uint32_t *cnt)
 {
     uint32_t i, j, n = 0, x, s, last = 0, len = 0, o;
-    const uint8_t *hk = held_key[trk_index(t)];
+    const arp_key_t *hk = held_key[trk_index(t)];
     const int8_t *dt = held_dt[trk_index(t)];
     for (i = 0; i < t->nheld; i++) {
         x = t->held[i];
         if ((s = hk[i]) != 0u) {
-            x = kb_pitch(t, (s & 31u) - 1u, (int32_t)(s >> 5) - 3);
+            uint32_t key = (s & ((1u << ARP_KEY_BITS) - 1u)) - 1u;
+#if BOARD_SMK37
+            key = smk_physical(key) - SMK_KEY_F3;
+#endif
+            x = kb_pitch(t, key, (int32_t)(s >> ARP_KEY_BITS) - 3);
             if (x == KB_SILENT)
                 continue;
             x = (uint32_t)clamp((int32_t)x + dt[i], 0, 127);
@@ -695,6 +712,9 @@ static void input_on(track_t *t, uint32_t note, uint32_t vel)
 
 static int midi_note_held(const track_t *t, uint32_t note);
 static int midi_local_held(const track_t *t, uint32_t note);
+#if BOARD_SMK37
+#include "smk_pedal.h"
+#endif
 static void input_off(track_t *t, uint32_t note)
 {
     if (midi_note_held(t, note))
@@ -777,13 +797,24 @@ static __attribute__((noinline)) void perf_key_remap(void)
 static void key_on(uint32_t k, track_t *t)
 {
     uint32_t n = chord_build(t, kb_note[k], kb_chord[k]), i, mc = trk_midi_ch(trk_index(t)), vel = kb_vel;
+#if BOARD_SMK37
+    if (fm1_in.key_vel[smk_physical(k)])
+        vel = fm1_in.key_vel[smk_physical(k)];
+#endif
     kb_chn[k] = 0;
     in_key = (uint8_t)(k + 1u);                     /* (the arp keeps the key: arp_add) */
     for (i = 0; i < n; i++) {
         uint32_t x = kb_chord[k][i];
+#if BOARD_SMK37
+        smk_damp(t, x);    /* re-strike a pedal-held pitch */
+#endif
         if (midi_local_held(t, x))
             continue;
-        input_on(t, x, vel);
+#if BOARD_SMK37
+        smk_note_channel[trk_index(t)][x] = (uint8_t)mc;
+        if (!midi_note_held(t, x))
+#endif
+            input_on(t, x, vel);
         midi_out_event(0x09u | (0x90u | mc) << 8 | x << 16 | vel << 24);
     }
     in_key = 0;
@@ -800,7 +831,14 @@ static void key_off(uint32_t k, track_t *t)
         uint32_t x = kb_chord[k][i];
         if (midi_local_held(t, x))
             continue;
-        input_off(t, x);
+#if BOARD_SMK37
+        mc = smk_note_channel[trk_index(t)][x];
+        if (k < SMK_PAD_BASE && smk_sustain && smk_can_sustain(t)) {
+            smk_pedal_channel(mc);
+            smk_sustained[trk_index(t)][x >> 5] |= 1u << (x & 31u);
+        } else
+#endif
+            input_off(t, x);
         midi_out_event(0x08u | (0x80u | mc) << 8 | x << 16);
     }
 }
@@ -835,10 +873,18 @@ static __attribute__((noinline)) uint32_t sz_route(uint32_t k)
     }
 }
 
+#if BOARD_SMK37
+#include "smk_keys.h"
+#endif
+
 static void keyboard_block(void)
 {
     uint32_t cur = fm1_in.notes, ch, k;
     uint32_t lay, fx, mute;
+#if BOARD_SMK37
+    smk_pedal_block();
+    smk_keys();
+#endif
     ch = cur ^ kb_prev;                          /* keys also sound while entering steps */
     if (perf_remap)
         perf_key_remap();
@@ -900,7 +946,11 @@ static void keyboard_block(void)
  * bumps kt_seq; the host builds: always 0) to its track's AT, the most of the keys playing it, and to MIDI OUT as
  * channel pressure, on a change. A track no key presses stays as MIDI IN left it. noinline: out of the audio ISR's
  * loop, and nothing to do until kt_seq moves */
+#if BOARD_SMK37
+#define KT_KEYS 27u              /* pads can reach the top white key */
+#else
 #define KT_KEYS 20u              /* the keys on the analog rows, F3 .. C5 (the top seven: none) */
+#endif
 static volatile uint8_t kt_p[KT_KEYS], kt_seq;
 static uint8_t kt_done, kt_at[NTRK];
 static __attribute__((noinline)) void kt_block(void)
@@ -913,9 +963,17 @@ static __attribute__((noinline)) void kt_block(void)
             m[kb_trk[k]] = kt_p[k];
     for (i = 0; i < NTRK; i++)
         if (m[i] != kt_at[i]) {
+            uint32_t ch = trk_midi_ch(i);
+#if BOARD_SMK37
+            /* Always clear the channel that received the pressure. */
+            static uint8_t pressure_ch[NTRK];
+            if (!kt_at[i])
+                pressure_ch[i] = (uint8_t)ch;
+            ch = pressure_ch[i];
+#endif
             kt_at[i] = m[i];
             trk[i].at = m[i];
-            midi_out_event(0x0Du | (0xD0u | trk_midi_ch(i)) << 8 | (uint32_t)m[i] << 16);
+            midi_out_event(0x0Du | (0xD0u | ch) << 8 | (uint32_t)m[i] << 16);
         }
 }
 
@@ -1413,6 +1471,10 @@ static int32_t click_beat_now(void)
 }
 
 /* everything that happens between two rendered blocks */
+#if BOARD_SMK37
+#include "smk_wheels.h"
+#endif
+
 static void events_block(uint32_t n)
 {
     uint32_t i, pr, seq_n = n, lost;
@@ -1497,6 +1559,13 @@ static void events_block(uint32_t n)
         t->armp = t->p[P_AMODE];
         t->aholdp = t->p[P_AHOLD];
     }
+#if BOARD_SMK37
+    if (!kb_boot_hold)
+        smk_wheels_block();
+#endif
+#if BOARD_SMK37
+    smk_drums(n);
+#endif
     keyboard_block();
     if (kt_seq != kt_done)
         kt_block();
