@@ -81,6 +81,7 @@ jobs:
           cp "$image" publish/
           cp web/sim/fm1.wasm simulator.wasm
           mkdir -p web-inputs/library
+          printf '{"firmware":%s}\n' "$(stat -c %Y "$image")" > web-inputs/build-times.json
           cp web/music/library/*.mp3 web/music/library/*.szp1.fun web-inputs/library/
           cp web/build/sound/lesson.wasm web-inputs/
           cp "$(dirname "$image")/SHA256SUMS" web-inputs/
