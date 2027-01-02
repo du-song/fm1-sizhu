@@ -1,11 +1,13 @@
-564da769689282a800d05ff74245b08019e570d9dd000ea61b27ffad353d64f2  ./SOURCE
+9959426dc37f03996817196f718e402b035955dc29ab05e921fcba9087e9e76c  ./SOURCE
 bc3b6492543448fa98c9ec93b946a82033eed02049516082abbe6e8b3b9c87cf  ./publish/sizhu-sz0053.fwsc
 a905fd087202d2b09838c7652a971d780ba3b595a63d42ade3ede863e5ceb2b2  ./simulator.wasm
 1139be57d75673d8bd8a4dd33fdf81d35ff20990521ad6601da9a876ceb72750  ./web-inputs/SHA256SUMS
-8957e28fa505b9d72170a888fd72d0af75630c43ed96e5fc059106d916d478e7  ./web-inputs/build-times.json
+1c576a31273b1de499128e8174a9e27d72da65c2a1a634fe2decbcf6b6b6c22d  ./web-inputs/build-times.json
 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  ./web-inputs/elite/Apache-2.0.txt
-d829f727571adbd42880814a0b0755c0dc25905e219b6affe8779e7de5811eb0  ./web-inputs/elite/sizhu-smk37-elite.fwsc
-6d2aae1809a7c6a88f006d24cc6904a8adaab39aa88b9386b58328effb279080  ./web-inputs/elite/sizhu-smk37-elite.json
+63d241f9a7b92c8330804e5714854b8425d74967ce0baeca73db37a881f9c883  ./web-inputs/elite/sizhu-smk37-elite.fwsc
+61d2ffe6f26d0165f12304f2b26c13b324a844ae4db54361c69bbe0a58877806  ./web-inputs/elite/sizhu-smk37-elite.json
+9394842db0e0b64dbfb68ee11ef3b88a050247118a3d3d56c8d0485b79092060  ./web-inputs/elite/sizhu-smk37-pro.fwsc
+d81c9d869aceefc3e585bb92f43f0d8e7dc6b94ffd4f004372123c2b5d1bacc1  ./web-inputs/elite/sizhu-smk37-pro.json
 9d4add39c28fea03c6cd4416b27094c0fd2657bcbe8ecf2134dc4357c476f639  ./web-inputs/lesson.wasm
 95c320ca07b987c9fe5fdb2d30a24b90484e515810bdf09f0d31dd5a57442bf5  ./web-inputs/library/001.mp3
 b517297d75eddd0ee114531cbd5b09c8a8526b4a977a89432b1c442b35d155b9  ./web-inputs/library/001.szp1.fun
