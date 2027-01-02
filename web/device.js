@@ -88,27 +88,40 @@ function legacyFile(bytes,slot,firmware) {
     object:{size:bytes.length,crc:bkCrc(bytes),data:to64(bytes)}};
 }
 function checkPorts(access) {
-  const matches=group=>[...group.values()].filter(p=>p.state!=='disconnected' && /felucca|fm-1|^ota-/i.test(p.name));
-  requireOK(matches(access.inputs).length<=1 && matches(access.outputs).length<=1,'Connect only one FM-1, then retry.');
+  const matches=group=>[...group.values()].filter(p=>p.state!=='disconnected' && /fm-1|felucca|SMK|elite|ota|composite|sinco|usb-midi/i.test(p.name));
+  const inputs=matches(access.inputs), outputs=matches(access.outputs);
+  requireOK(inputs.length<=1 && outputs.length<=1,local('Select one device and retry.','请选择一台设备后重试。','請選擇一台裝置後重試。'));
+  return {input:inputs[0],output:outputs[0]};
 }
 async function findDevice(access) {
   checkPorts(access);
   const updater=new Updater(access);
-  const dev=await updater.find(id=>/^(ota-)?FM-1$/.test(id.model));
-  requireOK(dev,'FM-1 not found. Use a USB data cable, close other MIDI editors and try again.');
+  const dev=await updater.find(id=>/^(ota-)?(FM-1|SMK-37 (?:Elite|Pro))$/.test(id.model),{studio:true});
+  requireOK(dev,local('No synthesizer found. Check the USB cable and close other MIDI editors.',
+    '未找到合成器设备。请检查 USB 数据线并关闭其他 MIDI 编辑器。','找不到合成器裝置。請檢查 USB 傳輸線並關閉其他 MIDI 編輯器。'));
   dev.link.close();
   const {input,output}=dev.link;
-  const loader=dev.id.model==='ota-FM-1';
+  const checkPair=()=>{
+    const pair=checkPorts(access);
+    requireOK(input===pair.input && output===pair.output,'Device changed. Reconnect first.');
+  };
+  checkPair();
+  const loader=dev.id.model.startsWith('ota-');
+  const smk=dev.id.model.includes('SMK-37 '),model=dev.id.model;
+  const updateSmk=()=>local('Install the latest SiZhu development build for SMK-37, then reconnect.',
+    '请先安装最新版 SMK-37 丝竹开发版，再重新连接。','請先安裝最新版 SMK-37 絲竹開發版，再重新連接。');
+  // Stock, LiuShang, OTA and short IDs must never receive editor commands.
+  if(smk)requireOK(/^SMK-37 (Elite|Pro)_8964053$/.test(dev.id.text),updateSmk());
   const port=new BackupConnection(input,output);
   // The shared MIDI link has a single reply slot. Serialize editor reads,
   // writes and transport while forwarding unsolicited WATCH notifications.
   let tail=Promise.resolve();
   const request=(cmd,args=[],timeout=4000)=>{
-    const next=tail.then(()=>port.request([cmd,args],{timeout}));
+    const next=tail.then(()=>{checkPair();return port.request([cmd,args],{timeout});});
     tail=next.catch(()=>{});
     return next;
   };
-  const device={input,output,port,request,loader,version:dev.id.text,updater,identity:dev.id.text};
+  const device={input,output,port,request,loader,model,smk,version:dev.id.text,updater,identity:dev.id.text};
   const reply=input.onmidimessage;
   input.onmidimessage=e=>{
     reply(e);
@@ -118,16 +131,35 @@ async function findDevice(access) {
   };
   try {
     if(!loader && (/felucca/i.test(dev.name)||dev.id.version>=900)) {
-      const info=await request(1);
+      let info;
+      try{info=await request(1,[],smk?1500:4000);}
+      catch(error){if(smk)throw Error(updateSmk());throw error;}
       device.version=bytesText(info.slice(0,24));
-      requireOK(/^SiZhu SZ[1-9][0-9]{1,3}$/.test(device.version) || /^FELUCCA /.test(device.version),'Unknown editor protocol.');
-      device.format=firmwareFormat(device.version,device.identity);
+      if(smk){
+        const storage=info.at(-4);
+        requireOK(device.version==='SiZhu '+model.slice(7)+' 053' && catalogData.simulator==='SiZhu SZ53' &&
+          [0,1,2].includes(storage) && equal(info.slice(-6),[0x37,2,storage,0x58,1,82]),updateSmk());
+        requireOK(storage!==0,local('Cannot verify device storage. Reconnect after checking the flash.',
+          '无法验证设备闪存，请检查后重新连接。','無法驗證裝置快閃記憶體，請檢查後重新連線。'));
+        requireOK(storage===2,local('Back up first. Power on holding BT + PATCH for 3 seconds to initialize SiZhu storage. This erases previous settings and projects.',
+          '请先备份。按住 BT + PATCH 开机并持续 3 秒，初始化丝竹存储。这会清除原有设置和工程。',
+          '請先備份。按住 BT + PATCH 開機並持續 3 秒，初始化絲竹儲存空間。這會清除原有設定和專案。'));
+        device.format='direct';
+      }else{
+        requireOK(/^SiZhu SZ[1-9][0-9]{1,3}$/.test(device.version) || /^FELUCCA /.test(device.version),'Unknown editor protocol.');
+        device.format=firmwareFormat(device.version,device.identity);
+      }
       // SiZhu INFO trailer: current-project transport v1, command 82.
       device.canPlay=!!device.format && equal(info.slice(-3),[0x58,1,82]);
       const off=info.indexOf(0)+1;
-      device.studio=!!device.format&&device.version===catalogData.simulator&&
+      device.studio=!!device.format&&(smk||device.version===catalogData.simulator)&&
         equal(info.slice(off,off+5),[16,114,27,64,106])&&
         info.some((x,i)=>x===0x53&&info[i+1]===1&&info[i+2]===3);
+      if(smk){
+        requireOK(device.studio,updateSmk());
+        await readInstrumentBank(device);
+        requireOK(device.instruments.size===catalogData.engine.slots.length,updateSmk());
+      }
       device.editor=true;
     }
     return device;
@@ -161,7 +193,7 @@ async function readSlots(d) {
 }
 // SZ48 and earlier read the temperament bytes as reserved: they refuse the project and then lock its slot.
 function temperamentOK(version,b) {
-  const release=/^SiZhu SZ(\d+)$/.exec(version||'');
+  const release=/^SiZhu (?:SZ|Elite |Pro )(\d+)$/.exec(version||'');
   return !b[3812] || (!!release && +release[1]>48);
 }
 // ED_NAMES lists local slots in order. SZ45–48 have the first 45 sounds,
@@ -170,7 +202,7 @@ async function readInstrumentBank(d) {
   if(d.instruments)return;
   const {names}=catalogData.panel,{engine_id,slots}=catalogData.engine;
   const a=await d.request(10,[engine_id]),count=a[1];
-  const check=ok=>requireOK(ok,local('Incompatible FM-1 instrument table.','真机乐器表不兼容。','實機樂器表不相容。'));
+  const check=ok=>requireOK(ok,local('Incompatible instrument table.','真机乐器表不兼容。','實機樂器表不相容。'));
   check(a[0]===engine_id&&count>=45&&count<=names.length);
   let p=2;
   for(let i=0;i<count;i++){
@@ -180,7 +212,7 @@ async function readInstrumentBank(d) {
   }
   d.instruments=new Set(slots.slice(0,count));
 }
-const missingInstrument=()=>local('This FM-1 lacks an instrument used in the project. Choose another sound or update the firmware.',
+const missingInstrument=()=>local('This device lacks an instrument used in the project. Choose another sound or update the firmware.',
   '真机缺少工程中的乐器，请改用其他音色或更新固件。','實機缺少專案中的樂器，請改用其他音色或更新韌體。');
 function instrumentsFit(d,b) {
   const ids=[0,1,2,3].map(t=>Project.instrument(b,t));
@@ -189,9 +221,13 @@ function instrumentsFit(d,b) {
     e.param!==106||!ids[e.track]||d.instruments.has(e.value));
 }
 async function checkProjectBank(d,b) {
+  if(d.smk)requireOK(!Samples.referenced(b).has(3)&&!Project.samples(b).some(s=>s.slot===3),
+    local('SMK-37 has USR1 and USR2. Remove USR3 audio and assignments before transfer.',
+      'SMK-37 只有 USR1 和 USR2。请先移除 USR3 的采样和音色引用。',
+      'SMK-37 只有 USR1 和 USR2。請先移除 USR3 的取樣和音色參照。'));
   // Earlier firmware treats the link bytes as reserved and locks an unsupported slot.
   if(b.subarray(3818,3822).some(Boolean)){
-    const version=/^SiZhu SZ(\d+)$/.exec(d.version);
+    const version=/^SiZhu (?:SZ|Elite |Pro )(\d+)$/.exec(d.version);
     requireOK(version && Number(version[1])>=53,local('User Bank links require SZ53 or newer. Update the firmware before sending this project.',
       '此工程关联了用户音色，请先更新到 SZ53 或更高版本再传输。','此專案關聯了使用者音色，請先更新至 SZ53 或更新版本再傳輸。'));
   }

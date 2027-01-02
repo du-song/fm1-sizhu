@@ -1278,12 +1278,24 @@ static void persist_boot(void)                    /* before settings_init / pane
     persist_t p;
     uint32_t f = irq_save();
     uint32_t flash_id = FL_FAR(fl_jedec_ram)();
+#if BOARD_SMK37
+    irq_restore(f);
+    smk_flash_known = SMK_FLASH_ID(flash_id);
+    flash_ok = smk_needs_init = 0;
+    if (!smk_flash_known || fl_plain_window_init()) return;
+    int status = smk_owner_status();
+    smk_needs_init = status == 0;
+    if (status != 1) return;
+    flash_ok = 1;
+    memset(proj_slot, 0, sizeof proj_slot);
+#else
     flash_ok = flash_id == 0x856014u || flash_id == 0xB36014u; /* known 1 MiB parts, else RAM-only */
     irq_restore(f);
     if (!flash_ok)
         return;
     fl_plain_window_init();                        /* flash above 0x93000 reads as plaintext through XIP
                                                     * (user sample sets are played from there) */
+#endif
 #if FELUCCA_SLICE
     slc_store_boot();                              /* (the scans read each slot's stored slices) */
 #endif

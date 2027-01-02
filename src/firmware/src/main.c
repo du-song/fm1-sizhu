@@ -120,7 +120,9 @@ static void fm1_main(void)
 #endif
     persist_boot();
 #if FELUCCA_OTA
-#if BOARD_SMK37
+#if BOARD_SMK37 && FELUCCA_FLASH
+    /* Storage readiness and the ability to stage an update are independent. */
+#elif BOARD_SMK37
     /* Do not erase factory VM sectors on ordinary boots. */
     uint32_t jedec = fl_jedec();
     flash_ok = SMK_FLASH_ID(jedec);
@@ -148,6 +150,10 @@ static void fm1_main(void)
     felucca_dbg.prev_frames = felucca_dbg.ui_frames;
     felucca_dbg.prev_rst = fm1_boot.p3_rst;
     fm1_input_init();
+#if BOARD_SMK37 && FELUCCA_FLASH
+    uint8_t trim[0x22C];
+    if (smk_flash_known && !st_read(0xC1000u, trim, sizeof trim)) smk_trim_load(trim);
+#endif
     fm1_adc_init();
     panel_init();
     felucca_init();
@@ -179,6 +185,29 @@ static void fm1_main(void)
         boot_motion = 0;                      /* (its screen, not the splash: no power-on sound) */
     }
 #endif
+#if BOARD_SMK37 && FELUCCA_FLASH
+    if (smk_needs_init) {
+        /* Only an uninterrupted hold of BT + PATCH at power-on authorizes
+         * replacing another firmware's settings. Do not touch sample data. */
+        const uint32_t combo = (1u << 11) | (1u << 12);
+        if (fm1_in.buttons == combo) {
+            lcd_fill(0, 0, 240, 240, T_BG);
+            draw_text_box(0, 70, 240, &AF_M, "ERASE OLD DATA?", T_THEME, 1);
+            draw_text_box(0, 122, 240, &AF_M, "HOLD BT+PATCH 3S", T_THEME, 1);
+            uint32_t start = fm1_ms;
+            while (fm1_in.buttons == combo && fm1_ms - start < 3000u) {
+                fm1_wdt_feed();
+                fm1_delay_ms(10);
+            }
+            if (fm1_in.buttons == combo && fm1_ms - start >= 3000u) {
+                flash_ok = smk_initialize() == 0;
+                lcd_fill(0, 0, 240, 240, T_BG);
+                draw_text_box(0, 110, 240, &AF_M, flash_ok ? "STORAGE READY" : "INIT FAILED", T_THEME, 1);
+                fm1_delay_ms(900);
+            }
+        }
+    }
+#endif
     autosave_boot(boot_clean);                /* (1.2) the last session's music, under the splash */
     boot_tone_start();                        /* SiZhu: the power-on sound (boot_tone.c) */
     for (ms = fm1_ms; boot_splash_up(ms);) {  /* the splash, 400 ms on the clock (SiZhu: the letters' drawing does not
@@ -190,6 +219,9 @@ static void fm1_main(void)
     }
     kb_boot_hold = 0;
     lcd_fill(0, 0, 240, 240, T_BG);
+#if BOARD_SMK37 && FELUCCA_FLASH
+    if (!flash_ok) ui_message(smk_needs_init ? "RAM ONLY BT+PATCH" : "FLASH ERROR");
+#endif
     scrn.idle = fm1_ms;                        /* (MENU > SCREEN OFF: from here) */
 
     for (;;) {
@@ -265,7 +297,11 @@ static void fm1_main(void)
             usb.ota_req = 0;
             panic_req = (1u << NTRK) - 1u;               /* every track (bit per track) */
             scr_wake_now();                             /* (its progress on the screen) */
+#if BOARD_SMK37 && FELUCCA_FLASH
+            if (smk_flash_known)
+#else
             if (flash_ok)
+#endif
                 ota_session();                          /* returns only if nothing was committed */
             lcd_fill(0, 0, 240, 240, T_BG);
             ui.force = 1;

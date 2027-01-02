@@ -64,7 +64,13 @@ static slc_src_t slc_usr[SMP_USER_SLOTS];
 typedef int16_t slc_rbuf_t[NVOICE][SLC_RB];           /* reverse windows, one per part voice (the part's eng_mem) */
 ENG_MEM_FITS("SLICE", sizeof(slc_rbuf_t));
 /* append-only: stored sounds keep their SRC numbers (1.0.4 added PIANO) */
-static const char *const N_SLC_SRC[] = {"PIANO", "USR1", "USR2", "USR3", "PIANO"};   /* (0: once BREAK, retired) */
+static const char *const N_SLC_SRC[] = {"PIANO", "USR1", "USR2",
+#if SMP_USER_SLOTS == 3
+    "USR3",
+#else
+    "---",
+#endif
+    "PIANO"};   /* (0: once BREAK, retired) */
 #define SLC_SRC_PIANO 4u
 #define SLC_NSRC 5
 #define SLC_SINE 7u                  /* a voice's source when it has no material: the sine */

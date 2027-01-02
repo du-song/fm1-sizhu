@@ -41,9 +41,11 @@ typedef struct {
 } st_hdr_t;
 _Static_assert(sizeof(st_hdr_t) == 32u, "storage commit record layout");
 
+#if !BOARD_SMK37 || FELUCCA_FLASH
 static int st_read(uint32_t off, void *dst, uint32_t n);
 static int st_erase(uint32_t off);
 static int st_prog(uint32_t off, const void *src, uint32_t n);
+#endif
 
 static uint32_t st_crc32_add(uint32_t c, const void *p, uint32_t n)   /* zlib CRC-32, 4 bits per step; running:
                                                                          * from 0xFFFFFFFF, the CRC is ~c */
@@ -61,8 +63,15 @@ static uint32_t st_crc32_add(uint32_t c, const void *p, uint32_t n)   /* zlib CR
 }
 static uint32_t st_crc32(const void *p, uint32_t n) { return ~st_crc32_add(0xFFFFFFFFu, p, n); }
 
+#if !BOARD_SMK37 || FELUCCA_FLASH
 static uint32_t st_sector(uint32_t obj, uint32_t copy)  /* flash offset of copy A (0) / B (1) */
 {
+#if BOARD_SMK37
+    /* Adjacent A/B sectors. Retired FM6 and its successor share one pair. */
+    static const uint8_t pair[] = {8, 0, 1, 2, 3, 4, 5, 7, 7, 6};
+    _Static_assert(sizeof pair == OBJ_COUNT && FL_APP_END + 18u * ST_SECTOR == SMK_OWNER, "SMK store map");
+    return FL_APP_END + (2u * pair[obj] + copy) * ST_SECTOR;
+#else
     if (obj == OBJ_SETTINGS)
         return 0xFC000u + copy * ST_SECTOR;
     if (obj == OBJ_FM6BANK || obj == OBJ_UPFM6)          /* (the same pair: see the flash map) */
@@ -72,6 +81,7 @@ static uint32_t st_sector(uint32_t obj, uint32_t copy)  /* flash offset of copy 
     if (obj >= OBJ_UPRESET0)
         return 0xDC000u + (obj - OBJ_UPRESET0) * 2u * ST_SECTOR + copy * ST_SECTOR;
     return 0x97000u + (obj - OBJ_PROJECT0) * 2u * ST_SECTOR + copy * ST_SECTOR;
+#endif
 }
 
 static uint8_t st_buf[ST_PAYLOAD_MAX] __attribute__((aligned(4), section(".pool")));   /* (main loop only) */
@@ -174,3 +184,4 @@ static int st_save_to(uint32_t obj, const void *src, uint32_t len, int to)
 }
 
 static int st_save(uint32_t obj, const void *src, uint32_t len) { return st_save_to(obj, src, len, -1); }
+#endif /* storage */

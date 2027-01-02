@@ -5,8 +5,15 @@
 static unsigned char host_samples[3][0x14000];
 #define SMP_USER_XIP(k) host_samples[k]
 #define FELUCCA_OTA 1
+#ifdef TEST_ELITE_EDITOR
+#define FELUCCA_FLASH 1
+#include "../firmware/hal/smk37/smk_update.h"
+#else
 #define FELUCCA_FLASH 0
+#endif
+#ifndef FELUCCA_VERSION
 #define FELUCCA_VERSION "TEST"
+#endif
 #ifndef FELUCCA_CDC
 #define FELUCCA_CDC 0                                    /* (as the firmware, SiZhu's: no console, no USB SERIAL, id 11 not offered) */
 #endif
@@ -50,8 +57,10 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
 #include "../firmware/src/ui.c"
 #include "../firmware/src/menu_items.c"
 static void panel_setup(void) {}
+#ifndef TEST_ELITE_EDITOR
 #include "../firmware/src/upreset.c"
 #include "../firmware/src/project.c"
+#endif
 
 static uint32_t flash_ok = 1;
 static void audio_silence(void) {}
@@ -65,10 +74,45 @@ static int fl_write(uint32_t off, const void *p, uint32_t n)
 {
     memcpy(host_flash_ptr(off), p, n); host_writes++; return 0;
 }
+#ifdef TEST_ELITE_EDITOR
+#define BOARD_SMK37 1
+#include "../firmware/bsp/chip/fm1_flash_policy.h"
+static uint8_t smk_nor[0x100000];
+static uint32_t fail_at, fail_read, fail_program;
+static int st_read(uint32_t off, void *p, uint32_t n)
+{
+    if (off == fail_read || off+n > sizeof smk_nor) return -1;
+    memcpy(p, smk_nor+off, n);
+    return 0;
+}
+static int st_prog(uint32_t off, const void *p, uint32_t n)
+{
+    if (off == fail_program || !SMK_STORE_OK(off,n)) return -1;
+    for (uint32_t i=0; i<n; ++i) smk_nor[off+i] &= ((const uint8_t *)p)[i];
+    return 0;
+}
+static int st_erase(uint32_t off)
+{
+    if (off == fail_at || !SMK_STORE_OK(off,4096)) return -1;
+    memset(smk_nor+off, 255, 4096);
+    return 0;
+}
+static uint32_t irq_save(void) { return 0; }
+static void irq_restore(uint32_t f) { (void)f; }
+static uint32_t fl_jedec_ram(void) { return 0xEB6014u; }
+static int fl_plain_window_init(void) { return 0; }
+#define FL_FAR(fn) (fn)
+#include "../firmware/hal/smk37/smk_store.h"
+#else
 static int st_read(uint32_t off, void *p, uint32_t n) { (void)off; (void)p; (void)n; return -1; }
 static int st_prog(uint32_t off, const void *p, uint32_t n) { (void)off; (void)p; (void)n; return -1; }
 static int st_erase(uint32_t off) { (void)off; return -1; }
+#endif
 #include "../firmware/src/storage.c"
+#ifdef TEST_ELITE_EDITOR
+#include "../firmware/src/upreset.c"
+#include "../firmware/src/project.c"
+#endif
 #include "../firmware/src/editor.c"
 
 static int check(const char *what, int ok)
@@ -696,8 +740,13 @@ static int user_preset_roundtrip(void)
     }
     for (i = 0; i < 16u; i++) { a[k++] = i & 1u ? 0u : (uint8_t)(48u + i); a[k++] = 0; }
     request(ED_UP_PUT, a, k);
-    bad += check("UP_PUT stores a v4 record (no flash here: kept in RAM)",
-                 host_wire[6] != 1u && up_used(3) && up_rec(3)->ver == UP_VER);
+    bad += check("UP_PUT stores a v4 record",
+                 up_used(3) && up_rec(3)->ver == UP_VER);
+#ifdef TEST_ELITE_EDITOR
+    bad += check("SMK acknowledges persistent UP_PUT", host_wire[6] == 0u);
+#else
+    bad += check("FM-1 reports a save error for RAM-only UP_PUT", host_wire[6] == 2u);
+#endif
     up_values(up_rec(3), got);
     for (i = 0, ok = 1; i < P_COUNT; i++) ok &= got[i] == want[i];
     bad += check("UP_PUT keeps every value (PAN -20, FLT -40, min and max)", ok);

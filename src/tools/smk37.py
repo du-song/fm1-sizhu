@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""SMK-37 Elite update package. The FM-1 target uses its original map and loader."""
+"""SMK-37 Elite and Pro update packages. The FM-1 target uses its original map and loader."""
 import hashlib
 import json
 import os
@@ -8,7 +8,6 @@ from struct import unpack_from
 
 import fm1_install
 
-MODEL = 'SMK-37 Elite'
 # A 20-marker package leaves seven decimal digits after the Elite model.
 CODES = {'SiZhu': '8964053', 'LiuShang': '6489010'}
 
@@ -17,7 +16,7 @@ def verify_package(pack, raw, product, app, ota, loader, loader_image):
     """Read the final transport bytes back before publishing any manifest."""
     def require(ok, what):
         if not ok:
-            raise SystemExit('Invalid Elite package: ' + what)
+            raise SystemExit('Invalid SMK-37 package: ' + what)
     require(fm1_install.product_of(raw) == product and product.encode()+b'\0' in app, 'application ID')
     require(loader.encode()+b'\0' in loader_image, 'loader ID')
     image = fm1_install.logical_image(raw)
@@ -44,10 +43,12 @@ def verify_package(pack, raw, product, app, ota, loader, loader_image):
                 require((offset, length) == (region[0], region[1] or size), 'partition map')
 
 
-def build_elite(build, app):
+def build_elite(build, app, variant='Elite'):
+    model = 'SMK-37 ' + variant
+    suffix = 'smk37-' + variant.lower()
     code = CODES[app]
-    loader = f'ota-{MODEL}_{code[:3]}'
-    build.OUT = build.SRC / 'build/smk37-elite'
+    loader = f'ota-{model}_{code[:3]}'
+    build.OUT = build.SRC / 'build' / suffix
     build.OUT.mkdir(parents=True, exist_ok=True)
     build.LDR = build.OUT / 'loader'
     build.HAL_DIRS = (build.FW / 'hal/smk37', *build.HAL_DIRS)
@@ -56,15 +57,17 @@ def build_elite(build, app):
     for option in ('FLASH', 'CDC', 'UART', 'USB_HOST', 'USB_HOST_MSC', 'CPU2', 'OTA_DRYRUN', 'OTA_RAMONLY'):
         os.environ['FELUCCA_' + option] = '0'
     os.environ['FELUCCA_OTA'] = '1'
-    build.CFLAGS.extend(['-DBOARD_SMK37=1', '-DSIZHU_RELEASE', f'-DSMK_LOADER_ID="{loader}"',
-                         f'-DFELUCCA_USB_PRODUCT="{app} SMK-37 Elite"'])
-    build.PRODUCT = f'{MODEL}_{code}'
-    build.VERSION = app + ' Elite ' + code[-3:]
+    if app == 'SiZhu':
+        os.environ['FELUCCA_FLASH'] = '1'
+    build.CFLAGS.extend([f'-DSMK_MODEL="{model}"', '-DBOARD_SMK37=1', '-DSIZHU_RELEASE', f'-DSMK_LOADER_ID="{loader}"',
+                         f'-DFELUCCA_USB_PRODUCT="{app} {model}"'])
+    build.PRODUCT = f'{model}_{code}'
+    build.VERSION = f'{app} {variant} {code[-3:]}'
     pack = build.fm1pkg_make
     pack.set_board('smk37')
     for rel, expected in build.SDK_SHA256.items():
         if hashlib.sha256(pack.sdk_file(rel)).hexdigest() != expected:
-            raise SystemExit(f'Elite build requires the pinned SDK file {rel}')
+            raise SystemExit(f'SMK-37 build requires the pinned SDK file {rel}')
     img, syms, dis, rt = build.build_app()
     errors, notes = build.check(img, syms, dis, rt)
     errors.extend(build.mmio_check())
@@ -73,10 +76,10 @@ def build_elite(build, app):
         raise SystemExit(1)
     ota = build.build_loader()
     if len(ota) > 0x5000 - 0x200:
-        raise SystemExit('Elite loader exceeds the staging area')
+        raise SystemExit('SMK-37 loader exceeds the staging area')
     raw = pack.ufw(pack.flash_image(img, pack.KEY), ota, build.PRODUCT)
     verify_package(pack, raw, build.PRODUCT, img, ota, loader, (build.LDR/'loader.bin').read_bytes())
-    path = build.OUT / (app.lower() + '-smk37-elite.fwsc')
+    path = build.OUT / (app.lower() + '-' + suffix + '.fwsc')
     release = dict(product=build.PRODUCT, loader=loader, blocks=20, size=len(raw),
                    sha256=hashlib.sha256(raw).hexdigest(), filename=path.name)
     (build.OUT / (app.lower() + '.bin')).write_bytes(img)

@@ -66,9 +66,9 @@ verify-music: music
 rfm1: headers
 	python3 src/rfm1/build.py
 
-.PHONY: smk37-elite
-smk37-elite: headers
-	python3 src/tools/build.py --smk37-elite
+.PHONY: smk37-elite smk37-pro
+smk37-elite smk37-pro: headers
+	python3 src/tools/build.py --$@
 
 .PHONY: test-smk37
 test-smk37:

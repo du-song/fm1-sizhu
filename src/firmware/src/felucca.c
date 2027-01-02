@@ -83,8 +83,8 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #define C1_WAIT() c1_wait()
 #endif
 #if BOARD_SMK37
-#if FELUCCA_FLASH || FELUCCA_UART || FELUCCA_USB_HOST || FELUCCA_USB_HOST_MSC || FELUCCA_CDC || FELUCCA_CPU2
-#error "Elite must not use FM-1 storage, PH8 UART or USB host"
+#if FELUCCA_UART || FELUCCA_USB_HOST || FELUCCA_USB_HOST_MSC || FELUCCA_CDC || FELUCCA_CPU2
+#error "SMK-37 must not use PH8 UART, CDC, USB host or CPU2"
 #endif
 #include "smk_update.h"
 #include "smk_input.h"
@@ -150,9 +150,12 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #if FELUCCA_FLASH || (BOARD_SMK37 && FELUCCA_OTA)
 #include "fm1_flash.h"
 #include "storage_hw.c"
+#if BOARD_SMK37 && FELUCCA_FLASH
+#include "smk_store.h"
+#endif
+#include "storage.c"
 #endif
 #if FELUCCA_FLASH
-#include "storage.c"
 #if SIZHU_STICK
 #include "wav_store.c"
 #endif
@@ -162,11 +165,7 @@ static __attribute__((noinline)) int c1_wait(void) { return fm1_cpu1_wait(); }  
 #if FELUCCA_OTA
 #include "../bsp/chip/ota.c"
 #include "ota_hw.c"
-#if BOARD_SMK37
-static int ed_service(void) { return 1; } /* no FM-1 editor or archive API */
-#else
 #include "editor.c"              /* web editor SysEx (needs the OTA SysEx plumbing) */
-#endif
 #endif
 #if FELUCCA_CDC
 #include "console.c"

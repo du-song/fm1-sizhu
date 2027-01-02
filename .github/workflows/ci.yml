@@ -66,7 +66,7 @@ jobs:
           export JIELI_TOOLCHAIN="$RUNNER_TEMP/jieli" AC79_SDK="$RUNNER_TEMP/ac79"
           python src/tools/get_pages_dependencies.py
           make firmware
-          make smk37-elite
+          make smk37-elite smk37-pro
       - name: Check the simulator, package and storage against the verified library
         if: matrix.suite == 'package'
         run: make -j3 --output-sync=target test-simulator test-package test-storage
@@ -83,7 +83,7 @@ jobs:
           cp web/sim/fm1.wasm simulator.wasm
           mkdir -p web-inputs/library
           mkdir web-inputs/elite
-          cp src/build/smk37-elite/{*.fwsc,*.json,Apache-2.0.txt} web-inputs/elite/
+          cp src/build/smk37-elite/{*.fwsc,*.json,Apache-2.0.txt} src/build/smk37-pro/{*.fwsc,*.json} web-inputs/elite/
           printf '{"firmware":%s}\n' "$(stat -c %Y "$image")" > web-inputs/build-times.json
           cp web/music/library/*.mp3 web/music/library/*.szp1.fun web-inputs/library/
           cp web/build/sound/lesson.wasm web-inputs/

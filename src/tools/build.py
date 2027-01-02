@@ -393,16 +393,18 @@ def main():
     ap.add_argument("--headers-only", action="store_true", help="Generate simulator headers without the hardware SDK")
     ap.add_argument("--release", metavar="VERSION", help="SiZhu release, e.g. sizhu-0052 (FM-1_89640052)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
-    ap.add_argument("--smk37-elite", action="store_true", help="Build the Elite application, loader and .fwsc")
+    boards = ap.add_mutually_exclusive_group()
+    boards.add_argument("--smk37-pro", action="store_true", help="Build the Pro application, loader and .fwsc")
+    boards.add_argument("--smk37-elite", action="store_true", help="Build the Elite application, loader and .fwsc")
     a = ap.parse_args()
     if os.getenv("BOARD", "fm1") != "fm1" or os.getenv("MODEL"):
         ap.error("Use make smk37-elite for the Elite build. BOARD/MODEL are unsupported.")
-    if a.smk37_elite:
+    if a.smk37_elite or a.smk37_pro:
         if a.release or a.headers_only:
             ap.error("Elite has a separate product identity")
         fm1pkg_make.SDK = a.sdk
         import smk37
-        smk37.build_elite(sys.modules[__name__], "SiZhu")
+        smk37.build_elite(sys.modules[__name__], "SiZhu", "Pro" if a.smk37_pro else "Elite")
         return 0
     name = "felucca.fwsc"
     if a.release:

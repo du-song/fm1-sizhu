@@ -28,9 +28,13 @@ static void audio_silence(void)                 /* IRQs off: the DMA would loop 
 #if FELUCCA_FLASH
 /* the store: fm1_flash.h FL_STORE_OK, and the FM6 voice bank (fm6_vbank.c FVB_HOME, 1.4.1): one sector at 0xE7000, the first
  * of felucca-bsp's FL_XDATA1 (a firmware's own data), which Felucca uses for nothing else */
+#if BOARD_SMK37
+#define ST_OK(off,n) SMK_STORE_OK(off,n)
+#else
 #define ST_VBANK_LO 0x000E7000u
 #define ST_VBANK_HI 0x000E8000u
 #define ST_OK(off, n) (FL_STORE_OK(off, n) || FL_IN(off, n, ST_VBANK_LO, ST_VBANK_HI))
+#endif
 static int st_erase(uint32_t off)
 {
     uint32_t took, f;
@@ -39,9 +43,11 @@ static int st_erase(uint32_t off)
         return -8;
     f = irq_save();
     audio_silence();
-    fm1__led_lines(0);                          /* (#236) the erase stops the LED scan for ~17 ms (the IRQs are off and its code */
-    rc = FL_FAR(fl_erase4k_ram)(off, &took);    /* is in the flash): one column would stay lit at full duty and the rest dark, a */
-    irq_restore(f);                             /* flash of the whole panel. Dark rows: the panel just drops out; the tick lights */
+#if !BOARD_SMK37
+    fm1__led_lines(0);                          /* suspend multiplexed FM-1 LEDs during the erase */
+#endif
+    rc = FL_FAR(fl_erase4k_ram)(off, &took);
+    irq_restore(f);
     return rc;                                  /* the rows again at its next pass */
 }
 static int st_prog(uint32_t off, const void *src, uint32_t n)

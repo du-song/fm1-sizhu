@@ -48,9 +48,17 @@ static uint32_t pow2_q16(int32_t d16)
  * window. Slot = header (magic, count, name, data length, CRC32) + up to 16 zones in the
  * smp_zone_t layout (off relative to the slot's data at +512) + IMA ADPCM data. */
 #include "../bsp/chip/fm1_xip.h"   /* relative: hostsim includes this file too */
+#if defined(SMK_SAMPLES) && FELUCCA_FLASH
+#define SMP_USER_SLOTS 2
+#define SMP_USER_BASE SMK_SAMPLES
+#else
 #define SMP_USER_SLOTS 3
 #define SMP_USER_BASE 0xA0000u
+#endif
 #define SMP_USER_SIZE 0x14000u
+#if defined(SMK_SAMPLES) && FELUCCA_FLASH
+_Static_assert(SMP_USER_BASE + SMP_USER_SIZE * SMP_USER_SLOTS == SMK_STOCK_MARK, "SMK samples");
+#endif
 #define SMP_USER_DATA 512u
 #define SMP_USER_MAGIC 0x504D5346u                  /* "FSMP" */
 #define SMP_NALL (SMP_NSETS + SMP_USER_SLOTS)
@@ -64,7 +72,11 @@ typedef struct {
 } smp_user_hdr_t;                                   /* 32 + 16 x 28 = 480 B, data at +512 */
 static smp_zone_t usr_zone[SMP_USER_SLOTS][16];     /* RAM copy, off tagged with the slot */
 static uint8_t usr_nz[SMP_USER_SLOTS];
-static const char *const SMP_ALL_NAMES[SMP_NALL] = {SMP_SET_NAMES_INIT, "USR1", "USR2", "USR3"};
+static const char *const SMP_ALL_NAMES[SMP_NALL] = {SMP_SET_NAMES_INIT, "USR1", "USR2"
+#if SMP_USER_SLOTS == 3
+    , "USR3"
+#endif
+};
 
 #ifndef SMP_USER_XIP                                /* host tests: a RAM image of the slots */
 #define SMP_USER_XIP(k) fm1_xip_ptr(SMP_USER_BASE + (k) * SMP_USER_SIZE)

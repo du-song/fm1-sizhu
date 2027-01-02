@@ -50,6 +50,9 @@ static const uint8_t *ed_bk_object(uint32_t id, uint32_t *len)
         if (upf_valid(&upf)) *len = sizeof upf;
         return (const uint8_t *)&upf;
     }
+#if BOARD_SMK37
+    if (id == 34u) return ED_BK_RAW;  /* reserved empty entry in the common archive */
+#endif
     if (id >= 32u && id < 32u + SMP_USER_SLOTS) {
         uint32_t k = id - 32u;
         const smp_user_hdr_t *h = (const smp_user_hdr_t *)smp_user_xip(k);
@@ -172,6 +175,9 @@ static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
 {
     /* the arguments first: a malformed request never stops the transport */
     if (n < 2u || a[0] > 4u || a[1] > 9u) return 1;
+#if BOARD_SMK37
+    if (a[1] && !flash_ok) return 4;
+#endif
     if (a[0] == 0u) {
         if (n != 12u || a[6] > 15u || a[11] > 15u) return 1;
         uint32_t len = ed_bk_r32(a + 2);

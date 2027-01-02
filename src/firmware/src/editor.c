@@ -77,6 +77,10 @@ static uint32_t ed_unpack7(const uint8_t *a, uint32_t na, uint8_t *out, uint32_t
     return na ? 0u : n;
 }
 static uint8_t ed_smp_buf[512] __attribute__((aligned(4), section(".pool")));
+#if BOARD_SMK37
+static uint8_t smk_sample_slot;
+static uint32_t smk_sample_usb;
+#endif
 static uint32_t ed_smp_slot(uint32_t k) { return SMP_USER_BASE + k * SMP_USER_SIZE; }
 static void ed_smp_inval(uint32_t k)
 {
@@ -404,7 +408,13 @@ static int ed_args_ok(uint32_t cmd, const uint8_t *a, uint32_t n)
         return n == 4u;
     case ED_TRANSPORT:
         return n == 1u && (a[0] == 1u || a[0] == 2u);
-    case ED_STEP_GET: case ED_NAMES: case ED_SMP_BEGIN: case ED_SMP_ERASE:
+#if BOARD_SMK37
+    case ED_SMP_BEGIN:
+        return n == 2u && a[1] == 0x37u;
+#else
+    case ED_SMP_BEGIN:
+#endif
+    case ED_STEP_GET: case ED_NAMES: case ED_SMP_ERASE:
     case ED_UP_GET: case ED_UP_LOAD: case ED_UP_ERASE: case ED_WATCH: case ED_TRACK_DUMP: case ED_MENU_DESC:
         return n == 1u;
     case ED_MENU_SET:
@@ -505,6 +515,9 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         ed_b(0x43); ed_b(1); ed_b(ML_N);   /* 1.5: MIDI LEARN's map (cmds 78, 79; editor_learn.c) */
         ed_b(0x4B); ed_b(1); ed_b(NCOND);   /* 1.5.5: a step's condition (1..11) after its nudge */
         ed_b(0x45); ed_b(1); ed_b(ED_PAL_N);   /* 1.6: CUSTOM, the user's palette: 5 colours (cmds 80, 81; editor_palette.c) */
+#if BOARD_SMK37
+        ed_b(0x37); ed_b(2); ed_b(flash_ok ? 2 : smk_needs_init ? 1 : 0);
+#endif
         ed_b(0x58); ed_b(1); ed_b(ED_TRANSPORT);   /* current project: play / stop without loading a slot */
         break;
     case ED_TRANSPORT:
@@ -627,7 +640,21 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         if (na < 1u || a[0] >= SMP_USER_SLOTS || !flash_ok)
             return;
         ed_b(a[0]);
+#if BOARD_SMK37
+        smk_sample_slot = 0;
+        if (ed_flash_stop() || (cmd == ED_SMP_ERASE && !usr_nz[a[0]]) ||
+            smk_release_mapping() || ed_smp_erase(a[0], cmd == ED_SMP_ERASE)) {
+            ed_b(1);
+            break;
+        }
+        if (cmd == ED_SMP_BEGIN) {
+            smk_sample_slot = a[0]+1;
+            smk_sample_usb = usb.resets;
+        }
+        ed_b(0);
+#else
         ed_b(ed_flash_stop() || ed_smp_erase(a[0], cmd == ED_SMP_ERASE) ? 1u : 0u);
+#endif
         break;
     case ED_SMP_WRITE: {                                   /* slot, off (3 x 7 bit), pack7 data -> slot, off, rc */
         uint32_t off, len, rc = 0, took;
@@ -637,6 +664,9 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         len = ed_unpack7(a + 4, na - 4u, ed_smp_buf, 256u);
         if (off < SMP_USER_DATA || (off & 0xFFu) || !len || off + len > SMP_USER_SIZE)
             rc = 1;
+#if BOARD_SMK37
+        else if (smk_sample_slot != a[0]+1u || smk_sample_usb != usb.resets) rc = 4;
+#endif
         else if (usr_nz[a[0]])
             rc = 4;                                        /* slot in use: SMP_BEGIN first (voices read it) */
         else if (ed_flash_stop())
@@ -660,6 +690,10 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         if (na < 2u || a[0] >= SMP_USER_SLOTS || !flash_ok)
             return;
         ed_b(a[0]);
+#if BOARD_SMK37
+        if (smk_sample_slot != a[0]+1u || smk_sample_usb != usb.resets) { ed_b(4); break; }
+        smk_sample_slot = 0;
+#endif
         ed_b((uint32_t)ed_smp_end(a[0], a + 1, na - 1u));
         break;
     case ED_SMP_INFO:                                      /* -> per slot: zones (0 = empty), name, data KiB */

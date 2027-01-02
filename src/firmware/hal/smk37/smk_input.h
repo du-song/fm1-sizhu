@@ -234,6 +234,26 @@ static void smk_trim_defaults(void)
             smk_trim_key[i][j] = K[j];
 }
 
+/* USRTRIM is read-only. Validate the entire record before replacing defaults. */
+static int smk_trim_load(const uint8_t *raw)
+{
+    static const uint8_t signature[8] = "trimdat";
+    for (unsigned i = 0; i < 8; ++i)
+        if (raw[0x224+i] != signature[i]) return 0;
+    for (unsigned pass = 0; pass < 2; ++pass)
+        for (unsigned i = 0; i < SMK_NPAD + FM1_NKEY; ++i) {
+            uint16_t prev = 0;
+            for (unsigned j = 0; j < 5; ++j) {
+                const uint8_t *p = raw + 8 + 10*i + 2*j;
+                uint16_t x = p[0] | ((uint16_t)p[1] << 8);
+                if (j && x <= prev) return 0;
+                if (pass) (i < SMK_NPAD ? smk_trim_pad[i] : smk_trim_key[i-SMK_NPAD])[j] = x;
+                prev = x;
+            }
+        }
+    return 1;
+}
+
 /* ------------------------------------------------------------------ init --- */
 static void fm1_input_init(void)
 {

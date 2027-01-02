@@ -33,7 +33,7 @@
 #define LDR_APP_LO 0x4000u
 #if BOARD_SMK37
 #define LDR_APP_HI FL_APP_END
-#define LDR_REC_LO FL_APP_END
+#define LDR_REC_LO OTA_AREA
 #define LDR_REC_HI SMK_VM_END
 #define LDR_DATA_LO 0u
 #define LDR_DATA_HI 0u

@@ -1,6 +1,6 @@
-# SMK-37 Elite engineering target
+# SMK-37 Elite and Pro engineering targets
 
-This experimental native application is for board bring-up only. No device has been validated. **Never flash the raw image or an FM-1 package on an Elite.** The default FM-1 application, loader and package targets are separate.
+This experimental native application is for board bring-up only. No device has been validated. **Never flash the raw image or an FM-1 package on an SMK-37.** The default FM-1 application, loader and package targets are separate.
 
 ## Build and check
 
@@ -8,19 +8,51 @@ Use the normal [development dependencies](src/BUILDING.md) and set `JIELI_TOOLCH
 
 ```sh
 make test-smk37
-make smk37-elite
+make smk37-elite smk37-pro
+make test-storage
 make test-host
 ```
 
-Set `AC79_SDK` as for FM-1. The build checks the application and RAM loader, then produces `src/build/smk37-elite/sizhu-smk37-elite.fwsc` and a JSON manifest. The main CI artifact carries both under `web-inputs/elite/`. Only use the .fwsc with the matching Elite identity. The V016 partition map is based on the SMK-37 reference and still needs hardware testing. The application can stage updates in the last five VM sectors only. The loader updates the app at [0x4000, 0x9D000) and invalidates checked update records inside VM.
+Set `AC79_SDK` as for FM-1. The build checks each application, loader and package and generates a JSON manifest next to each file. The CI artifact includes both in `web-inputs/elite/`. The two keyboards use the same controls. Install only the matching identity.
+
+| Model | Build | Loader |
+| --- | --- | --- |
+| SMK-37 Elite | `src/build/smk37-elite/sizhu-smk37-elite.fwsc` | `ota-SMK-37 Elite_896` |
+| SMK-37 Pro | `src/build/smk37-pro/sizhu-smk37-pro.fwsc` | `ota-SMK-37 Pro_896` |
 
 The standalone scanner test covers the matrix and both pedal polarities. After header generation, `make test-host` also runs [the Elite performance test](src/tests/smk37_play.c) with the SiZhu UI, real sequencer, MIDI queues and simulated hardware.
 
+## 首次启用存储 · First use
+
+请先完整备份设备。没有丝竹存储标记时，普通开机只使用内存。需要断电保存时，按住 BT + PATCH 开机，在确认画面继续按住 3 秒。提前松开即可取消。初始化会清除原有工程和设置。看到 STORAGE READY 后松开，之后正常开机即可。上传 USR1 或 USR2 采样前请另行备份原厂 MIDI 映射，编曲页导出的文件不含这些映射。
+
+Back up the device before installing. An unrecognized store stays untouched on ordinary boot. To replace earlier settings and projects, power up holding BT + PATCH and hold through the prompt for three seconds. Release early to cancel. After STORAGE READY the editor can connect. A read failure or unknown flash part disables persistence. Initialization never writes the original MIDI mapping area. Sample uploads require a separate confirmation because those slots share storage with the original mappings.
+
+The V016 layout follows the [SMK-37 reference](https://github.com/genkigenki/Felucca/blob/smk37/firmware/src/storage.c). Addresses below are inclusive.
+
+| Range | Use |
+| --- | --- |
+| `0x9D000–0xAEFFF` | Nine A/B pairs for four projects, two preset banks, autosave, FM6 patches and settings |
+| `0xAF000–0xAFFFF` | SiZhu ownership marker, written last and verified |
+| `0xB0000–0xB0FFF` | FM6 voice bank |
+| `0xBB000–0xBFFFF` | Update staging |
+| `0xC0000–0xC1FFF` | Protected pairing and factory velocity calibration |
+| `0xC2000–0xE9FFF` | USR1 and USR2, 80 KiB each |
+| `0xEA000–0xEAFFF` | Release the stock mapping marker on confirmed sample upload |
+
+## 编曲 · Studio
+
+编曲页选择「设备 → 连接合成器设备」。Pull 读入新草稿，Push 覆盖当前工程。两者都会开启双向同步。结束同步后可选择「设备 → 导出全部工程」。将文件导入编曲页后，当前工程和每个非空槽位都会成为单独的草稿。
+
+Studio checks the exact USB identity, SMK INFO v2 storage state and the instrument table. The current project supports live changes and transport. The four slots, 32 user presets and settings persist after power-off. With RESTORE LAST on, autosave runs after edits settle and playback stops. Save an important project to a slot before powering off.
+
+Run `make test-storage` to exercise the editor over simulated USB. On hardware, check both directions of a tempo change, slot readback, playback and export with a disposable project before relying on the session.
+
 ## 演奏与混音 · Controls
 
-**这是未经实机验证的开发版本。请勿刷入裸镜像，也不要用 FM-1 安装器给 Elite 升级。** 所有设置和项目仅在本次开机期间有效。
+**这是未经实机验证的开发版本。请勿刷入裸镜像，安装包必须与设备型号一致。**
 
-| Elite | 丝竹 | SiZhu |
+| Elite / Pro | 丝竹 | SiZhu |
 | --- | --- | --- |
 | C3–C6 | 全键盘力度、音阶、和弦、琶音。两端各五键随最近的分区演奏，在网格和功能层中停用 | Velocity, scale, chords and arp across 37 keys. The ten outer keys follow the nearest split and stay silent on grids and layers |
 | F3–G5 | 保留 FM-1 的快捷键和功能层 | Original FM-1 shortcuts and layers |
@@ -32,7 +64,7 @@ The standalone scanner test covers the matrix and both pedal polarities. After h
 | PITCH / MOD | 当前声部弯音和调制 | Selected part pitch bend and CC1 |
 | PEDAL | 开机时松开踏板，自动识别常开或常闭。延音跨分区，跳过丝竹打击乐 | Leave the switch released at startup for polarity detection. Sustain spans splits and skips SiZhu percussion. USB MIDI sends CC64 |
 | FX, Scale, Chord, Note Repeat, Para, Globe | 对应 FM-1 的效果、音阶、包络、低频振荡、编辑和全局页 | FX, SCL, ENV, LFO, EDIT, GLO |
-| Patch, BT, Arp, Seq, Seq Play, Seq Rec, Octave ± | 主页、临时保存、琶音、音序、播放、录音、八度 | Home, session save, Arp, Seq, Play, Rec, octave pair |
+| Patch, BT, Arp, Seq, Seq Play, Seq Rec, Octave ± | 主页、保存、琶音、音序、播放、录音、八度 | Home, save, Arp, Seq, Play, Rec, octave pair |
 
 **独立鼓垫 · DRUM**　用 Globe + B4 将旋律分为三段，保留 T4 打击乐。开机默认独奏。鼓垫跟随 T4 的 MIDI 通道和录音开关，不受键盘八度、分区或延音踏板影响。按住重音后敲击，力度为 127。滚奏为三十二分音符，止音截断 T4。
 
@@ -51,13 +83,13 @@ The standalone scanner test covers the matrix and both pedal polarities. After h
 
 The pedal uses switch thresholds without half-pedalling. Connect the pedal before startup and leave it up through the splash. The jack has no known plug detection. Reboot with the pedal released if changing polarity.
 
-TRS input remains disabled because PH8 is a key return. The scanner uses default velocity curves and starts at reduced volume. USB device MIDI and audio are compiled in. The application disables flash storage, sample imports, USB host, serial console and the second core. Treat settings and projects as temporary.
+TRS input remains disabled because PH8 is a key return. The scanner reads the factory calibration at 0xC1000 and falls back to default curves if validation fails. USB device MIDI and audio are compiled in. USB host, serial console and the second core remain disabled.
 
 ## Before device testing
 
-1. Identify the exact Elite revision and verify a complete backup and independent recovery route. Confirm its boot and flash layout including update metadata, pairing, factory trim, stock mappings and identity. Back up the full VM before testing OTA.
+1. Identify the exact board revision and verify a complete backup and independent recovery route. Confirm its boot and flash layout including update metadata, pairing, factory trim, stock mappings and identity. Back up the full VM before testing OTA.
 2. Validate the screen and RGB pads sharing SPI1, scan timing, dual contacts, wheel polarity, pad pressure and release, both pedal polarities, bank pickup, button assignments and octave-pair recovery on hardware. Check quiet audio start, DMA underruns and USB enumeration.
-3. Validate model checks on install and resume, and test rollback before a stable release. Exercise cross-app storage ownership and interrupted writes before enabling persistence.
+3. Validate model checks on install and resume, and test rollback before a stable release. Exercise cross-app storage ownership and interrupted writes before relying on persistence.
 
 The board transport and wheel handling adapt [M. Geisler’s Felucca port](https://github.com/genkigenki/Felucca/tree/b67312cd25bd01b097ed69388b83e86bd8449365). See [credits](src/CREDITS.md) for provenance.
 
